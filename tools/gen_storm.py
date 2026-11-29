@@ -12,6 +12,7 @@
 Slim (3 px) arms. Writes the skins and capes under textures/entity/suit/. Run from the repository root:
     python3 tools/gen_storm.py
 """
+import os
 import random
 from PIL import Image
 
@@ -21,6 +22,8 @@ rnd = random.Random(2026)
 
 # ---- colours ----
 SKIN_DARK = [(0x6E, 0x47, 0x30), (0x5E, 0x3C, 0x28), (0x82, 0x57, 0x3B), (0x4A, 0x2F, 0x1F)]
+# the skin of Yuval's chosen face (tools/storm_face.png); the bare arms/hands of every look are recoloured to it
+SKIN_FACE = [(0x88, 0x40, 0x25), (0x74, 0x34, 0x20), (0x9E, 0x4C, 0x2A), (0x60, 0x29, 0x1A)]
 SKIN_LIGHT = [(0x9C, 0x6B, 0x4B), (0x88, 0x5C, 0x40), (0xAE, 0x7C, 0x5A), (0x70, 0x4A, 0x32)]
 WHITE = [(0xF4, 0xF5, 0xF8), (0xE2, 0xE5, 0xEC), (0xC9, 0xCE, 0xD8), (0xAE, 0xB4, 0xC0)]
 HAIR_W = [(0xF6, 0xF6, 0xF8), (0xE4, 0xE5, 0xEC), (0xCC, 0xCF, 0xDA), (0xB4, 0xB8, 0xC6)]
@@ -279,7 +282,7 @@ def classic():
     im = new()
     face(im, SKIN_DARK, 'white', HAIR_W, bangs=1)
     mane_overlay(im, HAIR_W)
-    long_hair_back(im, HAIR_W, rows=7)
+    long_hair_back(new(), HAIR_W, rows=7)   # drawn off-skin: Yuval's face has a mohawk, not long hair (keeps the noise the same)
     # the suit: white, with black side panels
     for faces in (body_faces(), rarm_faces(), larm_faces(), rleg_faces(), lleg_faces()):
         all_faces(faces, im, WHITE, 0.04)
@@ -439,7 +442,7 @@ def film():
     for dx in (0, 7):
         for dy in range(2, 8):
             px(im, fx0 + dx, fy0 + dy, HAIR_W[rnd.randrange(2)])
-    long_hair_back(im, HAIR_W, rows=5)
+    long_hair_back(new(), HAIR_W, rows=5)   # drawn off-skin, as in classic()
     # black leather everywhere
     for faces in (body_faces(), rarm_faces(), larm_faces(), rleg_faces(), lleg_faces()):
         all_faces(faces, im, LEATHER, 0.18)
@@ -574,7 +577,19 @@ def cape(body, edge, edge_rows=1, fold=None):
 
 def main():
     looks = {'storm_classic': classic(), 'storm_animated': animated(), 'storm_film': film(), 'storm_apocalypse': apocalypse()}
+    # Yuval's chosen face (tools/storm_face.png, 3.20.0): its whole head, both layers, goes on every look
+    head = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'storm_face.png')).convert('RGBA').crop((0, 0, 64, 16))
+    to_face = {}
+    for pal in (SKIN_DARK, SKIN_LIGHT):
+        for i, c in enumerate(pal):
+            to_face[c] = SKIN_FACE[i]
     for name, im in looks.items():
+        for y in range(16, 64):
+            for x in range(64):
+                r, g, b, a = im.getpixel((x, y))
+                if a and (r, g, b) in to_face:
+                    im.putpixel((x, y), to_face[(r, g, b)] + (a,))
+        im.paste(head, (0, 0))
         im.save(OUT + name + '.png')
     cape(WHITE, GOLD, 1).save(OUT + 'storm_classic_cape.png')
     cape(WHITE, YELLOW, 1).save(OUT + 'storm_animated_cape.png')
