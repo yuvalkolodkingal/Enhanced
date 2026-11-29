@@ -267,6 +267,13 @@ public enum Live {
     // ===== jean grey (3.19.2) =====
     /** Jean Grey's psionic force field (Sneak + G) is up round her ({@code ability.PhoenixShield}). */
     PHOENIX_SHIELD,
+    // ===== storm (3.20) =====
+    /** Storm's Lightning Blast is held (R): lightning pours from both her hands to what she looks at. */
+    STORM_BLAST,
+    /** Storm has turned the sky to a thunderstorm (B): her lightning is stronger while it rages. */
+    STORM_WEATHER,
+    /** Storm calls the Superstorm down (V, a few ticks): her arms flung wide and up. */
+    STORM_CALLING,
     ;
 
     /** The states that fit in one word of {@link PowerData}: the first word holds ordinals 0-63, the second 64-127. */

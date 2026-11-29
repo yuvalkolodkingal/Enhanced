@@ -73,7 +73,10 @@ public enum Power implements StringRepresentable {
     FALCON(0x8A8F98, 0xE0313A),
     LOVE(0xB57BFF, 0xFFE59A),
     // The hero of 3.17, appended after LOVE: Jim Hammond, the android first Human Torch: the orange of flame, with a pale gold glow.
-    JIM_HAMMOND(0xFF6A1F, 0xFFD27A);
+    JIM_HAMMOND(0xFF6A1F, 0xFFD27A),
+    // The hero of 3.20, appended after JIM_HAMMOND: Storm (Ororo Munroe) of the X-Men: the electric blue of her lightning
+    // with a white-hot glow (each of her looks has its own lightning colour: Variants).
+    STORM(0x6FB6FF, 0xF2F8FF);
 
     /**
      * By name. A name this version does not know (a hero it no longer has) reads as {@link #NONE} instead of
@@ -122,6 +125,8 @@ public enum Power implements StringRepresentable {
             case IRON_MAN -> 0xD62A2A;
             case FALCON -> 0xD8323C;
             case LOVE -> 0xC08CFF;
+            // (3.20: Storm is named in the silver-white of her hair.)
+            case STORM -> 0xDCE6F2;
             default -> color;
         };
     }
@@ -167,7 +172,7 @@ public enum Power implements StringRepresentable {
         return switch (this) {
             // (A custom hero flies only if Flight is one of its powers: PowerTicker asks its definition.)
             case MAGNETO, SCARLET_WITCH, VISION, BILLY, THOR, PHOENIX, ULTRON, APOCALYPSE, AGATHA, CUSTOM,
-                    DOCTOR_STRANGE, IRON_MAN, FALCON, LOVE, JIM_HAMMOND -> true;
+                    DOCTOR_STRANGE, IRON_MAN, FALCON, LOVE, JIM_HAMMOND, STORM -> true;
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, HEIMDALL, ODIN, HELA,
                     HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK -> false;
         };
@@ -193,6 +198,7 @@ public enum Power implements StringRepresentable {
             case FALCON -> com.kolodkingal.enhanced.config.FalconConfig.FLIGHT_SPEED.get().floatValue();
             case LOVE -> com.kolodkingal.enhanced.config.EternityConfig.LOVE_FLIGHT_SPEED.get().floatValue();
             case JIM_HAMMOND -> com.kolodkingal.enhanced.config.JimConfig.FLIGHT_SPEED.get().floatValue();
+            case STORM -> com.kolodkingal.enhanced.config.StormConfig.FLIGHT_SPEED.get().floatValue();
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, HEIMDALL, ODIN, HELA,
                     HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK -> 0.05F;
         };
@@ -203,7 +209,7 @@ public enum Power implements StringRepresentable {
         return switch (this) {
             case MAGNETO -> 5;
             case SCARLET_WITCH, VISION, BILLY, THOR, PHOENIX, ULTRON, APOCALYPSE, AGATHA, DOCTOR_STRANGE, IRON_MAN,
-                    FALCON, LOVE, JIM_HAMMOND -> 2;
+                    FALCON, LOVE, JIM_HAMMOND, STORM -> 2;
             // (A custom hero's Flight is on whichever key its player put it; 3.6: all five of the Hulk's keys are
             // rows; 3.7: and Wolverine's and Deadpool's; 3.8: and Captain America's and Red Hulk's.)
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN, HELA,

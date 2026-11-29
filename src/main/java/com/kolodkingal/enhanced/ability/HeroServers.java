@@ -47,6 +47,8 @@ public final class HeroServers {
         register(new com.kolodkingal.enhanced.love.LoveServer());
         // 3.17: Jim Hammond.
         register(new JimServer());
+        // 3.20: Storm.
+        register(new com.kolodkingal.enhanced.storm.StormServer());
     }
 
     /**

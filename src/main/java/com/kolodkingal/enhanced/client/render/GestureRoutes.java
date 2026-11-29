@@ -543,6 +543,13 @@ public final class GestureRoutes {
                 case 4 -> "none: the Nova Flame is a stance (SOLAR_GATHER while he gathers it, SOLAR_OVERLOAD as it fires); its light is JimFx's";
                 default -> "none: the human disguise changes the look, not the pose";
             };
+            // ===== storm (3.20) =====
+            case STORM -> ability == 2 ? "flight" : switch (ability) {
+                case 1 -> "none: the Lightning Blast is a stance (ULTRON_FIRE: both palms raised along the look) while it is held; the bolts are StormFx's";
+                case 3 -> "none: the Superstorm is a stance (APOC_STORM: both arms flung wide and up) while she calls it down; the storm itself is StormFx's";
+                case 4 -> "none: the Weather Change is a toggle of the world's sky; the rain is the game's own";
+                default -> "none: the Wind Gust is a puff of cloud (particles), no pose";
+            };
             default -> "none: no abilities";
         };
     }
@@ -676,6 +683,10 @@ public final class GestureRoutes {
             case WANDA_ULTIMATE -> "drawn, not acted: the Sorceress Supreme's look (SuitSkins), her red sky (UniverseTakeoverClient)";
             case WANDA_EYE_OPEN -> "neither drawn nor acted: the red Eye on her chest is her skin's own (SuitSkins); the bit marks only that she uses it";
             case PHOENIX_SHIELD -> "drawn, not acted: her force field of burning orange fire (PhoenixFx.shieldSphere)";
+            // (3.20) Storm
+            case STORM_BLAST -> "a stance (ULTRON_FIRE, both palms along the look) from StormClient; the bolts are StormFx's";
+            case STORM_WEATHER -> "drawn, not acted: the rain and thunder are the game's own weather";
+            case STORM_CALLING -> "a stance (APOC_STORM, both arms flung wide and up) from StormClient; the storm is StormFx's";
         };
     }
 

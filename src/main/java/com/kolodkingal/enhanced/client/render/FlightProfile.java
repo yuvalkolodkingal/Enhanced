@@ -264,6 +264,8 @@ public final class FlightProfile {
             case LOVE -> LOVE;
             // ===== jim_hammond (3.17) =====
             case JIM_HAMMOND -> VISION; // (he flies as Vision does)
+            // ===== storm (3.20) =====
+            case STORM -> VISION; // (she rides the winds upright, as Vision floats)
             // A custom hero flies with the profile of his flight style (3.4: of(HeroAnimState)); the plain style is the
             // game's own pose.
             case NONE, QUICKSILVER, TOMMY, LOKI, CUSTOM -> null;

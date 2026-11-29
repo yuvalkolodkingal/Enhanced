@@ -429,6 +429,21 @@ public enum HeroAbility implements CatalogEntry {
     /** His whole body burns while he flies; whoever strikes him then is set alight. */
     JIM_FLAME_BODY(Power.JIM_HAMMOND, 0, "flame_body", body().cost(1).group(Group.BODY).icon("minecraft:blaze_powder")),
 
+    // ===== storm (3.20) =====
+    // (Eilon's list: R the Lightning Blast from both hands (Sneak: a stronger bolt from the sky), V the Superstorm, B the
+    // Weather Change that makes her lightning stronger, a mind closed to every telepath but Ultimate Wanda and Jean Grey,
+    // and an ordinary human body. G is flight.)
+    STORM_LIGHTNING(Power.STORM, 1, "lightning", hold().alt(Act.PRESS).cost(3).group(Group.ELEMENT).icon("minecraft:lightning_rod")
+            .on(d -> d.is(Live.STORM_BLAST))),
+    STORM_SUPERSTORM(Power.STORM, 3, "superstorm", press().cost(3).group(Group.ELEMENT).icon("minecraft:gray_wool")),
+    STORM_WEATHER(Power.STORM, 4, "weather", toggle().cost(2).group(Group.ELEMENT).icon("minecraft:water_bucket")
+            .world().on(d -> d.is(Live.STORM_WEATHER))),
+    /** N: a gust of wind blows the creatures before her away. */
+    STORM_WIND(Power.STORM, 5, "wind", press().cost(1).group(Group.ELEMENT).icon("minecraft:wind_charge")),
+    /** Her mind cannot be read or taken, except by Ultimate Wanda and Jean Grey. */
+    STORM_MIND_SHIELD(Power.STORM, 0, "mind_shield", body().cost(1).group(Group.MIND).icon("minecraft:echo_shard")
+            .fixed()),
+
     // ===== variants (3.5, the creator lane) =====
     // Every Sneak variant of a built-in hero's key as a card of its own (the user: "all abilities listed, like Billy's
     // shield"). A variant row is its parent's Sneak half: picked alone it sits on any key (plain or Sneak) and presses
@@ -624,7 +639,11 @@ public enum HeroAbility implements CatalogEntry {
      * cosmic body: the meter, the strength, the netherite protection, the flight, the healing and the weakness to dark magic.
      */
     SPIDER_COSMIC(SPIDER_BLACK_EYES, "cosmic", variant(SPIDER_BLACK_EYES).cost(3).icon("minecraft:nether_star")
-            .on(d -> d.is(Live.SPIDER_COSMIC)));
+            .on(d -> d.is(Live.SPIDER_COSMIC))),
+
+    // ===== storm (3.20): appended =====
+    /** Sneak + the Lightning Blast's key: a stronger bolt falls from the sky onto what she looks at. */
+    STORM_SKY_BOLT(STORM_LIGHTNING, "sky_bolt", variant(STORM_LIGHTNING).icon("minecraft:trident"));
 
     /** The table's short names of how a Sneak variant acts (the generic modules' kinds). */
     private static final class Act {
