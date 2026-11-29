@@ -34,10 +34,15 @@ public final class StormConfig {
 
     public static ConfigSpec.BooleanValue WEATHER_CHANGES_SKY;
     public static ConfigSpec.IntValue WEATHER_COOLDOWN;
+    public static ConfigSpec.DoubleValue WIND_DAMAGE;
+    public static ConfigSpec.DoubleValue WIND_RADIUS;
+    public static ConfigSpec.DoubleValue WIND_LAUNCH;
+    public static ConfigSpec.IntValue WIND_RANGE;
+    public static ConfigSpec.IntValue WIND_COOLDOWN;
 
     public static void define(ConfigSpec.Builder builder) {
         builder.comment("Storm (3.20) of the X-Men. R: Lightning Blast (held: lightning from both hands; Sneak + R: a stronger bolt from",
-                "the sky); G: Flight; V: Superstorm; B: Weather Change (a thunderstorm; her lightning is stronger while it rages).",
+                "the sky); G: Flight; V: Superstorm; B: Weather Change (a thunderstorm; her lightning is stronger while it rages); N: Hurricane.",
                 "Her mind cannot be read or taken except by Ultimate Wanda and Jean Grey. Her body is an ordinary human's.")
                 .push("storm");
         FLIGHT_SPEED = builder.defineInRange("flightSpeed", 0.08, 0.01, 0.5);
@@ -46,13 +51,13 @@ public final class StormConfig {
                 .defineInRange("stormMultiplier", 1.5, 1.0, 10.0);
 
         BLAST_DAMAGE = builder.comment("Damage of each hit of the Lightning Blast on what she looks at.")
-                .defineInRange("blastDamage", 3.0, 0.0, 200.0);
+                .defineInRange("blastDamage", 4.5, 0.0, 200.0);
         BLAST_INTERVAL = builder.comment("Ticks between two hits of the Lightning Blast while it is held.")
                 .defineInRange("blastInterval", 4, 1, 100);
         BLAST_RANGE = builder.comment("Reach (blocks) of the Lightning Blast.").defineInRange("blastRange", 32, 4, 128);
 
         SKY_BOLT_DAMAGE = builder.comment("Damage of the bolt from the sky (Sneak + R) where it falls.")
-                .defineInRange("skyBoltDamage", 10.0, 0.0, 500.0);
+                .defineInRange("skyBoltDamage", 14.0, 0.0, 500.0);
         SKY_BOLT_RADIUS = builder.comment("Radius (blocks) round the bolt from the sky that it strikes.")
                 .defineInRange("skyBoltRadius", 2.5, 0.5, 16.0);
         SKY_BOLT_RANGE = builder.comment("How far (blocks) she can call a bolt down.").defineInRange("skyBoltRange", 64, 4, 256);
@@ -78,6 +83,12 @@ public final class StormConfig {
         WEATHER_CHANGES_SKY = builder.comment("Whether the Weather Change really turns the world's weather to a thunderstorm (off: only her",
                 "lightning grows stronger).").define("weatherChangesSky", true);
         WEATHER_COOLDOWN = builder.comment("Ticks before the Weather Change can be used again.").defineInRange("weatherCooldown", 40, 0, 12000);
+
+        WIND_DAMAGE = builder.comment("Damage of the Hurricane (N) to each creature it hits.").defineInRange("windDamage", 8.0, 0.0, 200.0);
+        WIND_RADIUS = builder.comment("Radius (blocks) of the blast where the Hurricane hits.").defineInRange("windRadius", 3.5, 0.5, 16.0);
+        WIND_LAUNCH = builder.comment("How hard the Hurricane hurls what it hits away from her (and up).").defineInRange("windLaunch", 3.2, 0.0, 10.0);
+        WIND_RANGE = builder.comment("How far (blocks) the Hurricane reaches.").defineInRange("windRange", 32, 4, 128);
+        WIND_COOLDOWN = builder.comment("Ticks before she can call the Hurricane again.").defineInRange("windCooldown", 100, 0, 12000);
         builder.pop();
     }
 

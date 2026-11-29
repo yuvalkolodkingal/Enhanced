@@ -548,7 +548,7 @@ public final class GestureRoutes {
                 case 1 -> "none: the Lightning Blast is a stance (ULTRON_FIRE: both palms raised along the look) while it is held; the bolts are StormFx's";
                 case 3 -> "none: the Superstorm is a stance (APOC_STORM: both arms flung wide and up) while she calls it down; the storm itself is StormFx's";
                 case 4 -> "none: the Weather Change is a toggle of the world's sky; the rain is the game's own";
-                default -> "none: the Wind Gust is a puff of cloud (particles), no pose";
+                default -> "none: the Hurricane is streams of cloud rushing to the target (particles), no pose";
             };
             default -> "none: no abilities";
         };

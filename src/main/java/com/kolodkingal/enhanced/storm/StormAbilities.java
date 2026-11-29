@@ -8,6 +8,7 @@ import com.kolodkingal.enhanced.ability.UltimateWanda;
 import com.kolodkingal.enhanced.ability.WandaAbilities;
 import com.kolodkingal.enhanced.config.StormConfig;
 import com.kolodkingal.enhanced.custom.HeroAbility;
+import com.kolodkingal.enhanced.custom.Shots;
 import com.kolodkingal.enhanced.network.StormFxPayload;
 import com.kolodkingal.enhanced.platform.net.Net;
 import com.kolodkingal.enhanced.power.Live;
@@ -130,7 +131,7 @@ public final class StormAbilities {
             }
             case 5 -> {
                 if (down) {
-                    gust(player, data);
+                    hurricane(player, data);
                 }
             }
             default -> {
@@ -436,37 +437,70 @@ public final class StormAbilities {
         }
     }
 
-    // ---- N: a gust of wind ----
+    // ---- N: the Hurricane (3.20.1; it was a small gust in 3.20.0) ----
 
-    /** A gust of wind: the creatures before her (within 8 blocks, in front) are blown away and up. @return how many */
-    public static int gust(ServerPlayer player, PowerData data) {
+    /**
+     * The Hurricane: all the wind round her gathers and flies at what she looks at (a creature up to
+     * {@code windRange} blocks away, or the place she aims at). It hits there in a blast {@code windRadius} wide: each creature
+     * in it is hurt and hurled far away from her and up.
+     *
+     * @return how many were hurled
+     */
+    public static int hurricane(ServerPlayer player, PowerData data) {
         ServerLevel level = player.serverLevel();
         long now = level.getGameTime();
         if (player.isSpectator() || !data.isReady(HeroAbility.STORM_WIND, now)) {
             return 0;
         }
-        data.startCooldown(HeroAbility.STORM_WIND, now, 30);
-        Vec3 look = player.getLookAngle();
+        data.startCooldown(HeroAbility.STORM_WIND, now, StormConfig.WIND_COOLDOWN.get());
+        double range = StormConfig.WIND_RANGE.get();
+        HitResult hit = Raycasts.any(player, range, e -> target(player, e), 1.0F);
         Vec3 eye = player.getEyePosition();
-        int blown = 0;
-        for (Entity e : level.getEntities(player, player.getBoundingBox().inflate(8.0), e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator())) {
-            Vec3 to = e.position().add(0, e.getBbHeight() / 2, 0).subtract(eye);
-            double d = to.length();
-            if (d > 8.0 || d < 1.0E-3 || to.normalize().dot(look) < 0.5 || !AreaTargets.mayHurt(player, (LivingEntity) e, true)
-                    || e instanceof Player p && p.isCreative()) {
+        Vec3 at = hit instanceof EntityHitResult eh ? eh.getEntity().position().add(0, eh.getEntity().getBbHeight() / 2, 0)
+                : hit.getLocation();
+        double radius = StormConfig.WIND_RADIUS.get();
+        float damage = StormConfig.WIND_DAMAGE.get().floatValue();
+        double launch = StormConfig.WIND_LAUNCH.get();
+        int hurled = 0;
+        for (Entity e : level.getEntities(player, new AABB(at, at).inflate(radius + 1.0),
+                e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator())) {
+            LivingEntity living = (LivingEntity) e;
+            if (e.position().add(0, e.getBbHeight() / 2, 0).distanceTo(at) > radius + e.getBbWidth() / 2
+                    || !AreaTargets.mayHurt(player, living, true) || e instanceof Player p && p.isCreative()) {
                 continue;
             }
-            double strength = 1.8 * (1.0 - d / 10.0);
-            e.push(look.x * strength, 0.35 + Math.max(0, look.y) * strength, look.z * strength);
+            Shots.hurt(player, living, damage);
+            Vec3 away = e.position().subtract(player.position());
+            Vec3 flat = new Vec3(away.x, 0, away.z);
+            flat = flat.lengthSqr() < 1.0E-4 ? player.getLookAngle().multiply(1, 0, 1).normalize() : flat.normalize();
+            // (after the hurt, whose own knockback this replaces)
+            e.setDeltaMovement(flat.x * launch, 0.5 + launch * 0.35, flat.z * launch);
             e.hurtMarked = true;
-            blown++;
+            hurled++;
         }
-        for (int i = 0; i < 24; i++) {
-            Vec3 at = eye.add(look.scale(1.0 + level.random.nextDouble() * 6.0));
-            level.sendParticles(ParticleTypes.CLOUD, at.x, at.y, at.z, 1, 0.4, 0.4, 0.4, 0.05);
+        // the wind: streams of cloud from all round her, rushing to the target; a burst where they meet
+        for (int i = 0; i < 40; i++) {
+            double angle = i * (Math.PI * 2 / 40) + level.random.nextDouble() * 0.2;
+            double r = 3.0 + level.random.nextDouble() * 3.0;
+            Vec3 from = player.position().add(Math.cos(angle) * r, 0.3 + level.random.nextDouble() * 2.5, Math.sin(angle) * r);
+            Vec3 dir = at.subtract(from);
+            double length = dir.length();
+            if (length < 1.0E-3) {
+                continue;
+            }
+            dir = dir.scale(1.0 / length);
+            // (count 0: the particle flies along dir, as fast as the last number)
+            level.sendParticles(ParticleTypes.CLOUD, from.x, from.y, from.z, 0, dir.x, dir.y, dir.z, Math.min(2.5, length / 8.0));
         }
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 1.0F, 1.2F);
-        return blown;
+        for (double d = 1.5; d < eye.distanceTo(at); d += 2.0) {
+            Vec3 on = eye.add(at.subtract(eye).normalize().scale(d));
+            level.sendParticles(ParticleTypes.GUST, on.x, on.y, on.z, 1, 0.2, 0.2, 0.2, 0.0);
+        }
+        level.sendParticles(ParticleTypes.GUST_EMITTER_LARGE, at.x, at.y, at.z, 1, 0, 0, 0, 0.0);
+        level.sendParticles(ParticleTypes.CLOUD, at.x, at.y, at.z, 40, radius * 0.4, 0.8, radius * 0.4, 0.25);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 1.4F, 0.7F);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.6F, 0.6F);
+        return hurled;
     }
 
     // ---- the mind ----

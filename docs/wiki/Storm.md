@@ -11,7 +11,7 @@ Ororo Munroe of the X-Men, the mistress of the weather (3.20). Become her on the
 | **G** | **Flight**. |
 | **V** | **Superstorm**: like Apocalypse's Sandstorm, but far bigger, made of grey cloud and lightning, and it comes down from the sky onto where she looks. A ceiling of dark cloud gathers, a whirling funnel descends to the ground, its winds hurt and whirl everything inside, and bolts strike in it for ten seconds. |
 | **B** | **Weather Change**: the sky turns to rain and thunder (B again: it clears). While it storms, all her lightning is **stronger** (x1.5 by default) and the Superstorm is wider. A thunderstorm of the world's own counts too. |
-| **N** | **Wind Gust**: a gust of wind blows the creatures in front of her away and up. |
+| **N** | **Hurricane** (3.20.1): all the wind round her gathers and flies at what she looks at (up to 32 blocks), hurting everything where it hits and hurling it far away. |
 
 ## Always on
 

@@ -438,7 +438,7 @@ public enum HeroAbility implements CatalogEntry {
     STORM_SUPERSTORM(Power.STORM, 3, "superstorm", press().cost(3).group(Group.ELEMENT).icon("minecraft:gray_wool")),
     STORM_WEATHER(Power.STORM, 4, "weather", toggle().cost(2).group(Group.ELEMENT).icon("minecraft:water_bucket")
             .world().on(d -> d.is(Live.STORM_WEATHER))),
-    /** N: a gust of wind blows the creatures before her away. */
+    /** N: the Hurricane: all the wind round her flies at what she looks at, hurting it and hurling it far (3.20.1). */
     STORM_WIND(Power.STORM, 5, "wind", press().cost(1).group(Group.ELEMENT).icon("minecraft:wind_charge")),
     /** Her mind cannot be read or taken, except by Ultimate Wanda and Jean Grey. */
     STORM_MIND_SHIELD(Power.STORM, 0, "mind_shield", body().cost(1).group(Group.MIND).icon("minecraft:echo_shard")

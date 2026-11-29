@@ -583,6 +583,7 @@ def main():
     for pal in (SKIN_DARK, SKIN_LIGHT):
         for i, c in enumerate(pal):
             to_face[c] = SKIN_FACE[i]
+    state = rnd.getstate()  # (the manes below draw from rnd; the capes after them stay as they were)
     for name, im in looks.items():
         for y in range(16, 64):
             for x in range(64):
@@ -590,7 +591,16 @@ def main():
                 if a and (r, g, b) in to_face:
                     im.putpixel((x, y), to_face[(r, g, b)] + (a,))
         im.paste(head, (0, 0))
+        if name in ('storm_classic', 'storm_film'):
+            # 3.20.1: these two looks have her long white mane (Yuval: more hair); drawn round the chosen face,
+            # whose own hat-layer pixels (the mohawk streak, the earrings) stay on top
+            mane_overlay(im, HAIR_W)
+            long_hair_back(im, HAIR_W, rows=7 if name == 'storm_classic' else 6)
+            hat = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+            hat.paste(head.crop((32, 0, 64, 16)), (32, 0))
+            im.alpha_composite(hat)
         im.save(OUT + name + '.png')
+    rnd.setstate(state)
     cape(WHITE, GOLD, 1).save(OUT + 'storm_classic_cape.png')
     cape(WHITE, YELLOW, 1).save(OUT + 'storm_animated_cape.png')
     cape(LEATHER, None, 0, fold=LEATHER[3]).save(OUT + 'storm_film_cape.png')

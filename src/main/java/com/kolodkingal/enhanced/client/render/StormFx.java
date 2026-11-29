@@ -19,6 +19,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
@@ -232,6 +233,37 @@ public final class StormFx {
         EnergyGeometry.ring(pose, vc, e.add(0, 0.05, 0), new Vec3(0, 1, 0), 1.6F * s, 1.2F * s, 20, EnergyGeometry.argb(b.color, 0.35F * alpha));
     }
 
+    /**
+     * Where a bolt of the Lightning Blast leaves this hand (3.20.1: it used to be a fixed guess under her eyes, so the bolts
+     * started above or below the fists whenever she looked up or down). Seen from outside, the fist as it was drawn this
+     * frame; in first person, where the arm is drawn on the screen, turned with the view (up and right are the camera's).
+     */
+    static Vec3 handOf(Minecraft mc, AbstractClientPlayer player, HumanoidArm arm, Vec3 eye, Vec3 look, boolean firstPerson,
+                       float partialTick) {
+        if (!firstPerson) {
+            Vec3 tracked = HandTracker.hand(player, arm, partialTick);
+            if (tracked != null) {
+                // a little way past the fist, along the aim: the lightning pours from the palm, not from inside the arm
+                return tracked.add(look.scale(0.12));
+            }
+        }
+        Vec3 right = look.cross(new Vec3(0, 1, 0));
+        right = right.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : right.normalize();
+        Vec3 up = right.cross(look).normalize();
+        double side = arm == HumanoidArm.RIGHT ? 1.0 : -1.0;
+        if (firstPerson) {
+            float[] fp = new float[3];
+            if (player == mc.player) {
+                FirstPersonArms.mainHand(mc.player, fp);
+            }
+            return eye.add(look.scale(0.6 + 0.4 * fp[2])).add(right.scale(side * (0.24 + 0.4 * Math.abs(fp[0]))))
+                    .add(up.scale(-0.2 + 0.4 * fp[1]));
+        }
+        // before the body has been drawn: her arms are held out along the aim at shoulder height
+        Vec3 shoulders = BodyLean.follow(player, eye, partialTick).add(0, -0.35, 0);
+        return shoulders.add(right.scale(side * 0.36)).add(look.scale(0.7));
+    }
+
     /** The Lightning Blast: a bolt from each of her hands to what she looks at, writhing. */
     private static void blast(Minecraft mc, AbstractClientPlayer player, PowerData data, Matrix4f pose, VertexConsumer vc, Vec3 camera,
                               float partialTick, float time) {
@@ -240,15 +272,11 @@ public final class StormFx {
         Vec3 target = Raycasts.any(player, range, e -> e != player && WandaAbilities.BEAM_TARGET.test(e), partialTick).getLocation();
         Vec3 eye = player.getEyePosition(partialTick);
         Vec3 look = player.getViewVector(partialTick);
-        float yaw = Mth.lerp(partialTick, player.yBodyRotO, player.yBodyRot) * Mth.DEG_TO_RAD;
-        Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
         boolean firstPerson = mc.options.getCameraType().isFirstPerson() && player == mc.getCameraEntity();
         long seed = player.getId() * 7919L;
         float phase = time / BeamRenderer.SHAPE_TICKS;
         for (int side = -1; side <= 1; side += 2) {
-            Vec3 hand = firstPerson
-                    ? eye.add(look.scale(0.7)).add(right.scale(0.32 * side)).add(0, -0.3, 0)
-                    : eye.add(0, -0.55, 0).add(right.scale(0.38 * side)).add(look.scale(0.55));
+            Vec3 hand = handOf(mc, player, side > 0 ? HumanoidArm.RIGHT : HumanoidArm.LEFT, eye, look, firstPerson, partialTick);
             Vec3 a = hand.subtract(camera);
             Vec3 b = target.subtract(camera);
             double length = a.distanceTo(b);

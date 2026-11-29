@@ -165,13 +165,16 @@ public final class StormTests {
     }
 
     @EnhancedTest(template = ARENA)
-    public static void theWindGustBlowsWhatIsBeforeHerAway(GameTestHelper helper) {
+    public static void theHurricaneHurtsAndHurlsWhatSheLooksAtFarAway(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer storm = f.player(3.5, FLOOR, 8.5, Power.STORM);
-        net.minecraft.world.entity.monster.Husk husk = TestKit.spawnWithNoFreeWill(helper, EntityType.HUSK, new Vec3(6.5, FLOOR, 8.5));
+        net.minecraft.world.entity.monster.Husk husk = TestKit.spawnWithNoFreeWill(helper, EntityType.HUSK, new Vec3(9.5, FLOOR, 8.5));
         look(storm, TestKit.EAST, 0.0F);
-        check(StormAbilities.gust(storm, Powers.get(storm)) == 1, "N: the husk before her is caught");
-        check(husk.getDeltaMovement().x > 0.3, "and blown away from her: " + husk.getDeltaMovement());
+        float before = husk.getHealth();
+        check(StormAbilities.hurricane(storm, Powers.get(storm)) == 1, "N: the wind hits the husk she looks at, 6 blocks away");
+        check(before - husk.getHealth() >= 7.0F, "it hurts: " + (before - husk.getHealth()));
+        check(husk.getDeltaMovement().x > 2.0 && husk.getDeltaMovement().y > 0.5, "and hurls it far away from her: " + husk.getDeltaMovement());
+        check(StormAbilities.hurricane(storm, Powers.get(storm)) == 0, "then a cooldown");
         helper.succeed();
     }
 
