@@ -612,6 +612,48 @@ def m_frost_walk(p):
     m_snowflake_small(p, 72, 30)
 
 
+# ---- 3.20.2: Storm ----
+
+def m_cloud(p, x, y, s=1.0, c=None):
+    for dx, dy, r in ((-14, 4, 10), (-3, -4, 13), (11, 1, 11), (0, 8, 10)):
+        p.disc(x + dx * s, y + dy * s, r * s, c)
+
+
+def m_lightning_hands(p):
+    """Lightning pouring from two raised hands, meeting above them."""
+    p.hand(30, 66, 0.8)
+    p.hand(70, 66, 0.8)
+    p.line([(30, 50), (40, 38), (35, 34), (50, 20)], 4, p.accent)
+    p.line([(70, 50), (60, 38), (65, 34), (50, 20)], 4, p.accent)
+    p.star(50, 20, 9, 4, 0.35, p.light)
+
+
+def m_superstorm(p):
+    """A dark cloud ceiling, a funnel coming down out of it, bolts at its sides."""
+    m_cloud(p, 50, 26, 1.25, (200, 205, 215))
+    for i in range(5):
+        w = 18 - i * 3.5
+        p.line([(50 - w, 42 + i * 9), (50 + w, 42 + i * 9)], 4.5, (170, 176, 188))
+    p.bolt(24, 58, 26, p.accent)
+    p.bolt(76, 58, 26, p.accent)
+
+
+def m_thunderstorm(p):
+    """The Weather Change: a rain cloud with a bolt."""
+    m_cloud(p, 50, 34, 1.3, (200, 205, 215))
+    for x in (28, 40, 62, 74):
+        p.line([(x, 56), (x - 4, 68)], 3.5, (120, 170, 255))
+    p.bolt(51, 66, 30, p.accent)
+
+
+def m_hurricane(p):
+    """The Hurricane: winds whirling in from all round, rushing out at a target."""
+    p.spiral(40, 50, 24, 2.2, 4.5)
+    p.arrow(54, 50, 84, 50, 5, 11, p.accent)
+    p.wave(58, 80, 38, 3, 1, 3, p.light)
+    p.wave(58, 80, 62, 3, 1, 3, p.light)
+
+
 MOTIFS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("m_") and callable(fn)}
 
 

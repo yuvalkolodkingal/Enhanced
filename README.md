@@ -72,6 +72,18 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.20.2
+
+* **Storm** has her own ability icons in the HUD: lightning from both hands, flight, the Superstorm, the Weather Change and the Hurricane.
+
+## What's new in 3.20.1
+
+* **Storm**: the classic comics and 2000 film looks have her long white mane again, round the new face. Her **Lightning Blast** (4.5 a hit, was 3) and **bolt from the sky** (14, was 10) are stronger. The Lightning Blast now really leaves her hands, wherever she looks, in first and third person. **N is now the Hurricane**: all the wind round her flies at what she looks at, hurting everything where it hits (8) and hurling it far away (was a small Wind Gust). Settings `storm.wind*`.
+
+## What's new in 3.20.0
+
+* **A new hero: Storm** of the X-Men ([wiki](docs/wiki/Storm.md)). **Lightning Blast** from both hands (hold R; Sneak + R: a stronger bolt falls from the sky), **flight**, the **Superstorm** (V: a giant storm of grey cloud and lightning comes down from the sky onto where she looks, its winds hurting and whirling everything inside while bolts strike), the **Weather Change** (B: the sky turns to rain and thunder, and while it storms all her lightning is stronger), a **Hurricane** (N, from 3.20.1), a **mind no telepath can read or take** except Ultimate Wanda and Jean Grey, and an ordinary human body. Four looks, each with its own lightning: the classic comics suit and X-Men '97 (yellow), the 2000 film and X-Men: Apocalypse (blue with a little white). Settings in `[storm]`.
+
 ## What's new in 3.19.0
 
 * **The Multiverse.** Every place belongs to a universe: **Earth-616**, the main one, where a new world starts (every structure but the Mutant School); **Earth-10005**, the X-Men's, the only universe with the **Mutant School** now; **Earth-2149**, the zombies', where helmeted zombies walk by day and night, four times as many as a normal night, and every village is abandoned; and **endless What If universes**, as in the April Fools infinite dimensions: a renamed item names one by a number or by any words, and each asks its own question (What If... Gravity Failed? the Dead Rose? Everyone Was Quicksilver?...). See [The Multiverse](docs/wiki/Multiverse.md).
