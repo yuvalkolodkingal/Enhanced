@@ -228,6 +228,18 @@ public final class Variants {
                 own(Power.LOVE));
         jim();
         storm();
+        iceman();
+    }
+
+    private static void iceman() {
+        // ===== iceman (3.21) =====
+        // Eilon's two looks (tools/gen_iceman.py): the black leather suit of the X-Men films, and X-Men '97 (outofspace2's
+        // skin, with the films' face put on it). Each has an ice form (the same name + "_ice", SuitSkins) made from the
+        // '97 skin's ice.
+        add(Power.ICEMAN,
+                new Variant("film", Power.ICEMAN, Variant.suit("iceman_film"), null, false, 0x8FD3FF, 0xEAF8FF),
+                new Variant("animated", Power.ICEMAN, Variant.suit("iceman_animated"), null, true, 0x7CC8FF, 0xF2FBFF),
+                own(Power.ICEMAN));
     }
 
     private static void storm() {

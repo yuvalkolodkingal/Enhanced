@@ -29,6 +29,7 @@ event net.neoforged.neoforge.event.entity.EntityJoinLevelEvent -> com.kolodkinga
     NORMAL - com.kolodkingal.enhanced.event.CommonEvents#onEntityJoin
     NORMAL - com.kolodkingal.enhanced.ability.TelekinesisEvents#onEntityJoin
     NORMAL - com.kolodkingal.enhanced.multiverse.MultiverseEvents#onJoin
+    NORMAL - com.kolodkingal.enhanced.iceman.IcemanEvents#onArrowJoin
 event net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent -> com.kolodkingal.enhanced.platform.event.EntityLeaveLevelEvent
     NORMAL - com.kolodkingal.enhanced.stones.StoneTouch#onLeave
 event net.neoforged.neoforge.event.entity.EntityMobGriefingEvent -> com.kolodkingal.enhanced.platform.event.EntityMobGriefingEvent
@@ -75,6 +76,7 @@ event net.neoforged.neoforge.event.entity.ProjectileImpactEvent -> com.kolodking
     NORMAL - com.kolodkingal.enhanced.custom.CustomEvents#onProjectileImpact
     NORMAL - com.kolodkingal.enhanced.deadpool.DeadpoolEvents#onProjectile
     NORMAL - com.kolodkingal.enhanced.falcon.FalconEvents#onProjectileImpact
+    NORMAL - com.kolodkingal.enhanced.iceman.IcemanEvents#onFireballImpact
 event net.neoforged.neoforge.event.entity.item.ItemTossEvent -> com.kolodkingal.enhanced.platform.event.ItemTossEvent
     HIGHEST - com.kolodkingal.enhanced.road.RoadRules#onToss
 event net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent -> com.kolodkingal.enhanced.platform.event.FinalizeSpawnEvent
@@ -188,6 +190,7 @@ event net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent -> co
     HIGH - com.kolodkingal.enhanced.ability.TelekinesisEvents#onIncomingDamage
     HIGH - com.kolodkingal.enhanced.ultron.UltronEvents#onIncomingDamage
     HIGH - com.kolodkingal.enhanced.falcon.FalconEvents#onFallOrWall
+    HIGH - com.kolodkingal.enhanced.iceman.IcemanEvents#onIncomingDamage
     NORMAL - com.kolodkingal.enhanced.ironman.IronEvents#onDamage
     NORMAL - com.kolodkingal.enhanced.event.CommonEvents#onIncomingDamage
     NORMAL - com.kolodkingal.enhanced.event.CommonEvents#onBeamHit
@@ -210,6 +213,7 @@ event net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent -> co
     LOW - com.kolodkingal.enhanced.custom.HeroDamage#onIncomingDamage
     LOW - com.kolodkingal.enhanced.thanos.ThanosEvents#onStoneDamage
     LOW - com.kolodkingal.enhanced.ultron.UltronEvents#onBodyDamage
+    LOW - com.kolodkingal.enhanced.iceman.IcemanEvents#onIceWeaponHit
     LOWEST - com.kolodkingal.enhanced.vormir.VormirEvents#onIncomingDamage
     LOWEST rc com.kolodkingal.enhanced.event.AgathaEvents#onMagicOnHer
     LOWEST rc com.kolodkingal.enhanced.darkhold.DarkholdEvents#onMagicOnHolder
@@ -797,6 +801,7 @@ event net.neoforged.neoforge.event.entity.EntityJoinLevelEvent -> com.kolodkinga
     NORMAL - com.kolodkingal.enhanced.protect.ShelterEvents#onJoin
     NORMAL - com.kolodkingal.enhanced.event.CommonEvents#onEntityJoin
     NORMAL - com.kolodkingal.enhanced.ability.TelekinesisEvents#onEntityJoin
+    NORMAL - com.kolodkingal.enhanced.iceman.IcemanEvents#onArrowJoin
 event net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent -> com.kolodkingal.enhanced.platform.event.EntityLeaveLevelEvent
     NORMAL - com.kolodkingal.enhanced.stones.StoneTouch#onLeave
 event net.neoforged.neoforge.event.entity.EntityMobGriefingEvent -> com.kolodkingal.enhanced.platform.event.EntityMobGriefingEvent
@@ -843,6 +848,7 @@ event net.neoforged.neoforge.event.entity.ProjectileImpactEvent -> com.kolodking
     NORMAL - com.kolodkingal.enhanced.custom.CustomEvents#onProjectileImpact
     NORMAL - com.kolodkingal.enhanced.deadpool.DeadpoolEvents#onProjectile
     NORMAL - com.kolodkingal.enhanced.falcon.FalconEvents#onProjectileImpact
+    NORMAL - com.kolodkingal.enhanced.iceman.IcemanEvents#onFireballImpact
 event net.neoforged.neoforge.event.entity.item.ItemTossEvent -> com.kolodkingal.enhanced.platform.event.ItemTossEvent
     HIGHEST - com.kolodkingal.enhanced.road.RoadRules#onToss
 event net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent -> com.kolodkingal.enhanced.platform.event.FinalizeSpawnEvent
@@ -953,6 +959,7 @@ event net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent -> co
     HIGH - com.kolodkingal.enhanced.ability.TelekinesisEvents#onIncomingDamage
     HIGH - com.kolodkingal.enhanced.ultron.UltronEvents#onIncomingDamage
     HIGH - com.kolodkingal.enhanced.falcon.FalconEvents#onFallOrWall
+    HIGH - com.kolodkingal.enhanced.iceman.IcemanEvents#onIncomingDamage
     NORMAL - com.kolodkingal.enhanced.ironman.IronEvents#onDamage
     NORMAL - com.kolodkingal.enhanced.event.CommonEvents#onIncomingDamage
     NORMAL - com.kolodkingal.enhanced.event.CommonEvents#onBeamHit
@@ -975,6 +982,7 @@ event net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent -> co
     LOW - com.kolodkingal.enhanced.custom.HeroDamage#onIncomingDamage
     LOW - com.kolodkingal.enhanced.thanos.ThanosEvents#onStoneDamage
     LOW - com.kolodkingal.enhanced.ultron.UltronEvents#onBodyDamage
+    LOW - com.kolodkingal.enhanced.iceman.IcemanEvents#onIceWeaponHit
     LOWEST - com.kolodkingal.enhanced.vormir.VormirEvents#onIncomingDamage
     LOWEST rc com.kolodkingal.enhanced.event.AgathaEvents#onMagicOnHer
     LOWEST rc com.kolodkingal.enhanced.darkhold.DarkholdEvents#onMagicOnHolder

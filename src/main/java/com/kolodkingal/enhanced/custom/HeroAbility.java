@@ -444,6 +444,21 @@ public enum HeroAbility implements CatalogEntry {
     STORM_MIND_SHIELD(Power.STORM, 0, "mind_shield", body().cost(1).group(Group.MIND).icon("minecraft:echo_shard")
             .fixed()),
 
+    // ===== iceman (3.21) =====
+    // (Eilon's list: R the Freeze Ray (Sneak: ice bursting from the ground), V the ice body (Sneak: the ice giant), B the
+    // great ice shield (Sneak: a dome of ice), N the ice weapons (Sneak: the ice prison), the cold that cannot touch him.
+    // G is the ice slide; Sneak + G his thermal vision.)
+    ICEMAN_FREEZE(Power.ICEMAN, 1, "freeze_ray", hold().alt(Act.PRESS).cost(2).group(Group.ELEMENT).icon("minecraft:snowball")
+            .on(d -> d.is(Live.ICEMAN_RAY))),
+    ICEMAN_ICE_BODY(Power.ICEMAN, 3, "ice_body", toggle().alt(Act.TOGGLE).cost(2).group(Group.BODY).icon("minecraft:packed_ice")
+            .on(d -> d.is(Live.ICEMAN_ICE))),
+    ICEMAN_SHIELD(Power.ICEMAN, 4, "ice_shield", toggle().alt(Act.TOGGLE).cost(2).group(Group.ELEMENT).icon("minecraft:ice")
+            .on(d -> d.is(Live.ICEMAN_SHIELD))),
+    ICEMAN_WEAPONS(Power.ICEMAN, 5, "ice_weapons", press().alt(Act.PRESS).cost(2).group(Group.ELEMENT).icon("minecraft:diamond_sword")),
+    /** Cold cannot hurt him, and fire and great blasts barely do. */
+    ICEMAN_COLD(Power.ICEMAN, 0, "cold_body", body().cost(1).group(Group.BODY).icon("minecraft:powder_snow_bucket")
+            .fixed()),
+
     // ===== variants (3.5, the creator lane) =====
     // Every Sneak variant of a built-in hero's key as a card of its own (the user: "all abilities listed, like Billy's
     // shield"). A variant row is its parent's Sneak half: picked alone it sits on any key (plain or Sneak) and presses
@@ -643,7 +658,19 @@ public enum HeroAbility implements CatalogEntry {
 
     // ===== storm (3.20): appended =====
     /** Sneak + the Lightning Blast's key: a stronger bolt falls from the sky onto what she looks at. */
-    STORM_SKY_BOLT(STORM_LIGHTNING, "sky_bolt", variant(STORM_LIGHTNING).icon("minecraft:trident"));
+    STORM_SKY_BOLT(STORM_LIGHTNING, "sky_bolt", variant(STORM_LIGHTNING).icon("minecraft:trident")),
+
+    // ===== iceman (3.21): appended =====
+    /** Sneak + R: ice bursts from the ground in a line to where he looks, hurling what it hits. */
+    ICEMAN_ERUPTION(ICEMAN_FREEZE, "ice_eruption", variant(ICEMAN_FREEZE).icon("minecraft:blue_ice")),
+    /** Sneak + V: the ice giant, about thirty blocks tall. */
+    ICEMAN_GIANT(ICEMAN_ICE_BODY, "ice_giant", variant(ICEMAN_ICE_BODY).cost(3).icon("minecraft:snow_block")
+            .on(d -> d.is(Live.ICEMAN_GIANT))),
+    /** Sneak + B: a dome of ice all round him. */
+    ICEMAN_DOME(ICEMAN_SHIELD, "ice_dome", variant(ICEMAN_SHIELD).icon("minecraft:glass")
+            .on(d -> d.is(Live.ICEMAN_DOME))),
+    /** Sneak + N: a prison of ice round what he looks at. */
+    ICEMAN_PRISON(ICEMAN_WEAPONS, "ice_prison", variant(ICEMAN_WEAPONS).icon("minecraft:iron_bars"));
 
     /** The table's short names of how a Sneak variant acts (the generic modules' kinds). */
     private static final class Act {

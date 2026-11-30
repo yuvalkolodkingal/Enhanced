@@ -654,6 +654,60 @@ def m_hurricane(p):
     p.wave(58, 80, 62, 3, 1, 3, p.light)
 
 
+# ---- 3.21.0: Iceman ----
+
+def m_freeze_ray(p):
+    """A ray of cold from a hand, ending in a snowflake."""
+    p.hand(26, 70, 0.8)
+    p.line([(30, 52), (58, 36)], 7, p.accent)
+    p.line([(30, 52), (58, 36)], 3, p.light)
+    for i in range(3):
+        t = 0.25 + i * 0.25
+        p.star(30 + 28 * t, 52 - 16 * t, 4, 4, 0.35, p.light)
+    for i in range(3):
+        a = i * math.pi / 3
+        p.line([(70 - math.cos(a) * 14, 30 - math.sin(a) * 14), (70 + math.cos(a) * 14, 30 + math.sin(a) * 14)], 4, p.light)
+
+
+def m_ice_slide(p):
+    """Iceman sliding down his ramp of ice."""
+    p.poly([(16, 80), (84, 34), (84, 42), (24, 82)], p.accent)
+    for i in range(5):
+        x = 26 + i * 13
+        y = 76 - i * 8.8
+        p.line([(x, y), (x + 4, y - 6)], 2.5, p.light)
+    p.figure(56, 46, 0.75)
+    p.wave(20, 40, 34, 2, 1, 3, p.light)
+    p.wave(24, 44, 44, 2, 1, 3, p.light)
+
+
+def m_ice_body(p):
+    """A figure of ice, faceted, with a snowflake."""
+    p.figure(46, 60, 1.05, p.accent)
+    p.line([(40, 40), (52, 52)], 2, p.light)
+    p.line([(46, 56), (40, 70)], 2, p.light)
+    m_snowflake_small(p, 72, 30)
+    p.star(72, 30, 4, 4, 0.4, p.light)
+
+
+def m_ice_shield(p):
+    """A wall of ice crystals in front of a figure."""
+    p.figure(30, 62, 0.55, p.accent)
+    for i, h in enumerate((34, 46, 52, 46, 34)):
+        y = 50 + (i - 2) * 9
+        p.poly([(54, y - 4), (54 + h * 0.55, y - 4), (54 + h * 0.55 + 6, y), (54 + h * 0.55, y + 4), (54, y + 4)])
+    p.line([(52, 26), (52, 74)], 3, p.accent)
+
+
+def m_ice_weapons(p):
+    """A sword and a spear of ice, crossed."""
+    p.poly([(22, 78), (27, 83), (74, 36), (78, 22), (64, 26)])
+    p.line([(24, 64), (38, 78)], 5, p.accent)
+    p.line([(80, 80), (30, 30)], 4, p.light)
+    p.poly([(30, 30), (24, 18), (36, 24)], p.accent)
+    p.poly([(22, 16), (36, 24), (30, 30)], p.light)
+
+
 MOTIFS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("m_") and callable(fn)}
 
 

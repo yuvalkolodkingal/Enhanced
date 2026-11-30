@@ -49,6 +49,8 @@ public final class HeroServers {
         register(new JimServer());
         // 3.20: Storm.
         register(new com.kolodkingal.enhanced.storm.StormServer());
+        // 3.21: Iceman.
+        register(new com.kolodkingal.enhanced.iceman.IcemanServer());
     }
 
     /**

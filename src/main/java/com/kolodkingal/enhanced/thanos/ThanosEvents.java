@@ -88,13 +88,19 @@ public final class ThanosEvents {
 
     /** Whether the stones hold the creature still: it cannot strike or use anything. */
     private static boolean held(LivingEntity entity) {
-        return entity.hasEffect(ModEffects.PETRIFIED) || entity.hasEffect(ModEffects.SOULWORLD);
+        return entity.hasEffect(ModEffects.PETRIFIED) || entity.hasEffect(ModEffects.SOULWORLD)
+                || entity.hasEffect(ModEffects.FROZEN); // (3.21: and Iceman's ice)
     }
 
     @Subscribe
     public static void onAttack(AttackEntityEvent event) {
         if (held(event.getEntity())) {
             event.setCanceled(true);
+            // (3.21.2) a hero with superpowers frozen in Iceman's ice strikes at the ice instead
+            if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player && player.hasEffect(ModEffects.FROZEN)
+                    && com.kolodkingal.enhanced.iceman.FrozenHold.powered(player)) {
+                com.kolodkingal.enhanced.iceman.FrozenHold.strike(player, com.kolodkingal.enhanced.config.IcemanConfig.FREEZE_BREAK_HIT.get().floatValue());
+            }
         }
     }
 

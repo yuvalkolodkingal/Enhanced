@@ -98,6 +98,12 @@ public final class HeroAbilityAnims {
         row(HeroAbility.STORM_WEATHER);
         row(HeroAbility.STORM_WIND);
         row(HeroAbility.STORM_MIND_SHIELD);
+        // ===== iceman (3.21) =====
+        row(HeroAbility.ICEMAN_FREEZE).stances(Stance.ULTRON_FIRE);
+        row(HeroAbility.ICEMAN_ICE_BODY);
+        row(HeroAbility.ICEMAN_SHIELD);
+        row(HeroAbility.ICEMAN_WEAPONS);
+        row(HeroAbility.ICEMAN_COLD);
         // ===== billy =====
         // (The Hex Beam begins with the bolt's cast, and with billy.beam off R is the single bolt, told by its cooldown.)
         row(HeroAbility.BILLY_HEX_BEAM).mainCd(GestureId.BILLY_BOLT).stances(Stance.BEAM_HAND);

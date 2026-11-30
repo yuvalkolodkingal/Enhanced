@@ -1,0 +1,43 @@
+# Iceman
+
+Bobby Drake of the X-Men, the master of ice (3.21). Become him on the **Choose a Hero** screen, or with `/enhanced power set <player> iceman`.
+
+## Keys
+
+| Key | Ability |
+|---|---|
+| **R** (hold) | **Freeze Ray**: a ray of cold pours from both his hands, up to 7 blocks. What it hits is hurt and **frozen inside a block of ice** (for a few seconds it stays exactly where and as it was: it cannot walk, jump, strike or use a weapon). Water it touches turns to ice, lava to stone, and the ground to snow; fire goes out. |
+| **Sneak + R** | **Ice Eruption**: spikes of ice burst out of the ground in a line 10 blocks long toward where he looks, one after another. They hit hard (14) and hurl enemies into the air, then shatter and melt away. |
+| **G** | **Ice Slide**: like flight, a little slower. Walking forward, he slides along where he looks, up or down, on a stair of ice three blocks wide that forms under him and melts after a while; he rides it like a board, one leg forward, and crystals of ice burst from its edges. |
+| **Sneak + G** | **Thermal Vision**: warm bodies glow through the walls (players red, monsters orange, animals gold, the cold undead blue), and he sees in total darkness. |
+| **V** | **Ice Body**: he turns to ice. Tougher (+10 armour), faster, stronger, and water freezes under his feet. |
+| **Sneak + V** | **Ice Giant**: he grows into a giant of ice about 30 blocks tall, with twice the health and more armour. All his powers are 2.5 times as strong and big: the ray reaches further, the eruption is longer and wider, the shields bigger. It lasts 45 seconds (his HUD counts them down), then he shrinks back and must rest 30 seconds before growing again. |
+| **B** | **Ice Shield**: a huge, curved wall of great ice crystals stands before him toward where he looks. It stops blows, arrows and even light and energy powers from the front, until it has stopped 50 and shatters. While it is up his HUD shows how much more it can stop. |
+| **Sneak + B** | **Ice Dome**: a closed ring of great ice crystals rises all round him, leaning in over his head (all ice, no energy), stops attacks from every side and pushes monsters out. |
+| **N** | **Ice Weapons**: a screen of weapons to make from his ice: a sword, a spear, an axe (a real axe), a bow, a dagger and a hammer, as strong as netherite and held like the game's own. Under them, 64 at a click: **ice arrows**, **Crystal Ice** and the **Spiked Ice Wall**. Make as many as you like. A blow of an ice weapon slows what it hits. |
+| **Sneak + N** | **Ice Prison**: a cage of ice closes on the creature he looks at (up to 24 blocks), freezes and hurts it, and traps it inside until it melts. It also stops what is shot at him from there. |
+
+## Ice arrows
+
+Whatever Iceman shoots from his ice bow is a shard of ice: it hits twice as hard as the arrow would (`arrowDamage`), freezes what it hits for a moment, cannot be picked up, and melts soon after it sticks. Anyone else shooting an ice bow needs plain arrows, and they stay plain arrows.
+
+## Ice blocks
+
+* **Crystal Ice**: clear, glowing ice like the Ice Eruption's, to build with. As hard as obsidian (it needs a diamond pickaxe), but an explosion breaks it easily and a fireball melts it.
+* **Spiked Ice Wall**: the same ice with spikes on one side. Placed, its spikes point the way you look, so your side is a plain wall; anything that comes against the spikes is pricked (2 damage, like a cactus). Iceman is never hurt by it.
+
+## Frozen
+
+A creature frozen in his ice cannot walk, jump (a rabbit's or a slime's leap included), strike or use a weapon, and keeps the pose it was frozen in. A hero with superpowers (Thor, the Hulk, anyone with a power) can still use his abilities, but they go into the ice round him: each one breaks a part of it, and after about 30 (three abilities) it shatters and he is free. He still cannot move while he is inside.
+
+## Always on
+
+* **Body of cold**: cold, powder snow and freezing cannot hurt him; his ice soaks up almost all the heat of fire and lava (90%) and the force of explosions (90%).
+* The shields are strongest against the physical: a blow wears them less than energy does.
+
+## Looks (Change Look)
+
+* **X-Men film leather suit**: the black leather X-suit of the films.
+* **X-Men '97**: the animated series' Iceman.
+
+Each look turns to clear blue ice in his Ice Body. Server settings are in the `[iceman]` section.

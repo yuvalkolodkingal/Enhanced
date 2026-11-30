@@ -48,6 +48,8 @@ public final class HeroClients {
         register(new JimClient());
         // 3.20: Storm.
         register(new StormClient());
+        // 3.21: Iceman.
+        register(new IcemanClient());
     }
 
     /**
