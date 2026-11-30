@@ -72,6 +72,10 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.20.2
+
+* **Storm** has her own ability icons in the HUD: lightning from both hands, flight, the Superstorm, the Weather Change and the Hurricane.
+
 ## What's new in 3.20.1
 
 * **Storm**: the classic comics and 2000 film looks have her long white mane again, round the new face. Her **Lightning Blast** (4.5 a hit, was 3) and **bolt from the sky** (14, was 10) are stronger. The Lightning Blast now really leaves her hands, wherever she looks, in first and third person. **N is now the Hurricane**: all the wind round her flies at what she looks at, hurting everything where it hits (8) and hurling it far away (was a small Wind Gust). Settings `storm.wind*`.
