@@ -687,6 +687,13 @@ public final class GestureRoutes {
             case STORM_BLAST -> "a stance (ULTRON_FIRE, both palms along the look) from StormClient; the bolts are StormFx's";
             case STORM_WEATHER -> "drawn, not acted: the rain and thunder are the game's own weather";
             case STORM_CALLING -> "a stance (APOC_STORM, both arms flung wide and up) from StormClient; the storm is StormFx's";
+            // (3.21) Iceman
+            case ICEMAN_RAY -> "a stance (ULTRON_FIRE, both palms along the look) from IcemanClient; the cold is IcemanFx's";
+            case ICEMAN_ICE -> "drawn, not acted: the look's ice form (SuitSkins)";
+            case ICEMAN_GIANT -> "drawn, not acted: his size is the game's scale attribute";
+            case ICEMAN_SHIELD -> "drawn, not acted: the great shield of ice (IcemanFx)";
+            case ICEMAN_DOME -> "drawn, not acted: the dome of ice (IcemanFx)";
+            case ICEMAN_THERMAL -> "drawn, not acted: the creatures glow through the walls (EntityGlow)";
         };
     }
 

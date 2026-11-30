@@ -72,6 +72,10 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.21.0
+
+* **A new hero: Iceman** of the X-Men ([wiki](docs/wiki/Iceman.md)). The **Freeze Ray** (hold R: freezes what it hits inside ice, turns water to ice and the ground to snow; Sneak + R: an **Ice Eruption** of spikes bursting out of the ground for 10 blocks, hurling enemies), the **Ice Slide** (G: a slower flight along stairs of ice toward where he looks; Sneak + G: **thermal vision** through walls and in the dark), the **Ice Body** (V: tougher, faster, stronger; Sneak + V: a 30-block **Ice Giant** with twice the health and every power stronger and bigger), the **Ice Shield** (B: a huge wall of ice before him; Sneak + B: an **Ice Dome** all round him; both stop blows, arrows, light and energy), **Ice Weapons** (N: make as many netherite-strong ice swords, spears, axes, bows, daggers and hammers as you like; Sneak + N: an **Ice Prison** that traps and freezes an enemy). Cold cannot hurt him, and fire and explosions barely do. Two looks, each with its ice form: the X-Men films' black leather suit and X-Men '97. A new **Frozen** effect. Settings in `[iceman]`. The server and every player need 3.21 (network protocol 24).
+
 ## What's new in 3.20.2
 
 * **Storm** has her own ability icons in the HUD: lightning from both hands, flight, the Superstorm, the Weather Change and the Hurricane.

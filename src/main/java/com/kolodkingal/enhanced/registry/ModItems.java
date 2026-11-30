@@ -19,6 +19,8 @@ import com.kolodkingal.enhanced.thanos.StoneKind;
 import com.kolodkingal.enhanced.item.GungnirItem;
 import com.kolodkingal.enhanced.item.HelaHeaddressItem;
 import com.kolodkingal.enhanced.item.HofundItem;
+import com.kolodkingal.enhanced.item.IceWeaponItem;
+import net.minecraft.world.item.BowItem;
 import com.kolodkingal.enhanced.item.DarkholdItem;
 import com.kolodkingal.enhanced.item.EssenceItem;
 import com.kolodkingal.enhanced.item.HeroCreatorItem;
@@ -443,6 +445,22 @@ public final class ModItems {
      */
     public static final ItemEntry<HeroCreatorItem> HERO_CREATOR = ITEMS.register("hero_creator",
             () -> new HeroCreatorItem(new Item.Properties().durability(HeroCreatorItem.USES).fireResistant().rarity(Rarity.EPIC)));
+
+    // ===== iceman (3.21) =====
+    /** Iceman's ice weapons (N): as strong as netherite, made from his ice. */
+    public static final ItemEntry<IceWeaponItem> ICE_SWORD = iceWeapon("ice_sword", IceWeaponItem.sword());
+    public static final ItemEntry<IceWeaponItem> ICE_SPEAR = iceWeapon("ice_spear", IceWeaponItem.spear());
+    public static final ItemEntry<IceWeaponItem> ICE_AXE = iceWeapon("ice_axe", IceWeaponItem.axe());
+    public static final ItemEntry<IceWeaponItem> ICE_DAGGER = iceWeapon("ice_dagger", IceWeaponItem.dagger());
+    public static final ItemEntry<IceWeaponItem> ICE_HAMMER = iceWeapon("ice_hammer", IceWeaponItem.hammer());
+    /** The ice bow: its arrows freeze what they hit ({@code IcemanEvents}). */
+    public static final ItemEntry<BowItem> ICE_BOW = ITEMS.register("ice_bow",
+            () -> new BowItem(new Item.Properties().stacksTo(1).durability(2031).rarity(Rarity.RARE)));
+
+    private static ItemEntry<IceWeaponItem> iceWeapon(String name, net.minecraft.world.item.component.ItemAttributeModifiers attributes) {
+        return ITEMS.register(name, () -> new IceWeaponItem(new Item.Properties().stacksTo(1).durability(2031).rarity(Rarity.RARE)
+                .attributes(attributes)));
+    }
 
     public static final ItemEntry<Item> IRON_SHRAPNEL = ITEMS.registerSimpleItem("iron_shrapnel");
     public static final ItemEntry<Item> LOKI_DAGGER = ITEMS.registerSimpleItem("loki_dagger");

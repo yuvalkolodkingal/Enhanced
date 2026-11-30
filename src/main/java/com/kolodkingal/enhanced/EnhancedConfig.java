@@ -589,6 +589,8 @@ public final class EnhancedConfig {
         com.kolodkingal.enhanced.config.WitchLevelsConfig.define(BUILDER);
         // 3.20: Storm ([storm]).
         com.kolodkingal.enhanced.config.StormConfig.define(BUILDER);
+        // 3.21: Iceman ([iceman]).
+        com.kolodkingal.enhanced.config.IcemanConfig.define(BUILDER);
         // 3.5: the world's own music (section [music]).
         com.kolodkingal.enhanced.config.MusicConfig.define(BUILDER);
     }

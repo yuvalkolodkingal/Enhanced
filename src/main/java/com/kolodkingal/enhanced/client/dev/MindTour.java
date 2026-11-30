@@ -390,6 +390,115 @@ public final class MindTour {
             camera(CameraType.FIRST_PERSON);
             return;
         }
+        if ("iceman2".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            // (3.21) the Freeze Ray on a pig, seen from the side and in first person, then the Ice Eruption from the front
+            server(p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                Powers.awaken(p, Power.ICEMAN, "film", false);
+                p.teleportTo(p.getX(), p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                        (int) p.getX(), (int) p.getZ()), p.getZ());
+                net.minecraft.world.entity.Mob pig = net.minecraft.world.entity.EntityType.PIG.create(p.level());
+                if (pig != null) {
+                    pig.moveTo(p.getX() + 5.0, p.getY(), p.getZ(), 90.0F, 0.0F);
+                    pig.setNoAi(true);
+                    p.level().addFreshEntity(pig);
+                    p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, pig.position().add(0, 0.5, 0));
+                }
+            }, 40);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            server(p -> {
+                p.setYRot(p.getYRot() + 0.0F);
+                com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, false);
+            }, 20);
+            shot("k01_ray_front", 20);
+            camera(CameraType.FIRST_PERSON);
+            shot("k02_ray_first", 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, false, false), 2);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("k03_frozen", 6);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, true), 40);
+            shot("k04_eruption", 8);
+            shot("k05_eruption_late", 8);
+            return;
+        }
+        if ("iceman".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            // (3.21) -Denhanced.mindtour.mode=iceman: Iceman's two looks and their ice forms, the Freeze Ray, the Ice Eruption,
+            // the shield, the dome, the prison, the slide and the giant
+            server(p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                Powers.awaken(p, Power.ICEMAN, "film", false);
+                p.teleportTo(p.getX(), p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                        (int) p.getX(), (int) p.getZ()), p.getZ());
+                p.setYRot(0.0F);
+                p.setXRot(0.0F);
+            }, 40);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("i01_film_front", 30);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 5);
+            shot("i02_film_ice", 15);
+            server(p -> {
+                com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false);
+                Powers.awaken(p, Power.ICEMAN, "animated", false);
+            }, 5);
+            shot("i03_animated_front", 20);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("i04_animated_back", 10);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 5);
+            shot("i05_animated_ice", 15);
+            server(p -> {
+                for (int i = 0; i < 3; i++) {
+                    net.minecraft.world.entity.Mob pig = net.minecraft.world.entity.EntityType.PIG.create(p.level());
+                    if (pig != null) {
+                        pig.moveTo(p.getX() - 1.5 + i * 1.5, p.getY(), p.getZ() + 4.0 + i * 2.0, 180.0F, 0.0F);
+                        pig.setNoAi(true);
+                        p.level().addFreshEntity(pig);
+                    }
+                }
+                p.setYRot(0.0F);
+                p.setXRot(10.0F);
+            }, 10);
+            camera(CameraType.THIRD_PERSON_BACK);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, false), 10);
+            shot("i06_ray", 25);
+            camera(CameraType.FIRST_PERSON);
+            shot("i07_ray_first", 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, false, false), 5);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("i08_frozen", 5);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, true), 90);
+            shot("i09_eruption", 6);
+            shot("i10_eruption_late", 8);
+            shot("i11_eruption_end", 30);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, false), 30);
+            shot("i12_shield_back", 15);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("i13_shield_front", 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, true), 5);
+            shot("i14_dome", 15);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, true), 5);
+            camera(CameraType.THIRD_PERSON_BACK);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, true, true), 10);
+            shot("i15_prison", 15);
+            server(p -> {
+                com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false);
+                p.setXRot(-20.0F);
+            }, 10);
+            shot("i16_slide", 30);
+            server(p -> {
+                p.getAbilities().flying = false;
+                p.onUpdateAbilities();
+                p.setYRot(180.0F);
+                p.setXRot(0.0F);
+                com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, true);
+            }, 30);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("i17_giant", 80);
+            camera(CameraType.FIRST_PERSON);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, true), 10);
+            shot("i18_giant_eruption", 10);
+            return;
+        }
         if ("tk".equals(System.getProperty("enhanced.mindtour.mode"))) {
             // (3.16.1) -Denhanced.mindtour.mode=tk: the Scarlet Witch's telekinesis on a pig, then (Sneak) on a block
             server(p -> {

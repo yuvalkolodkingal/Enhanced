@@ -36,7 +36,9 @@ public class StoneEffect extends MobEffect {
     public enum Kind {
         PETRIFIED(0x7A7A82),
         SOULWORLD(0xFF8A1E),
-        TIME_LOCKED(0x5BDB6A);
+        TIME_LOCKED(0x5BDB6A),
+        /** (3.21) Frozen in Iceman's ice: held as in stone, the cold biting. */
+        FROZEN(0xA8E4FF);
 
         private final int color;
 
@@ -80,6 +82,10 @@ public class StoneEffect extends MobEffect {
             mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
             mob.getNavigation().stop();
         }
+        if (kind == Kind.FROZEN) {
+            // the frost of powder snow, on the screen of a frozen player
+            entity.setTicksFrozen(Math.max(entity.getTicksFrozen(), entity.getTicksRequiredToFreeze() - 1));
+        }
         if (kind != Kind.TIME_LOCKED && entity instanceof ServerPlayer player) {
             // A hand turned to stone cannot hold a beam or a shield up: the held spells stop.
             PowerTicker.stopHoldAbilities(Powers.get(player));
@@ -94,6 +100,7 @@ public class StoneEffect extends MobEffect {
                         x, y, z, 3, spread, entity.getBbHeight() * 0.3, spread, 0.0);
                 case SOULWORLD -> level.sendParticles(new EnergyParticleOptions(0xFF8A1E, 1.0F),
                         x, y, z, 3, spread, entity.getBbHeight() * 0.4, spread, 0.02);
+                case FROZEN -> level.sendParticles(ParticleTypes.SNOWFLAKE, x, y, z, 2, spread, entity.getBbHeight() * 0.35, spread, 0.0);
                 case TIME_LOCKED -> {
                     double angle = entity.tickCount * 0.3;
                     level.sendParticles(new EnergyParticleOptions(0x35D46A, 0.9F), x + Mth.cos((float) angle) * spread * 1.5, y,

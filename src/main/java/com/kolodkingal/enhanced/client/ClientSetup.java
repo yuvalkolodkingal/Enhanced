@@ -92,6 +92,9 @@ public final class ClientSetup {
             EntityGlow.register(SpiderSenseClient::reveals, SpiderSenseClient::color);
             // ===== thanos =====
             EntityGlow.register(SoulSight::reveals, SoulSight::color);
+            // ===== iceman (3.21): his thermal vision =====
+            EntityGlow.register(com.kolodkingal.enhanced.client.render.IcemanFx::thermalReveals,
+                    com.kolodkingal.enhanced.client.render.IcemanFx::thermalColor);
             ThanosBossBar.register();
             ThanosViewer.register();
             // ===== ultron =====
