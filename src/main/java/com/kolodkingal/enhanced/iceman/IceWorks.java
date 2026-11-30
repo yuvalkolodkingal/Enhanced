@@ -72,6 +72,37 @@ public final class IceWorks {
         }
     }
 
+    /**
+     * His own ice at {@code pos} melts now (what is not his stays). @return whether there was his ice to melt
+     */
+    public static boolean meltAt(UUID owner, BlockPos pos) {
+        Map<BlockPos, Placed> mine = ICE.get(owner);
+        Placed p = mine == null ? null : mine.remove(pos);
+        if (p == null) {
+            return false;
+        }
+        melt(pos, p);
+        return true;
+    }
+
+    /**
+     * Fire melts his crystal ice (3.21.1): every block of crystal ice or spiked ice wall within {@code radius} of {@code pos}
+     * shatters, dropping nothing. @return how many shattered
+     */
+    public static int meltCrystal(ServerLevel level, BlockPos pos, int radius) {
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-radius, -radius, -radius), pos.offset(radius, radius, radius))) {
+            BlockState state = level.getBlockState(p);
+            if (state.is(com.kolodkingal.enhanced.registry.ModBlocks.ICE_CRYSTAL.get())
+                    || state.is(com.kolodkingal.enhanced.registry.ModBlocks.ICE_SPIKES.get())) {
+                level.destroyBlock(p, false);
+                level.sendParticles(ParticleTypes.CLOUD, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 4, 0.3, 0.3, 0.3, 0.02);
+                n++;
+            }
+        }
+        return n;
+    }
+
     /** All his ice melts now. */
     public static void meltAll(UUID owner) {
         Map<BlockPos, Placed> mine = ICE.remove(owner);

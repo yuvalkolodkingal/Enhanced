@@ -116,6 +116,16 @@ public final class MindTour {
         }));
     }
 
+    /** Puts him on the ground (in the open air) at this x and z. */
+    private static void surface(ServerPlayer p, double x, double z) {
+        p.teleportTo(x, p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x),
+                (int) Math.floor(z)), z);
+    }
+
+    private static void client(Runnable action, int delay) {
+        STEPS.add(new Step(delay, action));
+    }
+
     private static void shot(String name, int delay) {
         STEPS.add(new Step(delay, () -> {
             Minecraft mc = Minecraft.getInstance();
@@ -387,6 +397,109 @@ public final class MindTour {
             server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, false, false), 2);
             shot("j09_burst", 8);
             shot("j10_burst_late", 12);
+            camera(CameraType.FIRST_PERSON);
+            return;
+        }
+        if ("iceman3".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            // (3.21.1) the weapons screen with the arrows and the blocks, the ice axe, the crystal ice and the spiked wall, the
+            // crystal shield and dome, ice arrows in flight and stuck, and the slide up and down his stair
+            server(p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                Powers.awaken(p, Power.ICEMAN, "film", false);
+                p.teleportTo(p.getX(), p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                        (int) p.getX(), (int) p.getZ()), p.getZ());
+                p.setYRot(0.0F);
+                p.setXRot(0.0F);
+                com.kolodkingal.enhanced.iceman.IcemanAbilities.makeWeapon(p, 2);
+            }, 40);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, true, false), 15);
+            shot("m01_weapons_screen", 5);
+            client(() -> Minecraft.getInstance().setScreen(null), 5);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("m02_axe", 15);
+            server(p -> {
+                BlockPos at = p.blockPosition();
+                net.minecraft.world.level.block.state.BlockState ice = com.kolodkingal.enhanced.registry.ModBlocks.ICE_CRYSTAL.get().defaultBlockState();
+                net.minecraft.world.level.block.state.BlockState spikes = com.kolodkingal.enhanced.registry.ModBlocks.ICE_SPIKES.get().defaultBlockState()
+                        .setValue(com.kolodkingal.enhanced.block.IceSpikesBlock.FACING, net.minecraft.core.Direction.SOUTH);
+                for (int x = -3; x <= -1; x++) {
+                    for (int y = 0; y <= 2; y++) {
+                        p.level().setBlockAndUpdate(at.offset(x, y, 3), ice);
+                    }
+                }
+                for (int x = 1; x <= 3; x++) {
+                    for (int y = 0; y <= 1; y++) {
+                        p.level().setBlockAndUpdate(at.offset(x, y, 3), spikes);
+                    }
+                }
+            }, 10);
+            shot("m03_blocks", 10);
+            server(p -> {
+                p.setYRot(90.0F);
+                surface(p, p.getX() + 6.0, p.getZ() + 4.5);
+            }, 10);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("m03b_blocks_spiked_side", 10);
+            server(p -> {
+                surface(p, p.getX() + 12.0, p.getZ() + 4.0);
+                p.setYRot(0.0F);
+                com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, false);
+            }, 15);
+            shot("m04_shield_back", 10);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("m05_shield_front", 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, true), 15);
+            shot("m06_dome", 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, true), 5);
+            camera(CameraType.THIRD_PERSON_BACK);
+            server(p -> {
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.kolodkingal.enhanced.registry.ModItems.ICE_BOW.get()));
+                p.setYRot(180.0F);
+                p.setXRot(-8.0F);
+                for (int i = 0; i < 3; i++) {
+                    net.minecraft.world.entity.projectile.AbstractArrow arrow = net.minecraft.world.entity.EntityType.ARROW.create(p.level());
+                    if (arrow != null) {
+                        arrow.setOwner(p);
+                        arrow.setPos(p.getX() + (i - 1) * 0.6, p.getEyeY() - 0.1, p.getZ() - 1.0);
+                        arrow.shootFromRotation(p, -8.0F + i * 2.0F, 180.0F + (i - 1) * 3.0F, 0.0F, 0.6F, 0.0F);
+                        p.level().addFreshEntity(arrow);
+                    }
+                }
+            }, 4);
+            shot("m07_ice_arrows", 3);
+            shot("m08_ice_arrows_later", 25);
+            server(p -> {
+                p.setYRot(0.0F);
+                p.setXRot(0.0F);
+                p.setHealth(p.getMaxHealth());
+                surface(p, p.getX() + 10.0, p.getZ());
+                p.teleportTo(p.getX(), p.getY() + 2.0, p.getZ());
+                com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false);
+            }, 10);
+            client(() -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.player != null) {
+                    mc.player.setYRot(90.0F);
+                    mc.player.setXRot(-18.0F);
+                }
+                mc.options.keyUp.setDown(true);
+            }, 25);
+            shot("m09_slide_up_back", 10);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("m10_slide_up_front", 10);
+            // down: from high up, so the ground is still far below
+            server(p -> p.teleportTo(p.getX(), p.getY() + 14.0, p.getZ()), 3);
+            client(() -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.player != null) {
+                    mc.player.setXRot(25.0F);
+                }
+            }, 10);
+            shot("m11_slide_down_front", 5);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("m12_slide_down_back", 4);
+            client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 5);
             camera(CameraType.FIRST_PERSON);
             return;
         }

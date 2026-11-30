@@ -5315,7 +5315,7 @@
   "message.enhanced.iceman.giant.off": "You shrink back to your own size",
   "message.enhanced.iceman.shield.shattered": "Your ice shattered",
   "screen.enhanced.ice_weapons.title": "Ice Weapons",
-  "screen.enhanced.ice_weapons.hint": "Click a weapon to make it from ice; as many as you like. Esc closes.",
+  "screen.enhanced.ice_weapons.hint": "Click to make it from ice: a weapon, or 64 arrows or blocks. As many as you like. Esc closes.",
   "item.enhanced.ice_sword": "Ice Sword",
   "item.enhanced.ice_spear": "Ice Spear",
   "item.enhanced.ice_axe": "Ice Axe",
@@ -6016,5 +6016,9 @@
   "book.enhanced.vishanti.potential.love": "Love can be the strongest power of all, the one that makes every other power good.",
   "book.enhanced.vishanti.potential.jim_hammond": "Jim Hammond, the first Human Torch, can be a light that guides others home.",
   "book.enhanced.vishanti.potential.other": "Every hero has a potential the dark books never write about. Yours is the good you have not done yet.",
-  "book.enhanced.page_of": "%s of %s"
+  "book.enhanced.page_of": "%s of %s",
+  "item.enhanced.ice_arrow": "Ice Arrow",
+  "block.enhanced.ice_crystal": "Crystal Ice",
+  "block.enhanced.ice_spikes": "Spiked Ice Wall",
+  "message.enhanced.iceman.giant.rest": "The ice giant needs a moment before you can grow again"
 }

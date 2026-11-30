@@ -2,8 +2,11 @@ package com.kolodkingal.enhanced.iceman;
 
 import com.kolodkingal.enhanced.config.IcemanConfig;
 import com.kolodkingal.enhanced.custom.HeroAbility;
+import com.kolodkingal.enhanced.item.IceAxeItem;
 import com.kolodkingal.enhanced.item.IceWeaponItem;
+import com.kolodkingal.enhanced.platform.event.EntityJoinLevelEvent;
 import com.kolodkingal.enhanced.platform.event.LivingIncomingDamageEvent;
+import com.kolodkingal.enhanced.platform.event.ProjectileImpactEvent;
 import com.kolodkingal.enhanced.platform.event.Priority;
 import com.kolodkingal.enhanced.platform.event.Subscribe;
 import com.kolodkingal.enhanced.platform.event.Subscriber;
@@ -24,7 +27,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Iceman's own game-bus events (3.21): the cold cannot hurt him and fire and blasts barely do (his cold row), the giant does
  * not choke in the walls he grows into, his shield and dome stop what comes at him, and his ice weapons chill: a blow of
- * one slows what it hits, an arrow of the ice bow freezes it.
+ * one slows what it hits; his arrows from the ice bow are ice ({@link IcemanArrows}), hit harder and freeze; and fire melts
+ * his crystal ice.
  */
 @Subscriber
 public final class IcemanEvents {
@@ -78,12 +82,40 @@ public final class IcemanEvents {
         if (victim.level().isClientSide() || !(source.getEntity() instanceof ServerPlayer attacker) || victim == attacker) {
             return;
         }
-        if (source.getDirectEntity() == attacker && attacker.getMainHandItem().getItem() instanceof IceWeaponItem) {
+        if (source.getDirectEntity() == attacker && (attacker.getMainHandItem().getItem() instanceof IceWeaponItem
+                || attacker.getMainHandItem().getItem() instanceof IceAxeItem)) {
             victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1), attacker);
             victim.clearFire();
+        } else if (source.getDirectEntity() instanceof AbstractArrow arrow && IcemanArrows.isIce(arrow)) {
+            event.setAmount(event.getAmount() * IcemanConfig.ARROW_DAMAGE.get().floatValue());
+            int freeze = IcemanConfig.ARROW_FREEZE_TICKS.get();
+            if (freeze > 0) {
+                IcemanAbilities.freeze(attacker, victim, freeze);
+            }
         } else if (source.getDirectEntity() instanceof AbstractArrow
                 && (attacker.getMainHandItem().is(ModItems.ICE_BOW.get()) || attacker.getOffhandItem().is(ModItems.ICE_BOW.get()))) {
-            IcemanAbilities.freeze(attacker, victim, 40);
+            // (anyone else's arrow from an ice bow still chills)
+            victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0), attacker);
+        }
+    }
+
+    /** An arrow Iceman shoots from his ice bow (or an ice arrow he shoots from any bow) is made of ice. */
+    @Subscribe
+    public static void onArrowJoin(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() && !event.loadedFromDisk() && event.getEntity() instanceof AbstractArrow arrow
+                && arrow.getOwner() instanceof ServerPlayer owner) {
+            IcemanArrows.onShot(owner, arrow);
+        }
+    }
+
+    /** Fire melts his crystal ice: a fireball that strikes it shatters it (a ghast's, round where it strikes). */
+    @Subscribe
+    public static void onFireballImpact(ProjectileImpactEvent event) {
+        if (event.getProjectile() instanceof net.minecraft.world.entity.projectile.Fireball fireball
+                && fireball.level() instanceof net.minecraft.server.level.ServerLevel level
+                && event.getRayTraceResult() instanceof net.minecraft.world.phys.BlockHitResult hit) {
+            int r = fireball instanceof net.minecraft.world.entity.projectile.LargeFireball ? 1 : 0;
+            IceWorks.meltCrystal(level, hit.getBlockPos(), r);
         }
     }
 

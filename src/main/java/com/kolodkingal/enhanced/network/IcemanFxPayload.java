@@ -11,11 +11,11 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Server → client (3.21): a moment of Iceman's power everyone nearby should see, or (to him alone) his ice weapons screen.
  *
- * @param kind     {@link #FREEZE}, {@link #ERUPTION}, {@link #SHATTER} or {@link #WEAPONS}
- * @param entityId the frozen creature (FREEZE), or Iceman
+ * @param kind     {@link #FREEZE}, {@link #ERUPTION}, {@link #SHATTER}, {@link #WEAPONS} or {@link #ARROW}
+ * @param entityId the frozen creature (FREEZE), the ice arrow (ARROW), or Iceman
  * @param a        the Ice Eruption's start; where a shield shattered
  * @param b        the Ice Eruption's end
- * @param ticks    how long the creature stays frozen; the eruption's size in tenths
+ * @param ticks    how long the creature stays frozen, or the arrow is ice; the eruption's size in tenths
  * @param extra    the eruption's seed; the shattered shield's radius in tenths
  */
 public record IcemanFxPayload(int kind, int entityId, Vec3 a, Vec3 b, int ticks, int extra) implements CustomPacketPayload {
@@ -27,6 +27,8 @@ public record IcemanFxPayload(int kind, int entityId, Vec3 a, Vec3 b, int ticks,
     public static final int SHATTER = 2;
     /** Open the ice weapons screen. */
     public static final int WEAPONS = 3;
+    /** The arrow {@code entityId} is an ice arrow, for {@code ticks} (3.21.1). */
+    public static final int ARROW = 4;
 
     public static final Type<IcemanFxPayload> TYPE = new Type<>(Enhanced.id("iceman_fx"));
 

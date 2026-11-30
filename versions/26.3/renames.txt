@@ -434,7 +434,7 @@ public LootItemFunctionType<(\w+)> getType\(\) \{(\s*)return [^;]+; => public co
 \b(\w+) instanceof FlyingAnimal\b => com.kolodkingal.enhanced.compat.Fliers.is($1)
 (?m)^import net\.minecraft\.world\.item\.AxeItem; => // (26.3: an axe is an item with the axe's properties)
 \bextends AxeItem\b => extends net.minecraft.world.item.Item
-@in(/StormbreakerItem\.java) \bsuper\((net\.minecraft\.world\.item\.ToolMaterial\.\w+|ToolMaterial\.\w+), ([\d.F-]+), ([\d.F-]+), (\w+)\); => super($4.axe($1, $2, $3));
+@in(/(StormbreakerItem|IceAxeItem)\.java) \bsuper\((net\.minecraft\.world\.item\.ToolMaterial\.\w+|ToolMaterial\.\w+), ([\d.F-]+), ([\d.F-]+), (\w+)\); => super($4.axe($1, $2, $3));
 \bnet\.minecraft\.client\.gui\.components\.PlayerFaceRenderer\b => net.minecraft.client.gui.components.PlayerFaceExtractor
 \bPlayerFaceRenderer\.draw\( => PlayerFaceExtractor.extractRenderState(
 (?m)^import org\.lwjgl\.util\.tinyfd\.TinyFileDialogs; => // (26.3: no TinyFileDialogs, compat.Dialogs)
@@ -596,4 +596,4 @@ new net\.minecraft\.client\.input\.MouseButtonInfo\(([^,()]+), 0\) => new net.mi
 @in(/UniverseChunkGenerator\.java) \(qx, qy, qz, sampler\) -> => (qx, qy, qz) ->
 @in(/UniverseChunkGenerator\.java) , randomState\.sampler\(\)\); => );
 # (3.19.1, 26.3: an entity's own tags are entityTags())
-@in(/(HydraCity|MultiverseEvents|WhatIfPeople|ZombieWorld)\.java) \.getTags\(\)\.contains\( => .entityTags().contains(
+@in(/(HydraCity|MultiverseEvents|WhatIfPeople|ZombieWorld|IcemanArrows)\.java) \.getTags\(\)\.contains\( => .entityTags().contains(

@@ -19,8 +19,10 @@ import com.kolodkingal.enhanced.thanos.StoneKind;
 import com.kolodkingal.enhanced.item.GungnirItem;
 import com.kolodkingal.enhanced.item.HelaHeaddressItem;
 import com.kolodkingal.enhanced.item.HofundItem;
+import com.kolodkingal.enhanced.item.IceAxeItem;
 import com.kolodkingal.enhanced.item.IceWeaponItem;
 import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.ArrowItem;
 import com.kolodkingal.enhanced.item.DarkholdItem;
 import com.kolodkingal.enhanced.item.EssenceItem;
 import com.kolodkingal.enhanced.item.HeroCreatorItem;
@@ -450,16 +452,28 @@ public final class ModItems {
     /** Iceman's ice weapons (N): as strong as netherite, made from his ice. */
     public static final ItemEntry<IceWeaponItem> ICE_SWORD = iceWeapon("ice_sword", IceWeaponItem.sword());
     public static final ItemEntry<IceWeaponItem> ICE_SPEAR = iceWeapon("ice_spear", IceWeaponItem.spear());
-    public static final ItemEntry<IceWeaponItem> ICE_AXE = iceWeapon("ice_axe", IceWeaponItem.axe());
+    /** The ice axe is an axe: it chops, strips and knocks shields down like a netherite axe. */
+    public static final ItemEntry<IceAxeItem> ICE_AXE = ITEMS.register("ice_axe",
+            () -> new IceAxeItem(iceProperties().attributes(IceAxeItem.createAttributes())));
     public static final ItemEntry<IceWeaponItem> ICE_DAGGER = iceWeapon("ice_dagger", IceWeaponItem.dagger());
     public static final ItemEntry<IceWeaponItem> ICE_HAMMER = iceWeapon("ice_hammer", IceWeaponItem.hammer());
-    /** The ice bow: its arrows freeze what they hit ({@code IcemanEvents}). */
+    /** The ice bow: Iceman's arrows from it are ice ({@code IcemanArrows}). */
     public static final ItemEntry<BowItem> ICE_BOW = ITEMS.register("ice_bow",
             () -> new BowItem(new Item.Properties().stacksTo(1).durability(2031).rarity(Rarity.RARE)));
+    /** Ice arrows: Iceman makes them (N, 64 at a time); from his bow they are ice, harder hitting, and freeze. */
+    public static final ItemEntry<ArrowItem> ICE_ARROW = ITEMS.register("ice_arrow",
+            () -> new ArrowItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+
+    /** His crystal ice and spiked ice wall, as blocks to build with (64 at a time from his ice weapons screen). */
+    public static final ItemEntry<BlockItem> ICE_CRYSTAL = ITEMS.registerSimpleBlockItem(ModBlocks.ICE_CRYSTAL);
+    public static final ItemEntry<BlockItem> ICE_SPIKES = ITEMS.registerSimpleBlockItem(ModBlocks.ICE_SPIKES);
 
     private static ItemEntry<IceWeaponItem> iceWeapon(String name, net.minecraft.world.item.component.ItemAttributeModifiers attributes) {
-        return ITEMS.register(name, () -> new IceWeaponItem(new Item.Properties().stacksTo(1).durability(2031).rarity(Rarity.RARE)
-                .attributes(attributes)));
+        return ITEMS.register(name, () -> new IceWeaponItem(iceProperties().attributes(attributes)));
+    }
+
+    private static Item.Properties iceProperties() {
+        return new Item.Properties().stacksTo(1).durability(2031).rarity(Rarity.RARE);
     }
 
     public static final ItemEntry<Item> IRON_SHRAPNEL = ITEMS.registerSimpleItem("iron_shrapnel");

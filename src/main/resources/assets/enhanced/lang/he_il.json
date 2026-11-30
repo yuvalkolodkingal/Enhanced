@@ -5315,7 +5315,7 @@
   "message.enhanced.iceman.giant.off": "אתם חוזרים לגודל הרגיל",
   "message.enhanced.iceman.shield.shattered": "הקרח שלכם התנפץ",
   "screen.enhanced.ice_weapons.title": "נשקי קרח",
-  "screen.enhanced.ice_weapons.hint": "לחצו על נשק כדי ליצור אותו מקרח; כמה שרוצים. Esc סוגר.",
+  "screen.enhanced.ice_weapons.hint": "לחצו כדי ליצור מקרח: נשק, או 64 חיצים או בלוקים. כמה שרוצים. Esc סוגר.",
   "item.enhanced.ice_sword": "חרב קרח",
   "item.enhanced.ice_spear": "חנית קרח",
   "item.enhanced.ice_axe": "גרזן קרח",
@@ -6016,5 +6016,9 @@
   "book.enhanced.vishanti.potential.love": "האהבה יכולה להיות הכוח החזק מכולם, זה שהופך כל כוח אחר לטוב.",
   "book.enhanced.vishanti.potential.jim_hammond": "ג'ים המונד, הלפיד האנושי הראשון, יכול להיות אור שמוביל אחרים הביתה.",
   "book.enhanced.vishanti.potential.other": "לכל גיבור יש פוטנציאל שהספרים האפלים לא כותבים עליו. שלך הוא הטוב שעוד לא עשית.",
-  "book.enhanced.page_of": "%s מתוך %s"
+  "book.enhanced.page_of": "%s מתוך %s",
+  "item.enhanced.ice_arrow": "חץ קרח",
+  "block.enhanced.ice_crystal": "קרח גבישי",
+  "block.enhanced.ice_spikes": "חומת קוצי קרח",
+  "message.enhanced.iceman.giant.rest": "ענק הקרח צריך רגע לפני שאפשר לגדול שוב"
 }

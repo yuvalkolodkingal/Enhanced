@@ -448,6 +448,31 @@ public final class ModBlocks {
                     .noLootTable()
                     .isValidSpawn(Blocks::never));
 
+    // ===== iceman (3.21.1) =====
+    /**
+     * Iceman's crystal ice, from his ice weapons screen: as hard as obsidian (a diamond pickaxe), but an explosion breaks it
+     * easily and a fireball shatters it.
+     */
+    public static final BlockEntry<com.kolodkingal.enhanced.block.IceCrystalBlock> ICE_CRYSTAL =
+            BLOCKS.registerBlock("ice_crystal", com.kolodkingal.enhanced.block.IceCrystalBlock::new, iceCrystal());
+    /** His spiked ice wall: the same ice, with spikes on one side that prick whatever comes against them. */
+    public static final BlockEntry<com.kolodkingal.enhanced.block.IceSpikesBlock> ICE_SPIKES =
+            BLOCKS.registerBlock("ice_spikes", com.kolodkingal.enhanced.block.IceSpikesBlock::new, iceCrystal());
+
+    private static BlockBehaviour.Properties iceCrystal() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.ICE)
+                .strength(50.0F, 1.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.GLASS)
+                .noOcclusion()
+                .lightLevel(state -> 3)
+                .isValidSpawn(Blocks::never)
+                .isRedstoneConductor((state, level, pos) -> false)
+                .isSuffocating((state, level, pos) -> false)
+                .isViewBlocking((state, level, pos) -> false);
+    }
+
     private ModBlocks() {
     }
 }

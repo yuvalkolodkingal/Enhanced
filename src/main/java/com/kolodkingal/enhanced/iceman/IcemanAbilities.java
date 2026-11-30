@@ -42,7 +42,6 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -87,7 +86,12 @@ public final class IcemanAbilities {
     /** The weapons of the ice weapons screen, in its order. */
     public static final List<Supplier<Item>> WEAPONS = List.of(
             () -> ModItems.ICE_SWORD.get(), () -> ModItems.ICE_SPEAR.get(), () -> ModItems.ICE_AXE.get(),
-            () -> ModItems.ICE_BOW.get(), () -> ModItems.ICE_DAGGER.get(), () -> ModItems.ICE_HAMMER.get());
+            () -> ModItems.ICE_BOW.get(), () -> ModItems.ICE_DAGGER.get(), () -> ModItems.ICE_HAMMER.get(),
+            () -> ModItems.ICE_ARROW.get(), () -> ModItems.ICE_CRYSTAL.get(), () -> ModItems.ICE_SPIKES.get());
+    /** How many of each the screen makes at a click: the arrows and the blocks come 64 at a time (Yuval). */
+    public static int makes(Item item) {
+        return item == ModItems.ICE_ARROW.get() || item == ModItems.ICE_CRYSTAL.get() || item == ModItems.ICE_SPIKES.get() ? 64 : 1;
+    }
     /** How fast the Ice Eruption runs along the ground (blocks a tick, before the giant's boost). */
     public static final double ERUPTION_SPEED = 1.0;
     /** How long (ticks) a spike of the Ice Eruption stands before it shatters (the client draws it as long). */
@@ -110,6 +114,10 @@ public final class IcemanAbilities {
     private static final Map<UUID, Long> NEXT_RAY = new HashMap<>();
     private static final Map<UUID, Long> NEXT_WEAPON = new HashMap<>();
     private static final Map<UUID, Float> GROWTH = new HashMap<>();
+    /** When (game time) each giant has to shrink back: the giant lasts {@code giantSeconds}. */
+    private static final Map<UUID, Long> GIANT_UNTIL = new HashMap<>();
+    /** Where each sliding Iceman was the tick before. */
+    private static final Map<UUID, Vec3> SLIDE_LAST = new HashMap<>();
     private static final Map<UUID, Float> SHIELD_HP = new HashMap<>();
     private static final Map<UUID, Float> DOME_HP = new HashMap<>();
     private static final Map<UUID, Eruption> ERUPTIONS = new HashMap<>();
@@ -462,29 +470,64 @@ public final class IcemanAbilities {
     // ---- G: the ice slide; Sneak + G: thermal vision ----
 
     /**
-     * While he slides (his flight), ice forms under his feet wherever he goes: up to where he looks it is a stair of ice
-     * under him, and it melts away after a while. (The slide itself is the client's: {@code IcemanClient}.)
+     * While he slides (his flight), ice forms under his feet wherever he goes: a stair of ice under him, three blocks wide
+     * (wider as the giant), up to where he looks, and it melts away after a while. Going down, the step is laid a few ticks
+     * ahead and below him, and his own ice in his way melts first, so he slides down his stair rather than stopping on it.
+     * (The slide itself is the client's: {@code IcemanFx.slide}.)
      */
     private static void slideTick(ServerPlayer player, PowerData data) {
         if (data.power() != Power.ICEMAN || !player.getAbilities().flying || player.isSpectator()) {
+            SLIDE_LAST.remove(player.getUUID());
             return;
         }
         ServerLevel level = player.serverLevel();
         long ticks = IcemanConfig.SLIDE_ICE_TICKS.get();
-        int r = (int) Math.floor(Math.min(player.getScale(), 16.0) / 3.0);
-        Vec3 v = player.getDeltaMovement();
+        int r = slideRadius(player);
         Vec3 feet = player.position();
-        for (Vec3 at : new Vec3[]{feet, feet.add(v.x * 2.0, 0, v.z * 2.0)}) {
-            BlockPos below = BlockPos.containing(at.x, at.y - 1.0, at.z);
+        UUID id = player.getUUID();
+        // how he moves: the client moves him, so the server sees it in where he is from tick to tick
+        Vec3 last = SLIDE_LAST.put(id, feet);
+        Vec3 v = last != null && feet.distanceToSqr(last) > 1.0E-6 && feet.distanceToSqr(last) < 16.0 ? feet.subtract(last)
+                : player.getDeltaMovement();
+        if (v.y < -0.05) {
+            // down: clear his own ice from the path of the next ticks, then lay the step where he will be
+            int ahead = 5;
+            for (int k = 1; k <= ahead; k++) {
+                Vec3 at = feet.add(v.scale(k));
+                int floor = Mth.floor(at.y); // (every block whose top is over where his feet will be)
+                for (int dx = -r; dx <= r; dx++) {
+                    for (int dz = -r; dz <= r; dz++) {
+                        for (int y = floor; y <= Mth.floor(feet.y) + 1; y++) {
+                            IceWorks.meltAt(id, BlockPos.containing(at.x + dx, y, at.z + dz));
+                        }
+                    }
+                }
+            }
+            Vec3 at = feet.add(v.scale(ahead));
+            BlockPos step = BlockPos.containing(at.x, Mth.floor(at.y) - 1, at.z); // (its top at or under his feet)
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
-                    IceWorks.place(player.getUUID(), level, below.offset(dx, 0, dz), Blocks.PACKED_ICE, ticks);
+                    IceWorks.place(id, level, step.offset(dx, 0, dz), Blocks.PACKED_ICE, ticks);
+                }
+            }
+        } else {
+            for (Vec3 at : new Vec3[]{feet, feet.add(v.x * 2.0, 0, v.z * 2.0)}) {
+                BlockPos below = BlockPos.containing(at.x, at.y - 1.0, at.z);
+                for (int dx = -r; dx <= r; dx++) {
+                    for (int dz = -r; dz <= r; dz++) {
+                        IceWorks.place(id, level, below.offset(dx, 0, dz), Blocks.PACKED_ICE, ticks);
+                    }
                 }
             }
         }
         if (player.tickCount % 2 == 0) {
             level.sendParticles(ParticleTypes.SNOWFLAKE, feet.x, feet.y, feet.z, 2, 0.3, 0.05, 0.3, 0.02);
         }
+    }
+
+    /** How far to either side of him the steps of his slide reach: 1 (three blocks wide), more as the giant. */
+    public static int slideRadius(Player player) {
+        return 1 + (int) Math.floor(Math.max(0.0, Math.min(player.getScale(), 16.0) - 1.0) / 3.0);
     }
 
     private static void thermal(ServerPlayer player, PowerData data) {
@@ -533,10 +576,20 @@ public final class IcemanAbilities {
         if (on == data.is(Live.ICEMAN_GIANT)) {
             return;
         }
+        long now = player.serverLevel().getGameTime();
+        if (on && !data.isReady(HeroAbility.ICEMAN_GIANT, now)) {
+            player.displayClientMessage(Component.translatable("message.enhanced.iceman.giant.rest"), true);
+            return;
+        }
         if (on && !data.is(Live.ICEMAN_ICE)) {
             iceBody(player, data, true);
         }
         data.set(Live.ICEMAN_GIANT, on);
+        if (on) {
+            GIANT_UNTIL.put(player.getUUID(), now + IcemanConfig.GIANT_SECONDS.get() * 20L);
+        } else if (GIANT_UNTIL.remove(player.getUUID()) != null) {
+            data.startCooldown(HeroAbility.ICEMAN_GIANT, now, IcemanConfig.GIANT_COOLDOWN.get());
+        }
         ServerLevel level = player.serverLevel();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.PLAYERS, 0.6F, on ? 0.5F : 1.2F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 2.0F, 0.4F);
@@ -545,6 +598,15 @@ public final class IcemanAbilities {
 
     /** Grows towards the giant (or back), a step a tick, and keeps his body's modifiers as his states are. */
     private static void bodyTick(ServerPlayer player, PowerData data) {
+        Long until = GIANT_UNTIL.get(player.getUUID());
+        if (data.is(Live.ICEMAN_GIANT)) {
+            if (until == null) {
+                // a giant from before (a reload): his time starts now
+                GIANT_UNTIL.put(player.getUUID(), player.serverLevel().getGameTime() + IcemanConfig.GIANT_SECONDS.get() * 20L);
+            } else if (player.serverLevel().getGameTime() >= until) {
+                giant(player, data, false);
+            }
+        }
         float target = data.is(Live.ICEMAN_GIANT) ? 1.0F : 0.0F;
         float g = GROWTH.getOrDefault(player.getUUID(), 0.0F);
         if (g != target) {
@@ -811,7 +873,7 @@ public final class IcemanAbilities {
 
     /**
      * He makes one of his ice weapons ({@link #WEAPONS}): it is put in his hand if it is empty, else in his inventory (or at
-     * his feet). The bow comes with arrows of ice. @return whether he made it
+     * his feet). The arrows and the blocks of ice come 64 at a time. @return whether he made it
      */
     public static boolean makeWeapon(ServerPlayer player, int index) {
         PowerData data = Powers.get(player);
@@ -825,10 +887,7 @@ public final class IcemanAbilities {
         }
         NEXT_WEAPON.put(player.getUUID(), now + 5);
         Item item = WEAPONS.get(index).get();
-        give(player, new ItemStack(item));
-        if (item == ModItems.ICE_BOW.get()) {
-            give(player, new ItemStack(Items.ARROW, 32));
-        }
+        give(player, new ItemStack(item, makes(item)));
         ServerLevel level = player.serverLevel();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.4F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GLASS_PLACE, SoundSource.PLAYERS, 1.0F, 1.2F);
@@ -913,12 +972,14 @@ public final class IcemanAbilities {
             player.setTicksFrozen(0);
         }
         IceWorks.tick(player.getUUID(), player.level().getGameTime());
+        IcemanArrows.tick(player);
     }
 
     public static void endAll(ServerPlayer player, PowerData data) {
         data.set(Live.ICEMAN_RAY, false);
         data.set(Live.ICEMAN_ICE, false);
         data.set(Live.ICEMAN_GIANT, false);
+        GIANT_UNTIL.remove(player.getUUID());
         data.set(Live.ICEMAN_SHIELD, false);
         data.set(Live.ICEMAN_DOME, false);
         if (data.is(Live.ICEMAN_THERMAL)) {
@@ -937,6 +998,9 @@ public final class IcemanAbilities {
         SHIELD_HP.remove(player);
         DOME_HP.remove(player);
         ERUPTIONS.remove(player);
+        GIANT_UNTIL.remove(player);
+        SLIDE_LAST.remove(player);
+        IcemanArrows.forget(player);
     }
 
     public static void clear() {
@@ -946,6 +1010,9 @@ public final class IcemanAbilities {
         SHIELD_HP.clear();
         DOME_HP.clear();
         ERUPTIONS.clear();
+        GIANT_UNTIL.clear();
+        SLIDE_LAST.clear();
+        IcemanArrows.clear();
         IceWorks.clear();
     }
 }

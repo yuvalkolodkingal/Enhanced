@@ -246,7 +246,147 @@ public final class IcemanTests {
                     .filter(w -> w.get() == ModItems.ICE_BOW.get()).findFirst().orElseThrow());
             check(IcemanAbilities.makeWeapon(iceman, bow), "and another");
             check(iceman.getInventory().countItem(ModItems.ICE_BOW.get()) == 1, "a bow of ice");
-            check(iceman.getInventory().countItem(Items.ARROW) >= 32, "with arrows");
+            check(iceman.getInventory().countItem(Items.ARROW) == 0, "(3.21.1: no plain arrows with it)");
+            helper.runAfterDelay(6, () -> {
+                check(IcemanAbilities.makeWeapon(iceman, index(ModItems.ICE_ARROW.get())), "ice arrows");
+                check(iceman.getInventory().countItem(ModItems.ICE_ARROW.get()) == 64, "64 at a click: " + iceman.getInventory().countItem(ModItems.ICE_ARROW.get()));
+                helper.runAfterDelay(6, () -> {
+                    check(IcemanAbilities.makeWeapon(iceman, index(ModItems.ICE_CRYSTAL.get())), "crystal ice");
+                    check(iceman.getInventory().countItem(ModItems.ICE_CRYSTAL.get()) == 64, "64 blocks of it");
+                    helper.runAfterDelay(6, () -> {
+                        check(IcemanAbilities.makeWeapon(iceman, index(ModItems.ICE_SPIKES.get())), "the spiked wall");
+                        check(iceman.getInventory().countItem(ModItems.ICE_SPIKES.get()) == 64, "64 of it");
+                        helper.succeed();
+                    });
+                });
+            });
+        });
+    }
+
+    private static int index(net.minecraft.world.item.Item item) {
+        for (int i = 0; i < IcemanAbilities.WEAPONS.size(); i++) {
+            if (IcemanAbilities.WEAPONS.get(i).get() == item) {
+                return i;
+            }
+        }
+        throw new AssertionError("not on the screen: " + item);
+    }
+
+    /** 3.21.1: the sword, the spear and the axe are the game's own kinds of weapon, as strong as netherite's. */
+    @EnhancedTest(template = ARENA)
+    public static void hisIceWeaponsWorkLikeTheGamesOwn(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer player = f.player(8.5, FLOOR, 8.5);
+        check(ModItems.ICE_AXE.get() instanceof net.minecraft.world.item.AxeItem, "the ice axe is an axe");
+        check(ModItems.ICE_SWORD.get() instanceof net.minecraft.world.item.SwordItem, "the ice sword a sword");
+        net.minecraft.world.item.ItemStack axe = new net.minecraft.world.item.ItemStack(ModItems.ICE_AXE.get());
+        check(axe.getDestroySpeed(Blocks.OAK_LOG.defaultBlockState()) >= Items.NETHERITE_AXE.getDefaultInstance()
+                .getDestroySpeed(Blocks.OAK_LOG.defaultBlockState()), "it chops like a netherite axe");
+        double[] blows = new double[3];
+        net.minecraft.world.item.Item[] items = {ModItems.ICE_SWORD.get(), ModItems.ICE_AXE.get(), ModItems.ICE_SPEAR.get()};
+        for (int i = 0; i < 3; i++) {
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(items[i]));
+            player.doTick();
+            blows[i] = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        }
+        check(Math.abs(blows[0] - 8.0) < 1.0E-6, "the sword hits for a netherite sword's 8: " + blows[0]);
+        check(Math.abs(blows[1] - 10.0) < 1.0E-6, "the axe for a netherite axe's 10: " + blows[1]);
+        check(blows[2] > blows[0], "the spear harder than the sword: " + blows[2]);
+        helper.succeed();
+    }
+
+    /** 3.21.1: what he shoots from his ice bow is ice: it can't be picked up, hits twice as hard and freezes. */
+    @EnhancedTest(template = ARENA)
+    public static void hisIceBowShootsArrowsOfIce(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer iceman = f.player(2.5, FLOOR, 8.5, Power.ICEMAN);
+        ServerPlayer plain = f.player(2.5, FLOOR, 4.5);
+        iceman.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(ModItems.ICE_BOW.get()));
+        plain.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(ModItems.ICE_BOW.get()));
+        net.minecraft.world.entity.projectile.AbstractArrow ice = shoot(level, iceman);
+        net.minecraft.world.entity.projectile.AbstractArrow other = shoot(level, plain);
+        check(com.kolodkingal.enhanced.iceman.IcemanArrows.isIce(ice), "Iceman's arrow is ice");
+        check(ice.pickup == net.minecraft.world.entity.projectile.AbstractArrow.Pickup.DISALLOWED, "and can't be picked up");
+        check(!com.kolodkingal.enhanced.iceman.IcemanArrows.isIce(other), "anyone else's is a plain arrow");
+        Zombie a = TestKit.spawnWithNoFreeWill(helper, EntityType.ZOMBIE, new Vec3(8.5, FLOOR, 8.5));
+        Zombie b = TestKit.spawnWithNoFreeWill(helper, EntityType.ZOMBIE, new Vec3(8.5, FLOOR, 4.5));
+        float before = a.getHealth();
+        a.hurt(level.damageSources().arrow(ice, iceman), 3.0F);
+        b.hurt(level.damageSources().arrow(other, plain), 3.0F);
+        float iceHit = before - a.getHealth();
+        float plainHit = before - b.getHealth();
+        check(iceHit >= plainHit * IcemanConfig.ARROW_DAMAGE.get() - 0.01, "it hits harder: " + iceHit + " to " + plainHit);
+        check(a.hasEffect(ModEffects.FROZEN), "and freezes");
+        helper.succeed();
+    }
+
+    private static net.minecraft.world.entity.projectile.AbstractArrow shoot(ServerLevel level, ServerPlayer shooter) {
+        net.minecraft.world.entity.projectile.Arrow arrow = EntityType.ARROW.create(level);
+        arrow.setOwner(shooter);
+        arrow.setPos(shooter.getX(), shooter.getEyeY(), shooter.getZ());
+        level.addFreshEntity(arrow);
+        return arrow;
+    }
+
+    /** 3.21.1: crystal ice is as hard as obsidian, but an explosion breaks it and fire melts it. */
+    @EnhancedTest(template = ARENA)
+    public static void crystalIceIsHardButFireAndBlastsBreakIt(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        net.minecraft.world.level.block.state.BlockState crystal = com.kolodkingal.enhanced.registry.ModBlocks.ICE_CRYSTAL.get().defaultBlockState();
+        check(crystal.getDestroySpeed(level, BlockPos.ZERO) == Blocks.OBSIDIAN.defaultBlockState().getDestroySpeed(level, BlockPos.ZERO),
+                "as hard as obsidian");
+        check(crystal.requiresCorrectToolForDrops(), "and needs a pickaxe");
+        check(com.kolodkingal.enhanced.registry.ModBlocks.ICE_CRYSTAL.get().getExplosionResistance() < Blocks.STONE.getExplosionResistance(),
+                "but weaker to blasts than stone");
+        BlockPos at = helper.absolutePos(new BlockPos(8, (int) FLOOR + 1, 8));
+        level.setBlockAndUpdate(at, crystal);
+        level.setBlockAndUpdate(at.above(), com.kolodkingal.enhanced.registry.ModBlocks.ICE_SPIKES.get().defaultBlockState());
+        check(IceWorks.meltCrystal(level, at, 1) == 2, "a fireball melts it, and the spiked wall");
+        check(level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir(), "gone");
+        level.setBlockAndUpdate(at, crystal);
+        level.explode(null, at.getX() + 0.5, at.getY() + 1.5, at.getZ() + 0.5, 2.0F, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+        check(level.getBlockState(at).isAir(), "an explosion breaks it");
+        helper.succeed();
+    }
+
+    /** 3.21.1: the spiked ice wall pricks what comes against its spikes, not what is on its home side, nor Iceman. */
+    @EnhancedTest(template = ARENA)
+    public static void theSpikedWallPricksFromItsSpikedSideOnly(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(new BlockPos(8, (int) FLOOR, 8));
+        net.minecraft.world.level.block.state.BlockState spikes = com.kolodkingal.enhanced.registry.ModBlocks.ICE_SPIKES.get().defaultBlockState()
+                .setValue(com.kolodkingal.enhanced.block.IceSpikesBlock.FACING, net.minecraft.core.Direction.EAST);
+        level.setBlockAndUpdate(at, spikes);
+        Zombie front = TestKit.spawnWithNoFreeWill(helper, EntityType.ZOMBIE, new Vec3(9.3, FLOOR, 8.5));
+        Zombie back = TestKit.spawnWithNoFreeWill(helper, EntityType.ZOMBIE, new Vec3(7.7, FLOOR, 8.5));
+        ServerPlayer iceman = f.player(9.3, FLOOR, 8.5, Power.ICEMAN);
+        check(com.kolodkingal.enhanced.block.IceSpikesBlock.pricks(spikes, at, front), "the spikes prick what comes from their side");
+        check(!com.kolodkingal.enhanced.block.IceSpikesBlock.pricks(spikes, at, back), "not what is on the home side");
+        check(!com.kolodkingal.enhanced.block.IceSpikesBlock.pricks(spikes, at, iceman), "nor Iceman");
+        float health = front.getHealth();
+        spikes.entityInside(level, at, front);
+        check(front.getHealth() < health, "it hurts: " + front.getHealth());
+        helper.succeed();
+    }
+
+    /** 3.21.1: the ice giant lasts its time ({@code giantSeconds}, 45), then shrinks back and rests a while. */
+    @EnhancedTest(template = ARENA, timeoutTicks = 300)
+    public static void theIceGiantLastsItsTimeThenRests(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer iceman = f.player(8.5, FLOOR, 8.5, Power.ICEMAN);
+        PowerData data = Powers.get(iceman);
+        check(IcemanConfig.GIANT_SECONDS.get() == 45, "about 45 seconds: " + IcemanConfig.GIANT_SECONDS.get());
+        IcemanConfig.GIANT_SECONDS.set(3);
+        AbilityHandler.onKey(iceman, 3, true, true);
+        check(data.is(Live.ICEMAN_GIANT), "the giant");
+        run(helper, iceman, 3 * 20 + 5, () -> {
+            IcemanConfig.GIANT_SECONDS.set(45);
+            check(!data.is(Live.ICEMAN_GIANT), "his time is up: he shrinks back");
+            check(!data.isReady(HeroAbility.ICEMAN_GIANT, helper.getLevel().getGameTime()), "and must rest");
+            AbilityHandler.onKey(iceman, 3, true, true);
+            check(!data.is(Live.ICEMAN_GIANT), "before he can grow again");
             helper.succeed();
         });
     }
@@ -277,10 +417,21 @@ public final class IcemanTests {
         run(helper, iceman, 2, () -> {
             BlockPos under = iceman.blockPosition().below();
             check(helper.getLevel().getBlockState(under).is(Blocks.PACKED_ICE), "ice under his feet: " + helper.getLevel().getBlockState(under));
+            check(helper.getLevel().getBlockState(under.east()).is(Blocks.PACKED_ICE) && helper.getLevel().getBlockState(under.north().west()).is(Blocks.PACKED_ICE),
+                    "a step three blocks wide (3.21.1)");
             check(IceWorks.isTemporary(helper.getLevel(), under), "his own, that will melt");
-            IceWorks.meltAll(iceman.getUUID());
-            check(helper.getLevel().getBlockState(under).isAir(), "and does");
-            helper.succeed();
+            // going down: the step under him melts out of his way and the next is laid below and ahead
+            Vec3 v = new Vec3(0.3, -0.4, 0.0);
+            iceman.setDeltaMovement(v);
+            run(helper, iceman, 1, () -> {
+                check(helper.getLevel().getBlockState(under).isAir(), "down: the step under him is out of his way");
+                Vec3 at = iceman.position().add(v.scale(5));
+                BlockPos step = BlockPos.containing(at.x, Math.floor(at.y) - 1, at.z);
+                check(helper.getLevel().getBlockState(step).is(Blocks.PACKED_ICE), "and the next step is below and ahead: " + helper.getLevel().getBlockState(step));
+                IceWorks.meltAll(iceman.getUUID());
+                check(helper.getLevel().getBlockState(step).isAir(), "and it melts");
+                helper.succeed();
+            });
         });
     }
 

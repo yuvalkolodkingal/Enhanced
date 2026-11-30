@@ -62,6 +62,9 @@ public final class ModCreativeTab {
                         output.accept(ModItems.ICE_DAGGER.get());
                         output.accept(ModItems.ICE_HAMMER.get());
                         output.accept(ModItems.ICE_BOW.get());
+                        output.accept(ModItems.ICE_ARROW.get());
+                        output.accept(ModItems.ICE_CRYSTAL.get());
+                        output.accept(ModItems.ICE_SPIKES.get());
                         output.accept(ModItems.GUNGNIR.get());
                         output.accept(ModItems.HELA_HEADDRESS.get());
                         ModItems.ASGARD_BLOCK_ITEMS.forEach(item -> output.accept(item.get()));

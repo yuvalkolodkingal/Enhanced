@@ -41,39 +41,39 @@ ART = {
         ".EE.............",
     ],
     'ice_spear': [
-        "............EEE.",
-        "...........ESLSE",
-        "...........ELSLE",
-        "..........ESLME.",
-        "..........EMEE..",
-        ".........EGE....",
-        "........EgE.....",
-        ".......EGE......",
-        "......EgE.......",
+        "...........EEEEE",
+        "..........ESSSLE",
+        ".........ESSLLME",
+        ".........ESLLMDE",
+        "........EESLMDE.",
+        ".......EGEEMDE..",
+        "......EgE.EEE...",
         ".....EGE........",
         "....EgE.........",
         "...EGE..........",
         "..EgE...........",
         ".EGE............",
-        ".EE.............",
+        "EgE.............",
+        "EE..............",
+        "................",
         "................",
     ],
     'ice_axe': [
-        "......EEEE......",
-        ".....ESSLDE.....",
-        "....ESLLMDE.....",
-        "....ELLMDDGE....",
-        "....EMMDEgGE....",
-        ".....EDE.EgE....",
-        "......E..EGE....",
-        ".........EgE....",
+        "........EEEE....",
+        ".......ESSLLE...",
+        "......ESLLMMDE..",
+        "......ELLMEDDE..",
+        "......EMMEGEE...",
+        ".......EEgE.....",
         "........EGE.....",
         ".......EgE......",
         "......EGE.......",
         ".....EgE........",
         "....EGE.........",
         "...EgE..........",
-        "...EE...........",
+        "..EGE...........",
+        ".EgE............",
+        ".EE.............",
         "................",
     ],
     'ice_dagger': [
@@ -134,25 +134,39 @@ BOW = [
 ]
 
 
-def draw(rows):
+# (3.21.1, Yuval: held as Minecraft holds its tools: the grip at the bottom left, the head at the top right)
+MIRRORED = {'ice_hammer'}
+
+
+def draw(rows, mirror=False):
     im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch in COL:
-                im.putpixel((x, y), COL[ch] + (255 if ch != 'w' else 230,))
+                im.putpixel((15 - x if mirror else x, y), COL[ch] + (255 if ch != 'w' else 230,))
     return im
 
 
 def bow_frame(pull):
-    """The bow drawn back: the string pulled towards the bottom-left, an arrow of ice on it."""
+    """The bow as Minecraft's bow lies: its tips at the top right and the bottom left, bending out towards the top left, the
+    string between the tips; drawn back, the string is pulled towards the bottom right and an arrow of ice points out."""
+    import math
     im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    for y, row in enumerate(BOW):
-        for x, ch in enumerate(row):
-            if ch in COL and ch != 'w':
-                im.putpixel((x, y), COL[ch] + (255,))
-    # the string from the top tip (14,1) to the bottom tip (10,14), bent back at the middle by `pull`
-    top, bottom = (14, 1), (10, 14)
-    mid = (12 - pull, 8 + pull)
+    # the limb: a quarter of a circle round (14, 14)
+    for i in range(0, 181):
+        t = math.radians(i * 90 / 180.0)
+        for r, c in ((11.6, EDGE), (10.6, MID)):
+            x = int(round(14.0 - r * math.cos(t)))
+            y = int(round(14.0 - r * math.sin(t)))
+            if 0 <= x < 16 and 0 <= y < 16:
+                im.putpixel((x, y), c + (255,))
+    for x, y in ((4, 8), (8, 4)):
+        im.putpixel((x, y), SHINE + (255,))
+    # the grip, in the middle of the limb
+    for x, y in ((6, 6), (5, 6), (6, 5), (5, 5)):
+        im.putpixel((x, y), GRIP + (255,))
+    top, bottom = (14, 3), (3, 14)
+    mid = (9 + pull, 9 + pull)
     for a, b in ((top, mid), (mid, bottom)):
         n = max(abs(b[0] - a[0]), abs(b[1] - a[1]))
         for i in range(n + 1):
@@ -161,19 +175,19 @@ def bow_frame(pull):
             if im.getpixel((x, y))[3] == 0:
                 im.putpixel((x, y), STRING + (230,))
     if pull > 0:
-        # the arrow: from the string towards the top-right
+        # the arrow of ice, from the string out past the grip towards the top left
         x, y = mid
-        for i in range(1, 6 + pull):
-            ax, ay = x + i, y - i
+        for i in range(1, 7 + pull):
+            ax, ay = x - i, y - i
             if 0 <= ax < 16 and 0 <= ay < 16:
-                im.putpixel((ax, ay), (SHINE if i >= 4 + pull else MID) + (255,))
+                im.putpixel((ax, ay), (SHINE if i >= 5 + pull else MID) + (255,))
     return im
 
 
 def main():
     os.makedirs(ITEMS, exist_ok=True)
     for name, rows in ART.items():
-        draw(rows).save(TEX + name + '.png')
+        draw(rows, name in MIRRORED).save(TEX + name + '.png')
         json.dump({"parent": "minecraft:item/handheld", "textures": {"layer0": "enhanced:item/" + name}},
                   open(MODELS + name + '.json', 'w'), indent=2)
         json.dump({"model": {"type": "minecraft:model", "model": "enhanced:item/" + name}}, open(ITEMS + name + '.json', 'w'), indent=2)

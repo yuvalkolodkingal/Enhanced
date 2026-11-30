@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "enhanced:block/ice_spikes"
+    },
+    "facing=east": {
+      "model": "enhanced:block/ice_spikes",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "enhanced:block/ice_spikes",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "enhanced:block/ice_spikes",
+      "y": 270
+    }
+  }
+}

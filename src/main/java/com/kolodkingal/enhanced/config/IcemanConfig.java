@@ -31,6 +31,13 @@ public final class IcemanConfig {
     public static ConfigSpec.DoubleValue GIANT_HEALTH;
     public static ConfigSpec.DoubleValue GIANT_POWER;
     public static ConfigSpec.IntValue GIANT_GROW_TICKS;
+    public static ConfigSpec.IntValue GIANT_SECONDS;
+    public static ConfigSpec.IntValue GIANT_COOLDOWN;
+
+    public static ConfigSpec.DoubleValue ARROW_DAMAGE;
+    public static ConfigSpec.IntValue ARROW_FREEZE_TICKS;
+
+    public static ConfigSpec.DoubleValue SPIKES_DAMAGE;
 
     public static ConfigSpec.DoubleValue SHIELD_HEALTH;
     public static ConfigSpec.DoubleValue DOME_HEALTH;
@@ -50,7 +57,7 @@ public final class IcemanConfig {
                 "(Sneak + N: Ice Prison). Cold cannot hurt him; fire and explosions barely do.")
                 .push("iceman");
         SLIDE_SPEED = builder.comment("How fast he slides on his ice (G), like a flight speed: a little slower than flying.")
-                .defineInRange("slideSpeed", 0.06, 0.01, 0.5);
+                .defineInRange("slideSpeed", 0.08, 0.01, 0.5);
         SLIDE_ICE_TICKS = builder.comment("How long (ticks) the ice he slides on stays before it melts away.")
                 .defineInRange("slideIceTicks", 100, 10, 2400);
 
@@ -81,6 +88,18 @@ public final class IcemanConfig {
                 .defineInRange("giantPower", 2.5, 1.0, 20.0);
         GIANT_GROW_TICKS = builder.comment("How long (ticks) he takes to grow to the giant (and back).")
                 .defineInRange("giantGrowTicks", 40, 1, 400);
+        GIANT_SECONDS = builder.comment("How long (seconds) he stays the ice giant before he shrinks back (Yuval: about 45).")
+                .defineInRange("giantSeconds", 45, 5, 3600);
+        GIANT_COOLDOWN = builder.comment("Ticks after the giant shrinks back before he can grow into it again.")
+                .defineInRange("giantCooldown", 600, 0, 72000);
+
+        ARROW_DAMAGE = builder.comment("Base damage of an ice arrow from Iceman's ice bow (a plain arrow's is 2; the bow's pull multiplies it).")
+                .defineInRange("arrowDamage", 4.0, 0.0, 100.0);
+        ARROW_FREEZE_TICKS = builder.comment("How long (ticks) a creature an ice arrow hits stays frozen (0: not at all).")
+                .defineInRange("arrowFreezeTicks", 30, 0, 1200);
+
+        SPIKES_DAMAGE = builder.comment("Damage the ice spikes block does to whatever presses against its spiked side.")
+                .defineInRange("spikesDamage", 2.0, 0.0, 100.0);
 
         SHIELD_HEALTH = builder.comment("How much damage the great ice shield (B) stops before it shatters.")
                 .defineInRange("shieldHealth", 120.0, 1.0, 10000.0);

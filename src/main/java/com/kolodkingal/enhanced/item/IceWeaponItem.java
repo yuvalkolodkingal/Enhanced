@@ -6,8 +6,8 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 /**
  * One of Iceman's ice weapons (3.21): he makes them from his ice with N (the ice weapons screen), as many as he likes. Each
- * is about as strong as netherite (Eilon), and a blow with one chills: {@code IcemanEvents} slows what it hits. The ice bow
- * is a bow ({@code ModItems.ICE_BOW}); its arrows freeze what they hit.
+ * is about as strong as netherite (Eilon), and a blow with one chills: {@code IcemanEvents} slows what it hits. The ice axe
+ * is an axe ({@link IceAxeItem}); the ice bow a bow ({@code ModItems.ICE_BOW}) whose arrows are ice.
  */
 public class IceWeaponItem extends SwordItem {
     public IceWeaponItem(Properties properties) {
@@ -22,11 +22,6 @@ public class IceWeaponItem extends SwordItem {
     /** The ice spear: 9, a little slower. */
     public static ItemAttributeModifiers spear() {
         return SwordItem.createAttributes(Tiers.NETHERITE, 4, -2.7F);
-    }
-
-    /** The ice axe: a netherite axe's 10, as slow. */
-    public static ItemAttributeModifiers axe() {
-        return SwordItem.createAttributes(Tiers.NETHERITE, 5, -3.0F);
     }
 
     /** The ice dagger: 6, quick. */

@@ -51,12 +51,19 @@ public final class IcemanFx {
     private record Frozen(int entityId, long until) {
     }
 
-    /** One cluster of crystals of an eruption. */
-    private record Spike(Vec3 at, float size, long rise, long seed) {
+    /** One cluster of crystals of an eruption (or of the ice slide's edges): standing {@code life} ticks, then shattering. */
+    private record Spike(Vec3 at, float size, long rise, long seed, int life) {
     }
 
     private static final Map<Integer, Frozen> FROZEN = new HashMap<>();
     private static final List<Spike> SPIKES = new ArrayList<>();
+    /** The ice arrows in flight (or stuck), by entity id: drawn as shards of ice. */
+    private static final Map<Integer, Long> ARROWS = new HashMap<>();
+    /** The way each ice arrow last flew (a stuck arrow keeps pointing that way). */
+    private static final Map<Integer, Vec3> ARROW_DIR = new HashMap<>();
+    /** How high over his ice each sliding Iceman is (blocks, his size taken out), by entity id: his body is drawn down onto it. */
+    private static final Map<Integer, Float> SLIDE_GAP = new HashMap<>();
+    private static final int SLIDE_SPIKE_LIFE = 24;
 
     private IcemanFx() {
     }
@@ -89,7 +96,8 @@ public final class IcemanFx {
                     float grow = 0.75F + r.nextFloat() * 0.5F;
                     // (the spikes further along are a little taller: the wave builds up)
                     float s = size * grow * (float) (0.8 + 0.4 * Math.min(1.0, d / Math.max(1.0, length)));
-                    SPIKES.add(new Spike(new Vec3(at.x, y, at.z).add(side), s, now + (long) Math.ceil((d - 1.0) / speed), r.nextLong()));
+                    SPIKES.add(new Spike(new Vec3(at.x, y, at.z).add(side), s, now + (long) Math.ceil((d - 1.0) / speed), r.nextLong(),
+                            IcemanAbilities.SPIKE_TICKS));
                 }
             }
             case IcemanFxPayload.SHATTER -> {
@@ -101,6 +109,7 @@ public final class IcemanFx {
                     level.addParticle(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, dir.x * 0.3, dir.y * 0.3, dir.z * 0.3);
                 }
             }
+            case IcemanFxPayload.ARROW -> ARROWS.put(p.entityId(), now + p.ticks());
             default -> {
             }
         }
@@ -119,7 +128,7 @@ public final class IcemanFx {
         if (data.power() != com.kolodkingal.enhanced.power.Power.ICEMAN || !player.getAbilities().flying || player.zza <= 0.0F) {
             return;
         }
-        double speed = IcemanClient.slideBlocksPerTick(EnhancedConfig.SPEC.isLoaded() ? IcemanConfig.SLIDE_SPEED.get() : 0.06, player.getScale());
+        double speed = IcemanClient.slideBlocksPerTick(EnhancedConfig.SPEC.isLoaded() ? IcemanConfig.SLIDE_SPEED.get() : 0.08, player.getScale());
         if (player.isSprinting()) {
             speed *= 1.4;
         }
@@ -137,7 +146,7 @@ public final class IcemanFx {
         for (Iterator<Spike> it = SPIKES.iterator(); it.hasNext(); ) {
             Spike s = it.next();
             long age = now - s.rise;
-            if (age > IcemanAbilities.SPIKE_TICKS + SHATTER_TICKS) {
+            if (age > s.life + SHATTER_TICKS) {
                 it.remove();
                 continue;
             }
@@ -148,16 +157,49 @@ public final class IcemanFx {
                             s.at.x + (random.nextDouble() - 0.5) * s.size, s.at.y + 0.1, s.at.z + (random.nextDouble() - 0.5) * s.size,
                             (random.nextDouble() - 0.5) * 0.4, 0.3 + random.nextDouble() * 0.4, (random.nextDouble() - 0.5) * 0.4);
                 }
-            } else if (age == IcemanAbilities.SPIKE_TICKS) {
+            } else if (age == s.life) {
                 // and shatters
                 for (int i = 0; i < 10 * s.size; i++) {
                     level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ICE.defaultBlockState()),
                             s.at.x + (random.nextDouble() - 0.5) * s.size, s.at.y + random.nextDouble() * 2.5 * s.size,
                             s.at.z + (random.nextDouble() - 0.5) * s.size, 0, 0, 0);
                 }
-            } else if (age > 0 && age < IcemanAbilities.SPIKE_TICKS && random.nextInt(6) == 0) {
+            } else if (age > 0 && age < s.life && random.nextInt(6) == 0) {
                 level.addParticle(ParticleTypes.SNOWFLAKE, s.at.x + (random.nextDouble() - 0.5) * s.size,
                         s.at.y + random.nextDouble() * 3.0 * s.size, s.at.z + (random.nextDouble() - 0.5) * s.size, 0, -0.02, 0);
+            }
+        }
+        // the ice arrows: a trail of snow behind each
+        ARROWS.entrySet().removeIf(e -> now >= e.getValue() || level.getEntity(e.getKey()) == null);
+        ARROW_DIR.keySet().retainAll(ARROWS.keySet());
+        for (int id : ARROWS.keySet()) {
+            Entity arrow = level.getEntity(id);
+            Vec3 move = arrow == null ? Vec3.ZERO : arrow.position().subtract(arrow.xo, arrow.yo, arrow.zo);
+            if (move.lengthSqr() > 0.01) {
+                ARROW_DIR.put(id, move.normalize());
+                level.addParticle(ParticleTypes.SNOWFLAKE, arrow.getX(), arrow.getY(), arrow.getZ(), 0, 0, 0);
+            }
+        }
+        // the ice slide: his body drawn down onto his ice, and crystals of ice bursting from the edges of his stair
+        SLIDE_GAP.clear();
+        for (AbstractClientPlayer player : level.players()) {
+            if (Powers.get(player).power() != com.kolodkingal.enhanced.power.Power.ICEMAN || !(player.getAbilities().flying
+                    || Powers.get(player).flying())) {
+                continue;
+            }
+            float gap = gapUnder(level, player);
+            SLIDE_GAP.put(player.getId(), gap / Math.max(0.1F, player.getScale()));
+            if (sliding(player) && player.tickCount % 2 == 0 && SPIKES.size() < 400) {
+                Vec3 move = player.position().subtract(player.xo, player.yo, player.zo);
+                Vec3 flat = new Vec3(move.x, 0, move.z);
+                flat = flat.lengthSqr() < 1.0E-4 ? player.getLookAngle().multiply(1, 0, 1) : flat;
+                flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : flat.normalize();
+                Vec3 side = new Vec3(-flat.z, 0, flat.x);
+                double edge = IcemanAbilities.slideRadius(player) + 0.6;
+                Vec3 foot = player.position().add(0, -gap, 0).subtract(flat.scale(0.8 * player.getScale()));
+                int sign = random.nextBoolean() ? 1 : -1;
+                float size = 0.3F * Math.max(1.0F, player.getScale() * 0.5F) * (0.7F + random.nextFloat() * 0.6F);
+                SPIKES.add(new Spike(foot.add(side.scale(sign * edge)), size, now, random.nextLong(), SLIDE_SPIKE_LIFE));
             }
         }
         // the Freeze Ray's cold: snow drifting along it
@@ -180,6 +222,34 @@ public final class IcemanFx {
     public static void clear() {
         FROZEN.clear();
         SPIKES.clear();
+        ARROWS.clear();
+        ARROW_DIR.clear();
+        SLIDE_GAP.clear();
+    }
+
+    /** Whether this Iceman is sliding along now (moving, not hovering in place). */
+    public static boolean sliding(AbstractClientPlayer player) {
+        return player.position().subtract(player.xo, player.yo, player.zo).lengthSqr() > 0.06 * 0.06;
+    }
+
+    /** How far (blocks, his size taken out) his body is drawn down onto the ice of his slide: 0 if he is on it. */
+    public static float slideGap(int entityId) {
+        return SLIDE_GAP.getOrDefault(entityId, 0.0F);
+    }
+
+    /** How high his feet are over the first solid thing below them (0 to 1.5 blocks; 0 if nothing is that near). */
+    private static float gapUnder(ClientLevel level, Player player) {
+        double y = player.getY();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int k = 0; k <= 2; k++) {
+            pos.set(Mth.floor(player.getX()), Mth.floor(y - 1.0E-3) - k, Mth.floor(player.getZ()));
+            net.minecraft.world.phys.shapes.VoxelShape shape = level.getBlockState(pos).getCollisionShape(level, pos);
+            if (!shape.isEmpty()) {
+                double gap = y - (pos.getY() + shape.max(net.minecraft.core.Direction.Axis.Y));
+                return gap >= 0.0 && gap <= 1.5 ? (float) gap : 0.0F;
+            }
+        }
+        return 0.0F;
     }
 
     /** How many spikes of the Ice Eruption the client has now (for the dev tour). */
@@ -202,7 +272,7 @@ public final class IcemanFx {
 
     public static void render(Minecraft mc, ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, Vec3 camera,
                               float partialTick, float time) {
-        boolean any = !FROZEN.isEmpty() || !SPIKES.isEmpty();
+        boolean any = !FROZEN.isEmpty() || !SPIKES.isEmpty() || !ARROWS.isEmpty();
         if (!any) {
             for (AbstractClientPlayer player : level.players()) {
                 PowerData data = Powers.get(player);
@@ -231,15 +301,17 @@ public final class IcemanFx {
                 spike(pose, ice, s, now, partialTick, camera, false);
             }
         }
+        arrows(level, pose, ice, camera, partialTick, false);
         for (AbstractClientPlayer player : level.players()) {
             PowerData data = Powers.get(player);
             if (data.is(Live.ICEMAN_SHIELD)) {
-                wall(pose, ice, player, partialTick, camera, time);
+                wall(pose, ice, player, partialTick, camera, time, false);
             }
             if (data.is(Live.ICEMAN_DOME)) {
                 Vec3 c = player.getPosition(partialTick).add(0, player.getBbHeight() * 0.5, 0).subtract(camera);
                 SandShapes.dome(pose, ice, c, (float) IcemanAbilities.domeRadius(player), 28, 16, 6.0F, 3.0F, 0.0F, 0xD8F2FF,
-                        0.38F, 0.4F, 0.1F, Mth.PI);
+                        0.3F, 0.4F, 0.1F, Mth.PI);
+                domeCrystals(pose, ice, player, partialTick, camera, false);
             }
         }
         buffers.endBatch(SandRenderTypes.textured(ICE));
@@ -250,12 +322,17 @@ public final class IcemanFx {
                 spike(pose, glow, s, now, partialTick, camera, true);
             }
         }
+        arrows(level, pose, glow, camera, partialTick, true);
         for (AbstractClientPlayer player : level.players()) {
             PowerData data = Powers.get(player);
             if (data.is(Live.ICEMAN_RAY)) {
                 ray(mc, player, pose, glow, camera, partialTick, time);
             }
+            if (data.is(Live.ICEMAN_SHIELD)) {
+                wall(pose, glow, player, partialTick, camera, time, true);
+            }
             if (data.is(Live.ICEMAN_DOME)) {
+                domeCrystals(pose, glow, player, partialTick, camera, true);
                 Vec3 c = player.getPosition(partialTick).add(0, player.getBbHeight() * 0.5, 0).subtract(camera);
                 float r = (float) IcemanAbilities.domeRadius(player);
                 EnergyGeometry.ring(pose, glow, c.add(0, -player.getBbHeight() * 0.5 + 0.05, 0), new Vec3(0, 1, 0), r, 0.15F * player.getScale(), 40,
@@ -323,7 +400,7 @@ public final class IcemanFx {
         }
         float grow = age < GROW_TICKS ? AnimMath.ss(0.0F, 1.0F, age / GROW_TICKS) * 1.12F
                 : age < GROW_TICKS + 3 ? Mth.lerp((age - GROW_TICKS) / 3.0F, 1.12F, 1.0F) : 1.0F;
-        float fade = age < IcemanAbilities.SPIKE_TICKS ? 1.0F : Mth.clamp(1.0F - (age - IcemanAbilities.SPIKE_TICKS) / SHATTER_TICKS, 0.0F, 1.0F);
+        float fade = age < s.life ? 1.0F : Mth.clamp(1.0F - (age - s.life) / SHATTER_TICKS, 0.0F, 1.0F);
         if (fade <= 0.0F) {
             return;
         }
@@ -377,8 +454,28 @@ public final class IcemanFx {
         }
     }
 
-    /** His great shield: a curved wall of thick ice before him, as tall as two of him, facing where he looks. */
-    private static void wall(Matrix4f pose, VertexConsumer vc, AbstractClientPlayer player, float partialTick, Vec3 camera, float time) {
+    /** Each ice arrow: a shard of clear ice, pointed the way it flies. */
+    private static void arrows(ClientLevel level, Matrix4f pose, VertexConsumer vc, Vec3 camera, float partialTick, boolean glow) {
+        for (int id : ARROWS.keySet()) {
+            Entity arrow = level.getEntity(id);
+            if (arrow == null || arrow.position().distanceToSqr(camera) > MAX_DISTANCE * MAX_DISTANCE) {
+                continue;
+            }
+            Vec3 dir = ARROW_DIR.getOrDefault(id, arrow.getDeltaMovement().lengthSqr() > 1.0E-4 ? arrow.getDeltaMovement().normalize()
+                    : new Vec3(0, -1, 0));
+            Vec3 at = arrow.getPosition(partialTick).subtract(camera);
+            crystal(pose, vc, at.subtract(dir.scale(0.55)), dir, 0.075, 0.95, id * 0.7, 1.0F, glow);
+        }
+    }
+
+    /**
+     * His great shield: a curved wall of ice before him, as tall as two of him, facing where he looks. It is built as the
+     * Ice Eruption's ice is: a row of great hexagonal crystals packed side by side, each its own height and leaning a little,
+     * smaller ones jutting out before them, over a thinner sheet of ice that closes the gaps. {@code glow}: only the bright
+     * edges of the crystals, for the additive pass.
+     */
+    private static void wall(Matrix4f pose, VertexConsumer vc, AbstractClientPlayer player, float partialTick, Vec3 camera, float time,
+                             boolean glow) {
         float yaw = Mth.lerp(partialTick, player.yRotO, player.getYRot()) * Mth.DEG_TO_RAD;
         Vec3 face = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
         Vec3 side = new Vec3(-face.z, 0, face.x);
@@ -386,34 +483,57 @@ public final class IcemanFx {
         double dist = IcemanAbilities.shieldDistance(player);
         double half = IcemanAbilities.shieldHalfWidth(player);
         double height = IcemanAbilities.shieldHeight(player);
-        double thick = 0.35 * player.getScale();
-        int columns = 10;
-        float shimmer = 0.08F * Mth.sin(time * 0.15F);
+        double thick = 0.25 * player.getScale();
+        int columns = 9;
+        double spacing = 2.0 * half / columns;
+        float shimmer = 0.06F * Mth.sin(time * 0.15F);
         for (int i = 0; i < columns; i++) {
-            double s0 = -half + 2.0 * half * i / columns;
-            double s1 = -half + 2.0 * half * (i + 1) / columns;
+            double s0 = -half + spacing * i;
+            double s1 = s0 + spacing;
+            double sm = (s0 + s1) * 0.5;
             // curved: the ends bend back towards him
             double d0 = dist - 0.35 * (s0 * s0) / half;
             double d1 = dist - 0.35 * (s1 * s1) / half;
-            // a ragged top: each column of ice its own height
+            double dm = dist - 0.35 * (sm * sm) / half;
             RandomSource r = RandomSource.create(player.getId() * 31L + i);
-            double h = height * (0.85 + 0.15 * r.nextDouble());
-            Vec3 a = feet.add(face.scale(d0)).add(side.scale(s0)).add(0, -0.3, 0);
-            Vec3 b = feet.add(face.scale(d1)).add(side.scale(s1)).add(0, -0.3, 0);
-            Vec3 up = new Vec3(0, h, 0);
-            float u0 = (float) (i / 2.0);
-            float u1 = (float) ((i + 1) / 2.0);
-            float vTop = (float) (h / 2.0);
-            texQuad(pose, vc, a, b, b.add(up), a.add(up), u0, u1, 0.0F, vTop, 0.72F, 0.9F, 1.0F, 0.6F + shimmer);
-            Vec3 back = face.scale(-thick);
-            texQuad(pose, vc, a.add(back), b.add(back), b.add(back).add(up), a.add(back).add(up), u0, u1, 0.0F, vTop, 0.65F, 0.85F, 1.0F, 0.45F);
-            // the top of the column
-            texQuad(pose, vc, a.add(up), b.add(up), b.add(back).add(up), a.add(back).add(up), u0, u1, 0.0F, 0.2F, 0.9F, 0.97F, 1.0F, 0.7F);
-            // a point of ice on top of every other column
-            if (i % 2 == 0) {
-                Vec3 tip = a.add(b).scale(0.5).add(back.scale(0.5)).add(0, h + 0.6 * player.getScale() * (0.5 + r.nextDouble()), 0);
-                texQuad(pose, vc, a.add(up), b.add(up), tip, tip, u0, u1, 0.0F, 0.5F, 0.85F, 0.95F, 1.0F, 0.7F);
+            double h = height * (0.78 + 0.22 * r.nextDouble());
+            if (!glow) {
+                // the sheet of ice behind the crystals, lower than them
+                Vec3 a = feet.add(face.scale(d0 - thick)).add(side.scale(s0)).add(0, -0.3, 0);
+                Vec3 b = feet.add(face.scale(d1 - thick)).add(side.scale(s1)).add(0, -0.3, 0);
+                Vec3 up = new Vec3(0, h * 0.8, 0);
+                texQuad(pose, vc, a, b, b.add(up), a.add(up), (float) (i / 2.0), (float) ((i + 1) / 2.0), 0.0F, (float) (h / 2.0),
+                        0.7F, 0.88F, 1.0F, 0.32F + shimmer);
             }
+            // the great crystal of the column, leaning a little out and to a side
+            Vec3 foot = feet.add(face.scale(dm)).add(side.scale(sm)).add(0, -0.4 * player.getScale(), 0);
+            Vec3 axis = new Vec3(0, 1, 0).add(face.scale(0.08 + 0.1 * r.nextDouble())).add(side.scale((r.nextDouble() - 0.5) * 0.25)).normalize();
+            crystal(pose, vc, foot, axis, spacing * 0.62, h + 0.4 * player.getScale(), r.nextDouble() * Math.PI, 1.0F, glow);
+            // and one or two smaller ones jutting out before it
+            int small = 1 + r.nextInt(2);
+            for (int k = 0; k < small; k++) {
+                double along = (r.nextDouble() - 0.5) * spacing;
+                Vec3 f2 = foot.add(face.scale(0.15 * player.getScale())).add(side.scale(along));
+                Vec3 ax2 = new Vec3(0, 1, 0).add(face.scale(0.35 + 0.35 * r.nextDouble())).add(side.scale((r.nextDouble() - 0.5) * 0.6)).normalize();
+                crystal(pose, vc, f2, ax2, spacing * (0.25 + 0.15 * r.nextDouble()), h * (0.3 + 0.3 * r.nextDouble()),
+                        r.nextDouble() * Math.PI, 1.0F, glow);
+            }
+        }
+    }
+
+    /** Round the foot of his dome, crystals of ice burst out of the ground leaning outwards, as the Ice Eruption's. */
+    private static void domeCrystals(Matrix4f pose, VertexConsumer vc, AbstractClientPlayer player, float partialTick, Vec3 camera, boolean glow) {
+        double radius = IcemanAbilities.domeRadius(player);
+        Vec3 feet = player.getPosition(partialTick).subtract(camera);
+        int n = Math.max(10, (int) (radius * Math.PI * 2.0 / 1.6));
+        RandomSource r = RandomSource.create(player.getId() * 977L);
+        for (int i = 0; i < n; i++) {
+            double a = (i + r.nextDouble() * 0.5) / n * Math.PI * 2.0;
+            Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
+            Vec3 foot = feet.add(out.scale(radius * (0.92 + r.nextDouble() * 0.1))).add(0, -0.35 * player.getScale(), 0);
+            Vec3 axis = new Vec3(0, 1, 0).add(out.scale(0.35 + r.nextDouble() * 0.5)).normalize();
+            double size = player.getScale() * (0.7 + r.nextDouble() * 0.6);
+            crystal(pose, vc, foot, axis, 0.28 * size, (1.2 + r.nextDouble() * 1.6) * size, r.nextDouble() * Math.PI, 1.0F, glow);
         }
     }
 
