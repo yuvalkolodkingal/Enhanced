@@ -64,6 +64,12 @@ public final class IcemanFx {
     /** How high over his ice each sliding Iceman is (blocks, his size taken out), by entity id: his body is drawn down onto it. */
     private static final Map<Integer, Float> SLIDE_GAP = new HashMap<>();
     private static final int SLIDE_SPIKE_LIFE = 24;
+    /** (3.21.2) His HUD, as the server last told it: what is left of his shield or dome, its full strength, when the giant ends. */
+    private static float hudShield;
+    private static float hudShieldMax;
+    private static long hudGiantUntil;
+    /** (3.21.2) How each frozen creature stood when it was frozen (body, head, yaw, pitch, swing), by entity id: it stays so. */
+    private static final Map<Integer, float[]> POSE = new HashMap<>();
 
     private IcemanFx() {
     }
@@ -110,6 +116,11 @@ public final class IcemanFx {
                 }
             }
             case IcemanFxPayload.ARROW -> ARROWS.put(p.entityId(), now + p.ticks());
+            case IcemanFxPayload.HUD -> {
+                hudShield = (float) p.a().x;
+                hudShieldMax = (float) p.a().y;
+                hudGiantUntil = (long) p.a().z;
+            }
             default -> {
             }
         }
@@ -142,6 +153,7 @@ public final class IcemanFx {
         }
         long now = level.getGameTime();
         FROZEN.values().removeIf(f -> now >= f.until || level.getEntity(f.entityId) == null);
+        holdPoses(mc, level);
         RandomSource random = level.random;
         for (Iterator<Spike> it = SPIKES.iterator(); it.hasNext(); ) {
             Spike s = it.next();
@@ -221,10 +233,87 @@ public final class IcemanFx {
 
     public static void clear() {
         FROZEN.clear();
+        POSE.clear();
+        hudShield = 0.0F;
+        hudShieldMax = 0.0F;
+        hudGiantUntil = 0L;
         SPIKES.clear();
         ARROWS.clear();
         ARROW_DIR.clear();
         SLIDE_GAP.clear();
+    }
+
+    /**
+     * (3.21.2) Iceman's HUD line for an ability: B (4) shows what his shield or dome can still stop before it shatters
+     * ("32/50", green, then yellow and red as it wears), and V (3) the seconds the giant has left; otherwise the cooldown.
+     */
+    @org.jetbrains.annotations.Nullable
+    public static net.minecraft.network.chat.Component hudStatus(net.minecraft.client.player.LocalPlayer player, PowerData data, int ability,
+                                                                 long now) {
+        if (ability == 4 && (data.is(Live.ICEMAN_SHIELD) || data.is(Live.ICEMAN_DOME)) && hudShieldMax > 0.0F) {
+            float share = hudShield / hudShieldMax;
+            net.minecraft.ChatFormatting colour = share > 0.5F ? net.minecraft.ChatFormatting.GREEN
+                    : share > 0.25F ? net.minecraft.ChatFormatting.YELLOW : net.minecraft.ChatFormatting.RED;
+            return net.minecraft.network.chat.Component.translatable("hud.enhanced.iceman.shield", Mth.ceil(hudShield), Mth.ceil(hudShieldMax))
+                    .withStyle(colour);
+        }
+        if (ability == 3 && data.is(Live.ICEMAN_GIANT) && hudGiantUntil > 0L) {
+            long left = Math.max(0L, hudGiantUntil - now);
+            return net.minecraft.network.chat.Component.translatable("hud.enhanced.iceman.giant", (left + 19) / 20)
+                    .withStyle(left < 200 ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.AQUA);
+        }
+        return com.kolodkingal.enhanced.client.PowerHud.cooldown(data, ability, now);
+    }
+
+    /** (3.21.2) The HUD's numbers, for the tests and the tour: shield left, its full strength, the giant's end. */
+    public static float[] hudValues() {
+        return new float[]{hudShield, hudShieldMax, hudGiantUntil};
+    }
+
+    /**
+     * (3.21.2) Every frozen creature stays as it was frozen: its body, head and arms do not move (its legs stop mid-stride,
+     * a swing stops where it was). The local player still looks round with his eyes (the camera); his body stays.
+     */
+    private static void holdPoses(Minecraft mc, ClientLevel level) {
+        POSE.keySet().removeIf(id -> !frozenNow(level, id));
+        java.util.Set<Integer> ids = new java.util.HashSet<>(FROZEN.keySet());
+        if (mc.player != null && mc.player.hasEffect(com.kolodkingal.enhanced.registry.ModEffects.FROZEN)) {
+            ids.add(mc.player.getId());
+        }
+        for (int id : ids) {
+            if (!(level.getEntity(id) instanceof net.minecraft.world.entity.LivingEntity e)) {
+                continue;
+            }
+            float[] p = POSE.computeIfAbsent(id, k -> new float[]{e.yBodyRot, e.getYHeadRot(), e.getYRot(), e.getXRot(), swingOf(e)});
+            e.yBodyRot = p[0];
+            e.yBodyRotO = p[0];
+            e.swinging = false; e.attackAnim = p[4]; e.oAttackAnim = p[4]; // (26.3: a swing is its own animation there)
+            e.walkAnimation.setSpeed(0.0F);
+            if (e == mc.player) {
+                // he cannot walk or leap out of it, only fall
+                e.setDeltaMovement(0, Math.min(0.0, e.getDeltaMovement().y), 0);
+                e.setSprinting(false);
+                continue;
+            }
+            e.setYHeadRot(p[1]);
+            e.yHeadRotO = p[1];
+            e.setYRot(p[2]);
+            e.yRotO = p[2];
+            e.setXRot(p[3]);
+            e.xRotO = p[3];
+        }
+    }
+
+    private static float swingOf(net.minecraft.world.entity.LivingEntity e) {
+        return e.attackAnim;
+    }
+
+    private static boolean frozenNow(ClientLevel level, int id) {
+        if (FROZEN.containsKey(id)) {
+            return true;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && mc.player.getId() == id && mc.player.hasEffect(com.kolodkingal.enhanced.registry.ModEffects.FROZEN);
     }
 
     /** Whether this Iceman is sliding along now (moving, not hovering in place). */
@@ -308,10 +397,7 @@ public final class IcemanFx {
                 wall(pose, ice, player, partialTick, camera, time, false);
             }
             if (data.is(Live.ICEMAN_DOME)) {
-                Vec3 c = player.getPosition(partialTick).add(0, player.getBbHeight() * 0.5, 0).subtract(camera);
-                SandShapes.dome(pose, ice, c, (float) IcemanAbilities.domeRadius(player), 28, 16, 6.0F, 3.0F, 0.0F, 0xD8F2FF,
-                        0.3F, 0.4F, 0.1F, Mth.PI);
-                domeCrystals(pose, ice, player, partialTick, camera, false);
+                domeCrystals(pose, ice, player, partialTick, camera, time, false);
             }
         }
         buffers.endBatch(SandRenderTypes.textured(ICE));
@@ -332,11 +418,7 @@ public final class IcemanFx {
                 wall(pose, glow, player, partialTick, camera, time, true);
             }
             if (data.is(Live.ICEMAN_DOME)) {
-                domeCrystals(pose, glow, player, partialTick, camera, true);
-                Vec3 c = player.getPosition(partialTick).add(0, player.getBbHeight() * 0.5, 0).subtract(camera);
-                float r = (float) IcemanAbilities.domeRadius(player);
-                EnergyGeometry.ring(pose, glow, c.add(0, -player.getBbHeight() * 0.5 + 0.05, 0), new Vec3(0, 1, 0), r, 0.15F * player.getScale(), 40,
-                        EnergyGeometry.argb(0xE6F8FF, 0.6F));
+                domeCrystals(pose, glow, player, partialTick, camera, time, true);
             }
         }
         buffers.endBatch(EnhancedRenderTypes.ENERGY_BEAM);
@@ -521,19 +603,48 @@ public final class IcemanFx {
         }
     }
 
-    /** Round the foot of his dome, crystals of ice burst out of the ground leaning outwards, as the Ice Eruption's. */
-    private static void domeCrystals(Matrix4f pose, VertexConsumer vc, AbstractClientPlayer player, float partialTick, Vec3 camera, boolean glow) {
+    /**
+     * His dome (3.21.2: all of it ice, no energy): a closed ring of great crystals packed side by side where the dome stands,
+     * each leaning in towards him so their points close over his head, as the Ice Eruption's ice; over a band of thinner ice
+     * that fills the gaps between their feet, and with smaller crystals jutting out round the foot. {@code glow}: only the
+     * bright edges of the crystals, for the additive pass.
+     */
+    private static void domeCrystals(Matrix4f pose, VertexConsumer vc, AbstractClientPlayer player, float partialTick, Vec3 camera,
+                                     float time, boolean glow) {
         double radius = IcemanAbilities.domeRadius(player);
-        Vec3 feet = player.getPosition(partialTick).subtract(camera);
-        int n = Math.max(10, (int) (radius * Math.PI * 2.0 / 1.6));
+        double scale = player.getScale();
+        Vec3 feet = player.getPosition(partialTick).subtract(camera).add(0, -0.35 * scale, 0);
+        int n = Math.max(12, (int) Math.ceil(radius * Math.PI * 2.0 / (0.85 * scale)));
+        double spacing = radius * Math.PI * 2.0 / n;
+        float shimmer = 0.05F * Mth.sin(time * 0.15F);
         RandomSource r = RandomSource.create(player.getId() * 977L);
         for (int i = 0; i < n; i++) {
-            double a = (i + r.nextDouble() * 0.5) / n * Math.PI * 2.0;
+            double a = (i + 0.5) / n * Math.PI * 2.0;
             Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
-            Vec3 foot = feet.add(out.scale(radius * (0.92 + r.nextDouble() * 0.1))).add(0, -0.35 * player.getScale(), 0);
-            Vec3 axis = new Vec3(0, 1, 0).add(out.scale(0.35 + r.nextDouble() * 0.5)).normalize();
-            double size = player.getScale() * (0.7 + r.nextDouble() * 0.6);
-            crystal(pose, vc, foot, axis, 0.28 * size, (1.2 + r.nextDouble() * 1.6) * size, r.nextDouble() * Math.PI, 1.0F, glow);
+            Vec3 along = new Vec3(-out.z, 0, out.x);
+            if (!glow) {
+                // the band of ice between the feet of the crystals: a ring with no gaps
+                double a0 = (double) i / n * Math.PI * 2.0;
+                double a1 = (double) (i + 1) / n * Math.PI * 2.0;
+                Vec3 p0 = feet.add(Math.cos(a0) * radius, 0, Math.sin(a0) * radius);
+                Vec3 p1 = feet.add(Math.cos(a1) * radius, 0, Math.sin(a1) * radius);
+                double band = radius * 0.75;
+                Vec3 in0 = new Vec3(-Math.cos(a0), 0, -Math.sin(a0)).scale(band * 0.3);
+                Vec3 in1 = new Vec3(-Math.cos(a1), 0, -Math.sin(a1)).scale(band * 0.3);
+                texQuad(pose, vc, p0, p1, p1.add(in1).add(0, band, 0), p0.add(in0).add(0, band, 0), (float) (i / 2.0),
+                        (float) ((i + 1) / 2.0), 0.0F, (float) (band / 2.0), 0.7F, 0.88F, 1.0F, 0.34F + shimmer);
+            }
+            // the great crystal, leaning in so that the ring closes over him
+            double height = radius * (1.15 + 0.3 * r.nextDouble());
+            double lean = 0.5 + 0.15 * r.nextDouble();
+            Vec3 axis = new Vec3(0, 1, 0).add(out.scale(-lean)).add(along.scale((r.nextDouble() - 0.5) * 0.15)).normalize();
+            Vec3 foot = feet.add(out.scale(radius * (0.98 + r.nextDouble() * 0.04)));
+            crystal(pose, vc, foot, axis, spacing * 0.62, height, r.nextDouble() * Math.PI, 1.0F, glow);
+            // and a smaller one jutting out from its foot
+            Vec3 f2 = foot.add(out.scale(0.2 * scale)).add(along.scale((r.nextDouble() - 0.5) * spacing));
+            Vec3 ax2 = new Vec3(0, 1, 0).add(out.scale(0.35 + r.nextDouble() * 0.4)).normalize();
+            double size = scale * (0.6 + r.nextDouble() * 0.5);
+            crystal(pose, vc, f2, ax2, 0.24 * size, (0.9 + r.nextDouble() * 1.0) * size, r.nextDouble() * Math.PI, 1.0F, glow);
         }
     }
 

@@ -400,6 +400,78 @@ public final class MindTour {
             camera(CameraType.FIRST_PERSON);
             return;
         }
+        if ("iceman4".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            // (3.21.2) the dome all of ice, the shield's and the giant's numbers on the HUD, frozen creatures held still, and
+            // the player himself frozen (walking and jumping into it)
+            server(p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                Powers.awaken(p, Power.ICEMAN, "film", false);
+                surface(p, p.getX(), p.getZ());
+                p.setYRot(0.0F);
+                p.setXRot(0.0F);
+            }, 40);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, true), 15);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("n01_dome_back", 10);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("n02_dome_front", 10);
+            camera(CameraType.FIRST_PERSON);
+            server(p -> com.kolodkingal.enhanced.iceman.IcemanAbilities.wear(p, Powers.get(p), 37.0F), 10);
+            shot("n03_dome_inside_hud", 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, false), 10);
+            server(p -> com.kolodkingal.enhanced.iceman.IcemanAbilities.wear(p, Powers.get(p), 12.0F), 10);
+            shot("n04_shield_hud", 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, false), 5);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, true), 80);
+            shot("n05_giant_hud", 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, true), 60);
+            server(p -> {
+                p.setYRot(0.0F);
+                double[][] at = {{-2.5, 5.0}, {0.0, 4.0}, {2.5, 5.0}};
+                List<net.minecraft.world.entity.EntityType<?>> types = List.of(net.minecraft.world.entity.EntityType.SLIME,
+                        net.minecraft.world.entity.EntityType.RABBIT, net.minecraft.world.entity.EntityType.ZOMBIE);
+                for (int i = 0; i < 3; i++) {
+                    net.minecraft.world.entity.Entity m = types.get(i).create(p.level());
+                    if (m != null) {
+                        m.setPos(p.getX() + at[i][0], p.getY(), p.getZ() + at[i][1]);
+                        p.level().addFreshEntity(m);
+                    }
+                }
+            }, 40);
+            server(p -> {
+                for (net.minecraft.world.entity.Mob m : p.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(10))) {
+                    com.kolodkingal.enhanced.iceman.IcemanAbilities.freeze(p, m, 400);
+                    com.kolodkingal.enhanced.Enhanced.LOGGER.info("[MindTour] froze {} at {}", m.getType().getDescriptionId(), m.position());
+                }
+            }, 60);
+            server(p -> {
+                for (net.minecraft.world.entity.Mob m : p.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(10))) {
+                    com.kolodkingal.enhanced.Enhanced.LOGGER.info("[MindTour] after 3s {} at {}", m.getType().getDescriptionId(), m.position());
+                }
+            }, 2);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("n06_frozen_mobs", 5);
+            // and he himself: frozen, walking and jumping into it
+            server(p -> {
+                Powers.setPower(p, Power.NONE);
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("[MindTour] before freeze player at {}", p.position());
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(com.kolodkingal.enhanced.registry.ModEffects.FROZEN, 200, 0, false, false, true));
+            }, 5);
+            client(() -> {
+                Minecraft mc = Minecraft.getInstance();
+                mc.options.keyUp.setDown(true);
+                mc.options.keyJump.setDown(true);
+            }, 60);
+            server(p -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("[MindTour] frozen player after 3s at {}", p.position()), 2);
+            client(() -> {
+                Minecraft mc = Minecraft.getInstance();
+                mc.options.keyUp.setDown(false);
+                mc.options.keyJump.setDown(false);
+            }, 2);
+            shot("n07_player_frozen", 5);
+            camera(CameraType.FIRST_PERSON);
+            return;
+        }
         if ("iceman3".equals(System.getProperty("enhanced.mindtour.mode"))) {
             // (3.21.1) the weapons screen with the arrows and the blocks, the ice axe, the crystal ice and the spiked wall, the
             // crystal shield and dome, ice arrows in flight and stuck, and the slide up and down his stair

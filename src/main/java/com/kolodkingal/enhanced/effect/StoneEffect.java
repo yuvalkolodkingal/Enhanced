@@ -85,6 +85,8 @@ public class StoneEffect extends MobEffect {
         if (kind == Kind.FROZEN) {
             // the frost of powder snow, on the screen of a frozen player
             entity.setTicksFrozen(Math.max(entity.getTicksFrozen(), entity.getTicksRequiredToFreeze() - 1));
+            // (3.21.2) and it is held where it was frozen, as it was: no walking, no leaping
+            com.kolodkingal.enhanced.iceman.FrozenHold.hold(entity);
         }
         if (kind != Kind.TIME_LOCKED && entity instanceof ServerPlayer player) {
             // A hand turned to stone cannot hold a beam or a shield up: the held spells stop.

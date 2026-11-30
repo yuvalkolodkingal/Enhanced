@@ -473,4 +473,127 @@ public final class IcemanTests {
             });
         });
     }
+
+    /**
+     * 3.21.2: what he freezes stays where it was frozen: a zombie pushed and thrown up every tick does not move or rise,
+     * a slime's own leaps take it nowhere, and it keeps facing the way it did.
+     */
+    @EnhancedTest(template = ARENA, timeoutTicks = 200)
+    public static void whatHeFreezesCannotMoveOrLeap(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer iceman = f.player(3.5, FLOOR, 3.5, Power.ICEMAN);
+        Zombie zombie = TestKit.spawnWithNoFreeWill(helper, EntityType.ZOMBIE, new Vec3(8.5, FLOOR, 8.5));
+        net.minecraft.world.entity.monster.Slime slime = helper.spawn(EntityType.SLIME, new Vec3(12.5, FLOOR, 12.5));
+        slime.setSize(2, true);
+        helper.runAfterDelay(20, () -> {
+            check(IcemanAbilities.freeze(iceman, zombie, 160) && IcemanAbilities.freeze(iceman, slime, 160), "both frozen");
+            Vec3 z0 = zombie.position();
+            Vec3 s0 = slime.position();
+            float yaw = zombie.getYRot();
+            for (int i = 1; i <= 60; i++) {
+                helper.runAfterDelay(20 + i, () -> {
+                    zombie.setDeltaMovement(0.6, 0.5, 0.3); // (a push and a leap, every tick)
+                    zombie.hurtMarked = true;
+                });
+            }
+            helper.runAfterDelay(20 + 62, () -> {
+                Vec3 z1 = zombie.position();
+                Vec3 s1 = slime.position();
+                check(Math.abs(z1.x - z0.x) < 0.01 && Math.abs(z1.z - z0.z) < 0.01, "the zombie did not move: " + z0 + " -> " + z1);
+                check(z1.y <= z0.y + 0.01, "nor rise: " + z0.y + " -> " + z1.y);
+                check(Math.abs(s1.x - s0.x) < 0.01 && Math.abs(s1.z - s0.z) < 0.01 && s1.y <= s0.y + 0.01,
+                        "the slime's leaps took it nowhere: " + s0 + " -> " + s1);
+                check(Math.abs(zombie.getYRot() - yaw) < 0.01F, "and it faces the way it did");
+                helper.succeed();
+            });
+        });
+    }
+
+    /** 3.21.2: a frozen player is put back where he was frozen. */
+    @EnhancedTest(template = ARENA)
+    public static void aFrozenPlayerIsHeldWhereHeWasFrozen(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer iceman = f.player(3.5, FLOOR, 3.5, Power.ICEMAN);
+        ServerPlayer frozen = f.player(8.5, FLOOR, 8.5);
+        check(IcemanAbilities.freeze(iceman, frozen, 100), "frozen");
+        com.kolodkingal.enhanced.iceman.FrozenHold.hold(frozen);
+        frozen.setPos(frozen.getX() + 2.0, frozen.getY() + 1.0, frozen.getZ());
+        com.kolodkingal.enhanced.iceman.FrozenHold.hold(frozen);
+        Vec3 at = helper.absoluteVec(new Vec3(8.5, FLOOR, 8.5));
+        check(Math.abs(frozen.getX() - at.x) < 0.01 && Math.abs(frozen.getY() - at.y) < 0.01,
+                "he walked and leapt away, and is put back: " + frozen.position() + " vs " + at);
+        helper.succeed();
+    }
+
+    /** 3.21.2: a frozen hand strikes nothing: a frozen zombie's blow and a frozen player's both do no harm. */
+    @EnhancedTest(template = ARENA)
+    public static void aFrozenHandStrikesNothing(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer iceman = f.player(3.5, FLOOR, 3.5, Power.ICEMAN);
+        ServerPlayer victim = f.player(8.5, FLOOR, 10.5);
+        TestKit.clearSpawnInvulnerability(victim);
+        Zombie zombie = TestKit.spawnWithNoFreeWill(helper, EntityType.ZOMBIE, new Vec3(8.5, FLOOR, 8.5));
+        Husk target = TestKit.spawnWithNoFreeWill(helper, EntityType.HUSK, new Vec3(10.5, FLOOR, 10.5));
+        ServerPlayer striker = f.player(9.5, FLOOR, 10.5);
+        striker.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(Items.DIAMOND_SWORD));
+        check(IcemanAbilities.freeze(iceman, zombie, 100) && IcemanAbilities.freeze(iceman, striker, 100), "both frozen");
+        float health = victim.getHealth();
+        victim.hurt(victim.damageSources().mobAttack(zombie), 6.0F);
+        check(victim.getHealth() == health, "the frozen zombie's blow does nothing");
+        float husk = target.getHealth();
+        striker.attack(target);
+        check(target.getHealth() == husk, "nor the frozen player's sword: " + target.getHealth());
+        helper.succeed();
+    }
+
+    /**
+     * 3.21.2: a hero with superpowers (Thor) frozen in the ice throws his powers at it: three abilities (30 of its 30) and
+     * it breaks and he is free. One without powers cannot.
+     */
+    @EnhancedTest(template = ARENA)
+    public static void aHeroWithPowersBreaksOutOfTheIce(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer iceman = f.player(3.5, FLOOR, 3.5, Power.ICEMAN);
+        ServerPlayer thor = f.player(8.5, FLOOR, 8.5, Power.THOR);
+        ServerPlayer plain = f.player(12.5, FLOOR, 12.5);
+        check(IcemanConfig.FREEZE_BREAK_HEALTH.get() == 30.0, "about 30: " + IcemanConfig.FREEZE_BREAK_HEALTH.get());
+        check(IcemanAbilities.freeze(iceman, thor, 400) && IcemanAbilities.freeze(iceman, plain, 400), "both frozen");
+        AbilityHandler.onKey(thor, 1, true);
+        AbilityHandler.onKey(thor, 1, false);
+        AbilityHandler.onKey(thor, 2, true);
+        AbilityHandler.onKey(thor, 2, false);
+        check(thor.hasEffect(ModEffects.FROZEN), "two blows: the ice holds");
+        check(Math.abs(com.kolodkingal.enhanced.iceman.FrozenHold.iceLeft(thor) - 10.0F) < 0.01F,
+                "with 10 of it left: " + com.kolodkingal.enhanced.iceman.FrozenHold.iceLeft(thor));
+        AbilityHandler.onKey(thor, 3, true);
+        AbilityHandler.onKey(thor, 3, false);
+        check(!thor.hasEffect(ModEffects.FROZEN), "the third breaks it: he is free");
+        for (int k = 1; k <= 5; k++) {
+            AbilityHandler.onKey(plain, k, true);
+            AbilityHandler.onKey(plain, k, false);
+        }
+        check(plain.hasEffect(ModEffects.FROZEN), "one without powers stays in the ice");
+        helper.succeed();
+    }
+
+    /** 3.21.2: the great shield stops 50 before it shatters, and his HUD is told how much is left. */
+    @EnhancedTest(template = ARENA)
+    public static void theGreatShieldStopsFiftyAndHisHudKnows(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer iceman = f.player(8.5, FLOOR, 8.5, Power.ICEMAN);
+        PowerData data = Powers.get(iceman);
+        check(IcemanConfig.SHIELD_HEALTH.get() == 50.0, "50, not 120: " + IcemanConfig.SHIELD_HEALTH.get());
+        AbilityHandler.onKey(iceman, 4, true);
+        float max = IcemanAbilities.shieldMax(iceman);
+        check(max >= 50.0F && Math.abs(IcemanAbilities.shieldLeft(iceman) - max) < 0.01F, "a fresh shield is whole: " + max);
+        IcemanAbilities.wear(iceman, data, 20.0F);
+        check(Math.abs(IcemanAbilities.shieldLeft(iceman) - (max - 20.0F)) < 0.01F, "20 of it gone: " + IcemanAbilities.shieldLeft(iceman));
+        IcemanAbilities.wear(iceman, data, max - 20.0F);
+        check(!data.is(Live.ICEMAN_SHIELD), "and the rest shatters it");
+        AbilityHandler.onKey(iceman, 3, true, true);
+        long until = IcemanAbilities.giantUntil(iceman);
+        check(data.is(Live.ICEMAN_GIANT) && until - helper.getLevel().getGameTime() == IcemanConfig.GIANT_SECONDS.get() * 20L,
+                "the giant's end is known, for the seconds on his HUD: " + until);
+        helper.succeed();
+    }
 }

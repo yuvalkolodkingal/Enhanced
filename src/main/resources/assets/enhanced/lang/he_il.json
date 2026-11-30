@@ -6020,5 +6020,9 @@
   "item.enhanced.ice_arrow": "חץ קרח",
   "block.enhanced.ice_crystal": "קרח גבישי",
   "block.enhanced.ice_spikes": "חומת קוצי קרח",
-  "message.enhanced.iceman.giant.rest": "ענק הקרח צריך רגע לפני שאפשר לגדול שוב"
+  "message.enhanced.iceman.giant.rest": "ענק הקרח צריך רגע לפני שאפשר לגדול שוב",
+  "hud.enhanced.iceman.shield": "נשאר %s/%s",
+  "hud.enhanced.iceman.giant": "ענק: עוד %s ש׳",
+  "message.enhanced.iceman.ice_cracks": "הקרח סביבכם נסדק (נשאר %s/%s)",
+  "message.enhanced.iceman.ice_breaks": "שברתם את הקרח והשתחררתם!"
 }

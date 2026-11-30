@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Server → client (3.21): a moment of Iceman's power everyone nearby should see, or (to him alone) his ice weapons screen.
  *
- * @param kind     {@link #FREEZE}, {@link #ERUPTION}, {@link #SHATTER}, {@link #WEAPONS} or {@link #ARROW}
+ * @param kind     {@link #FREEZE}, {@link #ERUPTION}, {@link #SHATTER}, {@link #WEAPONS}, {@link #ARROW} or {@link #HUD}
  * @param entityId the frozen creature (FREEZE), the ice arrow (ARROW), or Iceman
  * @param a        the Ice Eruption's start; where a shield shattered
  * @param b        the Ice Eruption's end
@@ -29,6 +29,8 @@ public record IcemanFxPayload(int kind, int entityId, Vec3 a, Vec3 b, int ticks,
     public static final int WEAPONS = 3;
     /** The arrow {@code entityId} is an ice arrow, for {@code ticks} (3.21.1). */
     public static final int ARROW = 4;
+    /** (3.21.2, to Iceman alone) his HUD: {@code a} = (what is left of his shield or dome, its full strength, the game time the giant shrinks back; 0s for none). */
+    public static final int HUD = 5;
 
     public static final Type<IcemanFxPayload> TYPE = new Type<>(Enhanced.id("iceman_fx"));
 

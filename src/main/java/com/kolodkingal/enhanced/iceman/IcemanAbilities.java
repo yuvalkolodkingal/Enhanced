@@ -120,6 +120,10 @@ public final class IcemanAbilities {
     private static final Map<UUID, Vec3> SLIDE_LAST = new HashMap<>();
     private static final Map<UUID, Float> SHIELD_HP = new HashMap<>();
     private static final Map<UUID, Float> DOME_HP = new HashMap<>();
+    /** (3.21.2) The strength his shield (or dome) was raised with, for his HUD. */
+    private static final Map<UUID, Float> SHIELD_MAX = new HashMap<>();
+    /** (3.21.2) What his HUD was last told (his shield's strength and the giant's end), so it is told only of a change. */
+    private static final Map<UUID, String> HUD_SENT = new HashMap<>();
     private static final Map<UUID, Eruption> ERUPTIONS = new HashMap<>();
 
     /** An Ice Eruption running along the ground. */
@@ -348,6 +352,9 @@ public final class IcemanAbilities {
             return false;
         }
         boolean fresh = !target.hasEffect(ModEffects.FROZEN);
+        if (fresh) {
+            FrozenHold.fresh(target);
+        }
         if (!target.addEffect(new MobEffectInstance(ModEffects.FROZEN, ticks, 0, false, false, true), iceman)) {
             return false;
         }
@@ -710,6 +717,7 @@ public final class IcemanAbilities {
         data.set(Live.ICEMAN_SHIELD, on);
         if (on) {
             SHIELD_HP.put(player.getUUID(), IcemanConfig.SHIELD_HEALTH.get().floatValue() * boost(player, data));
+            SHIELD_MAX.put(player.getUUID(), SHIELD_HP.get(player.getUUID()));
             if (data.is(Live.ICEMAN_DOME)) {
                 data.set(Live.ICEMAN_DOME, false);
             }
@@ -727,6 +735,7 @@ public final class IcemanAbilities {
         data.set(Live.ICEMAN_DOME, on);
         if (on) {
             DOME_HP.put(player.getUUID(), IcemanConfig.DOME_HEALTH.get().floatValue() * boost(player, data));
+            SHIELD_MAX.put(player.getUUID(), DOME_HP.get(player.getUUID()));
             if (data.is(Live.ICEMAN_SHIELD)) {
                 data.set(Live.ICEMAN_SHIELD, false);
             }
@@ -973,6 +982,34 @@ public final class IcemanAbilities {
         }
         IceWorks.tick(player.getUUID(), player.level().getGameTime());
         IcemanArrows.tick(player);
+        hudTick(player, data);
+    }
+
+    /**
+     * (3.21.2) His HUD: while his shield or dome is up, how much more it can stop before it shatters; while he is the
+     * giant, when he shrinks back. Neither is in his synced data, so he is told (alone) whenever one changes.
+     */
+    private static void hudTick(ServerPlayer player, PowerData data) {
+        boolean up = data.is(Live.ICEMAN_SHIELD) || data.is(Live.ICEMAN_DOME);
+        float left = up ? shieldLeft(player) : 0.0F;
+        float max = up ? SHIELD_MAX.getOrDefault(player.getUUID(), left) : 0.0F;
+        long until = data.is(Live.ICEMAN_GIANT) ? GIANT_UNTIL.getOrDefault(player.getUUID(), 0L) : 0L;
+        String key = Math.round(left * 10.0F) + "/" + Math.round(max * 10.0F) + "/" + until;
+        if (key.equals(HUD_SENT.get(player.getUUID()))) {
+            return;
+        }
+        HUD_SENT.put(player.getUUID(), key);
+        Net.sendToPlayer(player, new IcemanFxPayload(IcemanFxPayload.HUD, player.getId(), new Vec3(left, max, until), Vec3.ZERO, 0, 0));
+    }
+
+    /** His shield's strength when it was raised (for the HUD); 0 when none is up. */
+    public static float shieldMax(Player player) {
+        return SHIELD_MAX.getOrDefault(player.getUUID(), 0.0F);
+    }
+
+    /** When (game time) the giant shrinks back; 0 when he is not the giant. */
+    public static long giantUntil(Player player) {
+        return GIANT_UNTIL.getOrDefault(player.getUUID(), 0L);
     }
 
     public static void endAll(ServerPlayer player, PowerData data) {
@@ -1000,6 +1037,8 @@ public final class IcemanAbilities {
         ERUPTIONS.remove(player);
         GIANT_UNTIL.remove(player);
         SLIDE_LAST.remove(player);
+        SHIELD_MAX.remove(player);
+        HUD_SENT.remove(player);
         IcemanArrows.forget(player);
     }
 
@@ -1012,7 +1051,10 @@ public final class IcemanAbilities {
         ERUPTIONS.clear();
         GIANT_UNTIL.clear();
         SLIDE_LAST.clear();
+        SHIELD_MAX.clear();
+        HUD_SENT.clear();
         IcemanArrows.clear();
+        FrozenHold.clear();
         IceWorks.clear();
     }
 }

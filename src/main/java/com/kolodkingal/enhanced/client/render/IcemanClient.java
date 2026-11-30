@@ -20,6 +20,12 @@ public final class IcemanClient implements HeroClient {
     }
 
     @Override
+    @org.jetbrains.annotations.Nullable
+    public net.minecraft.network.chat.Component hudStatus(net.minecraft.client.player.LocalPlayer player, PowerData data, int ability, long now) {
+        return IcemanFx.hudStatus(player, data, ability, now);
+    }
+
+    @Override
     public void stanceTargets(HeroAnimState s, AbstractClientPlayer p, PowerData data, boolean[] on, long now) {
         on[Stance.ULTRON_FIRE.ordinal()] = data.is(Live.ICEMAN_RAY);
         on[Stance.ICEMAN_SLIDE.ordinal()] = s.flyingEff && IcemanFx.sliding(p);

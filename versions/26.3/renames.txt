@@ -469,6 +469,8 @@ public LootItemFunctionType<(\w+)> getType\(\) \{(\s*)return [^;]+; => public co
 \b(p|player|other|living|entity|e)\.swinging\b(?!\s*=[^=]) => $1.isSwinging()
 \b(\w+)\.setAllVisible\( => com.kolodkingal.enhanced.compat.Visible.all($1, 
 \b(font|mc\.font|minecraft\.font|this\.font|f)\.drawInBatch\( => com.kolodkingal.enhanced.compat.TextDraw.drawInBatch($1, 
+@in(/IcemanFx\.java) \be\.swinging = false; e\.attackAnim = p\[4\]; e\.oAttackAnim = p\[4\]; => /* (26.3: the swing is its own animation) */
+@in(/IcemanFx\.java) \breturn e\.attackAnim; => return 0.0F;
 @in(/Shapeshifts\.java) \bbody\.attackAnim = player\.attackAnim; => if (player.isSwinging() && !body.isSwinging() && player.getCurrentSwing() != null) { body.swing(player.getCurrentSwing().hand(), player.getCurrentSwing().animation(), false); }
 @in(/Shapeshifts\.java) \bbody\.oAttackAnim = player\.oAttackAnim; => // (26.3: the body's swing is its own, started above)
 

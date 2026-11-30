@@ -72,6 +72,10 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.21.2
+
+* **Iceman, fixes** ([wiki](docs/wiki/Iceman.md)). The **Ice Dome** is all ice now: a closed ring of great crystals round him, leaning in over his head, with no energy shell. **Frozen means frozen**: whatever he freezes stays where it was and as it was, with no walking, no leaping (rabbits and slimes included) and no blows or weapons. A hero with superpowers frozen in his ice throws his powers at it instead: every ability breaks part of it, and after about 30 (three abilities, `freezeBreakHealth`, `freezeBreakHit`) it shatters and he is free. The **Ice Shield** stops 50 before it shatters (it was 120). His **HUD** shows how much his shield or dome can still stop ("32/50 left") and, as the giant, how many seconds are left.
+
 ## What's new in 3.21.1
 
 * **Iceman, improved** ([wiki](docs/wiki/Iceman.md)). The **Ice Giant** now lasts 45 seconds, then he shrinks back and rests a while (`giantSeconds`, `giantCooldown`). **Ice weapons** are held like the game's own, the spear has a bigger head, and the ice axe is a real axe (chops, strips logs, knocks shields down). **Ice arrows**: what Iceman shoots from his ice bow is ice: it hits twice as hard, freezes what it hits, can't be picked up and melts once it sticks; he makes ice arrows on his weapons screen, 64 at a click, and anyone else needs plain arrows. The **Ice Slide** is faster, rides a stair of ice three blocks wide, goes down when he looks down, and he rides it like a board with one leg forward. The **shield and the dome** are now built of great ice crystals like the Ice Eruption's, and crystals burst from the edges of his slide. Two new blocks from the weapons screen, 64 at a click: **Crystal Ice**, as hard as obsidian but broken by explosions and melted by fireballs, and the **Spiked Ice Wall**, whose spikes prick whatever comes at them from its far side.

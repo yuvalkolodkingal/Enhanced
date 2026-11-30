@@ -36,6 +36,12 @@ public final class IcemanEvents {
     /** His body, his giant and his shields (before the other defences). */
     @Subscribe(priority = Priority.HIGH)
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        // (3.21.2) a hand frozen in his ice strikes nothing: no blow, no weapon
+        if (event.getSource().getDirectEntity() instanceof LivingEntity striker && striker != event.getEntity()
+                && striker.hasEffect(com.kolodkingal.enhanced.registry.ModEffects.FROZEN)) {
+            event.setCanceled(true);
+            return;
+        }
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }

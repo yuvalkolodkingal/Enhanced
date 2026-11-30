@@ -6020,5 +6020,9 @@
   "item.enhanced.ice_arrow": "Ice Arrow",
   "block.enhanced.ice_crystal": "Crystal Ice",
   "block.enhanced.ice_spikes": "Spiked Ice Wall",
-  "message.enhanced.iceman.giant.rest": "The ice giant needs a moment before you can grow again"
+  "message.enhanced.iceman.giant.rest": "The ice giant needs a moment before you can grow again",
+  "hud.enhanced.iceman.shield": "%s/%s left",
+  "hud.enhanced.iceman.giant": "giant: %ss left",
+  "message.enhanced.iceman.ice_cracks": "The ice round you cracks (%s/%s left)",
+  "message.enhanced.iceman.ice_breaks": "You break out of the ice!"
 }

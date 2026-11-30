@@ -17,6 +17,8 @@ public final class IcemanConfig {
     public static ConfigSpec.IntValue RAY_INTERVAL;
     public static ConfigSpec.DoubleValue RAY_RANGE;
     public static ConfigSpec.IntValue FREEZE_TICKS;
+    public static ConfigSpec.DoubleValue FREEZE_BREAK_HEALTH;
+    public static ConfigSpec.DoubleValue FREEZE_BREAK_HIT;
 
     public static ConfigSpec.DoubleValue ERUPTION_DAMAGE;
     public static ConfigSpec.DoubleValue ERUPTION_LENGTH;
@@ -67,6 +69,11 @@ public final class IcemanConfig {
                 .defineInRange("rayRange", 7.0, 2.0, 64.0);
         FREEZE_TICKS = builder.comment("How long (ticks) a creature the Freeze Ray hits stays frozen in its ice.")
                 .defineInRange("freezeTicks", 80, 5, 1200);
+        FREEZE_BREAK_HEALTH = builder.comment("How much power a frozen hero (one with superpowers) must throw at the ice round him before it breaks",
+                        "and he is free (Yuval: about 30). Those without powers wait for it to melt.")
+                .defineInRange("freezeBreakHealth", 30.0, 1.0, 10000.0);
+        FREEZE_BREAK_HIT = builder.comment("How much of that ice each ability a frozen hero uses breaks (10: three blows).")
+                .defineInRange("freezeBreakHit", 10.0, 0.0, 10000.0);
 
         ERUPTION_DAMAGE = builder.comment("Damage of the Ice Eruption (Sneak + R) to each creature its ice hits.")
                 .defineInRange("eruptionDamage", 14.0, 0.0, 500.0);
@@ -102,7 +109,7 @@ public final class IcemanConfig {
                 .defineInRange("spikesDamage", 2.0, 0.0, 100.0);
 
         SHIELD_HEALTH = builder.comment("How much damage the great ice shield (B) stops before it shatters.")
-                .defineInRange("shieldHealth", 120.0, 1.0, 10000.0);
+                .defineInRange("shieldHealth", 50.0, 1.0, 10000.0);
         DOME_HEALTH = builder.comment("How much damage the ice dome (Sneak + B) stops before it shatters.")
                 .defineInRange("domeHealth", 160.0, 1.0, 10000.0);
         SHIELD_COOLDOWN = builder.comment("Ticks before a shattered shield or dome can be raised again.")

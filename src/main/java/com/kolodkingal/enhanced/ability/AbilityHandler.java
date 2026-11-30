@@ -74,6 +74,10 @@ public final class AbilityHandler {
             player.displayClientMessage(Component.translatable("message.enhanced.agatha.you_are_drained"), true);
             return;
         }
+        // (3.21.2) Frozen in Iceman's ice: a hero's powers go into the ice round him (to break it), not out into the world.
+        if (down && player.hasEffect(ModEffects.FROZEN) && com.kolodkingal.enhanced.iceman.FrozenHold.key(player)) {
+            return;
+        }
         // (3.18.3) Professor X in another player's body: his keys are that body's powers (but the one that brings him back)
         if (MindLink.isLinked(player) && MindLink.bodyKey(player, ability, down, player.isShiftKeyDown())) {
             return;
