@@ -72,6 +72,34 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.22.0
+
+* **A new hero: Beast** (Hank McCoy) of the X-Men ([wiki](docs/wiki/Beast.md)). His **body** is much stronger, a little faster, has three more hearts and heals four times as fast. **Wall Climb** (R, on unless you turn it off: walk into any wall and climb it, hold Sneak to hang still, no fall damage while clinging), **Pounce and Throw** (G: he leaps onto the enemy he looks at, tears it with his claws, lifts it and hurls it far), **Keen Scent** (V: for 15 seconds every creature and animal within 48 blocks glows through walls in its scent's colour, like Wolverine's nose), an **Acrobatic Bound** (B: a great leap forward) and a **Roar** (N: enemies round him are thrown back, weakened and slowed). Three looks on the same blue-furred body: the classic X-Men '97 suit, the X-Men films' black leather jacket with the orange-striped sleeves and the X, and the lab coat with glasses. The server and every player need 3.22 (network protocol 25).
+
+## What's new in 3.21.2
+
+* **Iceman, fixes** ([wiki](docs/wiki/Iceman.md)). The **Ice Dome** is all ice now: a closed ring of great crystals round him, leaning in over his head, with no energy shell. **Frozen means frozen**: whatever he freezes stays where it was and as it was, with no walking, no leaping (rabbits and slimes included) and no blows or weapons. A hero with superpowers frozen in his ice throws his powers at it instead: every ability breaks part of it, and after about 30 (three abilities, `freezeBreakHealth`, `freezeBreakHit`) it shatters and he is free. The **Ice Shield** stops 50 before it shatters (it was 120). His **HUD** shows how much his shield or dome can still stop ("32/50 left") and, as the giant, how many seconds are left.
+
+## What's new in 3.21.1
+
+* **Iceman, improved** ([wiki](docs/wiki/Iceman.md)). The **Ice Giant** now lasts 45 seconds, then he shrinks back and rests a while (`giantSeconds`, `giantCooldown`). **Ice weapons** are held like the game's own, the spear has a bigger head, and the ice axe is a real axe (chops, strips logs, knocks shields down). **Ice arrows**: what Iceman shoots from his ice bow is ice: it hits twice as hard, freezes what it hits, can't be picked up and melts once it sticks; he makes ice arrows on his weapons screen, 64 at a click, and anyone else needs plain arrows. The **Ice Slide** is faster, rides a stair of ice three blocks wide, goes down when he looks down, and he rides it like a board with one leg forward. The **shield and the dome** are now built of great ice crystals like the Ice Eruption's, and crystals burst from the edges of his slide. Two new blocks from the weapons screen, 64 at a click: **Crystal Ice**, as hard as obsidian but broken by explosions and melted by fireballs, and the **Spiked Ice Wall**, whose spikes prick whatever comes at them from its far side.
+
+## What's new in 3.21.0
+
+* **A new hero: Iceman** of the X-Men ([wiki](docs/wiki/Iceman.md)). The **Freeze Ray** (hold R: freezes what it hits inside ice, turns water to ice and the ground to snow; Sneak + R: an **Ice Eruption** of spikes bursting out of the ground for 10 blocks, hurling enemies), the **Ice Slide** (G: a slower flight along stairs of ice toward where he looks; Sneak + G: **thermal vision** through walls and in the dark), the **Ice Body** (V: tougher, faster, stronger; Sneak + V: a 30-block **Ice Giant** with twice the health and every power stronger and bigger), the **Ice Shield** (B: a huge wall of ice before him; Sneak + B: an **Ice Dome** all round him; both stop blows, arrows, light and energy), **Ice Weapons** (N: make as many netherite-strong ice swords, spears, axes, bows, daggers and hammers as you like; Sneak + N: an **Ice Prison** that traps and freezes an enemy). Cold cannot hurt him, and fire and explosions barely do. Two looks, each with its ice form: the X-Men films' black leather suit and X-Men '97. A new **Frozen** effect. Settings in `[iceman]`. The server and every player need 3.21 (network protocol 24).
+
+## What's new in 3.20.2
+
+* **Storm** has her own ability icons in the HUD: lightning from both hands, flight, the Superstorm, the Weather Change and the Hurricane.
+
+## What's new in 3.20.1
+
+* **Storm**: the classic comics and 2000 film looks have her long white mane again, round the new face. Her **Lightning Blast** (4.5 a hit, was 3) and **bolt from the sky** (14, was 10) are stronger. The Lightning Blast now really leaves her hands, wherever she looks, in first and third person. **N is now the Hurricane**: all the wind round her flies at what she looks at, hurting everything where it hits (8) and hurling it far away (was a small Wind Gust). Settings `storm.wind*`.
+
+## What's new in 3.20.0
+
+* **A new hero: Storm** of the X-Men ([wiki](docs/wiki/Storm.md)). **Lightning Blast** from both hands (hold R; Sneak + R: a stronger bolt falls from the sky), **flight**, the **Superstorm** (V: a giant storm of grey cloud and lightning comes down from the sky onto where she looks, its winds hurting and whirling everything inside while bolts strike), the **Weather Change** (B: the sky turns to rain and thunder, and while it storms all her lightning is stronger), a **Hurricane** (N, from 3.20.1), a **mind no telepath can read or take** except Ultimate Wanda and Jean Grey, and an ordinary human body. Four looks, each with its own lightning: the classic comics suit and X-Men '97 (yellow), the 2000 film and X-Men: Apocalypse (blue with a little white). Settings in `[storm]`.
+
 ## What's new in 3.19.0
 
 * **The Multiverse.** Every place belongs to a universe: **Earth-616**, the main one, where a new world starts (every structure but the Mutant School); **Earth-10005**, the X-Men's, the only universe with the **Mutant School** now; **Earth-2149**, the zombies', where helmeted zombies walk by day and night, four times as many as a normal night, and every village is abandoned; and **endless What If universes**, as in the April Fools infinite dimensions: a renamed item names one by a number or by any words, and each asks its own question (What If... Gravity Failed? the Dead Rose? Everyone Was Quicksilver?...). See [The Multiverse](docs/wiki/Multiverse.md).

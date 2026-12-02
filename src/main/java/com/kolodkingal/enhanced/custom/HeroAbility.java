@@ -429,6 +429,51 @@ public enum HeroAbility implements CatalogEntry {
     /** His whole body burns while he flies; whoever strikes him then is set alight. */
     JIM_FLAME_BODY(Power.JIM_HAMMOND, 0, "flame_body", body().cost(1).group(Group.BODY).icon("minecraft:blaze_powder")),
 
+    // ===== storm (3.20) =====
+    // (Eilon's list: R the Lightning Blast from both hands (Sneak: a stronger bolt from the sky), V the Superstorm, B the
+    // Weather Change that makes her lightning stronger, a mind closed to every telepath but Ultimate Wanda and Jean Grey,
+    // and an ordinary human body. G is flight.)
+    STORM_LIGHTNING(Power.STORM, 1, "lightning", hold().alt(Act.PRESS).cost(3).group(Group.ELEMENT).icon("minecraft:lightning_rod")
+            .on(d -> d.is(Live.STORM_BLAST))),
+    STORM_SUPERSTORM(Power.STORM, 3, "superstorm", press().cost(3).group(Group.ELEMENT).icon("minecraft:gray_wool")),
+    STORM_WEATHER(Power.STORM, 4, "weather", toggle().cost(2).group(Group.ELEMENT).icon("minecraft:water_bucket")
+            .world().on(d -> d.is(Live.STORM_WEATHER))),
+    /** N: the Hurricane: all the wind round her flies at what she looks at, hurting it and hurling it far (3.20.1). */
+    STORM_WIND(Power.STORM, 5, "wind", press().cost(1).group(Group.ELEMENT).icon("minecraft:wind_charge")),
+    /** Her mind cannot be read or taken, except by Ultimate Wanda and Jean Grey. */
+    STORM_MIND_SHIELD(Power.STORM, 0, "mind_shield", body().cost(1).group(Group.MIND).icon("minecraft:echo_shard")
+            .fixed()),
+
+    // ===== iceman (3.21) =====
+    // (Eilon's list: R the Freeze Ray (Sneak: ice bursting from the ground), V the ice body (Sneak: the ice giant), B the
+    // great ice shield (Sneak: a dome of ice), N the ice weapons (Sneak: the ice prison), the cold that cannot touch him.
+    // G is the ice slide; Sneak + G his thermal vision.)
+    ICEMAN_FREEZE(Power.ICEMAN, 1, "freeze_ray", hold().alt(Act.PRESS).cost(2).group(Group.ELEMENT).icon("minecraft:snowball")
+            .on(d -> d.is(Live.ICEMAN_RAY))),
+    ICEMAN_ICE_BODY(Power.ICEMAN, 3, "ice_body", toggle().alt(Act.TOGGLE).cost(2).group(Group.BODY).icon("minecraft:packed_ice")
+            .on(d -> d.is(Live.ICEMAN_ICE))),
+    ICEMAN_SHIELD(Power.ICEMAN, 4, "ice_shield", toggle().alt(Act.TOGGLE).cost(2).group(Group.ELEMENT).icon("minecraft:ice")
+            .on(d -> d.is(Live.ICEMAN_SHIELD))),
+    ICEMAN_WEAPONS(Power.ICEMAN, 5, "ice_weapons", press().alt(Act.PRESS).cost(2).group(Group.ELEMENT).icon("minecraft:diamond_sword")),
+    /** Cold cannot hurt him, and fire and great blasts barely do. */
+    ICEMAN_COLD(Power.ICEMAN, 0, "cold_body", body().cost(1).group(Group.BODY).icon("minecraft:powder_snow_bucket")
+            .fixed()),
+
+    // ===== beast (3.22) =====
+    // (Eilon's list: more strength, a little faster, three hearts more, quicker healing; 1 wall climbing, 2 the pounce
+    // with the claws and the throw, 3 the nose that sees creatures and animals through walls, as Wolverine's. B the
+    // acrobat's bound and N the roar fill his other keys.)
+    BEAST_CLIMB(Power.BEAST, 1, "wall_climb", toggle().cost(1).group(Group.MOVE).icon("minecraft:ladder")
+            .on(d -> d.is(Live.BEAST_CLIMB))),
+    BEAST_POUNCE(Power.BEAST, 2, "pounce_throw", press().cost(2).group(Group.BODY).icon("minecraft:rabbit_foot")
+            .on(d -> d.is(Live.BEAST_POUNCING))),
+    BEAST_SCENT(Power.BEAST, 3, "scent", press().cost(2).group(Group.MIND).icon("minecraft:spyglass")
+            .on(d -> d.is(Live.BEAST_SCENT))),
+    BEAST_BOUND(Power.BEAST, 4, "bound", press().cost(1).group(Group.MOVE).icon("minecraft:feather")),
+    BEAST_ROAR(Power.BEAST, 5, "roar", press().cost(1).group(Group.BODY).icon("minecraft:goat_horn")),
+    /** Stronger, a little faster, three hearts more, and he heals four times as fast. */
+    BEAST_BODY(Power.BEAST, 0, "body", body().cost(2).group(Group.BODY).icon("minecraft:lapis_block").fixed()),
+
     // ===== variants (3.5, the creator lane) =====
     // Every Sneak variant of a built-in hero's key as a card of its own (the user: "all abilities listed, like Billy's
     // shield"). A variant row is its parent's Sneak half: picked alone it sits on any key (plain or Sneak) and presses
@@ -624,7 +669,23 @@ public enum HeroAbility implements CatalogEntry {
      * cosmic body: the meter, the strength, the netherite protection, the flight, the healing and the weakness to dark magic.
      */
     SPIDER_COSMIC(SPIDER_BLACK_EYES, "cosmic", variant(SPIDER_BLACK_EYES).cost(3).icon("minecraft:nether_star")
-            .on(d -> d.is(Live.SPIDER_COSMIC)));
+            .on(d -> d.is(Live.SPIDER_COSMIC))),
+
+    // ===== storm (3.20): appended =====
+    /** Sneak + the Lightning Blast's key: a stronger bolt falls from the sky onto what she looks at. */
+    STORM_SKY_BOLT(STORM_LIGHTNING, "sky_bolt", variant(STORM_LIGHTNING).icon("minecraft:trident")),
+
+    // ===== iceman (3.21): appended =====
+    /** Sneak + R: ice bursts from the ground in a line to where he looks, hurling what it hits. */
+    ICEMAN_ERUPTION(ICEMAN_FREEZE, "ice_eruption", variant(ICEMAN_FREEZE).icon("minecraft:blue_ice")),
+    /** Sneak + V: the ice giant, about thirty blocks tall. */
+    ICEMAN_GIANT(ICEMAN_ICE_BODY, "ice_giant", variant(ICEMAN_ICE_BODY).cost(3).icon("minecraft:snow_block")
+            .on(d -> d.is(Live.ICEMAN_GIANT))),
+    /** Sneak + B: a dome of ice all round him. */
+    ICEMAN_DOME(ICEMAN_SHIELD, "ice_dome", variant(ICEMAN_SHIELD).icon("minecraft:glass")
+            .on(d -> d.is(Live.ICEMAN_DOME))),
+    /** Sneak + N: a prison of ice round what he looks at. */
+    ICEMAN_PRISON(ICEMAN_WEAPONS, "ice_prison", variant(ICEMAN_WEAPONS).icon("minecraft:iron_bars"));
 
     /** The table's short names of how a Sneak variant acts (the generic modules' kinds). */
     private static final class Act {
