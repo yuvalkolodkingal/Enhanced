@@ -229,6 +229,17 @@ public final class Variants {
         jim();
         storm();
         iceman();
+        beast();
+    }
+
+    private static void beast() {
+        // ===== beast (3.22) =====
+        // Eilon's three looks (tools/gen_beast.py), one blue-furred body (the '97 skin from mcskincraft) in three suits.
+        add(Power.BEAST,
+                new Variant("classic", Power.BEAST, Variant.suit("beast_classic"), null, false, 0x2A5FD0, 0xA9C8FF),
+                new Variant("film", Power.BEAST, Variant.suit("beast_film"), null, false, 0x2A5FD0, 0xF0B030),
+                new Variant("lab", Power.BEAST, Variant.suit("beast_lab"), null, false, 0x2A5FD0, 0xEEF2F6),
+                own(Power.BEAST));
     }
 
     private static void iceman() {

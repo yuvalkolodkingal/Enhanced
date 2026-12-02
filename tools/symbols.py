@@ -708,6 +708,54 @@ def m_ice_weapons(p):
     p.poly([(22, 16), (36, 24), (30, 30)], p.light)
 
 
+# ---- 3.22.0: Beast ----
+
+def m_wall_climb(p):
+    """A figure clinging to a brick wall, climbing."""
+    p.bricks(58, 14, 86, 86, 6, p.accent)
+    p.figure(42, 52, 0.8)
+    p.arrow(24, 70, 24, 30, 5, 9, p.light)
+
+
+def m_pounce_throw(p):
+    """A clawed paw over a creature hurled away along an arc."""
+    p.arc(50, 64, 30, 200, 340, 5, p.accent)
+    p.arrow(74, 52, 82, 66, 5, 9, p.accent)
+    for i in range(3):
+        x = 30 + i * 9
+        p.line([(x, 20), (x + 10, 48)], 4, p.light)
+    p.rock(78, 74, 8, p.light)
+
+
+def m_beast_scent(p):
+    """A nose drawing in wisps of scent from glowing shapes."""
+    for i in range(3):
+        p.wave(18, 60, 34 + i * 14, 4, 1.5, 4, p.light, phase=i)
+    p.disc(74, 46, 13, p.accent)
+    p.disc(70, 48, 4, p.dark)
+    p.disc(79, 48, 4, p.dark)
+    p.star(22, 22, 6, 4, 0.35, p.light)
+    p.star(24, 78, 5, 4, 0.35, p.light)
+
+
+def m_beast_bound(p):
+    """A figure in a great arcing leap."""
+    p.arc(50, 70, 34, 190, 350, 4, p.accent)
+    p.figure(50, 42, 0.7)
+    p.foot(18, 80, 0.6, p.light)
+    p.foot(82, 80, 0.6, p.light)
+
+
+def m_beast_roar(p):
+    """A roaring mouth with sound waves."""
+    p.disc(36, 50, 18, p.accent)
+    p.poly([(36, 50), (56, 38), (56, 62)], p.dark)
+    p.poly([(40, 44), (44, 48), (48, 42)], p.light)
+    p.poly([(40, 56), (44, 52), (48, 58)], p.light)
+    for i, r in enumerate((14, 22, 30)):
+        p.arc(50, 50, r + 10, -40, 40, 4, p.light)
+
+
 MOTIFS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("m_") and callable(fn)}
 
 

@@ -459,6 +459,21 @@ public enum HeroAbility implements CatalogEntry {
     ICEMAN_COLD(Power.ICEMAN, 0, "cold_body", body().cost(1).group(Group.BODY).icon("minecraft:powder_snow_bucket")
             .fixed()),
 
+    // ===== beast (3.22) =====
+    // (Eilon's list: more strength, a little faster, three hearts more, quicker healing; 1 wall climbing, 2 the pounce
+    // with the claws and the throw, 3 the nose that sees creatures and animals through walls, as Wolverine's. B the
+    // acrobat's bound and N the roar fill his other keys.)
+    BEAST_CLIMB(Power.BEAST, 1, "wall_climb", toggle().cost(1).group(Group.MOVE).icon("minecraft:ladder")
+            .on(d -> d.is(Live.BEAST_CLIMB))),
+    BEAST_POUNCE(Power.BEAST, 2, "pounce_throw", press().cost(2).group(Group.BODY).icon("minecraft:rabbit_foot")
+            .on(d -> d.is(Live.BEAST_POUNCING))),
+    BEAST_SCENT(Power.BEAST, 3, "scent", press().cost(2).group(Group.MIND).icon("minecraft:spyglass")
+            .on(d -> d.is(Live.BEAST_SCENT))),
+    BEAST_BOUND(Power.BEAST, 4, "bound", press().cost(1).group(Group.MOVE).icon("minecraft:feather")),
+    BEAST_ROAR(Power.BEAST, 5, "roar", press().cost(1).group(Group.BODY).icon("minecraft:goat_horn")),
+    /** Stronger, a little faster, three hearts more, and he heals four times as fast. */
+    BEAST_BODY(Power.BEAST, 0, "body", body().cost(2).group(Group.BODY).icon("minecraft:lapis_block").fixed()),
+
     // ===== variants (3.5, the creator lane) =====
     // Every Sneak variant of a built-in hero's key as a card of its own (the user: "all abilities listed, like Billy's
     // shield"). A variant row is its parent's Sneak half: picked alone it sits on any key (plain or Sneak) and presses

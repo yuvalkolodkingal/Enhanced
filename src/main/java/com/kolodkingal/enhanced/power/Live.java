@@ -287,6 +287,13 @@ public enum Live {
     ICEMAN_DOME,
     /** Iceman sees heat (Sneak + G): every creature through the walls, and in the dark. */
     ICEMAN_THERMAL,
+    // ===== beast (3.22) =====
+    /** Beast climbs walls (R, on unless he turns it off). */
+    BEAST_CLIMB,
+    /** Beast is in his pounce (G): the leap onto his prey, the claws, the throw. */
+    BEAST_POUNCING,
+    /** Beast smells every creature round him (V): they glow through the walls for him. */
+    BEAST_SCENT,
     ;
 
     /** The states that fit in one word of {@link PowerData}: the first word holds ordinals 0-63, the second 64-127. */

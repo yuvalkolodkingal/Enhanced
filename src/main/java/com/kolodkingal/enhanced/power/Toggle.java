@@ -89,6 +89,9 @@ public enum Toggle {
     // ===== ultimate wanda (3.19) =====
     /** Ultimate Wanda's hair: off the films' red, on the comics' black (Sneak + H while she is the Ultimate; it is kept). */
     WANDA_COMICS_HAIR,
+    // ===== beast (3.22) =====
+    /** Beast: climbing walls is switched off (it is on unless he turns it off, R). */
+    BEAST_CLIMB_OFF,
     ;
 
     final int bit() {

@@ -104,6 +104,13 @@ public final class HeroAbilityAnims {
         row(HeroAbility.ICEMAN_SHIELD);
         row(HeroAbility.ICEMAN_WEAPONS);
         row(HeroAbility.ICEMAN_COLD);
+        // ===== beast (3.22) =====
+        row(HeroAbility.BEAST_CLIMB);
+        row(HeroAbility.BEAST_POUNCE);
+        row(HeroAbility.BEAST_SCENT);
+        row(HeroAbility.BEAST_BOUND);
+        row(HeroAbility.BEAST_ROAR);
+        row(HeroAbility.BEAST_BODY);
         // ===== billy =====
         // (The Hex Beam begins with the bolt's cast, and with billy.beam off R is the single bolt, told by its cooldown.)
         row(HeroAbility.BILLY_HEX_BEAM).mainCd(GestureId.BILLY_BOLT).stances(Stance.BEAM_HAND);
@@ -434,6 +441,7 @@ public final class HeroAbilityAnims {
         toggle(Toggle.SPIDER_LEGS, HeroAbility.SPIDER_LEGS);
         toggle(Toggle.COSMIC_UNIVERSE, HeroAbility.SPIDER_COSMIC); // (3.18: which cosmic look he wears)
         toggle(Toggle.WANDA_COMICS_HAIR, HeroAbility.WANDA_HEX); // (3.19: Ultimate Wanda's hair, the films' or the comics')
+        toggle(Toggle.BEAST_CLIMB_OFF, HeroAbility.BEAST_CLIMB); // (3.22: Beast's wall climb switched off)
         toggle(Toggle.REALITY_VEIL, HeroAbility.THANOS_REALITY);
         toggle(Toggle.HEAR_THOUGHTS, HeroAbility.XAVIER_THOUGHTS);
         toggle(Toggle.TOMMY_TIME, HeroAbility.TOMMY_TIME);

@@ -210,6 +210,9 @@ public final class GestureRoutes {
             case COSMIC_UNIVERSE -> power == Power.SPIDER_MAN ? GestureId.LOOK_CHANGE : null;
             // (3.19) Ultimate Wanda switches her hair: the look change's flourish, either way
             case WANDA_COMICS_HAIR -> power == Power.SCARLET_WITCH ? GestureId.LOOK_CHANGE : null;
+            // ===== beast (3.22) =====
+            // (Wall climb on or off: like Wolverine's Claw Climb, a hand hooked high.)
+            case BEAST_CLIMB_OFF -> power == Power.BEAST ? GestureId.WOLVERINE_CLIMB : null;
         };
     }
 
@@ -694,6 +697,10 @@ public final class GestureRoutes {
             case ICEMAN_SHIELD -> "drawn, not acted: the great shield of ice (IcemanFx)";
             case ICEMAN_DOME -> "drawn, not acted: the dome of ice (IcemanFx)";
             case ICEMAN_THERMAL -> "drawn, not acted: the creatures glow through the walls (EntityGlow)";
+            // (3.22) Beast
+            case BEAST_CLIMB -> "neither drawn nor acted: he climbs as on a ladder (BeastAbilities.climb)";
+            case BEAST_POUNCING -> "neither drawn nor acted: the leap, the claws and the throw are his body's own motion";
+            case BEAST_SCENT -> "drawn, not acted: the creatures glow through the walls (the Sniff's ScentPayload)";
         };
     }
 

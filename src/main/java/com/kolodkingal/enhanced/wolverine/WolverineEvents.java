@@ -84,13 +84,16 @@ public final class WolverineEvents {
         }
         Adamantium.sink(player);
         ClawClimb.move(player);
+        // (3.22: Beast's wall climb rides the same tick, so no new listener is needed)
+        com.kolodkingal.enhanced.beast.BeastAbilities.climb(player);
     }
 
     @Subscribe(priority = Priority.HIGH)
     public static void onFall(LivingIncomingDamageEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && event.getSource().is(DamageTypeTags.IS_FALL)
                 && (Pounce.fallGuarded(player) || ClawClimb.on(player, Powers.get(player))
-                && ClawClimb.wall(player) != null)) {
+                && ClawClimb.wall(player) != null
+                || com.kolodkingal.enhanced.beast.BeastAbilities.fallGuarded(player))) {
             event.setCanceled(true);
         }
     }

@@ -72,6 +72,10 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.22.0
+
+* **A new hero: Beast** (Hank McCoy) of the X-Men ([wiki](docs/wiki/Beast.md)). His **body** is much stronger, a little faster, has three more hearts and heals four times as fast. **Wall Climb** (R, on unless you turn it off: walk into any wall and climb it, hold Sneak to hang still, no fall damage while clinging), **Pounce and Throw** (G: he leaps onto the enemy he looks at, tears it with his claws, lifts it and hurls it far), **Keen Scent** (V: for 15 seconds every creature and animal within 48 blocks glows through walls in its scent's colour, like Wolverine's nose), an **Acrobatic Bound** (B: a great leap forward) and a **Roar** (N: enemies round him are thrown back, weakened and slowed). Three looks on the same blue-furred body: the classic X-Men '97 suit, the X-Men films' black leather jacket with the orange-striped sleeves and the X, and the lab coat with glasses. The server and every player need 3.22 (network protocol 25).
+
 ## What's new in 3.21.2
 
 * **Iceman, fixes** ([wiki](docs/wiki/Iceman.md)). The **Ice Dome** is all ice now: a closed ring of great crystals round him, leaning in over his head, with no energy shell. **Frozen means frozen**: whatever he freezes stays where it was and as it was, with no walking, no leaping (rabbits and slimes included) and no blows or weapons. A hero with superpowers frozen in his ice throws his powers at it instead: every ability breaks part of it, and after about 30 (three abilities, `freezeBreakHealth`, `freezeBreakHit`) it shatters and he is free. The **Ice Shield** stops 50 before it shatters (it was 120). His **HUD** shows how much his shield or dome can still stop ("32/50 left") and, as the giant, how many seconds are left.

@@ -146,10 +146,11 @@ public final class AvengersSkeletonTests {
     public static void theFiveHeroesComeAfterDeadpool(GameTestHelper helper) {
         Power[] all = Power.values();
         int d = Power.DEADPOOL.ordinal();
-        check(d == 24 && all.length == d + 9, "…DEADPOOL, five more, (3.17) Jim Hammond, (3.20) Storm and (3.21) Iceman (the stream sends the ordinal)");
-        check(all[all.length - 3] == Power.JIM_HAMMOND, "Jim Hammond third from last");
-        check(all[all.length - 2] == Power.STORM, "Storm next to last");
-        check(all[all.length - 1] == Power.ICEMAN, "Iceman is last");
+        check(d == 24 && all.length == d + 10, "…DEADPOOL, five more, (3.17) Jim Hammond, (3.20) Storm, (3.21) Iceman and (3.22) Beast (the stream sends the ordinal)");
+        check(all[all.length - 4] == Power.JIM_HAMMOND, "Jim Hammond fourth from last");
+        check(all[all.length - 3] == Power.STORM, "Storm third from last");
+        check(all[all.length - 2] == Power.ICEMAN, "Iceman next to last");
+        check(all[all.length - 1] == Power.BEAST, "Beast is last");
         for (int i = 0; i < HEROES.size(); i++) {
             check(all[d + 1 + i] == HEROES.get(i), HEROES.get(i) + " in its place");
         }
@@ -207,10 +208,10 @@ public final class AvengersSkeletonTests {
 
     @EnhancedTest(template = ARENA, batch = BATCH)
     public static void theBitsFitAndTheProtocolIsTwelve(GameTestHelper helper) {
-        check(ModNetwork.PROTOCOL_VERSION.equals("24"), "protocol 24 (3.19: Ultimate Wanda's red sky; 3.19.1: a universe's name, Hydra's sky; 3.20: Storm's bolts and Superstorm; 3.21: Iceman's ice and weapons)");
-        check(Live.values().length == 99 && Live.values().length <= 127, "Live: 58 + 2 + 6 + 6 + 3 + 3 (3.16 Solar Jewel) + 2 (3.17 charged beam) + 5 (3.17 Jim) + 1 (3.18 Cosmic Spider-Man) + 1 (3.18.1 Billy the Demiurge) + 1 (3.19 Ultimate Wanda) + 1 (3.19.2 Ultimate Wanda's Eye) + 1 (3.19.2 Jean's force field) + 3 (3.20 Storm) + 6 (3.21 Iceman) = 99: "
+        check(ModNetwork.PROTOCOL_VERSION.equals("25"), "protocol 25 (3.22: Beast; 3.19: Ultimate Wanda's red sky; 3.19.1: a universe's name, Hydra's sky; 3.20: Storm's bolts and Superstorm; 3.21: Iceman's ice and weapons)");
+        check(Live.values().length == 102 && Live.values().length <= 127, "Live: 58 + 2 + 6 + 6 + 3 + 3 (3.16 Solar Jewel) + 2 (3.17 charged beam) + 5 (3.17 Jim) + 1 (3.18 Cosmic Spider-Man) + 1 (3.18.1 Billy the Demiurge) + 1 (3.19 Ultimate Wanda) + 1 (3.19.2 Ultimate Wanda's Eye) + 1 (3.19.2 Jean's force field) + 3 (3.20 Storm) + 6 (3.21 Iceman) + 3 (3.22 Beast) = 102: "
                 + Live.values().length);
-        check(Toggle.values().length == 26 && Toggle.values().length <= 32, "Toggle: 22 + 2 + 1 (3.18 Cosmic Spider-Man's look) + 1 (3.19 Ultimate Wanda's hair) = 26: "
+        check(Toggle.values().length == 27 && Toggle.values().length <= 32, "Toggle: 22 + 2 + 1 (3.18 Cosmic Spider-Man's look) + 1 (3.19 Ultimate Wanda's hair) + 1 (3.22 Beast's climb) = 27: "
                 + Toggle.values().length);
         check(Live.CAP_CHARGING.ordinal() == 58 && Live.RED_HULK_TRANSFORMING.ordinal() == 60
                 && Live.IRON_SUITING.ordinal() == 66 && Live.FALCON_GLIDING.ordinal() == 74,
@@ -342,8 +343,8 @@ public final class AvengersSkeletonTests {
 
     @EnhancedTest(template = ARENA, batch = BATCH)
     public static void theRowsAre221(GameTestHelper helper) throws IOException {
-        check(HeroAbility.values().length == 261, "176 + 27 + 18 rows, 3.12's Mind Palace, 3.17's Jim Hammond (7), 3.17's 16"
-                + " passives, 3.18's Cosmic Spider-Man, 3.20's Storm (5 + her Sneak variant) and 3.21's Iceman (5 + 4 Sneak variants): " + HeroAbility.values().length);
+        check(HeroAbility.values().length == 267, "176 + 27 + 18 rows, 3.12's Mind Palace, 3.17's Jim Hammond (7), 3.17's 16"
+                + " passives, 3.18's Cosmic Spider-Man, 3.20's Storm (5 + her Sneak variant) 3.21's Iceman (5 + 4 Sneak variants) and 3.22's Beast (6): " + HeroAbility.values().length);
         check(HeroAbility.values()[HeroAbility.CAPTAIN_SHIELD_THROW.ordinal() - 1] == HeroAbility.DEADPOOL_BODY,
                 "Captain America after Deadpool");
         check(HeroAbility.values()[HeroAbility.CAPTAIN_RICOCHET.ordinal() - 1] == HeroAbility.DEADPOOL_SMOKE,

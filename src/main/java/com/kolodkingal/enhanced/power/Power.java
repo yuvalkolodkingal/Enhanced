@@ -78,7 +78,9 @@ public enum Power implements StringRepresentable {
     // with a white-hot glow (each of her looks has its own lightning colour: Variants).
     STORM(0x6FB6FF, 0xF2F8FF),
     // The hero of 3.21, appended after STORM: Iceman (Bobby Drake) of the X-Men: the pale blue of his ice, with a frost-white glow.
-    ICEMAN(0x8FD3FF, 0xEAF8FF);
+    ICEMAN(0x8FD3FF, 0xEAF8FF),
+    // The hero of 3.22, appended after ICEMAN: Beast (Hank McCoy) of the X-Men: the deep blue of his fur, with a pale blue glow.
+    BEAST(0x2A5FD0, 0xA9C8FF);
 
     /**
      * By name. A name this version does not know (a hero it no longer has) reads as {@link #NONE} instead of
@@ -131,6 +133,8 @@ public enum Power implements StringRepresentable {
             case STORM -> 0xDCE6F2;
             // (3.21: Iceman is named in the blue of his ice.)
             case ICEMAN -> 0x9ED8FF;
+            // (3.22: Beast is named in the blue of his fur.)
+            case BEAST -> 0x5B8DEF;
             default -> color;
         };
     }
@@ -178,7 +182,7 @@ public enum Power implements StringRepresentable {
             case MAGNETO, SCARLET_WITCH, VISION, BILLY, THOR, PHOENIX, ULTRON, APOCALYPSE, AGATHA, CUSTOM,
                     DOCTOR_STRANGE, IRON_MAN, FALCON, LOVE, JIM_HAMMOND, STORM, ICEMAN -> true;
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, HEIMDALL, ODIN, HELA,
-                    HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK -> false;
+                    HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST -> false;
         };
     }
 
@@ -206,7 +210,7 @@ public enum Power implements StringRepresentable {
             // (3.21: Iceman does not fly: he slides on the ice he builds under him, a little slower)
             case ICEMAN -> com.kolodkingal.enhanced.config.IcemanConfig.SLIDE_SPEED.get().floatValue();
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, HEIMDALL, ODIN, HELA,
-                    HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK -> 0.05F;
+                    HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST -> 0.05F;
         };
     }
 
@@ -219,7 +223,7 @@ public enum Power implements StringRepresentable {
             // (A custom hero's Flight is on whichever key its player put it; 3.6: all five of the Hulk's keys are
             // rows; 3.7: and Wolverine's and Deadpool's; 3.8: and Captain America's and Red Hulk's.)
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN, HELA,
-                    HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK -> -1;
+                    HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST -> -1;
         };
     }
 
