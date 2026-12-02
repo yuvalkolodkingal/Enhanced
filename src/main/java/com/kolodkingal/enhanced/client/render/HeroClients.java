@@ -46,6 +46,14 @@ public final class HeroClients {
         register(new LoveClient());
         // 3.17: Jim Hammond.
         register(new JimClient());
+        // 3.20: Storm.
+        register(new StormClient());
+        // 3.21: Iceman.
+        register(new IcemanClient());
+        // 3.22: Beast.
+        register(new BeastClient());
+        // 3.23: Rogue.
+        register(new RogueClient());
     }
 
     /**

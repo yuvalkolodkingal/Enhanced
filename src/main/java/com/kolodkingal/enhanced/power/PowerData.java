@@ -49,6 +49,8 @@ public final class PowerData {
     private int toggles;
     /** Loki: the creature he has shapeshifted into (an entity type id), or empty. */
     private String form = "";
+    /** (3.23) Rogue: the powers she has absorbed and the one on her keys ({@code rogue.RogueState}); saved and synced. */
+    private String rogue = "";
 
     // ---- runtime (synced, not saved) ----
     private boolean beamActive;
@@ -95,8 +97,9 @@ public final class PowerData {
             Codec.STRING.optionalFieldOf("variant", "").forGetter(d -> d.variant),
             Codec.INT.optionalFieldOf("toggles", 0).forGetter(d -> d.toggles),
             Codec.STRING.optionalFieldOf("form", "").forGetter(d -> d.form),
-            Codec.BOOL.optionalFieldOf("own_skin", false).forGetter(d -> d.ownSkin)
-    ).apply(i, (power, shield, iron, qsTime, superSpeed, wallRun, walkman, phased, dense, disguise, variant, toggles, form, ownSkin) -> {
+            Codec.BOOL.optionalFieldOf("own_skin", false).forGetter(d -> d.ownSkin),
+            Codec.STRING.optionalFieldOf("rogue", "").forGetter(d -> d.rogue)
+    ).apply(i, (power, shield, iron, qsTime, superSpeed, wallRun, walkman, phased, dense, disguise, variant, toggles, form, ownSkin, rogue) -> {
         PowerData d = new PowerData();
         d.power = power;
         d.magneticShield = shield;
@@ -111,6 +114,7 @@ public final class PowerData {
         d.toggles = toggles;
         d.form = form;
         d.ownSkin = ownSkin;
+        d.rogue = rogue;
         return d;
     }));
 
@@ -137,6 +141,7 @@ public final class PowerData {
         ByteBufCodecs.VAR_LONG.encode(buf, live);
         ByteBufCodecs.VAR_LONG.encode(buf, liveHigh);
         ByteBufCodecs.stringUtf8(256).encode(buf, form);
+        ByteBufCodecs.stringUtf8(4096).encode(buf, rogue);
         for (int i = 1; i <= ABILITIES; i++) {
             ByteBufCodecs.VAR_LONG.encode(buf, cooldownUntil[i]);
         }
@@ -174,6 +179,7 @@ public final class PowerData {
         d.live = ByteBufCodecs.VAR_LONG.decode(buf);
         d.liveHigh = ByteBufCodecs.VAR_LONG.decode(buf);
         d.form = ByteBufCodecs.stringUtf8(256).decode(buf);
+        d.rogue = ByteBufCodecs.stringUtf8(4096).decode(buf);
         for (int i = 1; i <= ABILITIES; i++) {
             d.cooldownUntil[i] = ByteBufCodecs.VAR_LONG.decode(buf);
         }
@@ -203,6 +209,7 @@ public final class PowerData {
         this.live = 0;
         this.liveHigh = 0;
         this.form = "";
+        this.rogue = "";
         this.hammerEntityId = -1;
         this.beamActive = false;
         this.chaosShieldActive = false;
@@ -240,7 +247,8 @@ public final class PowerData {
         // abilities in place of his own: com.kolodkingal.enhanced.ability.Demiurge.borrowed)
         Power borrowed = borrowed();
         if (borrowed != Power.NONE) {
-            return a.hero == borrowed;
+            // (3.23: Rogue has the absorbed hero's abilities, but for those she can never take: RogueRules.takes)
+            return a.hero == borrowed && (power != Power.ROGUE || com.kolodkingal.enhanced.rogue.RogueRules.takes(a));
         }
         // (3.19: Ultimate Wanda takes over bodies as Professor X does and reads minds as the Phoenix does)
         if ((a == HeroAbility.XAVIER_TAKE_OVER || a == HeroAbility.PHOENIX_MIND)
@@ -258,13 +266,16 @@ public final class PowerData {
      * sides agree.
      */
     public Power borrowed() {
+        if (power == Power.ROGUE) {
+            return com.kolodkingal.enhanced.rogue.RogueState.active(this); // (3.23: the power Rogue has put on her keys)
+        }
         return com.kolodkingal.enhanced.ability.Demiurge.borrowed(this);
     }
 
     /** Whether any of this built-in hero's upkeep runs for the player: he is the hero, or a custom hero with one of his abilities. */
     public boolean acts(Power hero) {
         return power == hero || power == Power.CUSTOM && kit != null && kit.acts(hero)
-                || power == Power.BILLY && hero != Power.NONE && borrowed() == hero;
+                || (power == Power.BILLY || power == Power.ROGUE) && hero != Power.NONE && borrowed() == hero;
     }
 
     /**
@@ -530,6 +541,18 @@ public final class PowerData {
     /** Loki's shapeshifted form (an entity type id, or another player: see {@link LokiForm}), or empty for his own body. */
     public String form() {
         return form;
+    }
+
+    /** (3.23) Rogue's absorbed powers, as {@code rogue.RogueState} writes them ("" for anyone else). */
+    public String rogue() {
+        return rogue;
+    }
+
+    public void setRogue(String v) {
+        if (!rogue.equals(v)) {
+            rogue = v;
+            dirty = true;
+        }
     }
 
     public void setForm(String v) {

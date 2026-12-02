@@ -44,6 +44,11 @@ public final class ModEffects {
     public static final RegEntry<MobEffect, StoneEffect> TIME_LOCKED = EFFECTS.register("time_locked",
             () -> new StoneEffect(StoneEffect.Kind.TIME_LOCKED));
 
+    // ===== iceman (3.21) =====
+    /** Frozen in Iceman's ice: it cannot move, strike or use anything until the ice lets go. */
+    public static final RegEntry<MobEffect, StoneEffect> FROZEN = EFFECTS.register("frozen",
+            () -> new StoneEffect(StoneEffect.Kind.FROZEN));
+
     // ===== ultron =====
 
     // ===== apocalypse =====

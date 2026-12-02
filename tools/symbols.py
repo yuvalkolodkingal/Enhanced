@@ -612,6 +612,191 @@ def m_frost_walk(p):
     m_snowflake_small(p, 72, 30)
 
 
+# ---- 3.20.2: Storm ----
+
+def m_cloud(p, x, y, s=1.0, c=None):
+    for dx, dy, r in ((-14, 4, 10), (-3, -4, 13), (11, 1, 11), (0, 8, 10)):
+        p.disc(x + dx * s, y + dy * s, r * s, c)
+
+
+def m_lightning_hands(p):
+    """Lightning pouring from two raised hands, meeting above them."""
+    p.hand(30, 66, 0.8)
+    p.hand(70, 66, 0.8)
+    p.line([(30, 50), (40, 38), (35, 34), (50, 20)], 4, p.accent)
+    p.line([(70, 50), (60, 38), (65, 34), (50, 20)], 4, p.accent)
+    p.star(50, 20, 9, 4, 0.35, p.light)
+
+
+def m_superstorm(p):
+    """A dark cloud ceiling, a funnel coming down out of it, bolts at its sides."""
+    m_cloud(p, 50, 26, 1.25, (200, 205, 215))
+    for i in range(5):
+        w = 18 - i * 3.5
+        p.line([(50 - w, 42 + i * 9), (50 + w, 42 + i * 9)], 4.5, (170, 176, 188))
+    p.bolt(24, 58, 26, p.accent)
+    p.bolt(76, 58, 26, p.accent)
+
+
+def m_thunderstorm(p):
+    """The Weather Change: a rain cloud with a bolt."""
+    m_cloud(p, 50, 34, 1.3, (200, 205, 215))
+    for x in (28, 40, 62, 74):
+        p.line([(x, 56), (x - 4, 68)], 3.5, (120, 170, 255))
+    p.bolt(51, 66, 30, p.accent)
+
+
+def m_hurricane(p):
+    """The Hurricane: winds whirling in from all round, rushing out at a target."""
+    p.spiral(40, 50, 24, 2.2, 4.5)
+    p.arrow(54, 50, 84, 50, 5, 11, p.accent)
+    p.wave(58, 80, 38, 3, 1, 3, p.light)
+    p.wave(58, 80, 62, 3, 1, 3, p.light)
+
+
+# ---- 3.21.0: Iceman ----
+
+def m_freeze_ray(p):
+    """A ray of cold from a hand, ending in a snowflake."""
+    p.hand(26, 70, 0.8)
+    p.line([(30, 52), (58, 36)], 7, p.accent)
+    p.line([(30, 52), (58, 36)], 3, p.light)
+    for i in range(3):
+        t = 0.25 + i * 0.25
+        p.star(30 + 28 * t, 52 - 16 * t, 4, 4, 0.35, p.light)
+    for i in range(3):
+        a = i * math.pi / 3
+        p.line([(70 - math.cos(a) * 14, 30 - math.sin(a) * 14), (70 + math.cos(a) * 14, 30 + math.sin(a) * 14)], 4, p.light)
+
+
+def m_ice_slide(p):
+    """Iceman sliding down his ramp of ice."""
+    p.poly([(16, 80), (84, 34), (84, 42), (24, 82)], p.accent)
+    for i in range(5):
+        x = 26 + i * 13
+        y = 76 - i * 8.8
+        p.line([(x, y), (x + 4, y - 6)], 2.5, p.light)
+    p.figure(56, 46, 0.75)
+    p.wave(20, 40, 34, 2, 1, 3, p.light)
+    p.wave(24, 44, 44, 2, 1, 3, p.light)
+
+
+def m_ice_body(p):
+    """A figure of ice, faceted, with a snowflake."""
+    p.figure(46, 60, 1.05, p.accent)
+    p.line([(40, 40), (52, 52)], 2, p.light)
+    p.line([(46, 56), (40, 70)], 2, p.light)
+    m_snowflake_small(p, 72, 30)
+    p.star(72, 30, 4, 4, 0.4, p.light)
+
+
+def m_ice_shield(p):
+    """A wall of ice crystals in front of a figure."""
+    p.figure(30, 62, 0.55, p.accent)
+    for i, h in enumerate((34, 46, 52, 46, 34)):
+        y = 50 + (i - 2) * 9
+        p.poly([(54, y - 4), (54 + h * 0.55, y - 4), (54 + h * 0.55 + 6, y), (54 + h * 0.55, y + 4), (54, y + 4)])
+    p.line([(52, 26), (52, 74)], 3, p.accent)
+
+
+def m_ice_weapons(p):
+    """A sword and a spear of ice, crossed."""
+    p.poly([(22, 78), (27, 83), (74, 36), (78, 22), (64, 26)])
+    p.line([(24, 64), (38, 78)], 5, p.accent)
+    p.line([(80, 80), (30, 30)], 4, p.light)
+    p.poly([(30, 30), (24, 18), (36, 24)], p.accent)
+    p.poly([(22, 16), (36, 24), (30, 30)], p.light)
+
+
+# ---- 3.22.0: Beast ----
+
+def m_wall_climb(p):
+    """A figure clinging to a brick wall, climbing."""
+    p.bricks(58, 14, 86, 86, 6, p.accent)
+    p.figure(42, 52, 0.8)
+    p.arrow(24, 70, 24, 30, 5, 9, p.light)
+
+
+def m_pounce_throw(p):
+    """A clawed paw over a creature hurled away along an arc."""
+    p.arc(50, 64, 30, 200, 340, 5, p.accent)
+    p.arrow(74, 52, 82, 66, 5, 9, p.accent)
+    for i in range(3):
+        x = 30 + i * 9
+        p.line([(x, 20), (x + 10, 48)], 4, p.light)
+    p.rock(78, 74, 8, p.light)
+
+
+def m_beast_scent(p):
+    """A nose drawing in wisps of scent from glowing shapes."""
+    for i in range(3):
+        p.wave(18, 60, 34 + i * 14, 4, 1.5, 4, p.light, phase=i)
+    p.disc(74, 46, 13, p.accent)
+    p.disc(70, 48, 4, p.dark)
+    p.disc(79, 48, 4, p.dark)
+    p.star(22, 22, 6, 4, 0.35, p.light)
+    p.star(24, 78, 5, 4, 0.35, p.light)
+
+
+def m_beast_bound(p):
+    """A figure in a great arcing leap."""
+    p.arc(50, 70, 34, 190, 350, 4, p.accent)
+    p.figure(50, 42, 0.7)
+    p.foot(18, 80, 0.6, p.light)
+    p.foot(82, 80, 0.6, p.light)
+
+
+def m_beast_roar(p):
+    """A roaring mouth with sound waves."""
+    p.disc(36, 50, 18, p.accent)
+    p.poly([(36, 50), (56, 38), (56, 62)], p.dark)
+    p.poly([(40, 44), (44, 48), (48, 42)], p.light)
+    p.poly([(40, 56), (44, 52), (48, 58)], p.light)
+    for i, r in enumerate((14, 22, 30)):
+        p.arc(50, 50, r + 10, -40, 40, 4, p.light)
+
+
+# ---- 3.23.0: Rogue ----
+
+def m_rogue_touch(p):
+    """A bare hand reaching out, golden motes of a power flowing into it."""
+    p.hand(40, 54, 1.0, p.light)
+    for i, (x, y) in enumerate(((66, 28), (78, 44), (72, 66))):
+        p.star(x, y, 7 - i, 4, 0.35, p.accent)
+    p.wave(50, 82, 50, 4, 1.5, 3, p.accent)
+
+
+def m_rogue_drain(p):
+    """A heart with streams of life drawn into it from every side."""
+    p.disc(42, 46, 11, p.accent)
+    p.disc(58, 46, 11, p.accent)
+    p.poly([(31, 50), (69, 50), (50, 72)], p.accent)
+    for (x0, y0, x1, y1) in ((14, 20, 32, 34), (86, 20, 68, 34), (14, 82, 32, 68), (86, 82, 68, 68)):
+        p.arrow(x0, y0, x1, y1, 4, 8, p.light)
+
+
+def m_rogue_powers(p):
+    """Many powers held at once: a ring of different marks round a star."""
+    p.star(50, 50, 14, 5, 0.45, p.accent)
+    p.bolt(26, 30, 18, p.light)
+    p.flame(74, 34, 18, p.light)
+    p.drop(26, 70, 16, p.light)
+    p.star(74, 70, 9, 4, 0.35, p.light)
+
+
+def m_rogue_punch(p):
+    """A fist striking, with the burst of its impact."""
+    m_fist(p)
+    p.star(78, 30, 12, 8, 0.45, p.accent)
+
+
+def m_empty_key(p):
+    """(3.23.1) A key with nothing on it: a faint dashed ring."""
+    for i in range(8):
+        a0 = i * 45 + 8
+        p.arc(50, 50, 22, a0, a0 + 26, 4, p.d_base and tuple(min(255, int(c * 1.6)) for c in p.d_base))
+
+
 MOTIFS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("m_") and callable(fn)}
 
 

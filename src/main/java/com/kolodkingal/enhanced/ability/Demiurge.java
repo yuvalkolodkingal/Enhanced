@@ -122,6 +122,9 @@ public final class Demiurge {
 
     /** Whose magic is on his keys: the chosen magic type's while he is the Demiurge, else his own power. */
     public static Power keysOf(PowerData data) {
+        if (data.power() == Power.ROGUE && data.borrowed() != Power.NONE) {
+            return data.borrowed(); // (3.23: the power Rogue has put on her keys)
+        }
         return is(data) ? MAGIC_TYPES.get(type(data)) : data.power();
     }
 

@@ -210,6 +210,9 @@ public final class GestureRoutes {
             case COSMIC_UNIVERSE -> power == Power.SPIDER_MAN ? GestureId.LOOK_CHANGE : null;
             // (3.19) Ultimate Wanda switches her hair: the look change's flourish, either way
             case WANDA_COMICS_HAIR -> power == Power.SCARLET_WITCH ? GestureId.LOOK_CHANGE : null;
+            // ===== beast (3.22) =====
+            // (Wall climb on or off: like Wolverine's Claw Climb, a hand hooked high.)
+            case BEAST_CLIMB_OFF -> power == Power.BEAST ? GestureId.WOLVERINE_CLIMB : null;
         };
     }
 
@@ -543,6 +546,13 @@ public final class GestureRoutes {
                 case 4 -> "none: the Nova Flame is a stance (SOLAR_GATHER while he gathers it, SOLAR_OVERLOAD as it fires); its light is JimFx's";
                 default -> "none: the human disguise changes the look, not the pose";
             };
+            // ===== storm (3.20) =====
+            case STORM -> ability == 2 ? "flight" : switch (ability) {
+                case 1 -> "none: the Lightning Blast is a stance (ULTRON_FIRE: both palms raised along the look) while it is held; the bolts are StormFx's";
+                case 3 -> "none: the Superstorm is a stance (APOC_STORM: both arms flung wide and up) while she calls it down; the storm itself is StormFx's";
+                case 4 -> "none: the Weather Change is a toggle of the world's sky; the rain is the game's own";
+                default -> "none: the Hurricane is streams of cloud rushing to the target (particles), no pose";
+            };
             default -> "none: no abilities";
         };
     }
@@ -676,6 +686,21 @@ public final class GestureRoutes {
             case WANDA_ULTIMATE -> "drawn, not acted: the Sorceress Supreme's look (SuitSkins), her red sky (UniverseTakeoverClient)";
             case WANDA_EYE_OPEN -> "neither drawn nor acted: the red Eye on her chest is her skin's own (SuitSkins); the bit marks only that she uses it";
             case PHOENIX_SHIELD -> "drawn, not acted: her force field of burning orange fire (PhoenixFx.shieldSphere)";
+            // (3.20) Storm
+            case STORM_BLAST -> "a stance (ULTRON_FIRE, both palms along the look) from StormClient; the bolts are StormFx's";
+            case STORM_WEATHER -> "drawn, not acted: the rain and thunder are the game's own weather";
+            case STORM_CALLING -> "a stance (APOC_STORM, both arms flung wide and up) from StormClient; the storm is StormFx's";
+            // (3.21) Iceman
+            case ICEMAN_RAY -> "a stance (ULTRON_FIRE, both palms along the look) from IcemanClient; the cold is IcemanFx's";
+            case ICEMAN_ICE -> "drawn, not acted: the look's ice form (SuitSkins)";
+            case ICEMAN_GIANT -> "drawn, not acted: his size is the game's scale attribute";
+            case ICEMAN_SHIELD -> "drawn, not acted: the great shield of ice (IcemanFx)";
+            case ICEMAN_DOME -> "drawn, not acted: the dome of ice (IcemanFx)";
+            case ICEMAN_THERMAL -> "drawn, not acted: the creatures glow through the walls (EntityGlow)";
+            // (3.22) Beast
+            case BEAST_CLIMB -> "neither drawn nor acted: he climbs as on a ladder (BeastAbilities.climb)";
+            case BEAST_POUNCING -> "neither drawn nor acted: the leap, the claws and the throw are his body's own motion";
+            case BEAST_SCENT -> "drawn, not acted: the creatures glow through the walls (the Sniff's ScentPayload)";
         };
     }
 

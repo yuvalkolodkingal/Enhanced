@@ -86,6 +86,36 @@ public final class Senses {
         data.startCooldown(HeroAbility.WOLVERINE_SENSES, now, WolverineAbilities.cfg(WolverineConfig.SNIFF_COOLDOWN,
                 300));
         List<LivingEntity> found = smelled(player);
+        List<ScentPayload.Scent> scents = send(player, found, WolverineAbilities.cfg(WolverineConfig.SNIFF_TICKS, 200));
+        ServerLevel level = player.serverLevel();
+        WolverineAbilities.sound(level, player.position(), ModSounds.WOLVERINE_SNIFF.get(), 0.8F, 1.0F);
+        WolverineAbilities.send(level, player, WolverineFxPayload.SNIFF, List.of(player.getEyePosition()),
+                scents.size());
+        return scents;
+    }
+
+    /**
+     * (3.23.1) Beast's nose, made more like Wolverine's (Yuval): he lifts his head and sniffs as Wolverine does, and
+     * what he smells within {@code radius} glows for him for {@code ticks}, with the scent trails of the players and
+     * monsters near him. {@code quiet}: the second-by-second smelling while his nose is open (no sniff, no sound).
+     */
+    public static List<LivingEntity> beastSniff(ServerPlayer player, double radius, int ticks, boolean quiet) {
+        List<LivingEntity> found = new ArrayList<>(player.serverLevel().getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(radius), e -> e != player && e.isAlive() && !e.isSpectator()
+                        && e.distanceTo(player) <= radius));
+        found.sort(Comparator.comparingDouble(e -> e.distanceToSqr(player)));
+        List<ScentPayload.Scent> scents = send(player, found, ticks);
+        if (!quiet) {
+            ServerLevel level = player.serverLevel();
+            WolverineAbilities.sound(level, player.position(), ModSounds.WOLVERINE_SNIFF.get(), 1.0F, 0.8F);
+            WolverineAbilities.send(level, player, WolverineFxPayload.SNIFF, List.of(player.getEyePosition()),
+                    scents.size());
+        }
+        return found;
+    }
+
+    /** Sends him the glow of what he smelled and the trails of its players and monsters; returns the scents. */
+    private static List<ScentPayload.Scent> send(ServerPlayer player, List<LivingEntity> found, int ticks) {
         List<ScentPayload.Scent> scents = new ArrayList<>();
         for (LivingEntity e : found) {
             if (scents.size() >= ScentPayload.MAX_SCENTS) {
@@ -106,12 +136,7 @@ public final class Senses {
                 trails.add(new ScentPayload.Trail(points));
             }
         }
-        Net.sendToPlayer(player, new ScentPayload(scents, trails,
-                WolverineAbilities.cfg(WolverineConfig.SNIFF_TICKS, 200)));
-        ServerLevel level = player.serverLevel();
-        WolverineAbilities.sound(level, player.position(), ModSounds.WOLVERINE_SNIFF.get(), 0.8F, 1.0F);
-        WolverineAbilities.send(level, player, WolverineFxPayload.SNIFF, List.of(player.getEyePosition()),
-                scents.size());
+        Net.sendToPlayer(player, new ScentPayload(scents, trails, ticks));
         return scents;
     }
 
@@ -165,16 +190,22 @@ public final class Senses {
 
     /** Sneak + N: Track begins (on the one he looks at, or the last one that hurt him), or ends. */
     public static boolean toggleTrack(ServerPlayer player, PowerData data) {
-        if (!data.has(HeroAbility.WOLVERINE_TRACK)) {
+        return toggleTrack(player, data, HeroAbility.WOLVERINE_TRACK);
+    }
+
+    /** (3.23.1) Track begins or ends, its row (its cooldown) {@code row}: Wolverine's, or Beast's nose (Sneak + V). */
+    public static boolean toggleTrack(ServerPlayer player, PowerData data, HeroAbility row) {
+        if (!data.has(row)) {
             return false;
         }
         WolverineAbilities.State state = WolverineAbilities.state(player.getUUID());
+        state.trackRow = row;
         if (state.tracked != null) {
             endTrack(player, data, state, true);
             return true;
         }
         long now = player.level().getGameTime();
-        if (!data.isReady(HeroAbility.WOLVERINE_TRACK, now)) {
+        if (!data.isReady(row, now)) {
             return false;
         }
         LivingEntity target = pick(player);
@@ -200,7 +231,8 @@ public final class Senses {
         player.displayClientMessage(Component.translatable("message.enhanced.wolverine.tracking",
                 target.getDisplayName()).withStyle(ChatFormatting.GOLD), true);
         if (target instanceof ServerPlayer prey && WolverineAbilities.cfg(WolverineConfig.TRACK_TELLS_TARGET, true)) {
-            prey.displayClientMessage(Component.translatable("message.enhanced.wolverine.tracked")
+            prey.displayClientMessage(Component.translatable(state.trackRow == HeroAbility.WOLVERINE_TRACK
+                    ? "message.enhanced.wolverine.tracked" : "message.enhanced.beast.tracked")
                     .withStyle(ChatFormatting.GOLD), true);
         }
         follow(player, state, target);
@@ -236,7 +268,7 @@ public final class Senses {
         WolverineAbilities.send(player.serverLevel(), player, WolverineFxPayload.TRACK_OFF, List.of(player.position()),
                 0);
         if (cooldown) {
-            data.startCooldown(HeroAbility.WOLVERINE_TRACK, player.level().getGameTime(),
+            data.startCooldown(state.trackRow, player.level().getGameTime(),
                     WolverineAbilities.cfg(WolverineConfig.TRACK_COOLDOWN, 300));
         }
     }
@@ -263,10 +295,33 @@ public final class Senses {
 
     // ---- every tick ----
 
+    /** (3.23.1) Beast's nose every tick: the trails round him are recorded, and his Track followed. */
+    public static void beastTick(ServerPlayer player, PowerData data, long now) {
+        if (now % SAMPLE == 0) {
+            record(player, now);
+        }
+        WolverineAbilities.State state = WolverineAbilities.peek(player.getUUID());
+        if (state != null) {
+            trackTick(player, data, state, now);
+        }
+    }
+
+    /** (3.23.1) Beast's Track ends (his power ends). */
+    public static void beastEnd(ServerPlayer player, PowerData data) {
+        WolverineAbilities.State state = WolverineAbilities.peek(player.getUUID());
+        if (state != null) {
+            endTrack(player, data, state, false);
+        }
+    }
+
     static void tick(ServerPlayer player, PowerData data, WolverineAbilities.State state, long now) {
         if (data.has(HeroAbility.WOLVERINE_SENSES) && now % SAMPLE == 0) {
             record(player, now);
         }
+        trackTick(player, data, state, now);
+    }
+
+    private static void trackTick(ServerPlayer player, PowerData data, WolverineAbilities.State state, long now) {
         if (state.tracked == null) {
             if (data.toggle(Toggle.SCENT_TRACK)) {
                 data.setToggle(Toggle.SCENT_TRACK, false); // (a switch left on by a login: there is no scent)

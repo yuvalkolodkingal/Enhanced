@@ -105,6 +105,8 @@ public final class WolverineAbilities {
         @Nullable
         UUID tracked;
         long trackUntil;
+        /** (3.23.1) The row whose cooldown Track's end starts: Wolverine's, or Beast's nose. */
+        HeroAbility trackRow = HeroAbility.WOLVERINE_TRACK;
         /** The last trail Track sent (for the tests), and the last time a climb's marks were shown. */
         List<Vec3> lastTrail = List.of();
         long lastClimbFx;
