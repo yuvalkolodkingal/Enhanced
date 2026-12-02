@@ -45,20 +45,19 @@ import java.util.UUID;
 /**
  * Rogue (3.23): Anna Marie of the X-Men, Eilon's ask. One power, one of the strongest: her touch.
  *
- * <p><b>Absorption.</b> Every blow of hers (her fist, a weapon in her hand, her touch on R, her punch on N) takes a little of
+ * <p><b>Absorption</b> (3.23.1: her only power, Yuval: "only if she attacks someone she gets his abilities"). Every blow of
+ * hers (her fist, or a weapon in her hand) takes a little of
  * the life of what it strikes ({@link #DRAIN}: it loses it, and she has it as extra hearts for {@link #STOLEN_TICKS} after her
  * last theft, up to {@link #STOLEN_MAX}; the victim can heal it back). A blow on a creature with a hero's powers (a player,
  * or Thanos, Apocalypse, Hela) takes those powers too: blows in a row, each within {@link #CHAIN_TICKS} (10 seconds) of the
  * one before, hold them longer: one blow 20 minutes, two an hour, three three hours, ten for ever. A broken chain begins
  * again at one (a hold she already has is never shortened). {@link RogueRules} says whose powers she can take and which.
  *
- * <p><b>The powers on her keys.</b> H steps through the powers she holds (and her own keys again); with one on them, her
- * five keys are that hero's (as Billy the Demiurge's Magic Types are: {@code PowerData.borrowed}), his body is hers, and she
- * still flies and still absorbs. Sneak + H changes her look. A power leaves her when its time is up.
- *
- * <p><b>Her own keys.</b> R the Absorbing Touch (her bare hand on what she looks at, 5 blocks), G flight, V the Life Drain
- * (every enemy round her gives up some of its life), B the powers she holds (and how long each is left), N the blow of the
- * strength she took from Ms. Marvel in the comics. Her body ({@link HeroAbility#ROGUE_BODY}) is that strength and toughness.
+ * <p><b>The powers on her keys.</b> H steps through the powers she holds (and back to none); with one on them, her
+ * five keys are that hero's (as Billy the Demiurge's Magic Types are: {@code PowerData.borrowed}), his body is hers, she
+ * flies if he flies, and she still absorbs. Sneak + H changes her look. A power leaves her when its time is up. With no
+ * power on them her keys do nothing (3.23.1: the touch, flight, life drain, list and Ms. Marvel's blow and strength of
+ * 3.23.0 are gone: nobody asked for them).
  */
 public final class RogueAbilities {
     // ---- the absorption ----
@@ -84,36 +83,16 @@ public final class RogueAbilities {
     /** What the chaos costs her the first time she takes the Scarlet Witch's or Billy's. */
     public static final float CHAOS_PRICE = 3.0F;
 
-    // ---- her keys ----
-    public static final double TOUCH_RANGE = 5.0;
-    public static final int TOUCH_COOLDOWN = 10;
-    public static final float TOUCH_DAMAGE = 3.0F;
-    public static final double DRAIN_RADIUS = 6.0;
-    public static final float DRAIN_AMOUNT = 4.0F;
-    public static final int DRAIN_COOLDOWN = 300;
-    public static final double PUNCH_RANGE = 4.5;
-    public static final float PUNCH_DAMAGE = 12.0F;
-    public static final int PUNCH_COOLDOWN = 60;
-
-    // ---- the body ----
-    private static final ResourceLocation BODY_ATTACK = Enhanced.id("rogue_attack");
-    private static final ResourceLocation BODY_ARMOR = Enhanced.id("rogue_armor");
-    private static final ResourceLocation BODY_TOUGHNESS = Enhanced.id("rogue_toughness");
-    private static final ResourceLocation BODY_KNOCKBACK = Enhanced.id("rogue_knockback");
     private static final ResourceLocation STOLEN_HEALTH = Enhanced.id("rogue_stolen_health");
-    public static final double ATTACK_BONUS = 5.0;
-    public static final double ARMOR_BONUS = 8.0;
-    public static final double TOUGHNESS_BONUS = 4.0;
-    public static final double KNOCKBACK_RESISTANCE = 0.4;
+    /** (3.23.0's body, gone in 3.23.1: taken off whoever still has it.) */
+    private static final ResourceLocation[] OLD_BODY = {Enhanced.id("rogue_attack"), Enhanced.id("rogue_armor"),
+            Enhanced.id("rogue_toughness"), Enhanced.id("rogue_knockback")};
 
     /** Her green and the gold of a taken power. */
     public static final int GREEN = 0x3E8E3A;
     public static final int GOLD = 0xF2D13A;
 
     private static final Map<UUID, State> STATES = new HashMap<>();
-    /** Set while her own keys hurt something, so that the blow is not counted twice by {@link RogueEvents}. */
-    static boolean striking;
-
     /** What each Rogue carries from tick to tick (not saved: her powers are, in {@link RogueState}). */
     static final class State {
         final Map<UUID, Chain> chains = new HashMap<>();
@@ -321,105 +300,32 @@ public final class RogueAbilities {
             AbilityHandler.heroKey(borrowed, player, data, ability, down, alt);
             return;
         }
-        if (!down || player.isSpectator() || !player.isAlive()) {
-            return;
-        }
-        switch (ability) {
-            case 1 -> touch(player, data);
-            case 2 -> PowerTicker.toggleFlight(player);
-            case 3 -> drain(player, data);
-            case 4 -> list(player, data);
-            case 5 -> punch(player, data);
-            default -> {
-            }
+        if (down && player.isAlive() && !player.isSpectator()) {
+            // (no power of her own on her keys: only what her blows take)
+            say(player, Component.translatable(RogueState.held(data).isEmpty() ? "message.enhanced.rogue.no_powers"
+                    : "message.enhanced.rogue.choose"), ChatFormatting.GRAY);
         }
     }
 
-    /** R: her bare hand on the creature she looks at: a blow, and all it takes. */
-    @Nullable
-    public static LivingEntity touch(ServerPlayer player, PowerData data) {
-        long now = player.level().getGameTime();
-        if (!data.isReady(HeroAbility.ROGUE_TOUCH, now)) {
-            return null;
+    /** Whether she may fly now: only with the power of a hero who flies on her keys (and as he may). */
+    public static boolean flies(ServerPlayer player, PowerData data) {
+        Power borrowed = data.borrowed();
+        if (borrowed == Power.NONE || !borrowed.canFly() || borrowed == Power.CUSTOM) {
+            return false;
         }
-        LivingEntity target = target(player, TOUCH_RANGE);
-        if (target == null) {
-            return null;
-        }
-        data.startCooldown(HeroAbility.ROGUE_TOUCH, now, TOUCH_COOLDOWN);
-        player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
-        hurt(player, target, TOUCH_DAMAGE + DRAIN);
-        struck(player, target);
-        return target;
+        return switch (borrowed) {
+            case THOR -> com.kolodkingal.enhanced.ability.ThorAbilities.canFly(player, data);
+            case IRON_MAN -> com.kolodkingal.enhanced.ironman.IronSuits.canFly(player);
+            case FALCON -> com.kolodkingal.enhanced.falcon.FalconWings.canFly(player);
+            case LOVE -> com.kolodkingal.enhanced.love.LoveAbilities.canFly(player);
+            default -> true;
+        };
     }
 
-    /** V: every enemy round her gives up some of its life to her. Returns who did. */
-    public static List<LivingEntity> drain(ServerPlayer player, PowerData data) {
-        long now = player.level().getGameTime();
-        List<LivingEntity> drained = new ArrayList<>();
-        if (!data.isReady(HeroAbility.ROGUE_DRAIN, now)) {
-            return drained;
-        }
-        AABB area = player.getBoundingBox().inflate(DRAIN_RADIUS);
-        for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, area, e -> mayHurt(player, e))) {
-            if (e.distanceTo(player) <= DRAIN_RADIUS && hurt(player, e, DRAIN_AMOUNT)) {
-                drained.add(e);
-                stream(player.serverLevel(), e, player, 10);
-            }
-        }
-        data.startCooldown(HeroAbility.ROGUE_DRAIN, now, DRAIN_COOLDOWN);
-        if (!drained.isEmpty()) {
-            steal(player, Math.min(STOLEN_MAX, DRAIN_AMOUNT * drained.size()));
-        }
-        sound(player.serverLevel(), player.position(), SoundEvents.WARDEN_HEARTBEAT, 1.2F, 1.4F);
-        say(player, Component.translatable("message.enhanced.rogue.drain", drained.size()), ChatFormatting.GREEN);
-        return drained;
-    }
-
-    /** B: the powers she holds, and how long each is left. */
-    public static void list(ServerPlayer player, PowerData data) {
-        LinkedHashMap<Power, Long> held = RogueState.held(data);
-        if (held.isEmpty()) {
-            player.displayClientMessage(Component.translatable("message.enhanced.rogue.none").withStyle(ChatFormatting.GRAY), false);
-            return;
-        }
-        long now = now(player);
-        MutableComponent line = Component.translatable("message.enhanced.rogue.list").withStyle(ChatFormatting.GOLD);
-        Power active = RogueState.active(data);
-        for (Map.Entry<Power, Long> e : held.entrySet()) {
-            long left = e.getValue() == RogueState.PERMANENT ? RogueState.PERMANENT : Math.max(0, e.getValue() - now);
-            line.append(Component.literal("\n • ").withStyle(ChatFormatting.GRAY))
-                    .append(e.getKey().displayName().copy().withStyle(s -> s.withColor(e.getKey().titleColor())))
-                    .append(Component.literal(" ").append(timeLeft(left)).withStyle(ChatFormatting.WHITE));
-            if (e.getKey() == active) {
-                line.append(Component.translatable("message.enhanced.rogue.on_keys").withStyle(ChatFormatting.GREEN));
-            }
-        }
-        player.displayClientMessage(line, false);
-    }
-
-    /** N: the blow of Ms. Marvel's strength: it hurts, hurls, and (it is a touch) absorbs. */
-    @Nullable
-    public static LivingEntity punch(ServerPlayer player, PowerData data) {
-        long now = player.level().getGameTime();
-        if (!data.isReady(HeroAbility.ROGUE_PUNCH, now)) {
-            return null;
-        }
-        LivingEntity target = target(player, PUNCH_RANGE);
-        data.startCooldown(HeroAbility.ROGUE_PUNCH, now, PUNCH_COOLDOWN);
-        player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
-        if (target == null) {
-            return null;
-        }
-        hurt(player, target, PUNCH_DAMAGE);
-        Vec3 look = player.getLookAngle();
-        target.setDeltaMovement(target.getDeltaMovement().add(look.x * 2.4, 0.6, look.z * 2.4));
-        target.hurtMarked = true;
-        ServerLevel level = player.serverLevel();
-        level.sendParticles(ParticleTypes.EXPLOSION, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 1, 0, 0, 0, 0);
-        sound(level, target.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2F, 0.7F);
-        struck(player, target);
-        return target;
+    /** How fast she flies: as the hero whose power is on her keys. */
+    public static float flightSpeed(PowerData data) {
+        Power borrowed = data.borrowed();
+        return borrowed == Power.NONE ? 0.05F : borrowed.flightSpeed();
     }
 
     // ---- every tick ----
@@ -477,14 +383,14 @@ public final class RogueAbilities {
     // ---- the body ----
 
     static void applyBody(ServerPlayer player, PowerData data) {
-        boolean on = data.power() == Power.ROGUE || data.has(HeroAbility.ROGUE_BODY);
-        if (!on && player.getAttribute(Attributes.ARMOR).getModifier(BODY_ARMOR) == null) {
+        AttributeInstance armor = player.getAttribute(Attributes.ARMOR);
+        if (armor == null || armor.getModifier(OLD_BODY[1]) == null) {
             return;
         }
-        set(player, Attributes.ATTACK_DAMAGE, BODY_ATTACK, ATTACK_BONUS, on, AttributeModifier.Operation.ADD_VALUE);
-        set(player, Attributes.ARMOR, BODY_ARMOR, ARMOR_BONUS, on, AttributeModifier.Operation.ADD_VALUE);
-        set(player, Attributes.ARMOR_TOUGHNESS, BODY_TOUGHNESS, TOUGHNESS_BONUS, on, AttributeModifier.Operation.ADD_VALUE);
-        set(player, Attributes.KNOCKBACK_RESISTANCE, BODY_KNOCKBACK, KNOCKBACK_RESISTANCE, on, AttributeModifier.Operation.ADD_VALUE);
+        set(player, Attributes.ATTACK_DAMAGE, OLD_BODY[0], 0, false, AttributeModifier.Operation.ADD_VALUE);
+        set(player, Attributes.ARMOR, OLD_BODY[1], 0, false, AttributeModifier.Operation.ADD_VALUE);
+        set(player, Attributes.ARMOR_TOUGHNESS, OLD_BODY[2], 0, false, AttributeModifier.Operation.ADD_VALUE);
+        set(player, Attributes.KNOCKBACK_RESISTANCE, OLD_BODY[3], 0, false, AttributeModifier.Operation.ADD_VALUE);
     }
 
     private static void set(LivingEntity entity, Holder<Attribute> attribute, ResourceLocation id, double amount,
@@ -505,28 +411,6 @@ public final class RogueAbilities {
     }
 
     // ---- helpers ----
-
-    @Nullable
-    static LivingEntity target(ServerPlayer player, double range) {
-        EntityHitResult hit = Raycasts.entity(player, range, 0.5, e -> e instanceof LivingEntity living && mayHurt(player, living), 1.0F);
-        if (hit == null || !(hit.getEntity() instanceof LivingEntity target) || !player.hasLineOfSight(target)) {
-            return null;
-        }
-        return target;
-    }
-
-    static boolean mayHurt(ServerPlayer player, LivingEntity target) {
-        return target != player && target.isAlive() && !target.isSpectator() && AreaTargets.mayHurt(player, target, true);
-    }
-
-    static boolean hurt(ServerPlayer player, LivingEntity target, float amount) {
-        striking = true;
-        try {
-            return StonePowers.hurt(player.serverLevel(), player, target, DamageTypes.PLAYER_ATTACK, amount, player);
-        } finally {
-            striking = false;
-        }
-    }
 
     /** Motes of her green and gold drawn from the victim to her. */
     static void stream(ServerLevel level, LivingEntity from, LivingEntity to, int count) {

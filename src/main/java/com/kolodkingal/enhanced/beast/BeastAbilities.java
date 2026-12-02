@@ -4,15 +4,11 @@ import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.ability.AreaTargets;
 import com.kolodkingal.enhanced.ability.Raycasts;
 import com.kolodkingal.enhanced.custom.HeroAbility;
-import com.kolodkingal.enhanced.network.ScentPayload;
-import com.kolodkingal.enhanced.platform.net.Net;
 import com.kolodkingal.enhanced.power.Live;
 import com.kolodkingal.enhanced.power.PowerData;
 import com.kolodkingal.enhanced.power.Powers;
 import com.kolodkingal.enhanced.power.Toggle;
 import com.kolodkingal.enhanced.registry.ModTags;
-import com.kolodkingal.enhanced.thanos.StonePowers;
-import com.kolodkingal.enhanced.wolverine.Senses;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,8 +22,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -43,7 +37,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,15 +48,18 @@ import java.util.UUID;
  * <ul>
  * <li>R, the Wall Climb (on unless he turns it off, {@link Toggle#BEAST_CLIMB_OFF}): pushed against any solid wall he goes
  * up it as on a ladder, holding Sneak he hangs still; no fall hurts him while he clings;</li>
- * <li>G, the Pounce: he leaps onto the creature he looks at (within {@link #POUNCE_RANGE}), tears it with his claws
- * ({@link #CLAW_DAMAGE}), holds it up a moment ({@link #HOLD_TICKS}) and hurls it far along his look ({@link
- * #THROW_DAMAGE} more where it lands); a boss takes the claws only;</li>
- * <li>V, the Scent: his nose, like Wolverine's: for {@link #SCENT_TICKS} every creature and animal within {@link
- * #SCENT_RADIUS} glows through the walls for him in its scent's colour (monsters red, animals green, folk yellow,
- * players in their hero's colour), smelled again every second;</li>
- * <li>B, the Bound: the acrobat's great leap forward, no fall damage;</li>
- * <li>N, the Roar: the enemies round him are thrown back, weakened and slowed.</li>
+ * <li>G, the Pounce (3.23.1: Wolverine's leap, {@code Pounce.beastPounce}): he crouches and leaps in an arc onto the
+ * creature he looks at (within {@link #POUNCE_RANGE}), tears it with his claws ({@link #CLAW_DAMAGE}), holds it up a
+ * moment ({@link #HOLD_TICKS}) and hurls it far along his look ({@link #THROW_DAMAGE} more where it lands); a boss takes
+ * the claws only;</li>
+ * <li>V, the Scent (3.23.1: more like Wolverine's): he lifts his head and sniffs, and for {@link #SCENT_TICKS} every
+ * creature and animal within {@link #SCENT_RADIUS} glows through the walls for him in its scent's colour (monsters red,
+ * animals green, folk yellow, players in their hero's colour, the poisoned purple), with the scent trails of the
+ * players and monsters near him, smelled again every second. Sneak + V: Track, as Wolverine's: a scent trail leads him
+ * to the creature he looks at (or the last that hurt him).</li>
  * </ul>
+ * B and N are empty (3.23.1, Yuval: the bound and the roar nobody asked for are gone). The climb (R) is drawn as a
+ * climb, hand over hand, with the sounds of the wall under his hands and feet ({@code BeastClient}, {@link #climbFx}).
  * Numbers are constants (no config section).
  */
 public final class BeastAbilities {
@@ -106,11 +102,6 @@ public final class BeastAbilities {
     public static final int SCENT_TICKS = 300;
     public static final int SCENT_COOLDOWN = 200;
 
-    // ---- the bound and the roar ----
-    public static final int BOUND_COOLDOWN = 40;
-    public static final double ROAR_RADIUS = 8.0;
-    public static final float ROAR_DAMAGE = 3.0F;
-    public static final int ROAR_COOLDOWN = 200;
 
     private static final Map<UUID, State> STATES = new HashMap<>();
 
@@ -118,12 +109,15 @@ public final class BeastAbilities {
     static final class State {
         long lastTick = Long.MIN_VALUE;
         long lastHeal;
-        /** The pounce: the prey (null for a leap with none), when it began, and when the prey was caught (0: not yet). */
+        /** The prey he caught and holds up to hurl (null: none), and when he caught it. */
         @Nullable
         UUID prey;
-        long pounceStart;
         long caughtAt;
+        /** From the leap to the throw. */
         boolean pouncing;
+        /** The climb: the last time its sound and dust came, and where he was then. */
+        long lastClimbFx;
+        double lastClimbY;
         /** Until when no fall hurts him (his own leaps). */
         long fallGuardUntil;
         /** Until when his nose is open, and the last time it smelled. */
@@ -146,9 +140,13 @@ public final class BeastAbilities {
         switch (ability) {
             case 1 -> toggleClimb(player, data);
             case 2 -> pounce(player, data);
-            case 3 -> scent(player, data);
-            case 4 -> bound(player, data);
-            case 5 -> roar(player, data);
+            case 3 -> {
+                if (alt) {
+                    com.kolodkingal.enhanced.wolverine.Senses.toggleTrack(player, data, HeroAbility.BEAST_SCENT);
+                } else {
+                    scent(player, data);
+                }
+            }
             default -> {
             }
         }
@@ -228,32 +226,26 @@ public final class BeastAbilities {
 
     // ---- G: the Pounce and the throw ----
 
-    /** G: the leap onto the creature he looks at (or a plain leap along his look with none). */
+    /** G: Wolverine's leap onto the creature he looks at (or a plain leap where he looks with none). */
     public static boolean pounce(ServerPlayer player, PowerData data) {
         long now = player.level().getGameTime();
         State state = state(player.getUUID());
         if (!data.has(HeroAbility.BEAST_POUNCE) || !data.isReady(HeroAbility.BEAST_POUNCE, now) || state.pouncing) {
             return false;
         }
-        LivingEntity prey = prey(player);
+        if (!com.kolodkingal.enhanced.wolverine.Pounce.beastPounce(player, POUNCE_RANGE)) {
+            return false;
+        }
         data.startCooldown(HeroAbility.BEAST_POUNCE, now, POUNCE_COOLDOWN);
-        state.prey = prey == null ? null : prey.getUUID();
-        state.pounceStart = now;
+        state.prey = null;
         state.caughtAt = 0;
         state.pouncing = true;
         state.fallGuardUntil = now + 200;
         data.set(Live.BEAST_POUNCING, true);
-        ServerLevel level = player.serverLevel();
-        sound(level, player.position(), SoundEvents.RAVAGER_ATTACK, 1.0F, 1.2F);
-        if (prey == null) {
-            Vec3 look = player.getLookAngle();
-            player.setDeltaMovement(look.x * 1.4, Math.max(0.55, look.y * 1.2 + 0.4), look.z * 1.4);
-            player.hurtMarked = true;
-        }
         return true;
     }
 
-    /** The creature the pounce takes: the one he looks at within range, in sight, that he may hurt. */
+    /** The creature the pounce would take: the one he looks at within range, in sight, that he may hurt. */
     @Nullable
     static LivingEntity prey(ServerPlayer player) {
         EntityHitResult hit = Raycasts.entity(player, POUNCE_RANGE, 0.6, e -> e instanceof LivingEntity living
@@ -264,49 +256,46 @@ public final class BeastAbilities {
         return prey;
     }
 
+    /** (From the leap, {@code Pounce}) he reached his prey: his claws tear it, and he catches it up to hurl it. */
+    public static void caught(ServerPlayer player, PowerData data, LivingEntity prey) {
+        State state = state(player.getUUID());
+        long now = player.level().getGameTime();
+        catchPrey(player, state, prey, now);
+        if (isBoss(prey) || !prey.isAlive()) {
+            endPounce(player, data, state, now);
+            return;
+        }
+        state.pouncing = true;
+        state.prey = prey.getUUID();
+    }
+
+    /** (From the leap, {@code Pounce}) his leap ended without catching anything. */
+    public static void leapEnded(ServerPlayer player) {
+        State state = STATES.get(player.getUUID());
+        if (state != null && state.pouncing && state.prey == null) {
+            endPounce(player, Powers.get(player), state, player.level().getGameTime());
+        }
+    }
+
     private static void pounceTick(ServerPlayer player, PowerData data, State state, long now) {
         if (!state.pouncing) {
             return;
         }
         player.fallDistance = 0.0F;
-        LivingEntity prey = state.prey == null ? null
-                : player.serverLevel().getEntity(state.prey) instanceof LivingEntity l ? l : null;
-        int t = (int) (now - state.pounceStart);
-        if (prey == null) {
-            // (a plain leap: it ends when he lands)
-            if (t > 3 && (player.onGround() || player.isInWater()) || t > 60) {
-                endPounce(player, data, state, now);
+        if (state.prey == null) {
+            com.kolodkingal.enhanced.wolverine.Pounce.beastTick(player, data, now);
+            if (state.pouncing && state.prey == null && !com.kolodkingal.enhanced.wolverine.Pounce.leaping(player)) {
+                endPounce(player, data, state, now); // (the leap is over, and nothing was caught)
             }
             return;
         }
-        if (!prey.isAlive() || prey.level() != player.level() || prey.distanceTo(player) > POUNCE_RANGE * 2) {
+        LivingEntity prey = player.serverLevel().getEntity(state.prey) instanceof LivingEntity l ? l : null;
+        if (prey == null || !prey.isAlive() || prey.level() != player.level() || prey.distanceTo(player) > POUNCE_RANGE * 2) {
             endPounce(player, data, state, now);
-            return;
-        }
-        if (state.caughtAt == 0) {
-            if (player.getBoundingBox().inflate(0.6).intersects(prey.getBoundingBox())) {
-                catchPrey(player, state, prey, now);
-                return;
-            }
-            if (t > POUNCE_FLIGHT) {
-                endPounce(player, data, state, now);
-                return;
-            }
-            // (he flies at it, homing as it moves, in a low arc)
-            Vec3 to = prey.position().add(0, prey.getBbHeight() * 0.4, 0).subtract(player.position());
-            double distance = to.length();
-            double speed = Math.min(1.6, Math.max(0.6, distance * 0.35));
-            Vec3 motion = to.normalize().scale(speed);
-            player.setDeltaMovement(motion.x, motion.y + (t < 4 ? 0.25 : 0.05), motion.z);
-            player.hurtMarked = true;
             return;
         }
         // (caught: he holds it up before him, then hurls it)
         int held = (int) (now - state.caughtAt);
-        if (isBoss(prey)) {
-            endPounce(player, data, state, now);
-            return;
-        }
         Vec3 look = player.getLookAngle();
         Vec3 flat = new Vec3(look.x, 0, look.z);
         flat = flat.lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : flat.normalize();
@@ -372,28 +361,15 @@ public final class BeastAbilities {
         state.scentUntil = now + SCENT_TICKS;
         data.startCooldown(HeroAbility.BEAST_SCENT, now, SCENT_TICKS + SCENT_COOLDOWN);
         data.set(Live.BEAST_SCENT, true);
-        sound(player.serverLevel(), player.position(), com.kolodkingal.enhanced.registry.ModSounds.WOLVERINE_SNIFF.get(), 1.0F, 0.8F);
-        player.displayClientMessage(Component.translatable("message.enhanced.beast.scent", smell(player, 30).size())
+        player.displayClientMessage(Component.translatable("message.enhanced.beast.scent",
+                com.kolodkingal.enhanced.wolverine.Senses.beastSniff(player, SCENT_RADIUS, 30, false).size())
                 .withStyle(ChatFormatting.AQUA), true);
         return true;
     }
 
-    /** He smells every creature round him and they glow for him for {@code ticks}; returns them. */
+    /** He smells every creature round him and they glow for him for {@code ticks} (quietly); returns them. */
     public static List<LivingEntity> smell(ServerPlayer player, int ticks) {
-        double radius = SCENT_RADIUS;
-        List<LivingEntity> found = new ArrayList<>(player.serverLevel().getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(radius), e -> e != player && e.isAlive() && !e.isSpectator()
-                        && e.distanceTo(player) <= radius));
-        found.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(player)));
-        List<ScentPayload.Scent> scents = new ArrayList<>();
-        for (LivingEntity e : found) {
-            if (scents.size() >= ScentPayload.MAX_SCENTS) {
-                break;
-            }
-            scents.add(new ScentPayload.Scent(e.getId(), Senses.kindOf(e)));
-        }
-        Net.sendToPlayer(player, new ScentPayload(scents, List.of(), ticks));
-        return found;
+        return com.kolodkingal.enhanced.wolverine.Senses.beastSniff(player, SCENT_RADIUS, ticks, true);
     }
 
     private static void scentTick(ServerPlayer player, PowerData data, State state, long now) {
@@ -413,44 +389,44 @@ public final class BeastAbilities {
         }
     }
 
-    // ---- B: the Bound ----
+    // ---- R: the climb's sound and dust ----
 
-    public static boolean bound(ServerPlayer player, PowerData data) {
-        long now = player.level().getGameTime();
-        if (!data.has(HeroAbility.BEAST_BOUND) || !data.isReady(HeroAbility.BEAST_BOUND, now)) {
-            return false;
+    /**
+     * While he climbs (off the ground against a wall), every few ticks as he goes up the wall's own step sound under his
+     * hands and feet, a soft creak of a hold and a little of the wall's dust; hanging still, now and then the creak of
+     * his grip.
+     */
+    static void climbFx(ServerPlayer player, PowerData data, State state, long now) {
+        if (!climbs(player, data) || player.onGround()) {
+            return;
         }
-        data.startCooldown(HeroAbility.BEAST_BOUND, now, BOUND_COOLDOWN);
-        Vec3 look = player.getLookAngle();
-        Vec3 flat = new Vec3(look.x, 0, look.z);
-        flat = flat.lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : flat.normalize();
-        player.setDeltaMovement(flat.x * 1.7, 0.95, flat.z * 1.7);
-        player.hurtMarked = true;
-        state(player.getUUID()).fallGuardUntil = now + 100;
-        sound(player.serverLevel(), player.position(), SoundEvents.GOAT_LONG_JUMP, 1.0F, 0.8F);
-        return true;
-    }
-
-    // ---- N: the Roar ----
-
-    public static List<LivingEntity> roar(ServerPlayer player, PowerData data) {
-        long now = player.level().getGameTime();
-        if (!data.has(HeroAbility.BEAST_ROAR) || !data.isReady(HeroAbility.BEAST_ROAR, now)) {
-            return List.of();
+        BlockPos wall = wall(player);
+        if (wall == null) {
+            return;
         }
-        data.startCooldown(HeroAbility.BEAST_ROAR, now, ROAR_COOLDOWN);
+        boolean moving = Math.abs(player.getY() - state.lastClimbY) > 0.05;
+        if (now - state.lastClimbFx < (moving ? 5 : 30)) {
+            return;
+        }
+        state.lastClimbFx = now;
+        state.lastClimbY = player.getY();
         ServerLevel level = player.serverLevel();
-        sound(level, player.position(), SoundEvents.RAVAGER_ROAR, 1.6F, 0.9F);
-        level.sendParticles(ParticleTypes.SONIC_BOOM, player.getX(), player.getEyeY() - 0.2, player.getZ(), 1, 0, 0, 0, 0);
-        List<LivingEntity> hit = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(ROAR_RADIUS),
-                e -> mayHurt(player, e) && e.distanceTo(player) <= ROAR_RADIUS);
-        for (LivingEntity e : hit) {
-            hurt(player, e, ROAR_DAMAGE);
-            StonePowers.shove(e, player.position(), 1.4, 0.35, player);
-            e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0), player);
-            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1), player);
+        BlockState block = level.getBlockState(wall);
+        net.minecraft.world.level.block.SoundType type = block.getSoundType();
+        Vec3 at = Vec3.atCenterOf(wall);
+        float pitch = type.getPitch() * (0.85F + level.random.nextFloat() * 0.3F);
+        double y = player.getY() + 1.0;
+        if (moving) {
+            level.playSound(null, at.x, y, at.z, type.getStepSound(), SoundSource.PLAYERS, type.getVolume() * 0.9F, pitch);
+            level.playSound(null, at.x, y, at.z, SoundEvents.LADDER_STEP, SoundSource.PLAYERS, 0.35F,
+                    0.7F + level.random.nextFloat() * 0.2F);
+            Vec3 off = player.position().subtract(at).multiply(1, 0, 1);
+            Vec3 face = off.lengthSqr() < 1.0E-6 ? at : at.add(off.normalize().scale(0.52));
+            level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, block),
+                    face.x, player.getY() + 1.2, face.z, 4, 0.15, 0.3, 0.15, 0.02);
+        } else {
+            level.playSound(null, at.x, y, at.z, type.getHitSound(), SoundSource.PLAYERS, type.getVolume() * 0.4F, pitch * 0.9F);
         }
-        return hit;
     }
 
     // ---- every tick ----
@@ -470,6 +446,10 @@ public final class BeastAbilities {
             if (climbs(player, data) && !player.onGround() && wall(player) != null) {
                 player.resetFallDistance();
             }
+            climbFx(player, data, state, now);
+        }
+        if (data.has(HeroAbility.BEAST_SCENT)) {
+            com.kolodkingal.enhanced.wolverine.Senses.beastTick(player, data, now);
         }
         pounceTick(player, data, state, now);
         scentTick(player, data, state, now);
@@ -531,7 +511,7 @@ public final class BeastAbilities {
     }
 
     static boolean hurt(ServerPlayer player, LivingEntity target, float amount) {
-        return StonePowers.hurt(player.serverLevel(), player, target, DamageTypes.PLAYER_ATTACK, amount, player);
+        return com.kolodkingal.enhanced.thanos.StonePowers.hurt(player.serverLevel(), player, target, DamageTypes.PLAYER_ATTACK, amount, player);
     }
 
     static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
@@ -560,6 +540,8 @@ public final class BeastAbilities {
             state.prey = null;
             state.scentUntil = 0;
         }
+        com.kolodkingal.enhanced.wolverine.Pounce.beastEnd(player);
+        com.kolodkingal.enhanced.wolverine.Senses.beastEnd(player, data);
         data.set(Live.BEAST_POUNCING, false);
         data.set(Live.BEAST_SCENT, false);
         data.set(Live.BEAST_CLIMB, false);

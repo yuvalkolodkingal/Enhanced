@@ -12,7 +12,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 
 /**
- * Rogue's own game-bus event (3.23): a blow of her hand (her fist or what she holds in it) takes a heart more of the life of
+ * Rogue's own game-bus event (3.23): a blow of her hand (her fist or what she holds in it; 3.23.1: her only power) takes a heart more of the life of
  * what it strikes, and all {@link RogueAbilities#struck} takes; and the chaos magic she took from the Scarlet Witch or Billy
  * hits half as hard ({@link RogueRules#chaosFactor}).
  */
@@ -34,7 +34,7 @@ public final class RogueEvents {
                 event.setAmount(event.getAmount() * factor);
             }
         }
-        if (!blow || RogueAbilities.striking) {
+        if (!blow) {
             return;
         }
         if (data.power() != Power.ROGUE && !data.has(com.kolodkingal.enhanced.custom.HeroAbility.ROGUE_ABSORPTION)) {

@@ -118,6 +118,14 @@ public final class IcemanAbilities {
     private static final Map<UUID, Long> GIANT_UNTIL = new HashMap<>();
     /** Where each sliding Iceman was the tick before. */
     private static final Map<UUID, Vec3> SLIDE_LAST = new HashMap<>();
+    /** (3.23.1) His slide's last velocity (the client's moves reach the server unevenly: some ticks bring none). */
+    private static final Map<UUID, Vec3> SLIDE_V = new HashMap<>();
+    /**
+     * (3.23.1, Yuval: "the ice platform comes a little late, so he looks as if he flies") How many ticks ahead of where the
+     * server last saw him his ice is laid: his client is ahead of that by the time his moves take to come and the ice takes
+     * to go back to him, so the ice must be waiting there already.
+     */
+    public static final int SLIDE_LEAD_TICKS = 6;
     private static final Map<UUID, Float> SHIELD_HP = new HashMap<>();
     private static final Map<UUID, Float> DOME_HP = new HashMap<>();
     /** (3.21.2) The strength his shield (or dome) was raised with, for his HUD. */
@@ -283,10 +291,73 @@ public final class IcemanAbilities {
             }
         }
         Vec3 to = hit.getLocation();
+        quench(player, level, eye, to);
         level.sendParticles(ParticleTypes.SNOWFLAKE, to.x, to.y, to.z, 6, 0.3, 0.3, 0.3, 0.02);
         if (now % 8 == 0) {
             level.playSound(null, to.x, to.y, to.z, SoundEvents.POWDER_SNOW_PLACE, SoundSource.PLAYERS, 0.6F, 0.8F);
         }
+    }
+
+    /**
+     * (3.23.1, Yuval: Iceman can freeze fire) Along the Freeze Ray every fire goes out, the fireballs in its way (a blaze's,
+     * a ghast's, the Human Torch's, a burning arrow) freeze and fall as snow, and whatever burns in it stops burning.
+     * @return how many fires it put out
+     */
+    public static int quench(ServerPlayer player, ServerLevel level, Vec3 from, Vec3 to) {
+        int n = 0;
+        Vec3 way = to.subtract(from);
+        double length = way.length();
+        BlockPos last = null;
+        for (double d = 0.0; d <= length; d += 0.5) {
+            BlockPos pos = BlockPos.containing(from.add(way.scale(d / Math.max(1.0E-6, length))));
+            if (pos.equals(last)) {
+                continue;
+            }
+            last = pos;
+            BlockState state = level.getBlockState(pos);
+            if ((state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE)) && player.mayBuild()) {
+                level.removeBlock(pos, false);
+                level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6F, 1.2F);
+                n++;
+            } else if (state.is(net.minecraft.tags.BlockTags.CAMPFIRES)
+                    && state.hasProperty(net.minecraft.world.level.block.CampfireBlock.LIT)
+                    && state.getValue(net.minecraft.world.level.block.CampfireBlock.LIT) && player.mayBuild()) {
+                level.setBlock(pos, state.setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false), Block.UPDATE_ALL);
+                level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6F, 1.2F);
+                n++;
+            }
+        }
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(from, to).inflate(1.0);
+        for (Entity e : level.getEntities(player, box, e -> e.isAlive())) {
+            if (closest(from, to, e.position().add(0, e.getBbHeight() * 0.5, 0)) > 1.0 + e.getBbWidth()) {
+                continue;
+            }
+            if (e instanceof net.minecraft.world.entity.projectile.Projectile && IceWorks.isFire(e)
+                    && !(e instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow && !arrow.isOnFire())) {
+                if (e instanceof net.minecraft.world.entity.projectile.AbstractArrow) {
+                    e.clearFire(); // (a burning arrow flies on, put out)
+                } else {
+                    level.sendParticles(ParticleTypes.SNOWFLAKE, e.getX(), e.getY(), e.getZ(), 12, 0.3, 0.3, 0.3, 0.05);
+                    level.sendParticles(ParticleTypes.CLOUD, e.getX(), e.getY(), e.getZ(), 6, 0.2, 0.2, 0.2, 0.02);
+                    e.discard();
+                }
+                level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.8F, 1.3F);
+                n++;
+            } else if (e.isOnFire()) {
+                e.clearFire();
+                level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6F, 1.3F);
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** How far {@code p} is from the segment {@code a}-{@code b}. */
+    private static double closest(Vec3 a, Vec3 b, Vec3 p) {
+        Vec3 ab = b.subtract(a);
+        double len = ab.lengthSqr();
+        double t = len < 1.0E-9 ? 0.0 : Mth.clamp(p.subtract(a).dot(ab) / len, 0.0, 1.0);
+        return a.add(ab.scale(t)).distanceTo(p);
     }
 
     /** Freezes the fluid at {@code pos}: water to ice, lava to obsidian (a still pool) or cobblestone. @return whether it did */
@@ -485,6 +556,7 @@ public final class IcemanAbilities {
     private static void slideTick(ServerPlayer player, PowerData data) {
         if (data.power() != Power.ICEMAN || !player.getAbilities().flying || player.isSpectator()) {
             SLIDE_LAST.remove(player.getUUID());
+            SLIDE_V.remove(player.getUUID());
             return;
         }
         ServerLevel level = player.serverLevel();
@@ -494,8 +566,12 @@ public final class IcemanAbilities {
         UUID id = player.getUUID();
         // how he moves: the client moves him, so the server sees it in where he is from tick to tick
         Vec3 last = SLIDE_LAST.put(id, feet);
-        Vec3 v = last != null && feet.distanceToSqr(last) > 1.0E-6 && feet.distanceToSqr(last) < 16.0 ? feet.subtract(last)
+        Vec3 seen = last != null && feet.distanceToSqr(last) > 1.0E-6 && feet.distanceToSqr(last) < 16.0 ? feet.subtract(last)
                 : player.getDeltaMovement();
+        // (3.23.1) a tick with no move from his client (two came in the last one) keeps the way he was going
+        Vec3 before = SLIDE_V.get(id);
+        Vec3 v = seen.lengthSqr() < 1.0E-6 && before != null ? before : seen;
+        SLIDE_V.put(id, seen);
         if (v.y < -0.05) {
             // down: clear his own ice from the path of the next ticks, then lay the step where he will be
             int ahead = 5;
@@ -518,8 +594,24 @@ public final class IcemanAbilities {
                 }
             }
         } else {
-            for (Vec3 at : new Vec3[]{feet, feet.add(v.x * 2.0, 0, v.z * 2.0)}) {
+            // level or up: the stair under where he is and along the way he goes, as far as his client will be when the
+            // ice reaches it (each step half a block on, so that a fast slide leaves no holes); from where the server saw
+            // him last, so that the ice he has crossed in between is there too
+            Vec3 from = last != null && feet.distanceToSqr(last) < 16.0 ? last : feet;
+            Vec3 to = feet.add(v.scale(SLIDE_LEAD_TICKS));
+            double length = to.subtract(from).length();
+            int steps = Math.max(1, Math.min(48, (int) Math.ceil(length / 0.5)));
+            BlockPos previous = null;
+            for (int i = 0; i <= steps; i++) {
+                Vec3 at = from.lerp(to, i / (double) steps);
+                if (at.y > feet.y + 0.01 && v.y <= 0.05) {
+                    at = new Vec3(at.x, feet.y, at.z); // (level: no step up from a jitter)
+                }
                 BlockPos below = BlockPos.containing(at.x, at.y - 1.0, at.z);
+                if (below.equals(previous)) {
+                    continue;
+                }
+                previous = below;
                 for (int dx = -r; dx <= r; dx++) {
                     for (int dz = -r; dz <= r; dz++) {
                         IceWorks.place(id, level, below.offset(dx, 0, dz), Blocks.PACKED_ICE, ticks);
@@ -595,7 +687,7 @@ public final class IcemanAbilities {
         if (on) {
             GIANT_UNTIL.put(player.getUUID(), now + IcemanConfig.GIANT_SECONDS.get() * 20L);
         } else if (GIANT_UNTIL.remove(player.getUUID()) != null) {
-            data.startCooldown(HeroAbility.ICEMAN_GIANT, now, IcemanConfig.GIANT_COOLDOWN.get());
+            data.startCooldown(HeroAbility.ICEMAN_GIANT, now, IcemanConfig.GIANT_COOLDOWN.get() * 20);
         }
         ServerLevel level = player.serverLevel();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.PLAYERS, 0.6F, on ? 0.5F : 1.2F);
@@ -1037,6 +1129,7 @@ public final class IcemanAbilities {
         ERUPTIONS.remove(player);
         GIANT_UNTIL.remove(player);
         SLIDE_LAST.remove(player);
+        SLIDE_V.remove(player);
         SHIELD_MAX.remove(player);
         HUD_SENT.remove(player);
         IcemanArrows.forget(player);
@@ -1051,6 +1144,7 @@ public final class IcemanAbilities {
         ERUPTIONS.clear();
         GIANT_UNTIL.clear();
         SLIDE_LAST.clear();
+        SLIDE_V.clear();
         SHIELD_MAX.clear();
         HUD_SENT.clear();
         IcemanArrows.clear();

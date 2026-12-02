@@ -29,7 +29,7 @@ import static com.kolodkingal.enhanced.gametest.TestKit.FLOOR;
 import static com.kolodkingal.enhanced.gametest.TestKit.check;
 
 /**
- * Rogue (3.23): her looks, her body, the absorption (blows in a row hold a power 20 minutes, an hour, three hours, for
+ * Rogue (3.23): her looks, her one power (3.23.1: nothing else; she flies only with a flier's power), the absorption (blows in a row hold a power 20 minutes, an hour, three hours, for
  * ever; a cold chain starts again), the life she steals, the powers on her keys (H), and Eilon's limits: Thor twice the
  * blows and never Mjolnir, the Ultimate witches refuse and hurt her, the machines give nothing, the plain witches and the
  * Hulk cost her life, Jean Grey's mind but not the Phoenix. Server-safe.
@@ -62,24 +62,31 @@ public final class RogueTests {
     }
 
     @EnhancedTest(template = ARENA, batch = BATCH)
-    public static void rogueHasTwoLooksFliesAndHasFourKeys(GameTestHelper helper) {
+    public static void rogueHasTwoLooksAndOnlyHerAbsorption(GameTestHelper helper) {
         List<Variant> looks = Variants.of(Power.ROGUE);
         check(looks.size() == 3, "classic, film and the own skin: " + looks.size());
         check(looks.get(0).id().equals("classic") && looks.get(1).id().equals("film"), "in Eilon's order");
-        check(Power.ROGUE.canFly() && Power.ROGUE.flightAbility() == 2, "she flies on G");
-        check(HeroAbility.of(Power.ROGUE).size() == 6, "4 keys, her absorption and her body: " + HeroAbility.of(Power.ROGUE).size());
-        for (int key : new int[]{1, 3, 4, 5}) {
-            check(HeroAbility.at(Power.ROGUE, key) != null, "key " + key + " has a row");
+        check(HeroAbility.of(Power.ROGUE).equals(List.of(HeroAbility.ROGUE_ABSORPTION)),
+                "Yuval: only the absorption: " + HeroAbility.of(Power.ROGUE));
+        for (int key = 1; key <= 5; key++) {
+            check(HeroAbility.at(Power.ROGUE, key) == null, "key " + key + " is empty");
         }
         helper.succeed();
     }
 
     @EnhancedTest(template = ARENA, batch = BATCH)
-    public static void herBodyIsMsMarvelsStrength(GameTestHelper helper) {
+    public static void sheFliesOnlyWithAFliersPower(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer anna = rogue(f, 5.5, 5.5);
-        check(anna.getAttributeValue(Attributes.ATTACK_DAMAGE) >= 5.0, "stronger: " + anna.getAttributeValue(Attributes.ATTACK_DAMAGE));
-        check(anna.getAttributeValue(Attributes.ARMOR) >= 8.0, "tougher: " + anna.getAttributeValue(Attributes.ARMOR));
+        check(!anna.mayFly(), "no flight of her own");
+        check(anna.getAttributeValue(Attributes.ARMOR) < 8.0, "no Ms. Marvel body: " + anna.getAttributeValue(Attributes.ARMOR));
+        ServerPlayer ororo = hero(f, 7.5, 5.5, Power.STORM);
+        RogueAbilities.struck(anna, ororo);
+        anna.doTick();
+        check(data(anna).borrowed() == Power.STORM && anna.mayFly(), "Storm's power on her keys: she flies");
+        RogueAbilities.choose(anna, data(anna), Power.NONE);
+        anna.doTick();
+        check(!anna.mayFly(), "and not without it");
         helper.succeed();
     }
 
@@ -90,8 +97,7 @@ public final class RogueTests {
         ServerPlayer ororo = hero(f, 5.5, 3.5, Power.STORM);
         check(RogueAbilities.struck(anna, ororo) == RogueAbilities.TWENTY_MINUTES, "one blow: 20 minutes");
         check(data(anna).borrowed() == Power.STORM, "her first power goes onto her keys");
-        check(data(anna).has(HeroAbility.STORM_LIGHTNING) && !data(anna).has(HeroAbility.ROGUE_TOUCH),
-                "Storm's keys are hers now, in place of her own");
+        check(data(anna).has(HeroAbility.STORM_LIGHTNING), "Storm's keys are hers now");
         check(blow(anna, ororo) == RogueAbilities.ONE_HOUR, "two in a row: an hour");
         check(blow(anna, ororo) == RogueAbilities.THREE_HOURS, "three: three hours");
         long until = RogueState.held(data(anna)).get(Power.STORM);
@@ -206,15 +212,4 @@ public final class RogueTests {
         helper.succeed();
     }
 
-    @EnhancedTest(template = ARENA, batch = BATCH)
-    public static void theDrainTakesFromEveryEnemyRoundHer(GameTestHelper helper) {
-        TestKit.Fixture f = TestKit.fixture(helper);
-        ServerPlayer anna = rogue(f, 6.5, 6.5);
-        Husk a = TestKit.spawnWithNoFreeWill(helper, EntityType.HUSK, new Vec3(9.5, FLOOR, 6.5));
-        Husk b = TestKit.spawnWithNoFreeWill(helper, EntityType.HUSK, new Vec3(6.5, FLOOR, 9.5));
-        List<?> drained = RogueAbilities.drain(anna, data(anna));
-        check(drained.contains(a) && drained.contains(b), "both husks: " + drained);
-        check(RogueAbilities.stolen(anna) >= RogueAbilities.DRAIN_AMOUNT, "their life is hers: " + RogueAbilities.stolen(anna));
-        helper.succeed();
-    }
 }

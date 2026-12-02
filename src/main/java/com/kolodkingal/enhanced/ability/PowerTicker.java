@@ -62,6 +62,8 @@ public final class PowerTicker {
                 && !(power == Power.IRON_MAN && !com.kolodkingal.enhanced.ironman.IronSuits.canFly(player))
                 && !(power == Power.FALCON && !com.kolodkingal.enhanced.falcon.FalconWings.canFly(player))
                 && !(power == Power.LOVE && !com.kolodkingal.enhanced.love.LoveAbilities.canFly(player))
+                // (3.23.1: Rogue flies only with a flier's power on her keys)
+                && !(power == Power.ROGUE && !com.kolodkingal.enhanced.rogue.RogueAbilities.flies(player, data))
                 && !HexRunes.silences(player) && !player.hasEffect(ModEffects.DRAINED); // 3.3: the Hex Runes hold a sorcerer's powers, flight too
         setModifier(player, Platform.get().attributes().creativeFlight(), FLIGHT_ID, 1.0, canFly);
 
@@ -73,6 +75,7 @@ public final class PowerTicker {
                 : power == Power.CUSTOM ? CustomHeroes.flightSpeed(player)
                 : power == Power.IRON_MAN ? com.kolodkingal.enhanced.ironman.IronSuits.flightSpeed(player)
                 : power == Power.FALCON ? com.kolodkingal.enhanced.falcon.FalconWings.flightSpeed(player)
+                : power == Power.ROGUE ? com.kolodkingal.enhanced.rogue.RogueAbilities.flightSpeed(data)
                 : Demiurge.is(data) ? Math.max(Demiurge.flightSpeed(), power.flightSpeed()) // (3.18.1)
                 : UltimateWanda.is(data) ? UltimateWanda.flightSpeed(power) // (3.19)
                 : power.flightSpeed() * lookFlight(data);

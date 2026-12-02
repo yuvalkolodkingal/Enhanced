@@ -97,8 +97,9 @@ public final class IcemanConfig {
                 .defineInRange("giantGrowTicks", 40, 1, 400);
         GIANT_SECONDS = builder.comment("How long (seconds) he stays the ice giant before he shrinks back (Yuval: about 45).")
                 .defineInRange("giantSeconds", 45, 5, 3600);
-        GIANT_COOLDOWN = builder.comment("Ticks after the giant shrinks back before he can grow into it again.")
-                .defineInRange("giantCooldown", 600, 0, 72000);
+        // (3.23.1, Yuval: 120 seconds; a new key, so that the 600 ticks of 3.21.1 in an old file do not stay)
+        GIANT_COOLDOWN = builder.comment("Seconds after the giant shrinks back before he can grow into it again (Yuval: 120).")
+                .defineInRange("giantRestSeconds", 120, 0, 3600);
 
         ARROW_DAMAGE = builder.comment("Base damage of an ice arrow from Iceman's ice bow (a plain arrow's is 2; the bow's pull multiplies it).")
                 .defineInRange("arrowDamage", 4.0, 0.0, 100.0);

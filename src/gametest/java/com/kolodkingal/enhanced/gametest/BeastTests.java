@@ -14,7 +14,6 @@ import com.kolodkingal.enhanced.power.Variants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -32,7 +31,8 @@ import static com.kolodkingal.enhanced.gametest.TestKit.check;
 
 /**
  * Beast (3.22): his three looks on one body, his body (three hearts more, stronger, faster, quick healing), the wall
- * climb, the pounce with the claws and the throw, the scent, the bound and the roar. Server-safe.
+ * climb, the pounce (3.23.1: Wolverine's leap) with the claws and the throw, the scent (3.23.1: with trails, and Sneak +
+ * V tracks); B and N are empty since 3.23.1. Server-safe.
  */
 public final class BeastTests {
     private static final String BATCH = "beast";
@@ -50,16 +50,18 @@ public final class BeastTests {
     }
 
     @EnhancedTest(template = ARENA, batch = BATCH)
-    public static void beastHasThreeLooksAndFiveKeys(GameTestHelper helper) {
+    public static void beastHasThreeLooksAndThreeKeys(GameTestHelper helper) {
         List<Variant> looks = Variants.of(Power.BEAST);
         check(looks.size() == 4, "classic, film, lab and the own skin: " + looks.size());
         check(looks.get(0).id().equals("classic") && looks.get(1).id().equals("film") && looks.get(2).id().equals("lab"),
                 "in Eilon's order");
         check(!Power.BEAST.canFly() && Power.BEAST.flightAbility() == -1, "he does not fly");
-        check(HeroAbility.of(Power.BEAST).size() == 6, "5 keys and his body: " + HeroAbility.of(Power.BEAST).size());
-        for (int key = 1; key <= 5; key++) {
+        check(HeroAbility.of(Power.BEAST).size() == 4, "3 keys and his body: " + HeroAbility.of(Power.BEAST).size());
+        for (int key = 1; key <= 3; key++) {
             check(HeroAbility.at(Power.BEAST, key) != null, "key " + key + " has a row");
         }
+        check(HeroAbility.at(Power.BEAST, 4) == null && HeroAbility.at(Power.BEAST, 5) == null,
+                "Yuval: no bound and no roar on B and N");
         helper.succeed();
     }
 
@@ -110,6 +112,7 @@ public final class BeastTests {
         TestKit.lookAt(hank, prey);
         WolverineTests.press(hank, 2, false);
         check(BeastAbilities.pouncing(hank) && data(hank).is(Live.BEAST_POUNCING), "he leaps");
+        check(com.kolodkingal.enhanced.wolverine.Pounce.leaping(hank), "Wolverine's leap");
         Vec3 start = prey.position();
         WolverineTests.until(helper, 80, () -> !BeastAbilities.pouncing(hank), () -> {
             check(prey.getUUID().equals(BeastAbilities.lastThrown(hank)), "he caught and threw the husk");
@@ -136,12 +139,17 @@ public final class BeastTests {
     }
 
     @EnhancedTest(template = ARENA, batch = BATCH)
-    public static void theRoarThrowsBackAndWeakens(GameTestHelper helper) {
+    public static void sneakVTracksAScentAsWolverineDoes(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
-        ServerPlayer hank = beast(f, 6.5, 6.5);
-        Zombie zombie = TestKit.spawnWithNoFreeWill(helper, EntityType.ZOMBIE, new Vec3(9.5, FLOOR, 6.5));
-        List<LivingEntity> hit = BeastAbilities.roar(hank, data(hank));
-        check(hit.contains(zombie) && zombie.hasEffect(MobEffects.WEAKNESS), "the zombie is weakened: " + hit);
+        ServerPlayer hank = beast(f, 3.5, 3.5);
+        Zombie zombie = TestKit.spawnWithNoFreeWill(helper, EntityType.ZOMBIE, new Vec3(10.5, FLOOR, 3.5));
+        TestKit.lookAt(hank, zombie);
+        WolverineTests.press(hank, 3, true);
+        check(zombie.getUUID().equals(com.kolodkingal.enhanced.wolverine.Senses.tracked(hank)), "he has its scent");
+        WolverineTests.press(hank, 3, true);
+        check(com.kolodkingal.enhanced.wolverine.Senses.tracked(hank) == null && !data(hank).isReady(HeroAbility.BEAST_SCENT,
+                hank.level().getGameTime()), "Sneak + V again: Track ends, his nose rests");
         helper.succeed();
     }
+
 }

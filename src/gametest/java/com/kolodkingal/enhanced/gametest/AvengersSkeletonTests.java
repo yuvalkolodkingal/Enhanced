@@ -344,8 +344,8 @@ public final class AvengersSkeletonTests {
 
     @EnhancedTest(template = ARENA, batch = BATCH)
     public static void theRowsAre221(GameTestHelper helper) throws IOException {
-        check(HeroAbility.values().length == 273, "176 + 27 + 18 rows, 3.12's Mind Palace, 3.17's Jim Hammond (7), 3.17's 16"
-                + " passives, 3.18's Cosmic Spider-Man, 3.20's Storm (5 + her Sneak variant) 3.21's Iceman (5 + 4 Sneak variants), 3.22's Beast (6) and 3.23's Rogue (6): " + HeroAbility.values().length);
+        check(HeroAbility.values().length == 266, "176 + 27 + 18 rows, 3.12's Mind Palace, 3.17's Jim Hammond (7), 3.17's 16"
+                + " passives, 3.18's Cosmic Spider-Man, 3.20's Storm (5 + her Sneak variant) 3.21's Iceman (5 + 4 Sneak variants), 3.22's Beast (4 since 3.23.1) and 3.23's Rogue (1 since 3.23.1): " + HeroAbility.values().length);
         check(HeroAbility.values()[HeroAbility.CAPTAIN_SHIELD_THROW.ordinal() - 1] == HeroAbility.DEADPOOL_BODY,
                 "Captain America after Deadpool");
         check(HeroAbility.values()[HeroAbility.CAPTAIN_RICOCHET.ordinal() - 1] == HeroAbility.DEADPOOL_SMOKE,

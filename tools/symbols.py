@@ -790,6 +790,13 @@ def m_rogue_punch(p):
     p.star(78, 30, 12, 8, 0.45, p.accent)
 
 
+def m_empty_key(p):
+    """(3.23.1) A key with nothing on it: a faint dashed ring."""
+    for i in range(8):
+        a0 = i * 45 + 8
+        p.arc(50, 50, 22, a0, a0 + 26, 4, p.d_base and tuple(min(255, int(c * 1.6)) for c in p.d_base))
+
+
 MOTIFS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("m_") and callable(fn)}
 
 

@@ -596,4 +596,84 @@ public final class IcemanTests {
                 "the giant's end is known, for the seconds on his HUD: " + until);
         helper.succeed();
     }
+
+    /** 3.23.1 (Yuval): after the giant he rests 120 seconds before he can grow again. */
+    @EnhancedTest(template = ARENA)
+    public static void theIceGiantRestsTwoMinutes(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer iceman = f.player(8.5, FLOOR, 8.5, Power.ICEMAN);
+        PowerData data = Powers.get(iceman);
+        check(IcemanConfig.GIANT_COOLDOWN.get() == 120, "120 seconds: " + IcemanConfig.GIANT_COOLDOWN.get());
+        AbilityHandler.onKey(iceman, 3, true, true);
+        check(data.is(Live.ICEMAN_GIANT), "the giant");
+        IcemanAbilities.giant(iceman, data, false);
+        long now = helper.getLevel().getGameTime();
+        check(!data.isReady(HeroAbility.ICEMAN_GIANT, now + 119 * 20) && data.isReady(HeroAbility.ICEMAN_GIANT, now + 120 * 20),
+                "not again for 120 seconds, then yes");
+        helper.succeed();
+    }
+
+    /** 3.23.1 (Yuval): his slide's ice is laid ahead of him along his way, so it is under him when his client is there. */
+    @EnhancedTest(template = ARENA)
+    public static void hisSlideIceIsLaidAheadOfHim(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer iceman = f.player(4.5, FLOOR + 3, 8.5, Power.ICEMAN);
+        iceman.getAbilities().mayfly = true;
+        iceman.getAbilities().flying = true;
+        iceman.setDeltaMovement(new Vec3(0.7, 0.0, 0.0));
+        run(helper, iceman, 1, () -> {
+            BlockPos under = iceman.blockPosition().below();
+            for (int k = 0; k <= 4; k++) {
+                check(helper.getLevel().getBlockState(under.east(k)).is(Blocks.PACKED_ICE),
+                        "ice " + k + " blocks ahead of him: " + helper.getLevel().getBlockState(under.east(k)));
+            }
+            IceWorks.meltAll(iceman.getUUID());
+            helper.succeed();
+        });
+    }
+
+    /** 3.23.1 (Yuval): fire melts ice: a frozen creature set alight is free, his ice beside fire melts. */
+    @EnhancedTest(template = ARENA)
+    public static void fireMeltsHisIce(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer iceman = f.player(3.5, FLOOR, 8.5, Power.ICEMAN);
+        Zombie zombie = TestKit.spawnWithNoFreeWill(helper, EntityType.ZOMBIE, new Vec3(8.5, FLOOR, 8.5));
+        check(IcemanAbilities.freeze(iceman, zombie, 200), "frozen");
+        zombie.invulnerableTime = 0;
+        zombie.hurt(level.damageSources().inFire(), 1.0F);
+        check(!zombie.hasEffect(ModEffects.FROZEN), "the fire melts it free");
+        BlockPos ice = helper.absolutePos(new BlockPos(10, (int) Math.floor(FLOOR), 3));
+        check(IceWorks.place(iceman.getUUID(), level, ice, Blocks.PACKED_ICE, 400), "his ice");
+        level.setBlock(ice.east(), Blocks.FIRE.defaultBlockState(), 3);
+        if (!level.getBlockState(ice.east()).is(Blocks.FIRE)) {
+            level.setBlock(ice.east(), Blocks.LAVA.defaultBlockState(), 3);
+        }
+        long now = level.getGameTime();
+        IceWorks.tick(iceman.getUUID(), now - now % 10 + 10);
+        check(level.getBlockState(ice).isAir(), "the fire beside it melts his ice: " + level.getBlockState(ice));
+        helper.succeed();
+    }
+
+    /** 3.23.1 (Yuval): Iceman freezes fire: the Freeze Ray puts out fires and burning creatures and freezes fireballs. */
+    @EnhancedTest(template = ARENA)
+    public static void theFreezeRayPutsOutFire(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer iceman = f.player(3.5, FLOOR, 8.5, Power.ICEMAN);
+        Zombie zombie = TestKit.spawnWithNoFreeWill(helper, EntityType.ZOMBIE, new Vec3(7.5, FLOOR, 8.5));
+        zombie.igniteForSeconds(10);
+        net.minecraft.world.entity.projectile.SmallFireball ball = new net.minecraft.world.entity.projectile.SmallFireball(
+                EntityType.SMALL_FIREBALL, level);
+        Vec3 at = helper.absoluteVec(new Vec3(5.5, FLOOR + 1.5, 8.5));
+        ball.setPos(at.x, at.y, at.z);
+        level.addFreshEntity(ball);
+        Vec3 eye = iceman.getEyePosition();
+        int n = IcemanAbilities.quench(iceman, level, eye, helper.absoluteVec(new Vec3(9.5, FLOOR + 1.5, 8.5)));
+        check(!zombie.isOnFire(), "the burning zombie is put out");
+        check(!ball.isAlive(), "the fireball is frozen out of the air");
+        check(n >= 2, "two fires: " + n);
+        helper.succeed();
+    }
+
 }

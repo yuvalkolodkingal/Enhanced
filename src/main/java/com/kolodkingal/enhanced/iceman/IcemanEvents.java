@@ -42,6 +42,13 @@ public final class IcemanEvents {
             event.setCanceled(true);
             return;
         }
+        // (3.23.1, Yuval: fire melts ice) fire that reaches a creature frozen in his ice melts it free
+        // (not the slow burn of a creature already alight, the sun's on the undead among them: the ice keeps that off)
+        if (event.getSource().is(DamageTypeTags.IS_FIRE) && !event.getSource().is(DamageTypes.ON_FIRE)
+                && !event.getEntity().level().isClientSide()
+                && event.getEntity().hasEffect(com.kolodkingal.enhanced.registry.ModEffects.FROZEN)) {
+            FrozenHold.melt(event.getEntity());
+        }
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
@@ -72,7 +79,9 @@ public final class IcemanEvents {
         boolean physical = source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypes.PLAYER_ATTACK)
                 || source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO);
         Vec3 from = source.getSourcePosition();
-        if (IcemanAbilities.shieldTakes(player, data, from, event.getAmount(), physical)) {
+        // (3.23.1) fire melts his shield and his dome twice as fast as a blow breaks them
+        float onIce = source.is(DamageTypeTags.IS_FIRE) ? event.getAmount() * FIRE_ON_ICE : event.getAmount();
+        if (IcemanAbilities.shieldTakes(player, data, from, onIce, physical)) {
             if (source.getDirectEntity() instanceof LivingEntity attacker && attacker != player) {
                 Shots.push(attacker, player.position(), 0.8, 0.2);
             }
@@ -114,14 +123,28 @@ public final class IcemanEvents {
         }
     }
 
-    /** Fire melts his crystal ice: a fireball that strikes it shatters it (a ghast's, round where it strikes). */
+    /** (3.23.1) How many times as hard fire strikes his ice shield and dome as anything else. */
+    public static final float FIRE_ON_ICE = 2.0F;
+
+    /**
+     * Fire melts ice: a fireball (or the Human Torch's, or a burning arrow) that strikes his crystal ice or the ice he
+     * laid melts it (a ghast's and the Torch's round where it strikes), and one that strikes a creature frozen in his ice
+     * melts it free (3.23.1: not only his crystal ice).
+     */
     @Subscribe
     public static void onFireballImpact(ProjectileImpactEvent event) {
-        if (event.getProjectile() instanceof net.minecraft.world.entity.projectile.Fireball fireball
-                && fireball.level() instanceof net.minecraft.server.level.ServerLevel level
-                && event.getRayTraceResult() instanceof net.minecraft.world.phys.BlockHitResult hit) {
-            int r = fireball instanceof net.minecraft.world.entity.projectile.LargeFireball ? 1 : 0;
+        net.minecraft.world.entity.Entity projectile = event.getProjectile();
+        if (!(projectile.level() instanceof net.minecraft.server.level.ServerLevel level) || !IceWorks.isFire(projectile)) {
+            return;
+        }
+        if (event.getRayTraceResult() instanceof net.minecraft.world.phys.BlockHitResult hit) {
+            int r = projectile instanceof net.minecraft.world.entity.projectile.LargeFireball
+                    || projectile instanceof com.kolodkingal.enhanced.entity.JimFireballEntity ? 1 : 0;
             IceWorks.meltCrystal(level, hit.getBlockPos(), r);
+            IceWorks.meltNear(level, hit.getBlockPos(), r);
+        } else if (event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult hit
+                && hit.getEntity() instanceof LivingEntity struck) {
+            FrozenHold.melt(struck);
         }
     }
 

@@ -4,6 +4,7 @@ import com.kolodkingal.enhanced.config.IcemanConfig;
 import com.kolodkingal.enhanced.network.IcemanFxPayload;
 import com.kolodkingal.enhanced.platform.net.Net;
 import com.kolodkingal.enhanced.power.Power;
+import com.kolodkingal.enhanced.power.PowerData;
 import com.kolodkingal.enhanced.power.Powers;
 import com.kolodkingal.enhanced.registry.ModEffects;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -79,6 +80,19 @@ public final class FrozenHold {
             HELD.put(e, a);
         }
         a.seen = now;
+        // (3.23.1, Yuval: fire melts ice) in fire or lava, its ice melts at once; a hero whose body burns (the Human Torch
+        // flaming, the Phoenix ablaze) melts his from inside, a part every half second. (Not the sun's burning of the
+        // undead: the ice keeps the sun off them.)
+        if (e.isInLava() || inFire(e)) {
+            melt(e);
+            return;
+        }
+        if (now % 10 == 0 && burns(e)) {
+            strike(e, HEAT_MELT);
+            if (!e.hasEffect(ModEffects.FROZEN)) {
+                return;
+            }
+        }
         // it may fall (frozen in the air), never rise
         if (e.getY() < a.y) {
             a.y = e.getY();
@@ -185,6 +199,45 @@ public final class FrozenHold {
         }
         if (e instanceof ServerPlayer player) {
             player.displayClientMessage(Component.translatable("message.enhanced.iceman.ice_breaks"), true);
+        }
+    }
+
+    /** What a burning hero's heat melts of the ice round him every half second (the ice is {@code freezeBreakHealth}). */
+    public static final float HEAT_MELT = 5.0F;
+
+    /** Whether the creature stands in fire (a fire, soul fire or a lit campfire in its box). */
+    static boolean inFire(LivingEntity e) {
+        net.minecraft.world.phys.AABB box = e.getBoundingBox().deflate(0.001);
+        for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(
+                net.minecraft.core.BlockPos.containing(box.minX, box.minY, box.minZ),
+                net.minecraft.core.BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
+            if (IceWorks.hot(e.level().getBlockState(pos)) && !e.level().getBlockState(pos).is(Blocks.MAGMA_BLOCK)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether this creature's own body burns: the Human Torch flaming, the Phoenix ablaze. */
+    public static boolean burns(LivingEntity e) {
+        if (!(e instanceof Player p)) {
+            return false;
+        }
+        PowerData data = Powers.get(p);
+        return data.is(com.kolodkingal.enhanced.power.Live.JIM_FLAMING) || data.is(com.kolodkingal.enhanced.power.Live.PHOENIX_BLAZE);
+    }
+
+    /** (3.23.1) Fire melts the ice round this creature: it is free, in a hiss of steam. */
+    public static void melt(LivingEntity e) {
+        if (!e.hasEffect(ModEffects.FROZEN)) {
+            return;
+        }
+        breakFree(e);
+        if (e.level() instanceof ServerLevel level) {
+            double y = e.getY() + e.getBbHeight() * 0.5;
+            level.playSound(null, e.getX(), y, e.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.0F, 1.0F);
+            level.sendParticles(ParticleTypes.CLOUD, e.getX(), y, e.getZ(), 16, e.getBbWidth() * 0.5, e.getBbHeight() * 0.4,
+                    e.getBbWidth() * 0.5, 0.03);
         }
     }
 

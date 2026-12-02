@@ -54,15 +54,20 @@ public final class IceWorks {
         return true;
     }
 
-    /** Melts what of his ice has had its time. */
+    /** Melts what of his ice has had its time (3.23.1: and what fire or lava touches, every half second). */
     public static void tick(UUID owner, long now) {
         Map<BlockPos, Placed> mine = ICE.get(owner);
         if (mine == null) {
             return;
         }
+        boolean heat = now % 10 == 0;
         for (Iterator<Map.Entry<BlockPos, Placed>> it = mine.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<BlockPos, Placed> e = it.next();
-            if (e.getValue().level().getGameTime() >= e.getValue().melts()) {
+            if (e.getValue().level().getGameTime() >= e.getValue().melts()
+                    || heat && heated(e.getValue().level(), e.getKey())) {
+                if (heat && e.getValue().level().getGameTime() < e.getValue().melts()) {
+                    steam(e.getValue().level(), e.getKey());
+                }
                 melt(e.getKey(), e.getValue());
                 it.remove();
             }
@@ -101,6 +106,60 @@ public final class IceWorks {
             }
         }
         return n;
+    }
+
+    /** (3.23.1) Whether this block is fire, lava or something burning hot that melts ice beside it. */
+    public static boolean hot(BlockState state) {
+        return state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE) || state.is(Blocks.LAVA) || state.is(Blocks.MAGMA_BLOCK)
+                || state.is(net.minecraft.tags.BlockTags.CAMPFIRES) && state.hasProperty(net.minecraft.world.level.block.CampfireBlock.LIT)
+                && state.getValue(net.minecraft.world.level.block.CampfireBlock.LIT);
+    }
+
+    /** Whether fire, lava or a burning block touches the block at {@code pos}. */
+    static boolean heated(ServerLevel level, BlockPos pos) {
+        if (!level.isLoaded(pos)) {
+            return false;
+        }
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+            // (not from below: heat rises, and he must be able to slide over lava on his ice)
+            if (d != net.minecraft.core.Direction.DOWN && hot(level.getBlockState(pos.relative(d)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** (3.23.1) Whether this projectile is fire: a fireball, the Human Torch's, or anything burning. */
+    public static boolean isFire(net.minecraft.world.entity.Entity projectile) {
+        return projectile instanceof net.minecraft.world.entity.projectile.Fireball
+                || projectile instanceof com.kolodkingal.enhanced.entity.JimFireballEntity || projectile.isOnFire();
+    }
+
+    /** (3.23.1) Fire struck at {@code pos}: anyone's ice that will melt within {@code radius} melts now. @return how much */
+    public static int meltNear(ServerLevel level, BlockPos pos, int radius) {
+        int n = 0;
+        for (Map<BlockPos, Placed> mine : ICE.values()) {
+            for (Iterator<Map.Entry<BlockPos, Placed>> it = mine.entrySet().iterator(); it.hasNext(); ) {
+                Map.Entry<BlockPos, Placed> e = it.next();
+                BlockPos p = e.getKey();
+                if (e.getValue().level() == level && Math.abs(p.getX() - pos.getX()) <= radius
+                        && Math.abs(p.getY() - pos.getY()) <= radius && Math.abs(p.getZ() - pos.getZ()) <= radius) {
+                    steam(level, p);
+                    melt(p, e.getValue());
+                    it.remove();
+                    n++;
+                }
+            }
+        }
+        return n;
+    }
+
+    private static void steam(ServerLevel level, BlockPos pos) {
+        level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 3, 0.3, 0.2, 0.3, 0.02);
+        if (level.random.nextInt(3) == 0) {
+            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.BLOCKS,
+                    0.5F, 1.4F);
+        }
     }
 
     /** All his ice melts now. */

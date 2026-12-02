@@ -214,7 +214,7 @@ public enum Power implements StringRepresentable {
             case STORM -> com.kolodkingal.enhanced.config.StormConfig.FLIGHT_SPEED.get().floatValue();
             // (3.21: Iceman does not fly: he slides on the ice he builds under him, a little slower)
             case ICEMAN -> com.kolodkingal.enhanced.config.IcemanConfig.SLIDE_SPEED.get().floatValue();
-            case ROGUE -> 0.1F; // (3.23: the flight she took from Ms. Marvel, swift)
+            case ROGUE -> 0.05F; // (3.23.1: she flies only with a flier's power, at his speed: PowerTicker asks RogueAbilities)
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, HEIMDALL, ODIN, HELA,
                     HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST -> 0.05F;
         };
@@ -225,11 +225,13 @@ public enum Power implements StringRepresentable {
         return switch (this) {
             case MAGNETO -> 5;
             case SCARLET_WITCH, VISION, BILLY, THOR, PHOENIX, ULTRON, APOCALYPSE, AGATHA, DOCTOR_STRANGE, IRON_MAN,
-                    FALCON, LOVE, JIM_HAMMOND, STORM, ICEMAN, ROGUE -> 2;
+                    FALCON, LOVE, JIM_HAMMOND, STORM, ICEMAN -> 2;
             // (A custom hero's Flight is on whichever key its player put it; 3.6: all five of the Hulk's keys are
             // rows; 3.7: and Wolverine's and Deadpool's; 3.8: and Captain America's and Red Hulk's.)
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN, HELA,
                     HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST -> -1;
+            // (3.23.1: Rogue flies only on the flight key of the flier whose power is on her keys)
+            case ROGUE -> -1;
         };
     }
 

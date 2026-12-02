@@ -6,12 +6,12 @@ Bobby Drake of the X-Men, the master of ice (3.21). Become him on the **Choose a
 
 | Key | Ability |
 |---|---|
-| **R** (hold) | **Freeze Ray**: a ray of cold pours from both his hands, up to 7 blocks. What it hits is hurt and **frozen inside a block of ice** (for a few seconds it stays exactly where and as it was: it cannot walk, jump, strike or use a weapon). Water it touches turns to ice, lava to stone, and the ground to snow; fire goes out. |
+| **R** (hold) | **Freeze Ray**: a ray of cold pours from both his hands, up to 7 blocks. What it hits is hurt and **frozen inside a block of ice** (for a few seconds it stays exactly where and as it was: it cannot walk, jump, strike or use a weapon). Water it touches turns to ice, lava to stone, and the ground to snow; fires and campfires go out, burning creatures stop burning, and fireballs (a blaze's, a ghast's, the Human Torch's) freeze out of the air. |
 | **Sneak + R** | **Ice Eruption**: spikes of ice burst out of the ground in a line 10 blocks long toward where he looks, one after another. They hit hard (14) and hurl enemies into the air, then shatter and melt away. |
-| **G** | **Ice Slide**: like flight, a little slower. Walking forward, he slides along where he looks, up or down, on a stair of ice three blocks wide that forms under him and melts after a while; he rides it like a board, one leg forward, and crystals of ice burst from its edges. |
+| **G** | **Ice Slide**: like flight, a little slower. Walking forward, he slides along where he looks, up or down, on a stair of ice three blocks wide that forms under him (laid a little ahead along his way, so it is already there when he arrives) and melts after a while; he rides it like a board, one leg forward, and crystals of ice burst from its edges. |
 | **Sneak + G** | **Thermal Vision**: warm bodies glow through the walls (players red, monsters orange, animals gold, the cold undead blue), and he sees in total darkness. |
 | **V** | **Ice Body**: he turns to ice. Tougher (+10 armour), faster, stronger, and water freezes under his feet. |
-| **Sneak + V** | **Ice Giant**: he grows into a giant of ice about 30 blocks tall, with twice the health and more armour. All his powers are 2.5 times as strong and big: the ray reaches further, the eruption is longer and wider, the shields bigger. It lasts 45 seconds (his HUD counts them down), then he shrinks back and must rest 30 seconds before growing again. |
+| **Sneak + V** | **Ice Giant**: he grows into a giant of ice about 30 blocks tall, with twice the health and more armour. All his powers are 2.5 times as strong and big: the ray reaches further, the eruption is longer and wider, the shields bigger. It lasts 45 seconds (his HUD counts them down), then he shrinks back and must rest 120 seconds before growing again (`giantRestSeconds`). |
 | **B** | **Ice Shield**: a huge, curved wall of great ice crystals stands before him toward where he looks. It stops blows, arrows and even light and energy powers from the front, until it has stopped 50 and shatters. While it is up his HUD shows how much more it can stop. |
 | **Sneak + B** | **Ice Dome**: a closed ring of great ice crystals rises all round him, leaning in over his head (all ice, no energy), stops attacks from every side and pushes monsters out. |
 | **N** | **Ice Weapons**: a screen of weapons to make from his ice: a sword, a spear, an axe (a real axe), a bow, a dagger and a hammer, as strong as netherite and held like the game's own. Under them, 64 at a click: **ice arrows**, **Crystal Ice** and the **Spiked Ice Wall**. Make as many as you like. A blow of an ice weapon slows what it hits. |
@@ -32,6 +32,7 @@ A creature frozen in his ice cannot walk, jump (a rabbit's or a slime's leap inc
 
 ## Always on
 
+* **Ice and fire are even** (3.23.1): his cold puts fire out, and fire melts his ice. A creature frozen in his ice is freed by fire (a fire or lava it stands in, a fireball, fire damage), his ice beside fire or lava melts, a fireball melts the ice it hits, a flaming hero (the Human Torch, the Phoenix ablaze) melts his way out in about 3 seconds, and fire breaks his shield and dome twice as fast as a blow.
 * **Body of cold**: cold, powder snow and freezing cannot hurt him; his ice soaks up almost all the heat of fire and lava (90%) and the force of explosions (90%).
 * The shields are strongest against the physical: a blow wears them less than energy does.
 
