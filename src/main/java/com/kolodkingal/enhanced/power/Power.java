@@ -80,7 +80,10 @@ public enum Power implements StringRepresentable {
     // The hero of 3.21, appended after STORM: Iceman (Bobby Drake) of the X-Men: the pale blue of his ice, with a frost-white glow.
     ICEMAN(0x8FD3FF, 0xEAF8FF),
     // The hero of 3.22, appended after ICEMAN: Beast (Hank McCoy) of the X-Men: the deep blue of his fur, with a pale blue glow.
-    BEAST(0x2A5FD0, 0xA9C8FF);
+    BEAST(0x2A5FD0, 0xA9C8FF),
+    // The hero of 3.23, appended after BEAST: Rogue (Anna Marie) of the X-Men: the green of her suit, with the gold of its
+    // yellow (the glow of a power she takes).
+    ROGUE(0x3E8E3A, 0xF2D13A);
 
     /**
      * By name. A name this version does not know (a hero it no longer has) reads as {@link #NONE} instead of
@@ -135,6 +138,8 @@ public enum Power implements StringRepresentable {
             case ICEMAN -> 0x9ED8FF;
             // (3.22: Beast is named in the blue of his fur.)
             case BEAST -> 0x5B8DEF;
+            // (3.23: Rogue is named in the green of her suit.)
+            case ROGUE -> 0x5DBB52;
             default -> color;
         };
     }
@@ -180,7 +185,7 @@ public enum Power implements StringRepresentable {
         return switch (this) {
             // (A custom hero flies only if Flight is one of its powers: PowerTicker asks its definition.)
             case MAGNETO, SCARLET_WITCH, VISION, BILLY, THOR, PHOENIX, ULTRON, APOCALYPSE, AGATHA, CUSTOM,
-                    DOCTOR_STRANGE, IRON_MAN, FALCON, LOVE, JIM_HAMMOND, STORM, ICEMAN -> true;
+                    DOCTOR_STRANGE, IRON_MAN, FALCON, LOVE, JIM_HAMMOND, STORM, ICEMAN, ROGUE -> true;
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, HEIMDALL, ODIN, HELA,
                     HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST -> false;
         };
@@ -209,6 +214,7 @@ public enum Power implements StringRepresentable {
             case STORM -> com.kolodkingal.enhanced.config.StormConfig.FLIGHT_SPEED.get().floatValue();
             // (3.21: Iceman does not fly: he slides on the ice he builds under him, a little slower)
             case ICEMAN -> com.kolodkingal.enhanced.config.IcemanConfig.SLIDE_SPEED.get().floatValue();
+            case ROGUE -> 0.1F; // (3.23: the flight she took from Ms. Marvel, swift)
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, HEIMDALL, ODIN, HELA,
                     HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST -> 0.05F;
         };
@@ -219,7 +225,7 @@ public enum Power implements StringRepresentable {
         return switch (this) {
             case MAGNETO -> 5;
             case SCARLET_WITCH, VISION, BILLY, THOR, PHOENIX, ULTRON, APOCALYPSE, AGATHA, DOCTOR_STRANGE, IRON_MAN,
-                    FALCON, LOVE, JIM_HAMMOND, STORM, ICEMAN -> 2;
+                    FALCON, LOVE, JIM_HAMMOND, STORM, ICEMAN, ROGUE -> 2;
             // (A custom hero's Flight is on whichever key its player put it; 3.6: all five of the Hulk's keys are
             // rows; 3.7: and Wolverine's and Deadpool's; 3.8: and Captain America's and Red Hulk's.)
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN, HELA,

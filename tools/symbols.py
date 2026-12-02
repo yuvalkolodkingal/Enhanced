@@ -756,6 +756,40 @@ def m_beast_roar(p):
         p.arc(50, 50, r + 10, -40, 40, 4, p.light)
 
 
+# ---- 3.23.0: Rogue ----
+
+def m_rogue_touch(p):
+    """A bare hand reaching out, golden motes of a power flowing into it."""
+    p.hand(40, 54, 1.0, p.light)
+    for i, (x, y) in enumerate(((66, 28), (78, 44), (72, 66))):
+        p.star(x, y, 7 - i, 4, 0.35, p.accent)
+    p.wave(50, 82, 50, 4, 1.5, 3, p.accent)
+
+
+def m_rogue_drain(p):
+    """A heart with streams of life drawn into it from every side."""
+    p.disc(42, 46, 11, p.accent)
+    p.disc(58, 46, 11, p.accent)
+    p.poly([(31, 50), (69, 50), (50, 72)], p.accent)
+    for (x0, y0, x1, y1) in ((14, 20, 32, 34), (86, 20, 68, 34), (14, 82, 32, 68), (86, 82, 68, 68)):
+        p.arrow(x0, y0, x1, y1, 4, 8, p.light)
+
+
+def m_rogue_powers(p):
+    """Many powers held at once: a ring of different marks round a star."""
+    p.star(50, 50, 14, 5, 0.45, p.accent)
+    p.bolt(26, 30, 18, p.light)
+    p.flame(74, 34, 18, p.light)
+    p.drop(26, 70, 16, p.light)
+    p.star(74, 70, 9, 4, 0.35, p.light)
+
+
+def m_rogue_punch(p):
+    """A fist striking, with the burst of its impact."""
+    m_fist(p)
+    p.star(78, 30, 12, 8, 0.45, p.accent)
+
+
 MOTIFS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("m_") and callable(fn)}
 
 

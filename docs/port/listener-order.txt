@@ -214,6 +214,7 @@ event net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent -> co
     LOW - com.kolodkingal.enhanced.thanos.ThanosEvents#onStoneDamage
     LOW - com.kolodkingal.enhanced.ultron.UltronEvents#onBodyDamage
     LOW - com.kolodkingal.enhanced.iceman.IcemanEvents#onIceWeaponHit
+    LOW - com.kolodkingal.enhanced.rogue.RogueEvents#onIncomingDamage
     LOWEST - com.kolodkingal.enhanced.vormir.VormirEvents#onIncomingDamage
     LOWEST rc com.kolodkingal.enhanced.event.AgathaEvents#onMagicOnHer
     LOWEST rc com.kolodkingal.enhanced.darkhold.DarkholdEvents#onMagicOnHolder
@@ -983,6 +984,7 @@ event net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent -> co
     LOW - com.kolodkingal.enhanced.thanos.ThanosEvents#onStoneDamage
     LOW - com.kolodkingal.enhanced.ultron.UltronEvents#onBodyDamage
     LOW - com.kolodkingal.enhanced.iceman.IcemanEvents#onIceWeaponHit
+    LOW - com.kolodkingal.enhanced.rogue.RogueEvents#onIncomingDamage
     LOWEST - com.kolodkingal.enhanced.vormir.VormirEvents#onIncomingDamage
     LOWEST rc com.kolodkingal.enhanced.event.AgathaEvents#onMagicOnHer
     LOWEST rc com.kolodkingal.enhanced.darkhold.DarkholdEvents#onMagicOnHolder

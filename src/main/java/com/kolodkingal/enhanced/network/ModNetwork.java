@@ -24,7 +24,7 @@ public final class ModNetwork {
      * hero: one more message and a flag of the power data), and once for 3.19 (the multiverse: the Multiverse screen and
      * its choice).
      */
-    public static final String PROTOCOL_VERSION = "25";
+    public static final String PROTOCOL_VERSION = "26";
     /**
      * 3.5: the version of the world's music messages, which have a channel of their own: optional, so a client without them
      * (an older version of the mod) plays with the server all the same and simply hears the built-in music; the server only

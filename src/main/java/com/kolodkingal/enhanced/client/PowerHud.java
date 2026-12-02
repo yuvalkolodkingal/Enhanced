@@ -265,6 +265,13 @@ public class PowerHud implements LayeredDraw.Layer {
                     .withStyle(s -> s.withColor(com.kolodkingal.enhanced.ability.Demiurge.AURA))
                     .append(Component.translatable("hud.enhanced.demiurge.magic", com.kolodkingal.enhanced.ability.Demiurge.typeName(
                             com.kolodkingal.enhanced.ability.Demiurge.type(data))).withStyle(ChatFormatting.WHITE)));
+        } else if (power == Power.ROGUE && !com.kolodkingal.enhanced.rogue.RogueState.held(data).isEmpty()) {
+            // (3.23) Rogue: H steps through the powers she holds
+            Power on = data.borrowed();
+            model.notes.add(Component.literal("[").append(KeyBindings.CHANGE_LOOK.getTranslatedKeyMessage()).append("] ")
+                    .withStyle(ChatFormatting.GOLD)
+                    .append(Component.translatable("hud.enhanced.rogue.keys", on == Power.NONE
+                            ? Component.translatable("hud.enhanced.rogue.own") : on.displayName()).withStyle(ChatFormatting.WHITE)));
         } else if (Variants.hasChoice(power)) {
             model.notes.add(Component.literal("[").append(KeyBindings.CHANGE_LOOK.getTranslatedKeyMessage()).append("] ")
                     .withStyle(ChatFormatting.YELLOW)
@@ -300,6 +307,10 @@ public class PowerHud implements LayeredDraw.Layer {
 
     /** The name of a key's ability: the hero's, or (3.16) Solar Jewel Vision's own on R and N. */
     private static String abilityKey(LocalPlayer player, PowerData data, Power power, int ability) {
+        // (3.23) Rogue with an absorbed power on her keys: that hero's names
+        if (power == Power.ROGUE && data.borrowed() != Power.NONE) {
+            return data.borrowed().abilityKey(ability);
+        }
         // (3.18.1) Billy the Demiurge: the magic type's names on its keys; his own N says how to leave, a plain Billy with
         // Ultimate how to become him (without Ultimate nothing of the Demiurge is shown)
         if (com.kolodkingal.enhanced.ability.Demiurge.is(data)) {
@@ -415,7 +426,7 @@ public class PowerHud implements LayeredDraw.Layer {
             case THOR -> thor(player, data, ability);
             case PHOENIX, SPIDER_MAN, THANOS, ULTRON, APOCALYPSE, AGATHA, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN,
                     HELA, DOCTOR_STRANGE, HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, IRON_MAN, FALCON, LOVE,
-                    JIM_HAMMOND, STORM, ICEMAN, BEAST, NONE -> null;
+                    JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NONE -> null;
         };
     }
 

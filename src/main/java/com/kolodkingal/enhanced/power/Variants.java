@@ -230,6 +230,17 @@ public final class Variants {
         storm();
         iceman();
         beast();
+        rogue();
+    }
+
+    private static void rogue() {
+        // ===== rogue (3.23) =====
+        // Eilon's two looks (tools/gen_rogue.py): the classic X-Men '97 green and yellow suit (the Planet Minecraft skin
+        // "Rogue X-Men 97", as it is) and the films' black leather bodysuit with the X buckle, on the same face and hair.
+        add(Power.ROGUE,
+                new Variant("classic", Power.ROGUE, Variant.suit("rogue_classic"), null, true, 0x3E8E3A, 0xF2D13A),
+                new Variant("film", Power.ROGUE, Variant.suit("rogue_film"), null, true, 0x2A2A30, 0xF2D13A),
+                own(Power.ROGUE));
     }
 
     private static void beast() {

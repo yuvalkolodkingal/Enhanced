@@ -111,6 +111,13 @@ public final class HeroAbilityAnims {
         row(HeroAbility.BEAST_BOUND);
         row(HeroAbility.BEAST_ROAR);
         row(HeroAbility.BEAST_BODY);
+        // ===== rogue (3.23) =====
+        row(HeroAbility.ROGUE_TOUCH);
+        row(HeroAbility.ROGUE_DRAIN);
+        row(HeroAbility.ROGUE_POWERS);
+        row(HeroAbility.ROGUE_PUNCH);
+        row(HeroAbility.ROGUE_ABSORPTION);
+        row(HeroAbility.ROGUE_BODY);
         // ===== billy =====
         // (The Hex Beam begins with the bolt's cast, and with billy.beam off R is the single bolt, told by its cooldown.)
         row(HeroAbility.BILLY_HEX_BEAM).mainCd(GestureId.BILLY_BOLT).stances(Stance.BEAM_HAND);
