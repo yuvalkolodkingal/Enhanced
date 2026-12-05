@@ -116,6 +116,16 @@ public final class MindTour {
         }));
     }
 
+    /** Puts him on the ground (in the open air) at this x and z. */
+    private static void surface(ServerPlayer p, double x, double z) {
+        p.teleportTo(x, p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x),
+                (int) Math.floor(z)), z);
+    }
+
+    private static void client(Runnable action, int delay) {
+        STEPS.add(new Step(delay, action));
+    }
+
     private static void shot(String name, int delay) {
         STEPS.add(new Step(delay, () -> {
             Minecraft mc = Minecraft.getInstance();
@@ -388,6 +398,393 @@ public final class MindTour {
             shot("j09_burst", 8);
             shot("j10_burst_late", 12);
             camera(CameraType.FIRST_PERSON);
+            return;
+        }
+        if ("nightcrawler".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            // (3.24) Nightcrawler: his three looks and the own skin, each with the tail, the whip (both styles), the tail
+            // holding a sword, the BAMF smoke, the teleport kick, the wall climb, the places screen, and the dark
+            String[] looks = {"classic", "film", "apocalypse", "own"};
+            server(p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                { net.minecraft.server.level.ServerLevel level = p.getServer().overworld(); level.setDayTime(6000); }
+                Powers.awaken(p, Power.NIGHTCRAWLER, "classic", false);
+                surface(p, p.getX(), p.getZ());
+                p.setYRot(0.0F);
+                p.setXRot(10.0F);
+            }, 40);
+            for (int i = 0; i < looks.length; i++) {
+                String look = looks[i];
+                int n = i;
+                server(p -> Powers.awaken(p, Power.NIGHTCRAWLER, look, false), 20);
+                camera(CameraType.THIRD_PERSON_FRONT);
+                shot("nc0" + (n + 1) + "_" + look + "_front", 10);
+                camera(CameraType.THIRD_PERSON_BACK);
+                shot("nc0" + (n + 1) + "_" + look + "_back", 10);
+            }
+            server(p -> Powers.awaken(p, Power.NIGHTCRAWLER, "classic", false), 20);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 3);
+            shot("nc10_whip_over", 3);
+            shot("nc11_whip_over2", 30);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 3);
+            shot("nc12_whip_side", 3);
+            shot("nc13_whip_side2", 30);
+            server(p -> {
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+                com.kolodkingal.enhanced.nightcrawler.NightcrawlerAbilities.armTail(p, Powers.get(p));
+            }, 30);
+            shot("nc14_tail_sword_front", 5);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("nc15_tail_sword_back", 5);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 4);
+            shot("nc16_sword_whip", 30);
+            // BAMF: teleport 12 blocks ahead, the smoke where he left
+            server(p -> {
+                p.setXRot(25.0F);
+                com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, false);
+            }, 2);
+            shot("nc17_bamf", 4);
+            shot("nc18_bamf2", 30);
+            // the teleport kick on a zombie
+            server(p -> {
+                { net.minecraft.server.level.ServerLevel level = p.getServer().overworld(); level.setDayTime(6000); }
+                net.minecraft.world.entity.Entity z = net.minecraft.world.entity.EntityType.HUSK.create(p.level());
+                if (z != null) {
+                    z.setPos(p.getX(), p.getY(), p.getZ() + 10.0);
+                    if (z instanceof net.minecraft.world.entity.Mob m) {
+                        m.setNoAi(true);
+                        m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200.0);
+                        m.setHealth(200.0F);
+                    }
+                    p.level().addFreshEntity(z);
+                }
+                p.setYRot(0.0F);
+                p.setXRot(5.0F);
+            }, 20);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, true), 3);
+            shot("nc19_kick1", 6);
+            shot("nc20_kick2", 6);
+            shot("nc21_kick3", 30);
+            // the wall climb: a stone wall before him, walking into it
+            server(p -> {
+                net.minecraft.core.BlockPos base = p.blockPosition().offset(0, 0, 2);
+                for (int x = -2; x <= 2; x++) {
+                    for (int y = 0; y < 8; y++) {
+                        p.level().setBlockAndUpdate(base.offset(x, y, 0), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+                    }
+                }
+                p.setYRot(0.0F);
+                p.setXRot(0.0F);
+                p.getInventory().clearContent();
+            }, 10);
+            client(() -> Minecraft.getInstance().options.keyUp.setDown(true), 30);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("nc22_climb_back", 4);
+            client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 4);
+            client(() -> Minecraft.getInstance().options.keyShift.setDown(true), 6);
+            shot("nc23_climb_hang", 4);
+            client(() -> Minecraft.getInstance().options.keyShift.setDown(false), 40);
+            // the places screen (a mark first)
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, true), 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, false), 20);
+            shot("nc24_places_screen", 5);
+            client(() -> Minecraft.getInstance().setScreen(null), 10);
+            // the dark: at night only his eyes glow
+            server(p -> {
+                { net.minecraft.server.level.ServerLevel level = p.getServer().overworld(); level.setDayTime(18000); }
+                surface(p, p.getX() + 6, p.getZ() - 6);
+                p.setYRot(0.0F);
+                p.setXRot(10.0F);
+            }, 60);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("nc25_dark_eyes", 10);
+            camera(CameraType.FIRST_PERSON);
+            shot("nc26_dark_vision", 10);
+            return;
+        }
+        if ("iceman4".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            // (3.21.2) the dome all of ice, the shield's and the giant's numbers on the HUD, frozen creatures held still, and
+            // the player himself frozen (walking and jumping into it)
+            server(p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                Powers.awaken(p, Power.ICEMAN, "film", false);
+                surface(p, p.getX(), p.getZ());
+                p.setYRot(0.0F);
+                p.setXRot(0.0F);
+            }, 40);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, true), 15);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("n01_dome_back", 10);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("n02_dome_front", 10);
+            camera(CameraType.FIRST_PERSON);
+            server(p -> com.kolodkingal.enhanced.iceman.IcemanAbilities.wear(p, Powers.get(p), 37.0F), 10);
+            shot("n03_dome_inside_hud", 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, false), 10);
+            server(p -> com.kolodkingal.enhanced.iceman.IcemanAbilities.wear(p, Powers.get(p), 12.0F), 10);
+            shot("n04_shield_hud", 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, false), 5);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, true), 80);
+            shot("n05_giant_hud", 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, true), 60);
+            server(p -> {
+                p.setYRot(0.0F);
+                double[][] at = {{-2.5, 5.0}, {0.0, 4.0}, {2.5, 5.0}};
+                List<net.minecraft.world.entity.EntityType<?>> types = List.of(net.minecraft.world.entity.EntityType.SLIME,
+                        net.minecraft.world.entity.EntityType.RABBIT, net.minecraft.world.entity.EntityType.ZOMBIE);
+                for (int i = 0; i < 3; i++) {
+                    net.minecraft.world.entity.Entity m = types.get(i).create(p.level());
+                    if (m != null) {
+                        m.setPos(p.getX() + at[i][0], p.getY(), p.getZ() + at[i][1]);
+                        p.level().addFreshEntity(m);
+                    }
+                }
+            }, 40);
+            server(p -> {
+                for (net.minecraft.world.entity.Mob m : p.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(10))) {
+                    com.kolodkingal.enhanced.iceman.IcemanAbilities.freeze(p, m, 400);
+                    com.kolodkingal.enhanced.Enhanced.LOGGER.info("[MindTour] froze {} at {}", m.getType().getDescriptionId(), m.position());
+                }
+            }, 60);
+            server(p -> {
+                for (net.minecraft.world.entity.Mob m : p.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(10))) {
+                    com.kolodkingal.enhanced.Enhanced.LOGGER.info("[MindTour] after 3s {} at {}", m.getType().getDescriptionId(), m.position());
+                }
+            }, 2);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("n06_frozen_mobs", 5);
+            // and he himself: frozen, walking and jumping into it
+            server(p -> {
+                Powers.setPower(p, Power.NONE);
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("[MindTour] before freeze player at {}", p.position());
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(com.kolodkingal.enhanced.registry.ModEffects.FROZEN, 200, 0, false, false, true));
+            }, 5);
+            client(() -> {
+                Minecraft mc = Minecraft.getInstance();
+                mc.options.keyUp.setDown(true);
+                mc.options.keyJump.setDown(true);
+            }, 60);
+            server(p -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("[MindTour] frozen player after 3s at {}", p.position()), 2);
+            client(() -> {
+                Minecraft mc = Minecraft.getInstance();
+                mc.options.keyUp.setDown(false);
+                mc.options.keyJump.setDown(false);
+            }, 2);
+            shot("n07_player_frozen", 5);
+            camera(CameraType.FIRST_PERSON);
+            return;
+        }
+        if ("iceman3".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            // (3.21.1) the weapons screen with the arrows and the blocks, the ice axe, the crystal ice and the spiked wall, the
+            // crystal shield and dome, ice arrows in flight and stuck, and the slide up and down his stair
+            server(p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                Powers.awaken(p, Power.ICEMAN, "film", false);
+                p.teleportTo(p.getX(), p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                        (int) p.getX(), (int) p.getZ()), p.getZ());
+                p.setYRot(0.0F);
+                p.setXRot(0.0F);
+                com.kolodkingal.enhanced.iceman.IcemanAbilities.makeWeapon(p, 2);
+            }, 40);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, true, false), 15);
+            shot("m01_weapons_screen", 5);
+            client(() -> Minecraft.getInstance().setScreen(null), 5);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("m02_axe", 15);
+            server(p -> {
+                BlockPos at = p.blockPosition();
+                net.minecraft.world.level.block.state.BlockState ice = com.kolodkingal.enhanced.registry.ModBlocks.ICE_CRYSTAL.get().defaultBlockState();
+                net.minecraft.world.level.block.state.BlockState spikes = com.kolodkingal.enhanced.registry.ModBlocks.ICE_SPIKES.get().defaultBlockState()
+                        .setValue(com.kolodkingal.enhanced.block.IceSpikesBlock.FACING, net.minecraft.core.Direction.SOUTH);
+                for (int x = -3; x <= -1; x++) {
+                    for (int y = 0; y <= 2; y++) {
+                        p.level().setBlockAndUpdate(at.offset(x, y, 3), ice);
+                    }
+                }
+                for (int x = 1; x <= 3; x++) {
+                    for (int y = 0; y <= 1; y++) {
+                        p.level().setBlockAndUpdate(at.offset(x, y, 3), spikes);
+                    }
+                }
+            }, 10);
+            shot("m03_blocks", 10);
+            server(p -> {
+                p.setYRot(90.0F);
+                surface(p, p.getX() + 6.0, p.getZ() + 4.5);
+            }, 10);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("m03b_blocks_spiked_side", 10);
+            server(p -> {
+                surface(p, p.getX() + 12.0, p.getZ() + 4.0);
+                p.setYRot(0.0F);
+                com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, false);
+            }, 15);
+            shot("m04_shield_back", 10);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("m05_shield_front", 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, true), 15);
+            shot("m06_dome", 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, true), 5);
+            camera(CameraType.THIRD_PERSON_BACK);
+            server(p -> {
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.kolodkingal.enhanced.registry.ModItems.ICE_BOW.get()));
+                p.setYRot(180.0F);
+                p.setXRot(-8.0F);
+                for (int i = 0; i < 3; i++) {
+                    net.minecraft.world.entity.projectile.AbstractArrow arrow = net.minecraft.world.entity.EntityType.ARROW.create(p.level());
+                    if (arrow != null) {
+                        arrow.setOwner(p);
+                        arrow.setPos(p.getX() + (i - 1) * 0.6, p.getEyeY() - 0.1, p.getZ() - 1.0);
+                        arrow.shootFromRotation(p, -8.0F + i * 2.0F, 180.0F + (i - 1) * 3.0F, 0.0F, 0.6F, 0.0F);
+                        p.level().addFreshEntity(arrow);
+                    }
+                }
+            }, 4);
+            shot("m07_ice_arrows", 3);
+            shot("m08_ice_arrows_later", 25);
+            server(p -> {
+                p.setYRot(0.0F);
+                p.setXRot(0.0F);
+                p.setHealth(p.getMaxHealth());
+                surface(p, p.getX() + 10.0, p.getZ());
+                p.teleportTo(p.getX(), p.getY() + 2.0, p.getZ());
+                com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false);
+            }, 10);
+            client(() -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.player != null) {
+                    mc.player.setYRot(90.0F);
+                    mc.player.setXRot(-18.0F);
+                }
+                mc.options.keyUp.setDown(true);
+            }, 25);
+            shot("m09_slide_up_back", 10);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("m10_slide_up_front", 10);
+            // down: from high up, so the ground is still far below
+            server(p -> p.teleportTo(p.getX(), p.getY() + 14.0, p.getZ()), 3);
+            client(() -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.player != null) {
+                    mc.player.setXRot(25.0F);
+                }
+            }, 10);
+            shot("m11_slide_down_front", 5);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("m12_slide_down_back", 4);
+            client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 5);
+            camera(CameraType.FIRST_PERSON);
+            return;
+        }
+        if ("iceman2".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            // (3.21) the Freeze Ray on a pig, seen from the side and in first person, then the Ice Eruption from the front
+            server(p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                Powers.awaken(p, Power.ICEMAN, "film", false);
+                p.teleportTo(p.getX(), p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                        (int) p.getX(), (int) p.getZ()), p.getZ());
+                net.minecraft.world.entity.Mob pig = net.minecraft.world.entity.EntityType.PIG.create(p.level());
+                if (pig != null) {
+                    pig.moveTo(p.getX() + 5.0, p.getY(), p.getZ(), 90.0F, 0.0F);
+                    pig.setNoAi(true);
+                    p.level().addFreshEntity(pig);
+                    p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, pig.position().add(0, 0.5, 0));
+                }
+            }, 40);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            server(p -> {
+                p.setYRot(p.getYRot() + 0.0F);
+                com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, false);
+            }, 20);
+            shot("k01_ray_front", 20);
+            camera(CameraType.FIRST_PERSON);
+            shot("k02_ray_first", 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, false, false), 2);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("k03_frozen", 6);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, true), 40);
+            shot("k04_eruption", 8);
+            shot("k05_eruption_late", 8);
+            return;
+        }
+        if ("iceman".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            // (3.21) -Denhanced.mindtour.mode=iceman: Iceman's two looks and their ice forms, the Freeze Ray, the Ice Eruption,
+            // the shield, the dome, the prison, the slide and the giant
+            server(p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                Powers.awaken(p, Power.ICEMAN, "film", false);
+                p.teleportTo(p.getX(), p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                        (int) p.getX(), (int) p.getZ()), p.getZ());
+                p.setYRot(0.0F);
+                p.setXRot(0.0F);
+            }, 40);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("i01_film_front", 30);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 5);
+            shot("i02_film_ice", 15);
+            server(p -> {
+                com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false);
+                Powers.awaken(p, Power.ICEMAN, "animated", false);
+            }, 5);
+            shot("i03_animated_front", 20);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("i04_animated_back", 10);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 5);
+            shot("i05_animated_ice", 15);
+            server(p -> {
+                for (int i = 0; i < 3; i++) {
+                    net.minecraft.world.entity.Mob pig = net.minecraft.world.entity.EntityType.PIG.create(p.level());
+                    if (pig != null) {
+                        pig.moveTo(p.getX() - 1.5 + i * 1.5, p.getY(), p.getZ() + 4.0 + i * 2.0, 180.0F, 0.0F);
+                        pig.setNoAi(true);
+                        p.level().addFreshEntity(pig);
+                    }
+                }
+                p.setYRot(0.0F);
+                p.setXRot(10.0F);
+            }, 10);
+            camera(CameraType.THIRD_PERSON_BACK);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, false), 10);
+            shot("i06_ray", 25);
+            camera(CameraType.FIRST_PERSON);
+            shot("i07_ray_first", 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, false, false), 5);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("i08_frozen", 5);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, true), 90);
+            shot("i09_eruption", 6);
+            shot("i10_eruption_late", 8);
+            shot("i11_eruption_end", 30);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, false), 30);
+            shot("i12_shield_back", 15);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("i13_shield_front", 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, true), 5);
+            shot("i14_dome", 15);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, true), 5);
+            camera(CameraType.THIRD_PERSON_BACK);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, true, true), 10);
+            shot("i15_prison", 15);
+            server(p -> {
+                com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false);
+                p.setXRot(-20.0F);
+            }, 10);
+            shot("i16_slide", 30);
+            server(p -> {
+                p.getAbilities().flying = false;
+                p.onUpdateAbilities();
+                p.setYRot(180.0F);
+                p.setXRot(0.0F);
+                com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, true);
+            }, 30);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("i17_giant", 80);
+            camera(CameraType.FIRST_PERSON);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, true), 10);
+            shot("i18_giant_eruption", 10);
             return;
         }
         if ("tk".equals(System.getProperty("enhanced.mindtour.mode"))) {

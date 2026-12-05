@@ -426,7 +426,7 @@ public final class XavierAbilities {
         double range = XavierConfig.CEREBRO_RANGE.get();
         List<ServerPlayer> near = new ArrayList<>();
         for (ServerPlayer other : player.serverLevel().players()) {
-            if (other != player && other.isAlive() && !other.isSpectator() && !Telepathy.isShielded(other)
+            if (other != player && other.isAlive() && !other.isSpectator() && !Telepathy.isShielded(player, other)
                     && other.distanceToSqr(player) <= range * range) {
                 near.add(other);
             }

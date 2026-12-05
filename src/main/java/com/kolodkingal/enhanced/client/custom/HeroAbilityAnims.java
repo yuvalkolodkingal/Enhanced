@@ -92,6 +92,32 @@ public final class HeroAbilityAnims {
         row(HeroAbility.JIM_BODY);
         row(HeroAbility.JIM_FIRE_IMMUNITY);
         row(HeroAbility.JIM_FLAME_BODY);
+        // ===== storm (3.20) =====
+        row(HeroAbility.STORM_LIGHTNING).stances(Stance.ULTRON_FIRE);
+        row(HeroAbility.STORM_SUPERSTORM).stances(Stance.APOC_STORM);
+        row(HeroAbility.STORM_WEATHER);
+        row(HeroAbility.STORM_WIND);
+        row(HeroAbility.STORM_MIND_SHIELD);
+        // ===== iceman (3.21) =====
+        row(HeroAbility.ICEMAN_FREEZE).stances(Stance.ULTRON_FIRE);
+        row(HeroAbility.ICEMAN_ICE_BODY);
+        row(HeroAbility.ICEMAN_SHIELD);
+        row(HeroAbility.ICEMAN_WEAPONS);
+        row(HeroAbility.ICEMAN_COLD);
+        // ===== beast (3.22) =====
+        row(HeroAbility.BEAST_CLIMB);
+        row(HeroAbility.BEAST_POUNCE);
+        row(HeroAbility.BEAST_SCENT);
+        row(HeroAbility.BEAST_BODY);
+        // ===== rogue (3.23) =====
+        row(HeroAbility.ROGUE_ABSORPTION);
+        // ===== nightcrawler (3.24) =====
+        row(HeroAbility.NIGHTCRAWLER_BAMF);
+        row(HeroAbility.NIGHTCRAWLER_CLIMB);
+        row(HeroAbility.NIGHTCRAWLER_TAIL);
+        row(HeroAbility.NIGHTCRAWLER_PLACES);
+        row(HeroAbility.NIGHTCRAWLER_CARRY);
+        row(HeroAbility.NIGHTCRAWLER_SHADOWS);
         // ===== billy =====
         // (The Hex Beam begins with the bolt's cast, and with billy.beam off R is the single bolt, told by its cooldown.)
         row(HeroAbility.BILLY_HEX_BEAM).mainCd(GestureId.BILLY_BOLT).stances(Stance.BEAM_HAND);
@@ -422,6 +448,8 @@ public final class HeroAbilityAnims {
         toggle(Toggle.SPIDER_LEGS, HeroAbility.SPIDER_LEGS);
         toggle(Toggle.COSMIC_UNIVERSE, HeroAbility.SPIDER_COSMIC); // (3.18: which cosmic look he wears)
         toggle(Toggle.WANDA_COMICS_HAIR, HeroAbility.WANDA_HEX); // (3.19: Ultimate Wanda's hair, the films' or the comics')
+        toggle(Toggle.BEAST_CLIMB_OFF, HeroAbility.BEAST_CLIMB); // (3.22: Beast's wall climb switched off)
+        toggle(Toggle.NIGHTCRAWLER_CLIMB_OFF, HeroAbility.NIGHTCRAWLER_CLIMB); // (3.24: Nightcrawler's wall climb switched off)
         toggle(Toggle.REALITY_VEIL, HeroAbility.THANOS_REALITY);
         toggle(Toggle.HEAR_THOUGHTS, HeroAbility.XAVIER_THOUGHTS);
         toggle(Toggle.TOMMY_TIME, HeroAbility.TOMMY_TIME);

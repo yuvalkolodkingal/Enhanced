@@ -267,6 +267,38 @@ public enum Live {
     // ===== jean grey (3.19.2) =====
     /** Jean Grey's psionic force field (Sneak + G) is up round her ({@code ability.PhoenixShield}). */
     PHOENIX_SHIELD,
+    // ===== storm (3.20) =====
+    /** Storm's Lightning Blast is held (R): lightning pours from both her hands to what she looks at. */
+    STORM_BLAST,
+    /** Storm has turned the sky to a thunderstorm (B): her lightning is stronger while it rages. */
+    STORM_WEATHER,
+    /** Storm calls the Superstorm down (V, a few ticks): her arms flung wide and up. */
+    STORM_CALLING,
+    // ===== iceman (3.21) =====
+    /** Iceman's Freeze Ray is held (R): a stream of cold from his hands freezes what it touches. */
+    ICEMAN_RAY,
+    /** Iceman's body is ice (V): tougher, faster, stronger, and he looks it. */
+    ICEMAN_ICE,
+    /** Iceman is the ice giant (Sneak + V): about thirty blocks tall, every power bigger. */
+    ICEMAN_GIANT,
+    /** Iceman's great shield of ice stands before him (B), facing where he looks. */
+    ICEMAN_SHIELD,
+    /** Iceman's dome of ice is round him (Sneak + B). */
+    ICEMAN_DOME,
+    /** Iceman sees heat (Sneak + G): every creature through the walls, and in the dark. */
+    ICEMAN_THERMAL,
+    // ===== beast (3.22) =====
+    /** Beast climbs walls (R, on unless he turns it off). */
+    BEAST_CLIMB,
+    /** Beast is in his pounce (G): the leap onto his prey, the claws, the throw. */
+    BEAST_POUNCING,
+    /** Beast smells every creature round him (V): they glow through the walls for him. */
+    BEAST_SCENT,
+    // ===== nightcrawler (3.24) =====
+    /** Nightcrawler climbs walls (G, on unless he turns it off). */
+    NIGHTCRAWLER_CLIMB,
+    /** Nightcrawler stands in the dark: he is all but invisible, only his yellow eyes glow. */
+    NIGHTCRAWLER_SHADOW,
     ;
 
     /** The states that fit in one word of {@link PowerData}: the first word holds ordinals 0-63, the second 64-127. */

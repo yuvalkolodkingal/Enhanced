@@ -227,6 +227,68 @@ public final class Variants {
                         0xFFE59A),
                 own(Power.LOVE));
         jim();
+        storm();
+        iceman();
+        beast();
+        nightcrawler();
+        rogue();
+    }
+
+    private static void rogue() {
+        // ===== rogue (3.23) =====
+        // Eilon's two looks (tools/gen_rogue.py): the classic X-Men '97 green and yellow suit (the Planet Minecraft skin
+        // "Rogue X-Men 97", as it is) and the films' black leather bodysuit with the X buckle, on the same face and hair.
+        add(Power.ROGUE,
+                new Variant("classic", Power.ROGUE, Variant.suit("rogue_classic"), null, true, 0x3E8E3A, 0xF2D13A),
+                new Variant("film", Power.ROGUE, Variant.suit("rogue_film"), null, true, 0x2A2A30, 0xF2D13A),
+                own(Power.ROGUE));
+    }
+
+    private static void nightcrawler() {
+        // ===== nightcrawler (3.24) =====
+        // Eilon's three looks (tools/gen_nightcrawler.py) on the head of the NameMC skin he sent (black hair, blue face,
+        // yellow eyes): the 1975 comic suit (the skin itself), X2's tan coat and Apocalypse's combat leather. Every look,
+        // the player's own skin too, gets the blue demon tail (NightcrawlerLayer).
+        add(Power.NIGHTCRAWLER,
+                new Variant("classic", Power.NIGHTCRAWLER, Variant.suit("nightcrawler_classic"), null, true, 0x0B4F6C, 0xFFD24A),
+                new Variant("film", Power.NIGHTCRAWLER, Variant.suit("nightcrawler_film"), null, true, 0xB29D74, 0xFFD24A),
+                new Variant("apocalypse", Power.NIGHTCRAWLER, Variant.suit("nightcrawler_apocalypse"), null, true, 0x23272E, 0xFFD24A),
+                own(Power.NIGHTCRAWLER));
+    }
+
+    private static void beast() {
+        // ===== beast (3.22) =====
+        // Eilon's three looks (tools/gen_beast.py), one blue-furred body (the '97 skin from mcskincraft) in three suits.
+        add(Power.BEAST,
+                new Variant("classic", Power.BEAST, Variant.suit("beast_classic"), null, false, 0x2A5FD0, 0xA9C8FF),
+                new Variant("film", Power.BEAST, Variant.suit("beast_film"), null, false, 0x2A5FD0, 0xF0B030),
+                new Variant("lab", Power.BEAST, Variant.suit("beast_lab"), null, false, 0x2A5FD0, 0xEEF2F6),
+                own(Power.BEAST));
+    }
+
+    private static void iceman() {
+        // ===== iceman (3.21) =====
+        // Eilon's two looks (tools/gen_iceman.py): the black leather suit of the X-Men films, and X-Men '97 (outofspace2's
+        // skin, with the films' face put on it). Each has an ice form (the same name + "_ice", SuitSkins) made from the
+        // '97 skin's ice.
+        add(Power.ICEMAN,
+                new Variant("film", Power.ICEMAN, Variant.suit("iceman_film"), null, false, 0x8FD3FF, 0xEAF8FF),
+                new Variant("animated", Power.ICEMAN, Variant.suit("iceman_animated"), null, true, 0x7CC8FF, 0xF2FBFF),
+                own(Power.ICEMAN));
+    }
+
+    private static void storm() {
+        // ===== storm (3.20) =====
+        // Eilon's four suits, each with its own lightning (our own drawings, tools/gen_storm.py): the comics' white suit with
+        // gold trim and red X discs (yellow lightning), X-Men '97's white suit with black panels and a yellow outline (yellow
+        // lightning), the film's black leather (blue lightning with a little white) and young Storm of X-Men: Apocalypse in
+        // her silver armour (blue lightning with a little white).
+        add(Power.STORM,
+                new Variant("classic", Power.STORM, Variant.suit("storm_classic"), Variant.suit("storm_classic_cape"), true, 0xFFD83A, 0xFFF6C4),
+                new Variant("animated", Power.STORM, Variant.suit("storm_animated"), Variant.suit("storm_animated_cape"), true, 0xFFE21F, 0xFFF8B0),
+                new Variant("film", Power.STORM, Variant.suit("storm_film"), Variant.suit("storm_film_cape"), true, 0x5AA8FF, 0xEAF4FF),
+                new Variant("apocalypse", Power.STORM, Variant.suit("storm_apocalypse"), null, true, 0x6FB6FF, 0xF2F8FF),
+                own(Power.STORM));
     }
 
     private static void jim() {

@@ -187,6 +187,9 @@ public enum Stance {
     /** In the Dive: the body tipped head first, the arms tight along his sides, the legs together. */
     FALCON_DIVING(2.0F, 4.0F, true),
     // ===== love (3.8) =====
+    // ===== iceman (3.21.1) =====
+    /** Iceman on his ice slide: side-on as on a board, one leg forward and one back, the arms out for balance, a crouch. */
+    ICEMAN_SLIDE(3.0F, 4.0F, false),
     ;
 
     public static final Stance[] VALUES = values();
