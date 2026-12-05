@@ -406,7 +406,7 @@ public final class MindTour {
             String[] looks = {"classic", "film", "apocalypse", "own"};
             server(p -> {
                 p.setGameMode(GameType.SURVIVAL);
-                p.level().getServer().overworld().setDayTime(6000);
+                { net.minecraft.server.level.ServerLevel level = p.getServer().overworld(); level.setDayTime(6000); }
                 Powers.awaken(p, Power.NIGHTCRAWLER, "classic", false);
                 surface(p, p.getX(), p.getZ());
                 p.setYRot(0.0F);
@@ -448,7 +448,7 @@ public final class MindTour {
             shot("nc18_bamf2", 30);
             // the teleport kick on a zombie
             server(p -> {
-                p.level().getServer().overworld().setDayTime(6000);
+                { net.minecraft.server.level.ServerLevel level = p.getServer().overworld(); level.setDayTime(6000); }
                 net.minecraft.world.entity.Entity z = net.minecraft.world.entity.EntityType.HUSK.create(p.level());
                 if (z != null) {
                     z.setPos(p.getX(), p.getY(), p.getZ() + 10.0);
@@ -492,7 +492,7 @@ public final class MindTour {
             client(() -> Minecraft.getInstance().setScreen(null), 10);
             // the dark: at night only his eyes glow
             server(p -> {
-                p.level().getServer().overworld().setDayTime(18000);
+                { net.minecraft.server.level.ServerLevel level = p.getServer().overworld(); level.setDayTime(18000); }
                 surface(p, p.getX() + 6, p.getZ() - 6);
                 p.setYRot(0.0F);
                 p.setXRot(10.0F);
