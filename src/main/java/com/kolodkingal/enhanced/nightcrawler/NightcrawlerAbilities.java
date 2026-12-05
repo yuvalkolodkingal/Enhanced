@@ -137,6 +137,8 @@ public final class NightcrawlerAbilities {
         long carryAt;
         /** Whether he is in the dark now (the invisibility is his). */
         boolean shadow;
+        /** Whether his hidden night vision (and shadow) are on him, so only he loses them (Heimdall's look the same). */
+        boolean sighted;
         /** For the tests: the last place he came out at, and the last foe of a kick. */
         @Nullable
         Vec3 lastArrival;
@@ -775,6 +777,7 @@ public final class NightcrawlerAbilities {
                 // (hidden, and long enough that it never flickers as night vision does in its last ten seconds)
                 player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, true, false, false));
             }
+            state.sighted = true;
         }
         boolean dark = has && inTheDark(player);
         if (dark) {
@@ -802,6 +805,11 @@ public final class NightcrawlerAbilities {
     }
 
     private static void dropShadows(ServerPlayer player) {
+        State state = STATES.get(player.getUUID());
+        if (state == null || !state.sighted) {
+            return;
+        }
+        state.sighted = false;
         MobEffectInstance invisible = player.getEffect(MobEffects.INVISIBILITY);
         if (invisible != null && ours(invisible)) {
             player.removeEffect(MobEffects.INVISIBILITY);
