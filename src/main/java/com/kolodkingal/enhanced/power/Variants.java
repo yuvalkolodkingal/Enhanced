@@ -230,6 +230,7 @@ public final class Variants {
         storm();
         iceman();
         beast();
+        nightcrawler();
         rogue();
     }
 
@@ -241,6 +242,18 @@ public final class Variants {
                 new Variant("classic", Power.ROGUE, Variant.suit("rogue_classic"), null, true, 0x3E8E3A, 0xF2D13A),
                 new Variant("film", Power.ROGUE, Variant.suit("rogue_film"), null, true, 0x2A2A30, 0xF2D13A),
                 own(Power.ROGUE));
+    }
+
+    private static void nightcrawler() {
+        // ===== nightcrawler (3.24) =====
+        // Eilon's three looks (tools/gen_nightcrawler.py) on the head of the NameMC skin he sent (black hair, blue face,
+        // yellow eyes): the 1975 comic suit (the skin itself), X2's tan coat and Apocalypse's combat leather. Every look,
+        // the player's own skin too, gets the blue demon tail (NightcrawlerLayer).
+        add(Power.NIGHTCRAWLER,
+                new Variant("classic", Power.NIGHTCRAWLER, Variant.suit("nightcrawler_classic"), null, true, 0x0B4F6C, 0xFFD24A),
+                new Variant("film", Power.NIGHTCRAWLER, Variant.suit("nightcrawler_film"), null, true, 0xB29D74, 0xFFD24A),
+                new Variant("apocalypse", Power.NIGHTCRAWLER, Variant.suit("nightcrawler_apocalypse"), null, true, 0x23272E, 0xFFD24A),
+                own(Power.NIGHTCRAWLER));
     }
 
     private static void beast() {

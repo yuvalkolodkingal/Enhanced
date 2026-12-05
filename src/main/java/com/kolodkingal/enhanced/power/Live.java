@@ -294,6 +294,11 @@ public enum Live {
     BEAST_POUNCING,
     /** Beast smells every creature round him (V): they glow through the walls for him. */
     BEAST_SCENT,
+    // ===== nightcrawler (3.24) =====
+    /** Nightcrawler climbs walls (G, on unless he turns it off). */
+    NIGHTCRAWLER_CLIMB,
+    /** Nightcrawler stands in the dark: he is all but invisible, only his yellow eyes glow. */
+    NIGHTCRAWLER_SHADOW,
     ;
 
     /** The states that fit in one word of {@link PowerData}: the first word holds ordinals 0-63, the second 64-127. */

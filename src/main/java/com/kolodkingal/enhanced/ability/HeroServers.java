@@ -53,6 +53,8 @@ public final class HeroServers {
         register(new com.kolodkingal.enhanced.iceman.IcemanServer());
         // 3.22: Beast.
         register(new com.kolodkingal.enhanced.beast.BeastServer());
+        // 3.24: Nightcrawler.
+        register(new com.kolodkingal.enhanced.nightcrawler.NightcrawlerServer());
         // 3.23: Rogue.
         register(new com.kolodkingal.enhanced.rogue.RogueServer());
     }

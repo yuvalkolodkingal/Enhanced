@@ -400,6 +400,109 @@ public final class MindTour {
             camera(CameraType.FIRST_PERSON);
             return;
         }
+        if ("nightcrawler".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            // (3.24) Nightcrawler: his three looks and the own skin, each with the tail, the whip (both styles), the tail
+            // holding a sword, the BAMF smoke, the teleport kick, the wall climb, the places screen, and the dark
+            String[] looks = {"classic", "film", "apocalypse", "own"};
+            server(p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                p.level().getServer().overworld().setDayTime(6000);
+                Powers.awaken(p, Power.NIGHTCRAWLER, "classic", false);
+                surface(p, p.getX(), p.getZ());
+                p.setYRot(0.0F);
+                p.setXRot(10.0F);
+            }, 40);
+            for (int i = 0; i < looks.length; i++) {
+                String look = looks[i];
+                int n = i;
+                server(p -> Powers.awaken(p, Power.NIGHTCRAWLER, look, false), 20);
+                camera(CameraType.THIRD_PERSON_FRONT);
+                shot("nc0" + (n + 1) + "_" + look + "_front", 10);
+                camera(CameraType.THIRD_PERSON_BACK);
+                shot("nc0" + (n + 1) + "_" + look + "_back", 10);
+            }
+            server(p -> Powers.awaken(p, Power.NIGHTCRAWLER, "classic", false), 20);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 3);
+            shot("nc10_whip_over", 3);
+            shot("nc11_whip_over2", 30);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 3);
+            shot("nc12_whip_side", 3);
+            shot("nc13_whip_side2", 30);
+            server(p -> {
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+                com.kolodkingal.enhanced.nightcrawler.NightcrawlerAbilities.armTail(p, Powers.get(p));
+            }, 30);
+            shot("nc14_tail_sword_front", 5);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("nc15_tail_sword_back", 5);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 4);
+            shot("nc16_sword_whip", 30);
+            // BAMF: teleport 12 blocks ahead, the smoke where he left
+            server(p -> {
+                p.setXRot(25.0F);
+                com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, false);
+            }, 2);
+            shot("nc17_bamf", 4);
+            shot("nc18_bamf2", 30);
+            // the teleport kick on a zombie
+            server(p -> {
+                p.level().getServer().overworld().setDayTime(6000);
+                net.minecraft.world.entity.Entity z = net.minecraft.world.entity.EntityType.HUSK.create(p.level());
+                if (z != null) {
+                    z.setPos(p.getX(), p.getY(), p.getZ() + 10.0);
+                    if (z instanceof net.minecraft.world.entity.Mob m) {
+                        m.setNoAi(true);
+                        m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200.0);
+                        m.setHealth(200.0F);
+                    }
+                    p.level().addFreshEntity(z);
+                }
+                p.setYRot(0.0F);
+                p.setXRot(5.0F);
+            }, 20);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, true), 3);
+            shot("nc19_kick1", 6);
+            shot("nc20_kick2", 6);
+            shot("nc21_kick3", 30);
+            // the wall climb: a stone wall before him, walking into it
+            server(p -> {
+                net.minecraft.core.BlockPos base = p.blockPosition().offset(0, 0, 2);
+                for (int x = -2; x <= 2; x++) {
+                    for (int y = 0; y < 8; y++) {
+                        p.level().setBlockAndUpdate(base.offset(x, y, 0), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+                    }
+                }
+                p.setYRot(0.0F);
+                p.setXRot(0.0F);
+                p.getInventory().clearContent();
+            }, 10);
+            client(() -> Minecraft.getInstance().options.keyUp.setDown(true), 30);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("nc22_climb_back", 4);
+            client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 4);
+            client(() -> Minecraft.getInstance().options.keyShift.setDown(true), 6);
+            shot("nc23_climb_hang", 4);
+            client(() -> Minecraft.getInstance().options.keyShift.setDown(false), 40);
+            // the places screen (a mark first)
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, true), 10);
+            server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, false), 20);
+            shot("nc24_places_screen", 5);
+            client(() -> Minecraft.getInstance().setScreen(null), 10);
+            // the dark: at night only his eyes glow
+            server(p -> {
+                p.level().getServer().overworld().setDayTime(18000);
+                surface(p, p.getX() + 6, p.getZ() - 6);
+                p.setYRot(0.0F);
+                p.setXRot(10.0F);
+            }, 60);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("nc25_dark_eyes", 10);
+            camera(CameraType.FIRST_PERSON);
+            shot("nc26_dark_vision", 10);
+            return;
+        }
         if ("iceman4".equals(System.getProperty("enhanced.mindtour.mode"))) {
             // (3.21.2) the dome all of ice, the shield's and the giant's numbers on the HUD, frozen creatures held still, and
             // the player himself frozen (walking and jumping into it)

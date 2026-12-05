@@ -602,6 +602,24 @@ public enum GestureId {
     LOVE_EYE_LASER(Group.CAST, 10, 1, 5, false),
     /** Jim Hammond's fireball (V): the throwing arm wound back, then hurled forward at the release. */
     JIM_THROW(Group.CAST, 14, 2, 6, true),
+    // ===== nightcrawler (3.24) =====
+    // (Started by the payloads of his moves, NightcrawlerActing; their keys are NightcrawlerGestures'.)
+    /** He comes out of the smoke: landed low on his heels, one hand to the ground, the other out, and up again. */
+    NC_BAMF(Group.CAST, 14, 1, 6, true),
+    /** The first kick of the Teleport Kick: the knee drawn up, the foot driven straight out, the arms back. */
+    NC_KICK(Group.CAST, 10, 1, 4, true),
+    /** The kick from behind: a spin on the standing leg and the heel lashed round at the foe. */
+    NC_KICK_SPIN(Group.CAST, 12, 1, 4, true),
+    /** The Tail Whip over the shoulder: he crouches and leans in as the tail comes down over his head. */
+    NC_WHIP_OVER(Group.CAST, 12, 1, 5, true),
+    /** The Tail Whip from the side: the hips swing and the shoulders turn away as the tail sweeps round. */
+    NC_WHIP_SIDE(Group.CAST, 12, 1, 5, true),
+    /** The weapon given to the tail (or taken back): the hand reaches back behind the hip. */
+    NC_TAIL_ARM(Group.CAST, 14, 2, 5, false),
+    /** A place marked: he drops to a crouch and lays a hand flat on the ground. */
+    NC_MARK(Group.CAST, 18, 2, 6, false),
+    /** He grabs the people near him: both arms flung out wide, then pulled in as the smoke takes them. */
+    NC_GRAB(Group.CAST, 8, 1, 2, true),
     // (3.8: each lane appends its gestures in its region, with their keys in Gestures in the same commit:
     // AnimationMathTests wants keys for every gesture.)
     ;

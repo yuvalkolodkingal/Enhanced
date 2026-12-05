@@ -797,6 +797,50 @@ def m_empty_key(p):
         p.arc(50, 50, 22, a0, a0 + 26, 4, p.d_base and tuple(min(255, int(c * 1.6)) for c in p.d_base))
 
 
+# ---- 3.24.0: Nightcrawler ----
+
+def m_nc_bamf(p):
+    """The bamf: a burst of smoke where a figure was, its outline still in it, and a second puff where it lands."""
+    for (x, y, r) in ((34, 56, 15), (24, 46, 10), (44, 42, 12), (30, 70, 10), (46, 66, 11)):
+        p.disc(x, y, r, p.accent)
+    p.figure(36, 54, 0.55)
+    p.arrow(52, 34, 72, 26, 4, 8, p.light)
+    for (x, y, r) in ((76, 32, 9), (84, 40, 6), (70, 40, 6)):
+        p.disc(x, y, r, p.accent)
+    p.star(80, 20, 5, 4, 0.35, p.light)
+
+
+def m_nc_tail(p):
+    """The demon tail lashing in an arc, its spade tip and a blade held in it."""
+    p.arc(46, 58, 26, 120, 360, 5, p.accent)
+    p.poly([(72, 58), (80, 48), (88, 58), (80, 64)], p.light)
+    p.line([(80, 50), (90, 18)], 4, p.light)
+    p.line([(76, 52), (86, 54)], 3, p.light)
+    p.arc(46, 58, 34, 200, 300, 3, p.light)
+
+
+def m_nc_places(p):
+    """Marked places: two pins joined by a dashed path through smoke."""
+    for (x, y) in ((28, 64), (72, 34)):
+        p.disc(x, y - 8, 9, p.light)
+        p.poly([(x - 7, y - 4), (x + 7, y - 4), (x, y + 8)], p.light)
+        p.disc(x, y - 8, 4, p.dark)
+    for i in range(5):
+        t = i / 4.0
+        x0 = 32 + t * 34
+        y0 = 70 - t * 30
+        p.disc(x0 + 4, y0 + 4 - 10 * math.sin(t * math.pi), 2.5, p.accent)
+
+
+def m_nc_carry(p):
+    """Teleporting others: two figures held together in one cloud of smoke."""
+    for (x, y, r) in ((50, 62, 26), (32, 48, 14), (68, 48, 14), (50, 36, 14)):
+        p.disc(x, y, r, p.accent)
+    p.figure(40, 56, 0.55)
+    p.figure(60, 56, 0.55)
+    p.line([(44, 52), (56, 52)], 4, p.light)
+
+
 MOTIFS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("m_") and callable(fn)}
 
 

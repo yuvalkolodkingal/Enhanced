@@ -24,7 +24,7 @@ public final class ModNetwork {
      * hero: one more message and a flag of the power data), and once for 3.19 (the multiverse: the Multiverse screen and
      * its choice).
      */
-    public static final String PROTOCOL_VERSION = "26";
+    public static final String PROTOCOL_VERSION = "27";
     /**
      * 3.5: the version of the world's music messages, which have a channel of their own: optional, so a client without them
      * (an older version of the mod) plays with the server all the same and simply hears the built-in music; the server only
@@ -164,6 +164,12 @@ public final class ModNetwork {
         // 3.21 (Iceman): protocol 24. His ice for everyone to see, and the weapon he chose.
         registrar.clientbound(IcemanFxPayload.TYPE, IcemanFxPayload.STREAM_CODEC, IcemanFxPayload::handle);
         registrar.serverbound(IcemanWeaponPayload.TYPE, IcemanWeaponPayload.STREAM_CODEC, IcemanWeaponPayload::handle);
+        // 3.24 (Nightcrawler): protocol 27. His bamf, kicks and tail for everyone to see, his teleport screen and its choice.
+        registrar.clientbound(NightcrawlerFxPayload.TYPE, NightcrawlerFxPayload.STREAM_CODEC, NightcrawlerFxPayload::handle);
+        registrar.clientbound(NightcrawlerPlacesPayload.TYPE, NightcrawlerPlacesPayload.STREAM_CODEC,
+                NightcrawlerPlacesPayload::handle);
+        registrar.serverbound(NightcrawlerChoicePayload.TYPE, NightcrawlerChoicePayload.STREAM_CODEC,
+                NightcrawlerChoicePayload::handle);
         // 3.5: the world's own music (its manifest, a client's request for a song, and the song in pieces), optional.
         Net.Channel music = Net.optionalChannel(MUSIC_VERSION);
         music.clientbound(MusicManifestPayload.TYPE, MusicManifestPayload.STREAM_CODEC, MusicManifestPayload::handle);

@@ -284,6 +284,19 @@ public final class ModAttachments {
                     .sync(SyncTo.SELF, com.kolodkingal.enhanced.eternity.EternityProgress.STREAM_CODEC)
                     .build();
 
+    // ===== nightcrawler (3.24) =====
+    /**
+     * 3.24: Nightcrawler's marked places, the players he has met and the weapon his tail holds. Saved, kept on death (the
+     * tail's weapon falls where he dies: NightcrawlerAbilities.onDeath), synced to everyone who sees him (the weapon is
+     * drawn on the tail's tip).
+     */
+    public static final AttachKey<com.kolodkingal.enhanced.nightcrawler.NightcrawlerState> NIGHTCRAWLER =
+            Attach.builder("nightcrawler", () -> com.kolodkingal.enhanced.nightcrawler.NightcrawlerState.EMPTY)
+                    .serialize(com.kolodkingal.enhanced.nightcrawler.NightcrawlerState.CODEC, s -> !s.isEmpty())
+                    .copyOnDeath()
+                    .sync(com.kolodkingal.enhanced.nightcrawler.NightcrawlerState.STREAM_CODEC)
+                    .build();
+
     // ===== port P0 =====
     /**
      * What NeoForge's {@code getPersistentData()} held for the mod: a compound saved with an entity, its keys starting

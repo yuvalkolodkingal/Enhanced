@@ -72,6 +72,10 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.24.0
+
+* **A new hero: Nightcrawler** (Kurt Wagner) of the X-Men ([wiki](docs/wiki/Nightcrawler.md)). **Teleport** (R: *BAMF*, he vanishes in dark blue smoke and comes out where he looks, up to 48 blocks), the **Teleport Kick** (Sneak + R: he teleports before the enemy he looks at, kicks it back, teleports behind it and kicks it again), **Wall Climb** (G, on unless you turn it off: he crawls up walls on hands and feet), the **Tail Whip** (V: his tail lashes over his shoulder or sweeps from the side, in turn; **Sneak + V** gives the tail the weapon in your hand, its damage is added to the lash, and again gives it back), **Marked Places** (B: a screen of the places he marked and the players he has met; he teleports to any of them within 3000 blocks; **Sneak + B** marks where he stands), **Teleport People** (N: he takes the creatures and players next to him along to where he looks; **Sneak + N**: along to a marked place or a player he met), and afterwards he is dizzy (nausea). His body **sees in the dark** and, in the dark, is **almost invisible** (only his yellow eyes glow). He always has his animated **blue demon tail**, with every look and also with your own skin. Three looks on the face of the skin Eilon sent: the classic 1975 suit, the X2 film coat and the X-Men: Apocalypse combat suit. The server and every player need 3.24 (network protocol 27).
+
 ## What's new in 3.23.1
 
 * **Rogue, only her power** ([wiki](docs/wiki/Rogue.md)). Rogue now has one power and nothing else: when she strikes someone she takes his powers (and a heart of his life). The Absorbing Touch, her own flight, the Life Drain, the powers list and Ms. Marvel's Blow and strength are gone. With no power on her keys they do nothing; with one on them (H), they are that hero's keys, and she flies only if he does.

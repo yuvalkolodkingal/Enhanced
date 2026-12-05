@@ -480,6 +480,24 @@ public enum HeroAbility implements CatalogEntry {
     /** Every blow of hers takes a little of the life of what it strikes, and (Rogue herself) its powers. */
     ROGUE_ABSORPTION(Power.ROGUE, 0, "absorption", body().cost(3).group(Group.MIND).icon("minecraft:nether_star").fixed()),
 
+    // ===== nightcrawler (3.24) =====
+    // (Eilon's list, in his order: 1 sight in the dark and all but invisible in it (the body), 2 teleporting where he
+    // looks in a flash of dark blue smoke (R), 3 climbing walls (G), 4 the tail's lash, stronger with a weapon given to
+    // the tail (V; Sneak: give it the weapon), 5 teleporting to places he marked, within 3000 blocks (B; Sneak: mark the
+    // place), 6 taking others along, to a place or to a player he has met within 3000 blocks, and dizzy after it (N;
+    // Sneak: choose where), 7 the teleport kick (Sneak + R).)
+    NIGHTCRAWLER_BAMF(Power.NIGHTCRAWLER, 1, "bamf", press().alt(Act.PRESS).cost(2).group(Group.MOVE).icon("minecraft:ender_pearl")),
+    NIGHTCRAWLER_CLIMB(Power.NIGHTCRAWLER, 2, "wall_climb", toggle().cost(1).group(Group.MOVE).icon("minecraft:ladder")
+            .on(d -> d.is(Live.NIGHTCRAWLER_CLIMB))),
+    NIGHTCRAWLER_TAIL(Power.NIGHTCRAWLER, 3, "tail_whip", press().alt(Act.PRESS).cost(2).group(Group.BODY).icon("minecraft:lead")),
+    NIGHTCRAWLER_PLACES(Power.NIGHTCRAWLER, 4, "marked_places", press().alt(Act.PRESS).cost(2).group(Group.MOVE)
+            .icon("minecraft:recovery_compass")),
+    NIGHTCRAWLER_CARRY(Power.NIGHTCRAWLER, 5, "teleport_people", press().alt(Act.PRESS).cost(2).group(Group.MOVE)
+            .icon("minecraft:chorus_fruit")),
+    /** He sees in the dark, and in the dark he is all but invisible: only his yellow eyes glow. */
+    NIGHTCRAWLER_SHADOWS(Power.NIGHTCRAWLER, 0, "shadows", body().cost(2).group(Group.BODY).icon("minecraft:black_dye").fixed()
+            .on(d -> d.is(Live.NIGHTCRAWLER_SHADOW))),
+
     // ===== variants (3.5, the creator lane) =====
     // Every Sneak variant of a built-in hero's key as a card of its own (the user: "all abilities listed, like Billy's
     // shield"). A variant row is its parent's Sneak half: picked alone it sits on any key (plain or Sneak) and presses
@@ -691,7 +709,17 @@ public enum HeroAbility implements CatalogEntry {
     ICEMAN_DOME(ICEMAN_SHIELD, "ice_dome", variant(ICEMAN_SHIELD).icon("minecraft:glass")
             .on(d -> d.is(Live.ICEMAN_DOME))),
     /** Sneak + N: a prison of ice round what he looks at. */
-    ICEMAN_PRISON(ICEMAN_WEAPONS, "ice_prison", variant(ICEMAN_WEAPONS).icon("minecraft:iron_bars"));
+    ICEMAN_PRISON(ICEMAN_WEAPONS, "ice_prison", variant(ICEMAN_WEAPONS).icon("minecraft:iron_bars")),
+
+    // ===== nightcrawler (3.24): appended =====
+    /** Sneak + R: the Teleport Kick: a kick hurls the foe back, he teleports behind it and kicks it again. */
+    NIGHTCRAWLER_KICK(NIGHTCRAWLER_BAMF, "teleport_kick", variant(NIGHTCRAWLER_BAMF).icon("minecraft:leather_boots")),
+    /** Sneak + V: gives the tail the weapon in his hand (its damage is added to the lash), or takes it back. */
+    NIGHTCRAWLER_TAIL_ARM(NIGHTCRAWLER_TAIL, "tail_weapon", variant(NIGHTCRAWLER_TAIL).icon("minecraft:iron_sword")),
+    /** Sneak + B: marks the place he stands on, to teleport back to it. */
+    NIGHTCRAWLER_MARK(NIGHTCRAWLER_PLACES, "mark_place", variant(NIGHTCRAWLER_PLACES).icon("minecraft:lodestone")),
+    /** Sneak + N: takes the people near him to a marked place or to a player he has met. */
+    NIGHTCRAWLER_CARRY_TO(NIGHTCRAWLER_CARRY, "carry_to", variant(NIGHTCRAWLER_CARRY).icon("minecraft:compass"));
 
     /** The table's short names of how a Sneak variant acts (the generic modules' kinds). */
     private static final class Act {

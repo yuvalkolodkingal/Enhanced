@@ -213,6 +213,9 @@ public final class GestureRoutes {
             // ===== beast (3.22) =====
             // (Wall climb on or off: like Wolverine's Claw Climb, a hand hooked high.)
             case BEAST_CLIMB_OFF -> power == Power.BEAST ? GestureId.WOLVERINE_CLIMB : null;
+            // ===== nightcrawler (3.24) =====
+            // (Wall climb on or off: a hand hooked high, as Beast's.)
+            case NIGHTCRAWLER_CLIMB_OFF -> power == Power.NIGHTCRAWLER ? GestureId.WOLVERINE_CLIMB : null;
         };
     }
 
@@ -553,6 +556,12 @@ public final class GestureRoutes {
                 case 4 -> "none: the Weather Change is a toggle of the world's sky; the rain is the game's own";
                 default -> "none: the Hurricane is streams of cloud rushing to the target (particles), no pose";
             };
+            // ===== nightcrawler (3.24) =====
+            // (Every move of his is told by the payload of its effect, which names him: the bamf, the kicks, the tail's
+            // lash, the weapon given to the tail, the mark, the grab of the people he takes along. G is the climb's switch.)
+            case NIGHTCRAWLER -> ability == 2 ? "toggle:NIGHTCRAWLER_CLIMB_OFF"
+                    : "none: every move of Nightcrawler is told by the payload of its effect, which names him"
+                    + " (NightcrawlerGestures.gestureOf)";
             default -> "none: no abilities";
         };
     }
@@ -701,6 +710,9 @@ public final class GestureRoutes {
             case BEAST_CLIMB -> "neither drawn nor acted: he climbs as on a ladder (BeastAbilities.climb)";
             case BEAST_POUNCING -> "neither drawn nor acted: the leap, the claws and the throw are his body's own motion";
             case BEAST_SCENT -> "drawn, not acted: the creatures glow through the walls (the Sniff's ScentPayload)";
+            // (3.24) Nightcrawler
+            case NIGHTCRAWLER_CLIMB -> "a stance (WOLVERINE_CLIMBING) from NightcrawlerClient: he crawls up the wall on all fours, the tail curled up";
+            case NIGHTCRAWLER_SHADOW -> "drawn, not acted: in the dark he is invisible but for his glowing yellow eyes (NightcrawlerLayer)";
         };
     }
 

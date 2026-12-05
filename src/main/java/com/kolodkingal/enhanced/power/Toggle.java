@@ -92,6 +92,9 @@ public enum Toggle {
     // ===== beast (3.22) =====
     /** Beast: climbing walls is switched off (it is on unless he turns it off, R). */
     BEAST_CLIMB_OFF,
+    // ===== nightcrawler (3.24) =====
+    /** Nightcrawler: climbing walls is switched off (it is on unless he turns it off, G). */
+    NIGHTCRAWLER_CLIMB_OFF,
     ;
 
     final int bit() {

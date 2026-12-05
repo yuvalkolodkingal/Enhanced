@@ -168,7 +168,10 @@ public final class BeastAbilities {
 
     /** Whether the player climbs walls now (the row, the switch on, not swimming, riding or flying). Both sides. */
     public static boolean climbs(Player player, PowerData data) {
-        return data.has(HeroAbility.BEAST_CLIMB) && !data.toggle(Toggle.BEAST_CLIMB_OFF) && !player.isInWater()
+        // (3.24: Nightcrawler climbs the same way, on his own switch)
+        boolean on = data.has(HeroAbility.BEAST_CLIMB) && !data.toggle(Toggle.BEAST_CLIMB_OFF)
+                || data.has(HeroAbility.NIGHTCRAWLER_CLIMB) && !data.toggle(Toggle.NIGHTCRAWLER_CLIMB_OFF);
+        return on && !player.isInWater()
                 && !player.isPassenger() && !player.getAbilities().flying && !player.isSpectator();
     }
 
@@ -427,6 +430,11 @@ public final class BeastAbilities {
         } else {
             level.playSound(null, at.x, y, at.z, type.getHitSound(), SoundSource.PLAYERS, type.getVolume() * 0.4F, pitch * 0.9F);
         }
+    }
+
+    /** (3.24) The climb's sounds and dust for another climber (Nightcrawler), with Beast's own timing. */
+    public static void climbSounds(ServerPlayer player, PowerData data) {
+        climbFx(player, data, state(player.getUUID()), player.level().getGameTime());
     }
 
     // ---- every tick ----

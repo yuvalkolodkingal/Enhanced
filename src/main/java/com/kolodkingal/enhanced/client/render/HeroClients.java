@@ -52,6 +52,8 @@ public final class HeroClients {
         register(new IcemanClient());
         // 3.22: Beast.
         register(new BeastClient());
+        // 3.24: Nightcrawler.
+        register(new NightcrawlerClient());
         // 3.23: Rogue.
         register(new RogueClient());
     }
