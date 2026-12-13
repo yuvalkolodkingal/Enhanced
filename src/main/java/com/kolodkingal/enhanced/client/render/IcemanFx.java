@@ -4,6 +4,7 @@ import com.kolodkingal.enhanced.EnhancedConfig;
 import com.kolodkingal.enhanced.ability.Raycasts;
 import com.kolodkingal.enhanced.ability.WandaAbilities;
 import com.kolodkingal.enhanced.config.IcemanConfig;
+import com.kolodkingal.enhanced.iceman.IceSlideEntity;
 import com.kolodkingal.enhanced.iceman.IcemanAbilities;
 import com.kolodkingal.enhanced.network.IcemanFxPayload;
 import com.kolodkingal.enhanced.power.Live;
@@ -64,6 +65,8 @@ public final class IcemanFx {
     /** How high over his ice each sliding Iceman is (blocks, his size taken out), by entity id: his body is drawn down onto it. */
     private static final Map<Integer, Float> SLIDE_GAP = new HashMap<>();
     private static final int SLIDE_SPIKE_LIFE = 24;
+    /** (3.24.1) How far off the pieces of an ice slide are drawn. */
+    private static final double SLIDE_DRAW_DISTANCE = 96.0;
     /** (3.21.2) His HUD, as the server last told it: what is left of his shield or dome, its full strength, when the giant ends. */
     private static float hudShield;
     private static float hudShieldMax;
@@ -214,6 +217,18 @@ public final class IcemanFx {
                 SPIKES.add(new Spike(foot.add(side.scale(sign * edge)), size, now, random.nextLong(), SLIDE_SPIKE_LIFE));
             }
         }
+        // (3.24.1) a new piece of an ice slide grows out in a spray of frost
+        if (mc.player != null) {
+            for (IceSlideEntity piece : level.getEntitiesOfClass(IceSlideEntity.class, mc.player.getBoundingBox().inflate(48.0))) {
+                if (piece.tickCount == 1) {
+                    double w = piece.width() * 0.4;
+                    for (int i = 0; i < 3; i++) {
+                        level.addParticle(ParticleTypes.SNOWFLAKE, piece.getX() + (random.nextDouble() - 0.5) * 2.0 * w, piece.top(),
+                                piece.getZ() + (random.nextDouble() - 0.5) * 2.0 * w, 0, 0.04, 0);
+                    }
+                }
+            }
+        }
         // the Freeze Ray's cold: snow drifting along it
         for (AbstractClientPlayer player : level.players()) {
             if (Powers.get(player).is(Live.ICEMAN_RAY)) {
@@ -329,6 +344,17 @@ public final class IcemanFx {
     /** How high his feet are over the first solid thing below them (0 to 1.5 blocks; 0 if nothing is that near). */
     private static float gapUnder(ClientLevel level, Player player) {
         double y = player.getY();
+        // (3.24.1) his slide's ice first: a piece of it right under his feet
+        double best = Double.MAX_VALUE;
+        for (IceSlideEntity piece : level.getEntitiesOfClass(IceSlideEntity.class, player.getBoundingBox().expandTowards(0, -1.5, 0))) {
+            double gap = y - piece.top();
+            if (gap >= -0.05 && gap < best) {
+                best = gap;
+            }
+        }
+        if (best <= 1.5) {
+            return (float) Math.max(0.0, best);
+        }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int k = 0; k <= 2; k++) {
             pos.set(Mth.floor(player.getX()), Mth.floor(y - 1.0E-3) - k, Mth.floor(player.getZ()));
@@ -361,7 +387,8 @@ public final class IcemanFx {
 
     public static void render(Minecraft mc, ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, Vec3 camera,
                               float partialTick, float time) {
-        boolean any = !FROZEN.isEmpty() || !SPIKES.isEmpty() || !ARROWS.isEmpty();
+        List<IceSlideEntity> pieces = level.getEntitiesOfClass(IceSlideEntity.class, new AABB(camera, camera).inflate(SLIDE_DRAW_DISTANCE));
+        boolean any = !FROZEN.isEmpty() || !SPIKES.isEmpty() || !ARROWS.isEmpty() || !pieces.isEmpty();
         if (!any) {
             for (AbstractClientPlayer player : level.players()) {
                 PowerData data = Powers.get(player);
@@ -391,6 +418,9 @@ public final class IcemanFx {
             }
         }
         arrows(level, pose, ice, camera, partialTick, false);
+        for (IceSlideEntity piece : pieces) {
+            slidePiece(pose, ice, piece, partialTick, camera, time, false);
+        }
         for (AbstractClientPlayer player : level.players()) {
             PowerData data = Powers.get(player);
             if (data.is(Live.ICEMAN_SHIELD)) {
@@ -409,6 +439,9 @@ public final class IcemanFx {
             }
         }
         arrows(level, pose, glow, camera, partialTick, true);
+        for (IceSlideEntity piece : pieces) {
+            slidePiece(pose, glow, piece, partialTick, camera, time, true);
+        }
         for (AbstractClientPlayer player : level.players()) {
             PowerData data = Powers.get(player);
             if (data.is(Live.ICEMAN_RAY)) {
@@ -533,6 +566,81 @@ public final class IcemanFx {
             texQuad(pose, vc, low[k], low[k1], high[k1], high[k], 0.0F, 1.0F, 0.0F, (float) (shoulder / 2.0), 0.62F * shade, 0.84F * shade, 1.0F,
                     0.78F * fade);
             texQuad(pose, vc, high[k], high[k1], top, top, 0.0F, 1.0F, 0.0F, 0.6F, 0.85F, 0.95F, 1.0F, 0.85F * fade);
+        }
+    }
+
+    /**
+     * (3.24.1) One piece of his ice slide: a sheet of clear ice tilted along his way, a little longer than the gap to the
+     * next piece so the slide is one ribbon of ice, with small crystals jutting from its edges. It grows out from under
+     * his feet ({@link IceSlideEntity#GROW_TICKS}: from a sliver to its full width, the crystals bursting up), shimmers,
+     * and in its last second cracks (bright cracks run over it, it sags and clouds over) before it shatters.
+     */
+    private static void slidePiece(Matrix4f pose, VertexConsumer vc, IceSlideEntity piece, float partialTick, Vec3 camera, float time,
+                                   boolean glow) {
+        float age = piece.tickCount + partialTick;
+        int life = Math.max(1, piece.life());
+        float size = piece.size();
+        float grow = age < IceSlideEntity.GROW_TICKS ? AnimMath.ss(0.0F, 1.0F, age / IceSlideEntity.GROW_TICKS) : 1.0F;
+        float crack = Mth.clamp((age - (life - IceSlideEntity.CRACK_TICKS)) / IceSlideEntity.CRACK_TICKS, 0.0F, 1.0F);
+        float fade = 1.0F - 0.5F * crack * crack;
+        float yaw = piece.getYRot() * Mth.DEG_TO_RAD;
+        float pitch = piece.getXRot() * Mth.DEG_TO_RAD;
+        Vec3 f = new Vec3(-Mth.sin(yaw) * Mth.cos(pitch), -Mth.sin(pitch), Mth.cos(yaw) * Mth.cos(pitch));
+        Vec3 s = new Vec3(-f.z, 0, f.x);
+        s = s.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : s.normalize();
+        Vec3 up = s.cross(f);
+        if (up.y < 0) {
+            up = up.scale(-1);
+        }
+        RandomSource r = RandomSource.create(piece.getId() * 7919L);
+        // (it sags a little as it cracks)
+        Vec3 c = new Vec3(piece.getX(), piece.top(), piece.getZ()).subtract(camera).add(0, -0.12 * crack * size, 0);
+        double half = piece.width() * 0.5 * (0.15 + 0.85 * grow);
+        double length = IcemanAbilities.SLIDE_SPACING * size * 1.8 * (0.4 + 0.6 * grow);
+        double thick = IceSlideEntity.THICK * size;
+        Vec3 fl = f.scale(length * 0.5);
+        Vec3 sw = s.scale(half);
+        Vec3 a = c.subtract(fl).subtract(sw);
+        Vec3 b = c.subtract(fl).add(sw);
+        Vec3 d = c.add(fl).add(sw);
+        Vec3 e = c.add(fl).subtract(sw);
+        Vec3 down = up.scale(-thick);
+        if (glow) {
+            int edge = EnergyGeometry.argb(0xEAF8FF, (0.35F + 0.1F * Mth.sin(time * 0.2F + piece.getId())) * fade);
+            EnergyGeometry.ribbon(pose, vc, a, e, (float) (0.05 * size), edge, edge);
+            EnergyGeometry.ribbon(pose, vc, b, d, (float) (0.05 * size), edge, edge);
+            if (crack > 0.0F) {
+                // the cracks: bright jagged lines running over it, more of them as it goes
+                int n = 1 + (int) (crack * 4);
+                int line = EnergyGeometry.argb(0xFFFFFF, 0.8F * crack);
+                for (int k = 0; k < n; k++) {
+                    Vec3 p = c.add(s.scale((r.nextDouble() - 0.5) * half * 1.6)).add(f.scale((r.nextDouble() - 0.5) * length * 0.8)).add(up.scale(0.01));
+                    for (int j = 0; j < 3; j++) {
+                        Vec3 q = p.add(s.scale((r.nextDouble() - 0.5) * 0.7 * size)).add(f.scale((r.nextDouble() - 0.5) * 0.7 * size));
+                        EnergyGeometry.ribbon(pose, vc, p, q, (float) (0.025 * size), line, line);
+                        p = q;
+                    }
+                }
+            }
+        } else {
+            float shimmer = 0.06F * Mth.sin(time * 0.15F + piece.getId() * 0.7F);
+            float alpha = (0.55F + shimmer) * fade;
+            float cloud = 1.0F - 0.25F * crack; // (it clouds over, whiter, as it cracks)
+            float u = (float) (half * 2.0 / Math.max(1.0F, size));
+            float v = (float) (length / Math.max(1.0F, size));
+            texQuad(pose, vc, a, b, d, e, 0.0F, u, 0.0F, v, 0.68F * cloud + 0.3F * crack, 0.86F, 1.0F, alpha);
+            texQuad(pose, vc, e.add(down), d.add(down), b.add(down), a.add(down), 0.0F, u, 0.0F, v, 0.55F, 0.75F, 0.95F, alpha * 0.8F);
+            texQuad(pose, vc, a.add(down), e.add(down), e, a, 0.0F, v, 0.0F, 0.3F, 0.6F, 0.8F, 1.0F, alpha);
+            texQuad(pose, vc, d.add(down), b.add(down), b, d, 0.0F, v, 0.0F, 0.3F, 0.6F, 0.8F, 1.0F, alpha);
+        }
+        // a crystal or two jutting from its edges, bursting up as it grows, shrinking as it cracks
+        int crystals = 1 + r.nextInt(2);
+        for (int k = 0; k < crystals; k++) {
+            int sign = r.nextBoolean() ? 1 : -1;
+            Vec3 foot = c.add(s.scale(sign * half * 0.95)).add(f.scale((r.nextDouble() - 0.5) * length * 0.6)).add(up.scale(-thick * 0.5));
+            Vec3 axis = up.add(s.scale(sign * (0.35 + 0.4 * r.nextDouble()))).add(f.scale(-0.3 * r.nextDouble())).normalize();
+            double height = size * (0.35 + 0.45 * r.nextDouble()) * grow * (1.0 - 0.6 * crack);
+            crystal(pose, vc, foot, axis, size * (0.08 + 0.06 * r.nextDouble()), height, r.nextDouble() * Math.PI, fade, glow);
         }
     }
 

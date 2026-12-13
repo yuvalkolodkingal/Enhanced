@@ -24,6 +24,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -89,12 +90,23 @@ public class NightcrawlerLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         poseStack.scale(1.0F / 16.0F, 1.0F / 16.0F, 1.0F / 16.0F);
         Vec3[] points = new Vec3[SEGMENTS + 1];
         Vec3[] dirs = new Vec3[SEGMENTS + 1];
-        curve(shape, ageInTicks, points, dirs);
+        float[] turns = new float[SEGMENTS + 1];
+        curve(shape, ageInTicks, points, dirs, turns);
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(TAIL));
-        tube(vc, poseStack.last(), points, dirs, light, overlay);
         ItemStack weapon = NightcrawlerAbilities.tailWeapon(player);
-        if (!weapon.isEmpty()) {
-            weapon(poseStack, buffers, light, player, weapon, points[SEGMENTS], dirs[SEGMENTS]);
+        if (weapon.isEmpty()) {
+            tube(vc, poseStack.last(), points, dirs, light, overlay);
+        } else {
+            // (3.24.1) armed: the end of the tail is wound round the weapon's grip, and the weapon goes on from it
+            Grip grip = grip(points, dirs, turns);
+            path(vc, poseStack.last(), java.util.Arrays.copyOf(points, GRIP_JOINT + 1), java.util.Arrays.copyOf(dirs, GRIP_JOINT + 1),
+                    ROOT, radius(GRIP_JOINT), 0.0F, 0.75F * GRIP_JOINT / SEGMENTS, light, overlay);
+            path(vc, poseStack.last(), grip.coil(), grip.coilDirs(), radius(GRIP_JOINT), TIP, 0.75F * GRIP_JOINT / SEGMENTS, 0.75F,
+                    light, overlay);
+            weapon(poseStack, buffers, light, player, weapon, grip);
+            vc = buffers.getBuffer(RenderType.entityCutoutNoCull(TAIL));
+            int last = grip.coil().length - 1;
+            spade(vc, poseStack.last(), grip.coil()[last], grip.coilDirs()[last], grip.side(), 0.7F, light, overlay);
         }
         poseStack.popPose();
     }
@@ -201,6 +213,11 @@ public class NightcrawlerLayer extends RenderLayer<AbstractClientPlayer, PlayerM
      * the root's to the tip's) and its turn round the body, with the sway running down the tail as a wave.
      */
     static void curve(Shape s, float age, Vec3[] points, Vec3[] dirs) {
+        curve(s, age, points, dirs, new float[SEGMENTS + 1]);
+    }
+
+    /** As {@link #curve(Shape, float, Vec3[], Vec3[])}, with each joint's turn round the body (degrees) in {@code turns}. */
+    static void curve(Shape s, float age, Vec3[] points, Vec3[] dirs, float[] turns) {
         Vec3 at = new Vec3(0.0, ROOT_Y, ROOT_Z);
         points[0] = at;
         float len = SEGMENT * s.stretch;
@@ -212,6 +229,7 @@ public class NightcrawlerLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             float turn = s.side + s.curl * e + s.sway * u * wave;
             Vec3 d = direction(pitch, turn);
             dirs[i] = d;
+            turns[i] = turn;
             if (i < SEGMENTS) {
                 at = at.add(d.scale(len));
                 points[i + 1] = at;
@@ -292,21 +310,134 @@ public class NightcrawlerLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         };
     }
 
-    /** The weapon in the tail's grip: its hilt at the tip, its blade going on along the tail. */
+    /** The joint where the grip begins: the tail runs to it, then winds round the weapon's handle. */
+    static final int GRIP_JOINT = SEGMENTS - 2;
+    /** The grip: how many turns the tail winds round the handle, how long the winding is, how far from the handle. */
+    static final float GRIP_TURNS = 2.25F;
+    static final float GRIP_LENGTH = 3.2F;
+    static final float GRIP_RADIUS = 0.62F;
+    private static final int GRIP_STEPS = 18;
+    /** Where the grip of a weapon's icon is (blocks from its middle, toward its bottom left), and how big it is drawn. */
+    static final float ITEM_GRIP = 0.28F;
+    static final float ITEM_SCALE = 0.85F;
+
+    /**
+     * (3.24.1) How the tail holds a weapon: the weapon's handle along the way the tail goes at {@link #GRIP_JOINT}
+     * ({@code axis}), the coil of the tail's end wound round it ({@code coil}), the grip's middle ({@code center}), and the
+     * side of the tail's bend ({@code side}: square to the axis, square to the plane the tail swings in) that the flat of
+     * the blade faces, so the edge leads the lash.
+     */
+    record Grip(Vec3 center, Vec3 axis, Vec3 side, Vec3[] coil, Vec3[] coilDirs) {
+    }
+
+    static Grip grip(Vec3[] points, Vec3[] dirs, float[] turns) {
+        Vec3 axis = dirs[GRIP_JOINT];
+        // square to the plane the tail curves in at its end (the plane of down and the way it goes round the body)
+        float t = turns[GRIP_JOINT] * Mth.DEG_TO_RAD;
+        Vec3 side = new Vec3(Mth.cos(t), 0.0, Mth.sin(t));
+        side = side.subtract(axis.scale(side.dot(axis)));
+        side = side.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : side.normalize();
+        Vec3 other = axis.cross(side).normalize();
+        Vec3 start = points[GRIP_JOINT];
+        Vec3 origin = start.subtract(side.scale(GRIP_RADIUS));
+        Vec3[] coil = new Vec3[GRIP_STEPS + 1];
+        Vec3[] coilDirs = new Vec3[GRIP_STEPS + 1];
+        double sweep = GRIP_TURNS * Math.PI * 2.0;
+        for (int i = 0; i <= GRIP_STEPS; i++) {
+            double u = (double) i / GRIP_STEPS;
+            double a = u * sweep;
+            coil[i] = origin.add(axis.scale(u * GRIP_LENGTH)).add(side.scale(Math.cos(a) * GRIP_RADIUS))
+                    .add(other.scale(Math.sin(a) * GRIP_RADIUS));
+            Vec3 d = axis.scale(GRIP_LENGTH).add(side.scale(-Math.sin(a) * GRIP_RADIUS * sweep))
+                    .add(other.scale(Math.cos(a) * GRIP_RADIUS * sweep));
+            coilDirs[i] = d.normalize();
+        }
+        return new Grip(origin.add(axis.scale(GRIP_LENGTH * 0.5)), axis, side, coil, coilDirs);
+    }
+
+    /**
+     * The weapon in the tail's grip (3.24.1: it is held, not stuck on the tip): its handle in the coil, its blade going
+     * on the way the tail goes, the flat of the blade facing the side of the tail's bend. The icon is turned with a
+     * whole frame ({@link #itemFrame}), not the shortest turn from one way to another, which spun it round its blade
+     * as the tail moved.
+     */
     static void weapon(PoseStack poseStack, MultiBufferSource buffers, int light, AbstractClientPlayer player, ItemStack weapon,
-                       Vec3 tip, Vec3 dir) {
+                       Grip grip) {
         poseStack.pushPose();
-        poseStack.translate(tip.x, tip.y, tip.z);
+        poseStack.translate(grip.center().x, grip.center().y, grip.center().z);
         poseStack.scale(16.0F, 16.0F, 16.0F);
-        // (a sword's icon runs from its hilt at the bottom left to its point at the top right: that diagonal along the
-        // tail; the model's y is down, so its "up" is -y)
-        Vector3f from = new Vector3f(1.0F, -1.0F, 0.0F).normalize();
-        poseStack.mulPose(new Quaternionf().rotationTo(from, dir.toVector3f()));
-        poseStack.translate(0.3F, -0.3F, 0.0F);
-        poseStack.scale(0.85F, -0.85F, 0.85F);
+        poseStack.mulPose(new Quaternionf(itemFrame(grip.axis(), grip.side()))); // (26.3: "new Quaternionf" is renamed to rotate)
+        poseStack.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
+        poseStack.translate(ITEM_GRIP, ITEM_GRIP, 0.0F);
+        // (an item in a frame is turned half round; turned back here, so the icon lies as itemFrame says)
+        poseStack.mulPose(new Quaternionf().rotationY((float) Math.PI));
         Minecraft.getInstance().getItemRenderer().renderStatic(weapon, ItemDisplayContext.FIXED, light,
                 OverlayTexture.NO_OVERLAY, poseStack, buffers, player.level(), player.getId());
         poseStack.popPose();
+    }
+
+    /**
+     * The turn that lays a weapon's icon along the tail: the icon's diagonal from its hilt (bottom left) to its point (top
+     * right) along {@code axis}, its face toward {@code side}. A true turn (no mirroring): the icon's x, y and face go to
+     * (axis - edge)/sqrt2, (axis + edge)/sqrt2 and side, where edge = side x axis.
+     */
+    static Quaternionf itemFrame(Vec3 axis, Vec3 side) {
+        Vector3f a = axis.normalize().toVector3f();
+        Vector3f m = side.normalize().toVector3f();
+        Vector3f edge = new Vector3f(m).cross(a).normalize();
+        float k = (float) (1.0 / Math.sqrt(2.0));
+        Vector3f x = new Vector3f(a).sub(edge).mul(k);
+        Vector3f y = new Vector3f(a).add(edge).mul(k);
+        Matrix3f frame = new Matrix3f(x, y, m);
+        return frame.getNormalizedRotation(new Quaternionf());
+    }
+
+    /** A tube along any path (rings carried along it so it never twists), from radius {@code r0} to {@code r1}. */
+    static void path(VertexConsumer vc, PoseStack.Pose pose, Vec3[] points, Vec3[] dirs, float r0, float r1, float v0, float v1,
+                     int light, int overlay) {
+        int count = points.length;
+        if (count < 2) {
+            return;
+        }
+        Vec3[] n = new Vec3[count];
+        Vec3[] b = new Vec3[count];
+        Vec3 ref = new Vec3(1, 0, 0);
+        for (int i = 0; i < count; i++) {
+            Vec3 d = dirs[i];
+            Vec3 nn = ref.subtract(d.scale(ref.dot(d)));
+            if (nn.lengthSqr() < 1.0E-6) {
+                nn = new Vec3(0, 0, 1).subtract(d.scale(d.z));
+            }
+            n[i] = nn.normalize();
+            b[i] = d.cross(n[i]).normalize();
+            ref = n[i];
+        }
+        for (int i = 0; i < count - 1; i++) {
+            float ra = Mth.lerp((float) i / (count - 1), r0, r1);
+            float rb = Mth.lerp((float) (i + 1) / (count - 1), r0, r1);
+            float va = Mth.lerp((float) i / (count - 1), v0, v1);
+            float vb = Mth.lerp((float) (i + 1) / (count - 1), v0, v1);
+            for (int side = 0; side < 4; side++) {
+                Vec3 a0 = corner(points[i], n[i], b[i], ra, side);
+                Vec3 a1 = corner(points[i], n[i], b[i], ra, side + 1);
+                Vec3 c0 = corner(points[i + 1], n[i + 1], b[i + 1], rb, side);
+                Vec3 c1 = corner(points[i + 1], n[i + 1], b[i + 1], rb, side + 1);
+                Vec3 mid = a0.add(a1).scale(0.5).subtract(points[i]);
+                Vector3f normal = mid.lengthSqr() < 1.0E-8 ? new Vector3f(0, 0, 1) : mid.normalize().toVector3f();
+                float u0 = side * 0.25F;
+                quad(vc, pose, a0, a1, c1, c0, u0, u0 + 0.25F, va, vb, normal, light, overlay);
+            }
+        }
+    }
+
+    /** The spade of the tail's tip, {@code size} of its full size, flat in the plane of {@code side}. */
+    static void spade(VertexConsumer vc, PoseStack.Pose pose, Vec3 tip, Vec3 d, Vec3 side, float size, int light, int overlay) {
+        Vec3 point = tip.add(d.scale(3.0 * size));
+        Vec3 left = tip.add(d.scale(0.5 * size)).add(side.scale(1.7 * size));
+        Vec3 right = tip.add(d.scale(0.5 * size)).subtract(side.scale(1.7 * size));
+        Vec3 notch = tip.subtract(d.scale(0.35 * size));
+        Vector3f flat = d.cross(side).normalize().toVector3f();
+        quad(vc, pose, notch, left, point, right, 0.0F, 1.0F, 0.75F, 1.0F, flat, light, overlay);
     }
 
     private static void quad(VertexConsumer vc, PoseStack.Pose pose, Vec3 a, Vec3 b, Vec3 c, Vec3 d, float u0, float u1,

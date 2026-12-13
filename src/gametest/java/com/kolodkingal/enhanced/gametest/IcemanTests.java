@@ -4,6 +4,7 @@ import com.kolodkingal.enhanced.ability.AbilityHandler;
 import com.kolodkingal.enhanced.ability.PowerTicker;
 import com.kolodkingal.enhanced.config.IcemanConfig;
 import com.kolodkingal.enhanced.custom.HeroAbility;
+import com.kolodkingal.enhanced.iceman.IceSlideEntity;
 import com.kolodkingal.enhanced.iceman.IceWorks;
 import com.kolodkingal.enhanced.iceman.IcemanAbilities;
 import com.kolodkingal.enhanced.platform.test.EnhancedTest;
@@ -408,30 +409,69 @@ public final class IcemanTests {
         helper.succeed();
     }
 
+    /**
+     * 3.24.1 (Yuval: in the slide of ice blocks he got stuck and choked): his slide is pieces of ice, never blocks, laid
+     * along his way; they let him through while he glides, hold up anyone else (a zombie stands on one), and shatter.
+     */
+    @EnhancedTest(template = ARENA, timeoutTicks = 260)
+    public static void hisSlideIsIceToStandOnNotBlocks(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer iceman = f.player(3.5, FLOOR + 3, 8.5, Power.ICEMAN);
+        iceman.getAbilities().mayfly = true;
+        iceman.getAbilities().flying = true;
+        run(helper, iceman, 1, () -> {
+            BlockPos under = iceman.blockPosition().below();
+            check(level.getBlockState(under).isAir(), "no block of ice under him: " + level.getBlockState(under));
+            List<IceSlideEntity> pieces = IcemanAbilities.slidePieces(iceman, 4.0);
+            check(pieces.size() == 1, "a piece of the slide under him: " + pieces.size());
+            IceSlideEntity first = pieces.get(0);
+            check(Math.abs(first.top() - iceman.getY()) < 0.01, "its top at his feet: " + first.top() + " / " + iceman.getY());
+            check(first.getBbWidth() >= 2.99F, "three blocks wide: " + first.getBbWidth());
+            check(!first.solid(), "it never stops him while he glides by");
+            // he slides on, four blocks east and one down: pieces all along the way, tilted along it, none a block
+            iceman.setPos(iceman.getX() + 4.0, iceman.getY() - 1.0, iceman.getZ());
+            run(helper, iceman, 1, () -> {
+                List<IceSlideEntity> along = IcemanAbilities.slidePieces(iceman, 8.0);
+                check(along.size() >= 6, "a piece every 0.7 blocks of his way: " + along.size());
+                check(along.stream().anyMatch(p -> p.getXRot() > 5.0F), "tilted down along his way");
+                for (int k = 0; k <= 4; k++) {
+                    check(level.getBlockState(under.east(k)).isAir(), "no block " + k + " along: " + level.getBlockState(under.east(k)));
+                }
+                // he glides away: the slide behind him is solid, a zombie dropped on it stands on it
+                iceman.setPos(iceman.getX() + 30.0, iceman.getY(), iceman.getZ());
+                check(first.solid(), "away from him, solid");
+                Zombie zombie = TestKit.spawnWithNoFreeWill(helper, EntityType.ZOMBIE, new Vec3(3.5, FLOOR + 1, 8.5));
+                zombie.setPos(first.getX(), first.top() + 1.2, first.getZ());
+                helper.runAfterDelay(25, () -> {
+                    check(Math.abs(zombie.getY() - first.top()) < 0.05 && zombie.onGround(),
+                            "the zombie stands on the slide: " + zombie.getY() + " / " + first.top());
+                    // and it shatters at its time
+                    int life = IcemanConfig.SLIDE_ICE_TICKS.get();
+                    helper.runAfterDelay(Math.max(1, life - first.tickCount + 2), () -> {
+                        check(!first.isAlive(), "the piece has shattered");
+                        helper.succeed();
+                    });
+                });
+            });
+        });
+    }
+
+    /** 3.24.1: he stops gliding (G off) over his slide: it holds him, he can stand on it. */
     @EnhancedTest(template = ARENA)
-    public static void hisSlideLaysIceUnderHimThatMelts(GameTestHelper helper) {
+    public static void heCanStandOnHisOwnSlide(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer iceman = f.player(8.5, FLOOR + 3, 8.5, Power.ICEMAN);
         iceman.getAbilities().mayfly = true;
         iceman.getAbilities().flying = true;
-        run(helper, iceman, 2, () -> {
-            BlockPos under = iceman.blockPosition().below();
-            check(helper.getLevel().getBlockState(under).is(Blocks.PACKED_ICE), "ice under his feet: " + helper.getLevel().getBlockState(under));
-            check(helper.getLevel().getBlockState(under.east()).is(Blocks.PACKED_ICE) && helper.getLevel().getBlockState(under.north().west()).is(Blocks.PACKED_ICE),
-                    "a step three blocks wide (3.21.1)");
-            check(IceWorks.isTemporary(helper.getLevel(), under), "his own, that will melt");
-            // going down: the step under him melts out of his way and the next is laid below and ahead
-            Vec3 v = new Vec3(0.3, -0.4, 0.0);
-            iceman.setDeltaMovement(v);
-            run(helper, iceman, 1, () -> {
-                check(helper.getLevel().getBlockState(under).isAir(), "down: the step under him is out of his way");
-                Vec3 at = iceman.position().add(v.scale(5));
-                BlockPos step = BlockPos.containing(at.x, Math.floor(at.y) - 1, at.z);
-                check(helper.getLevel().getBlockState(step).is(Blocks.PACKED_ICE), "and the next step is below and ahead: " + helper.getLevel().getBlockState(step));
-                IceWorks.meltAll(iceman.getUUID());
-                check(helper.getLevel().getBlockState(step).isAir(), "and it melts");
-                helper.succeed();
-            });
+        run(helper, iceman, 1, () -> {
+            IceSlideEntity piece = IcemanAbilities.slidePieces(iceman, 4.0).get(0);
+            check(!piece.solid(), "gliding: it lets him through");
+            iceman.getAbilities().flying = false;
+            check(piece.solid(), "not gliding: it holds him");
+            check(!helper.getLevel().getEntityCollisions(iceman, iceman.getBoundingBox().expandTowards(0, -0.5, 0)).isEmpty(),
+                    "the ice is under his feet to stand on");
+            helper.succeed();
         });
     }
 
@@ -611,25 +651,6 @@ public final class IcemanTests {
         check(!data.isReady(HeroAbility.ICEMAN_GIANT, now + 119 * 20) && data.isReady(HeroAbility.ICEMAN_GIANT, now + 120 * 20),
                 "not again for 120 seconds, then yes");
         helper.succeed();
-    }
-
-    /** 3.23.1 (Yuval): his slide's ice is laid ahead of him along his way, so it is under him when his client is there. */
-    @EnhancedTest(template = ARENA)
-    public static void hisSlideIceIsLaidAheadOfHim(GameTestHelper helper) {
-        TestKit.Fixture f = TestKit.fixture(helper);
-        ServerPlayer iceman = f.player(4.5, FLOOR + 3, 8.5, Power.ICEMAN);
-        iceman.getAbilities().mayfly = true;
-        iceman.getAbilities().flying = true;
-        iceman.setDeltaMovement(new Vec3(0.7, 0.0, 0.0));
-        run(helper, iceman, 1, () -> {
-            BlockPos under = iceman.blockPosition().below();
-            for (int k = 0; k <= 4; k++) {
-                check(helper.getLevel().getBlockState(under.east(k)).is(Blocks.PACKED_ICE),
-                        "ice " + k + " blocks ahead of him: " + helper.getLevel().getBlockState(under.east(k)));
-            }
-            IceWorks.meltAll(iceman.getUUID());
-            helper.succeed();
-        });
     }
 
     /** 3.23.1 (Yuval): fire melts ice: a frozen creature set alight is free, his ice beside fire melts. */

@@ -400,6 +400,80 @@ public final class MindTour {
             camera(CameraType.FIRST_PERSON);
             return;
         }
+        if ("fix3241".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            // (3.24.1) Nightcrawler's tail gripping a sword, a trident and a mace; Iceman's slide of drawn ice, and him
+            // standing on it
+            server(p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                { net.minecraft.server.level.ServerLevel level = p.getServer().overworld(); level.setDayTime(6000); }
+                Powers.awaken(p, Power.NIGHTCRAWLER, "classic", false);
+                surface(p, p.getX(), p.getZ());
+                p.setYRot(0.0F);
+                p.setXRot(10.0F);
+            }, 40);
+            net.minecraft.world.item.Item[] weapons = {net.minecraft.world.item.Items.DIAMOND_SWORD, net.minecraft.world.item.Items.TRIDENT,
+                    net.minecraft.world.item.Items.MACE};
+            String[] names = {"sword", "trident", "mace"};
+            for (int i = 0; i < weapons.length; i++) {
+                net.minecraft.world.item.Item w = weapons[i];
+                String name = names[i];
+                server(p -> {
+                    if (!com.kolodkingal.enhanced.nightcrawler.NightcrawlerAbilities.tailWeapon(p).isEmpty()) {
+                        com.kolodkingal.enhanced.nightcrawler.NightcrawlerAbilities.armTail(p, Powers.get(p));
+                    }
+                    p.getInventory().clearContent();
+                    p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(w));
+                    com.kolodkingal.enhanced.nightcrawler.NightcrawlerAbilities.armTail(p, Powers.get(p));
+                    p.setYRot(0.0F);
+                }, 30);
+                camera(CameraType.THIRD_PERSON_BACK);
+                shot("f" + (i + 1) + "1_tail_" + name + "_back", 5);
+                camera(CameraType.THIRD_PERSON_FRONT);
+                shot("f" + (i + 1) + "2_tail_" + name + "_front", 5);
+                server(p -> p.setYRot(90.0F), 10);
+                camera(CameraType.THIRD_PERSON_BACK);
+                shot("f" + (i + 1) + "3_tail_" + name + "_side", 5);
+                server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 5);
+                shot("f" + (i + 1) + "4_tail_" + name + "_lash", 30);
+            }
+            // Iceman's slide
+            server(p -> {
+                p.getInventory().clearContent();
+                Powers.awaken(p, Power.ICEMAN, "film", false);
+                surface(p, p.getX() + 20, p.getZ());
+                p.setYRot(0.0F);
+                p.setXRot(0.0F);
+                p.teleportTo(p.getX(), p.getY() + 6.0, p.getZ());
+                p.getAbilities().mayfly = true;
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+            }, 30);
+            client(() -> {
+                Minecraft.getInstance().player.setXRot(20.0F);
+                Minecraft.getInstance().options.keyUp.setDown(true);
+            }, 25);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("i1_slide_back", 2);
+            client(() -> Minecraft.getInstance().player.setXRot(-15.0F), 15);
+            shot("i2_slide_up_back", 2);
+            client(() -> Minecraft.getInstance().player.setXRot(5.0F), 10);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("i3_slide_front", 2);
+            client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 3);
+            server(p -> {
+                p.getAbilities().flying = false;
+                p.onUpdateAbilities();
+            }, 15);
+            camera(CameraType.THIRD_PERSON_BACK);
+            client(() -> Minecraft.getInstance().player.setXRot(35.0F), 5);
+            shot("i4_standing_on_slide", 5);
+            client(() -> Minecraft.getInstance().player.setYRot(Minecraft.getInstance().player.getYRot() + 180.0F), 5);
+            shot("i5_slide_behind", 5);
+            shot("i6_slide_cracking", 50);
+            shot("i7_slide_gone", 40);
+            camera(CameraType.FIRST_PERSON);
+            return;
+        }
         if ("nightcrawler".equals(System.getProperty("enhanced.mindtour.mode"))) {
             // (3.24) Nightcrawler: his three looks and the own skin, each with the tail, the whip (both styles), the tail
             // holding a sword, the BAMF smoke, the teleport kick, the wall climb, the places screen, and the dark

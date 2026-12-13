@@ -135,6 +135,75 @@ public final class NightcrawlerTests {
         }, kurt);
     }
 
+    /** 3.24.1 (Yuval): a weapon on the tail fights as in the hand: a spear by his speed, a mace by his fall. */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void tailWeaponsFightAsTheirOwn(GameTestHelper helper) {
+        check(NightcrawlerAbilities.weaponKind(new ItemStack(Items.TRIDENT)) == NightcrawlerAbilities.WeaponKind.SPEAR, "a trident is a spear");
+        check(NightcrawlerAbilities.weaponKind(new ItemStack(Items.MACE)) == NightcrawlerAbilities.WeaponKind.MACE, "a mace is a mace");
+        check(NightcrawlerAbilities.weaponKind(new ItemStack(Items.DIAMOND_SWORD)) == NightcrawlerAbilities.WeaponKind.NONE, "a sword is neither");
+        check(NightcrawlerAbilities.spearBonus(8.0F, 0.2) == 0.0F, "a spear at a walk: nothing more");
+        float sprint = NightcrawlerAbilities.spearBonus(8.0F, 0.28);
+        float dive = NightcrawlerAbilities.spearBonus(8.0F, 1.0);
+        check(sprint > 0.0F && dive > sprint * 3.0F && dive <= 24.0F, "the faster, the harder: " + sprint + " < " + dive);
+        check(NightcrawlerAbilities.maceBonus(1.0F) == 0.0F, "a mace with no fall: nothing more");
+        check(NightcrawlerAbilities.maceBonus(3.0F) == 12.0F && NightcrawlerAbilities.maceBonus(8.0F) == 22.0F
+                && NightcrawlerAbilities.maceBonus(20.0F) == 34.0F, "the mace's own smash: 4 a block, then 2, then 1");
+        helper.succeed();
+    }
+
+    /** 3.24.1: a mace on the tail, lashing as he falls six blocks: the smash's 18 more, and he takes no fall. */
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 120)
+    public static void theTailMaceSmashesFromAFall(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer kurt = kurt(f, 5.5, 10.5);
+        Husk prey = husk(helper, 7.5, 10.5);
+        prey.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0);
+        TestKit.lookAt(kurt, prey);
+        kurt.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.MACE));
+        WolverineTests.press(kurt, 3, true);
+        check(NightcrawlerAbilities.tailWeapon(kurt).is(Items.MACE), "the mace goes to the tail");
+        float base = NightcrawlerAbilities.whipDamage(kurt);
+        kurt.setOnGround(false);
+        kurt.fallDistance = 6;
+        WolverineTests.press(kurt, 3, false);
+        WolverineTests.step(helper, 8, () -> {
+            check(NightcrawlerAbilities.lashesLanded(kurt) >= 1, "the lash hit");
+            check(Math.abs(NightcrawlerAbilities.lastBonus(kurt) - 18.0F) < 0.01F, "the smash: " + NightcrawlerAbilities.lastBonus(kurt));
+            check(200.0F - prey.getHealth() >= base + 18.0F - 0.01F, "it hurt that much more: " + (200.0F - prey.getHealth()));
+            check(kurt.fallDistance == 0, "and he takes no fall");
+            helper.succeed();
+        }, kurt);
+    }
+
+    /** 3.24.1: a trident on the tail, lashing as he runs at the foe: more than standing still. */
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 120)
+    public static void theTailSpearHurtsMoreAtACharge(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer kurt = kurt(f, 3.5, 10.5);
+        Husk prey = husk(helper, 9.5, 10.5);
+        prey.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0);
+        TestKit.lookAt(kurt, prey);
+        kurt.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TRIDENT));
+        WolverineTests.press(kurt, 3, true);
+        check(NightcrawlerAbilities.tailWeapon(kurt).is(Items.TRIDENT), "the trident goes to the tail");
+        int[] t = {0};
+        WolverineTests.until(helper, 20, () -> {
+            t[0]++;
+            if (t[0] <= 6) {
+                kurt.setPos(kurt.getX() + 0.5, kurt.getY(), kurt.getZ()); // (ten blocks a second at the husk)
+            }
+            if (t[0] == 3) {
+                WolverineTests.press(kurt, 3, false);
+            }
+            return t[0] > 9;
+        }, () -> {
+            check(NightcrawlerAbilities.lashesLanded(kurt) >= 1, "the lash hit");
+            float bonus = NightcrawlerAbilities.lastBonus(kurt);
+            check(bonus > 5.0F, "the charge adds: " + bonus);
+            helper.succeed();
+        }, kurt);
+    }
+
     @EnhancedTest(template = ARENA, batch = BATCH)
     public static void marksTakeHimBackWithin3000Blocks(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);

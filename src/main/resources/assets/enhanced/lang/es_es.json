@@ -3190,6 +3190,7 @@
   "block.enhanced.asgard_bench": "Banco asgardiano",
   "block.enhanced.asgard_golden_leaves": "Hojas doradas de Asgard",
   "entity.enhanced.seat": "Asiento",
+  "entity.enhanced.ice_slide": "Tobogán de hielo",
   "message.enhanced.asgard.protected": "La ciudad de Asgard no es tuya para cambiarla.",
   "message.enhanced.asgard.socket": "Hofund reposa aquí. Es Heimdall quien debe concederla.",
   "message.enhanced.asgard.rune_call": "%s: ¡Heimdall! ¡Abre el Bifrost!",

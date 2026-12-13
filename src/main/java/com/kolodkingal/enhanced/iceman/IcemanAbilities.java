@@ -72,8 +72,8 @@ import java.util.function.Supplier;
  *   <li>R, the Freeze Ray (held): a stream of cold reaching about seven blocks. What it touches is frozen in a block of ice
  *   for a while and hurt; water turns to ice, the ground to snow. Sneak + R, the Ice Eruption: great spikes of ice burst out
  *   of the ground one after another for about ten blocks towards where he looks, hurt what they hit and hurl it away;</li>
- *   <li>G, the ice slide: like flight, a little slower: he slides on the ice he builds under him (stairs of ice up to where
- *   he looks, {@link #slideTick}). Sneak + G, thermal vision: every creature glows through the walls, and he sees in the
+ *   <li>G, the ice slide: like flight, a little slower: he slides on a slide of ice that grows under him as he goes (3.24.1:
+ *   drawn pieces of ice, not blocks, that can be stood on until they shatter, {@link #slideTick}). Sneak + G, thermal vision: every creature glows through the walls, and he sees in the
  *   dark;</li>
  *   <li>N, the ice weapons: a screen of ice weapons as strong as netherite, as many as he likes ({@link #makeWeapon}).
  *   Sneak + N, the ice prison: a cell of ice round what he looks at, which holds it frozen;</li>
@@ -116,16 +116,12 @@ public final class IcemanAbilities {
     private static final Map<UUID, Float> GROWTH = new HashMap<>();
     /** When (game time) each giant has to shrink back: the giant lasts {@code giantSeconds}. */
     private static final Map<UUID, Long> GIANT_UNTIL = new HashMap<>();
-    /** Where each sliding Iceman was the tick before. */
+    /** (3.24.1) Where the last piece of each sliding Iceman's slide was laid. */
     private static final Map<UUID, Vec3> SLIDE_LAST = new HashMap<>();
-    /** (3.23.1) His slide's last velocity (the client's moves reach the server unevenly: some ticks bring none). */
+    /** The way his slide went last. */
     private static final Map<UUID, Vec3> SLIDE_V = new HashMap<>();
-    /**
-     * (3.23.1, Yuval: "the ice platform comes a little late, so he looks as if he flies") How many ticks ahead of where the
-     * server last saw him his ice is laid: his client is ahead of that by the time his moves take to come and the ice takes
-     * to go back to him, so the ice must be waiting there already.
-     */
-    public static final int SLIDE_LEAD_TICKS = 6;
+    /** (3.24.1) How far apart the pieces of his slide are laid (blocks, for his own size). */
+    public static final double SLIDE_SPACING = 0.7;
     private static final Map<UUID, Float> SHIELD_HP = new HashMap<>();
     private static final Map<UUID, Float> DOME_HP = new HashMap<>();
     /** (3.21.2) The strength his shield (or dome) was raised with, for his HUD. */
@@ -548,10 +544,11 @@ public final class IcemanAbilities {
     // ---- G: the ice slide; Sneak + G: thermal vision ----
 
     /**
-     * While he slides (his flight), ice forms under his feet wherever he goes: a stair of ice under him, three blocks wide
-     * (wider as the giant), up to where he looks, and it melts away after a while. Going down, the step is laid a few ticks
-     * ahead and below him, and his own ice in his way melts first, so he slides down his stair rather than stopping on it.
-     * (The slide itself is the client's: {@code IcemanFx.slide}.)
+     * (3.24.1) While he slides (his flight), a slide of ice grows under his feet wherever he goes: pieces of ice
+     * ({@link IceSlideEntity}), three blocks wide (wider as the giant), one every {@value #SLIDE_SPACING} blocks of his way,
+     * each tilted along it, that stand {@code slideIceTicks} and then shatter. They are not blocks (Yuval: in the slide of
+     * blocks he got stuck in the ice and choked): they never stop him as he glides, and anyone, he too once he stops
+     * sliding, can stand on them until they break. (The glide itself is the client's: {@code IcemanFx.slide}.)
      */
     private static void slideTick(ServerPlayer player, PowerData data) {
         if (data.power() != Power.ICEMAN || !player.getAbilities().flying || player.isSpectator()) {
@@ -560,68 +557,39 @@ public final class IcemanAbilities {
             return;
         }
         ServerLevel level = player.serverLevel();
-        long ticks = IcemanConfig.SLIDE_ICE_TICKS.get();
-        int r = slideRadius(player);
+        int life = IcemanConfig.SLIDE_ICE_TICKS.get();
+        float width = 2 * slideRadius(player) + 1.0F;
+        double spacing = SLIDE_SPACING * Math.max(1.0, player.getScale());
         Vec3 feet = player.position();
         UUID id = player.getUUID();
-        // how he moves: the client moves him, so the server sees it in where he is from tick to tick
-        Vec3 last = SLIDE_LAST.put(id, feet);
-        Vec3 seen = last != null && feet.distanceToSqr(last) > 1.0E-6 && feet.distanceToSqr(last) < 16.0 ? feet.subtract(last)
-                : player.getDeltaMovement();
-        // (3.23.1) a tick with no move from his client (two came in the last one) keeps the way he was going
-        Vec3 before = SLIDE_V.get(id);
-        Vec3 v = seen.lengthSqr() < 1.0E-6 && before != null ? before : seen;
-        SLIDE_V.put(id, seen);
-        if (v.y < -0.05) {
-            // down: clear his own ice from the path of the next ticks, then lay the step where he will be
-            int ahead = 5;
-            for (int k = 1; k <= ahead; k++) {
-                Vec3 at = feet.add(v.scale(k));
-                int floor = Mth.floor(at.y); // (every block whose top is over where his feet will be)
-                for (int dx = -r; dx <= r; dx++) {
-                    for (int dz = -r; dz <= r; dz++) {
-                        for (int y = floor; y <= Mth.floor(feet.y) + 1; y++) {
-                            IceWorks.meltAt(id, BlockPos.containing(at.x + dx, y, at.z + dz));
-                        }
-                    }
-                }
-            }
-            Vec3 at = feet.add(v.scale(ahead));
-            BlockPos step = BlockPos.containing(at.x, Mth.floor(at.y) - 1, at.z); // (its top at or under his feet)
-            for (int dx = -r; dx <= r; dx++) {
-                for (int dz = -r; dz <= r; dz++) {
-                    IceWorks.place(id, level, step.offset(dx, 0, dz), Blocks.PACKED_ICE, ticks);
-                }
-            }
+        Vec3 last = SLIDE_LAST.get(id);
+        if (last == null || last.distanceToSqr(feet) > 144.0 * Math.max(1.0, player.getScale())) {
+            // (the first piece, or he went far at once: one under him, along his look)
+            IceSlideEntity.lay(level, player, feet, player.getLookAngle(), width, life);
+            SLIDE_LAST.put(id, feet);
+            SLIDE_V.put(id, player.getLookAngle());
         } else {
-            // level or up: the stair under where he is and along the way he goes, as far as his client will be when the
-            // ice reaches it (each step half a block on, so that a fast slide leaves no holes); from where the server saw
-            // him last, so that the ice he has crossed in between is there too
-            Vec3 from = last != null && feet.distanceToSqr(last) < 16.0 ? last : feet;
-            Vec3 to = feet.add(v.scale(SLIDE_LEAD_TICKS));
-            double length = to.subtract(from).length();
-            int steps = Math.max(1, Math.min(48, (int) Math.ceil(length / 0.5)));
-            BlockPos previous = null;
-            for (int i = 0; i <= steps; i++) {
-                Vec3 at = from.lerp(to, i / (double) steps);
-                if (at.y > feet.y + 0.01 && v.y <= 0.05) {
-                    at = new Vec3(at.x, feet.y, at.z); // (level: no step up from a jitter)
+            Vec3 way = feet.subtract(last);
+            double length = way.length();
+            if (length >= spacing) {
+                Vec3 dir = way.scale(1.0 / length);
+                int n = Math.min(16, (int) Math.floor(length / spacing));
+                for (int i = 1; i <= n; i++) {
+                    IceSlideEntity.lay(level, player, last.add(dir.scale(spacing * i)), dir, width, life);
                 }
-                BlockPos below = BlockPos.containing(at.x, at.y - 1.0, at.z);
-                if (below.equals(previous)) {
-                    continue;
-                }
-                previous = below;
-                for (int dx = -r; dx <= r; dx++) {
-                    for (int dz = -r; dz <= r; dz++) {
-                        IceWorks.place(id, level, below.offset(dx, 0, dz), Blocks.PACKED_ICE, ticks);
-                    }
-                }
+                SLIDE_LAST.put(id, last.add(dir.scale(spacing * n)));
+                SLIDE_V.put(id, dir);
             }
         }
         if (player.tickCount % 2 == 0) {
             level.sendParticles(ParticleTypes.SNOWFLAKE, feet.x, feet.y, feet.z, 2, 0.3, 0.05, 0.3, 0.02);
         }
+    }
+
+    /** The pieces of ice of his slide that stand now. */
+    public static List<IceSlideEntity> slidePieces(ServerPlayer player, double range) {
+        return player.serverLevel().getEntitiesOfClass(IceSlideEntity.class, player.getBoundingBox().inflate(range),
+                e -> e.ownerId() == player.getId());
     }
 
     /** How far to either side of him the steps of his slide reach: 1 (three blocks wide), more as the giant. */

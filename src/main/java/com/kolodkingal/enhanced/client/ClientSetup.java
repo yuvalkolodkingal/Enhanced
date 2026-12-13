@@ -236,6 +236,7 @@ public final class ClientSetup {
         // nothing until their lanes give them renderers.
         // ===== asgard (3.5) =====
         registrar.entityRenderer(ModEntities.SEAT, NoopRenderer::new);
+        registrar.entityRenderer(ModEntities.ICE_SLIDE, NoopRenderer::new);
         registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.BIFROST_MECHANISM,
                 com.kolodkingal.enhanced.client.asgard.BifrostMechanismRenderer::new);
         registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.HOFUND_SOCKET,

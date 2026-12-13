@@ -3190,6 +3190,7 @@
   "block.enhanced.asgard_bench": "Асгардская скамья",
   "block.enhanced.asgard_golden_leaves": "Золотая листва Асгарда",
   "entity.enhanced.seat": "Сиденье",
+  "entity.enhanced.ice_slide": "Ледяная горка",
   "message.enhanced.asgard.protected": "Город Асгард не вам менять.",
   "message.enhanced.asgard.socket": "Здесь покоится Хофунд. Отдавать его — право Хеймдалля.",
   "message.enhanced.asgard.rune_call": "%s: Хеймдалль! Открой Бифрост!",

@@ -144,6 +144,15 @@ public final class NightcrawlerAbilities {
         Vec3 lastArrival;
         int kicksLanded;
         int lashesLanded;
+        /** (3.24.1) Where he was the tick before, and how fast he went in each of the last ticks (blocks a tick, along it). */
+        @Nullable
+        Vec3 lastPos;
+        Vec3[] moves = new Vec3[SPEED_TICKS];
+        int moveIndex;
+        /** (3.24.1) How far he had fallen when he lashed (the mace). */
+        float whipFall;
+        /** (3.24.1) For the tests: the last lash's bonus damage from the spear's speed or the mace's fall. */
+        float lastBonus;
     }
 
     static State state(UUID id) {
@@ -297,6 +306,7 @@ public final class NightcrawlerAbilities {
                     .withStyle(ChatFormatting.DARK_AQUA), true);
         }
         state(player.getUUID()).lastArrival = to;
+        state(player.getUUID()).lastPos = null; // (3.24.1: a bamf is no charge for the spear)
     }
 
     /** The "bamf": the sharp pop of air rushing into the place he left, a hiss of smoke, a low rush. */
@@ -435,6 +445,7 @@ public final class NightcrawlerAbilities {
         state.whipStyle = 1 - state.lastWhipStyle;
         state.lastWhipStyle = state.whipStyle;
         state.whipAt = now + WHIP_HIT_DELAY;
+        state.whipFall = player.onGround() ? 0.0F : (float) player.fallDistance;
         boolean armed = !tailWeapon(player).isEmpty();
         Net.sendToPlayersNear(player.serverLevel(), null, player.getX(), player.getY(), player.getZ(), 96,
                 new NightcrawlerFxPayload(NightcrawlerFxPayload.WHIP, player.getId(), player.position(), player.position(),
@@ -462,7 +473,19 @@ public final class NightcrawlerAbilities {
         Vec3 center = player.position().add(0, player.getBbHeight() * 0.5, 0);
         List<LivingEntity> hit = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(reach, 1.5, reach),
                 e -> mayHurt(player, e));
-        float damage = whipDamage(player);
+        // (3.24.1) the weapon fights as it would in his hand: a spear (or trident) hurts more the faster he goes at the
+        // foe, a mace more the further he has fallen (and then he takes no fall)
+        WeaponKind kind = weaponKind(weapon);
+        float fall = Math.max(state.whipFall, player.onGround() ? 0.0F : (float) player.fallDistance);
+        float bonus = switch (kind) {
+            case SPEAR -> spearBonus(weaponDamage(weapon), chargeSpeed(state, look));
+            case MACE -> player.isFallFlying() ? 0.0F : maceBonus(fall);
+            case NONE -> 0.0F;
+        };
+        state.lastBonus = bonus;
+        state.whipFall = 0.0F;
+        float damage = whipDamage(player) + bonus;
+        boolean smash = kind == WeaponKind.MACE && bonus > 0.0F;
         for (LivingEntity e : hit) {
             Vec3 to = e.position().add(0, e.getBbHeight() * 0.5, 0).subtract(center);
             double d = Math.sqrt(to.x * to.x + to.z * to.z) - e.getBbWidth() * 0.5;
@@ -490,6 +513,102 @@ public final class NightcrawlerAbilities {
         Vec3 crack = center.add(look.scale(reach * 0.8));
         sound(level, crack, weapon.isEmpty() ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F,
                 weapon.isEmpty() ? 1.35F : 1.0F);
+        if (smash && state.lashesLanded > 0 && !hit.isEmpty()) {
+            maceSmash(player, level, hit, fall);
+        } else if (kind == WeaponKind.SPEAR && bonus > 2.0F && !hit.isEmpty()) {
+            sound(level, crack, SoundEvents.TRIDENT_HIT, 1.0F, 0.9F);
+            level.sendParticles(ParticleTypes.CRIT, crack.x, crack.y, crack.z, 12, 0.3, 0.3, 0.3, 0.4);
+        }
+    }
+
+    /** (3.24.1) What kind of weapon the tail holds: one that fights by its own rules, or any other. */
+    public enum WeaponKind { NONE, SPEAR, MACE }
+
+    /** Ticks of his speed kept for the spear (the fastest of them counts: the charge before the lash). */
+    static final int SPEED_TICKS = 6;
+
+    public static WeaponKind weaponKind(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return WeaponKind.NONE;
+        }
+        if (stack.getItem() instanceof net.minecraft.world.item.MaceItem) {
+            return WeaponKind.MACE;
+        }
+        if (stack.getItem() instanceof net.minecraft.world.item.TridentItem) {
+            return WeaponKind.SPEAR;
+        }
+        String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        if (path.contains("mace")) {
+            return WeaponKind.MACE;
+        }
+        if (path.contains("spear") || path.contains("trident") || path.contains("lance") || path.contains("pike")
+                || path.contains("javelin") || path.contains("halberd") || path.contains("glaive")) {
+            return WeaponKind.SPEAR;
+        }
+        return WeaponKind.NONE;
+    }
+
+    /**
+     * The spear's bonus for charging at {@code speed} blocks a tick (along where he looks): nothing at a walk, then more
+     * the faster he goes (a sprint about +2, a sprinting leap about +5, a dive or a glide far more), at most 3 times its
+     * own damage and 30. As a spear does in the hand (1.21.11): the faster the charge, the harder the blow.
+     */
+    public static float spearBonus(float weaponDamage, double speed) {
+        double perSecond = speed * 20.0;
+        double over = Math.max(0.0, perSecond - 4.5);
+        return (float) Math.min(Math.min(30.0, Math.max(6.0, weaponDamage * 3.0)), over * 1.6);
+    }
+
+    /**
+     * The mace's bonus for a fall of {@code fall} blocks, the game's own smash attack: none up to 1.5 blocks, then 4 a
+     * block for the first 3 blocks, 2 a block for the next 5, then 1 a block.
+     */
+    public static float maceBonus(float fall) {
+        if (fall <= 1.5F) {
+            return 0.0F;
+        }
+        if (fall <= 3.0F) {
+            return 4.0F * fall;
+        }
+        if (fall <= 8.0F) {
+            return 12.0F + 2.0F * (fall - 3.0F);
+        }
+        return 22.0F + fall - 8.0F;
+    }
+
+    /** How fast he charges: the fastest of his last moves, along where he looks (blocks a tick). */
+    static double chargeSpeed(State state, Vec3 look) {
+        double best = 0.0;
+        for (Vec3 m : state.moves) {
+            if (m != null) {
+                best = Math.max(best, m.dot(look.normalize()));
+            }
+        }
+        return best;
+    }
+
+    /** As the mace's smash: he takes no fall, bounces a little, and all round the blow are thrown back. */
+    private static void maceSmash(ServerPlayer player, ServerLevel level, List<LivingEntity> hit, float fall) {
+        player.fallDistance = 0;
+        Vec3 v = player.getDeltaMovement();
+        player.setDeltaMovement(v.x, 0.01, v.z);
+        player.hurtMarked = true;
+        LivingEntity first = hit.get(0);
+        Vec3 at = first.position();
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, first.getBoundingBox().inflate(3.5), e -> e != player
+                && e != first && mayHurt(player, e) && !isBoss(e))) {
+            Vec3 away = e.position().subtract(at);
+            double d = away.length();
+            double power = (3.5 - d) * 0.7 * (fall > 5.0F ? 2.0 : 1.0);
+            if (power > 0.0 && d > 1.0E-3) {
+                away = away.scale(1.0 / d);
+                e.push(away.x * power, 0.7 * Math.min(1.0, power), away.z * power);
+                e.hurtMarked = true;
+            }
+        }
+        level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK,
+                        level.getBlockState(first.blockPosition().below())), at.x, at.y, at.z, 30, 1.2, 0.1, 1.2, 0.2);
+        sound(level, at, fall > 5.0F ? SoundEvents.MACE_SMASH_GROUND_HEAVY : SoundEvents.MACE_SMASH_GROUND, 1.0F, 1.0F);
     }
 
     /** Sneak + V: gives the tail the weapon in his hand, or (holding one already) gives it back to his hand. */
@@ -522,9 +641,16 @@ public final class NightcrawlerAbilities {
         }
         ModAttachments.NIGHTCRAWLER.set(player, s.withTailWeapon(held.copy()));
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        player.displayClientMessage(Component.translatable("message.enhanced.nightcrawler.tail.armed",
+        net.minecraft.network.chat.MutableComponent armed = Component.translatable("message.enhanced.nightcrawler.tail.armed",
                 ModAttachments.NIGHTCRAWLER.get(player).tailWeapon().getHoverName(),
-                String.format(java.util.Locale.ROOT, "%.1f", whipDamage(player))).withStyle(ChatFormatting.DARK_AQUA), true);
+                String.format(java.util.Locale.ROOT, "%.1f", whipDamage(player))).withStyle(ChatFormatting.DARK_AQUA);
+        WeaponKind kind = weaponKind(held);
+        if (kind != WeaponKind.NONE) {
+            // (3.24.1) and how it fights: a spear by his speed, a mace by his fall
+            armed = armed.append(" ").append(Component.translatable(kind == WeaponKind.SPEAR ? "message.enhanced.nightcrawler.tail.spear"
+                    : "message.enhanced.nightcrawler.tail.mace").withStyle(ChatFormatting.AQUA));
+        }
+        player.displayClientMessage(armed, true);
         Net.sendToPlayersNear(level, null, player.getX(), player.getY(), player.getZ(), 96,
                 new NightcrawlerFxPayload(NightcrawlerFxPayload.TAIL_ARM, player.getId(), player.position(), player.position(), 1));
         sound(level, player.position(), SoundEvents.ARMOR_EQUIP_IRON.value(), 0.8F, 1.1F);
@@ -876,6 +1002,12 @@ public final class NightcrawlerAbilities {
             return;
         }
         state.lastTick = now;
+        // (3.24.1) how fast he goes, for the spear on his tail (a bamf is no charge)
+        Vec3 pos = player.position();
+        Vec3 move = state.lastPos == null ? Vec3.ZERO : pos.subtract(state.lastPos);
+        state.moves[state.moveIndex] = move.lengthSqr() > 16.0 ? Vec3.ZERO : move;
+        state.moveIndex = (state.moveIndex + 1) % SPEED_TICKS;
+        state.lastPos = pos;
         if (data.has(HeroAbility.NIGHTCRAWLER_CLIMB)) {
             boolean on = !data.toggle(Toggle.NIGHTCRAWLER_CLIMB_OFF);
             if (data.is(Live.NIGHTCRAWLER_CLIMB) != on) {
@@ -963,6 +1095,12 @@ public final class NightcrawlerAbilities {
     public static int kicksLanded(Player player) {
         State state = STATES.get(player.getUUID());
         return state == null ? 0 : state.kicksLanded;
+    }
+
+    /** (3.24.1) For the tests: the last lash's bonus from the tail's spear (speed) or mace (fall). */
+    public static float lastBonus(Player player) {
+        State state = STATES.get(player.getUUID());
+        return state == null ? 0.0F : state.lastBonus;
     }
 
     public static int lashesLanded(Player player) {
