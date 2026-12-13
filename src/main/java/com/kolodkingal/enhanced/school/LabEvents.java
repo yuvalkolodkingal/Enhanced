@@ -39,6 +39,7 @@ public final class LabEvents {
         LabBuilder.tick(player);
         Lift.tick(player);
         LabDoors.nearby(player);
+        XavierQuest.tick(player); // (3.25.0: the old Professor in the study's wheelchair)
         if (player.tickCount % AMBIENCE_EVERY == 0) {
             ambience(player);
         }

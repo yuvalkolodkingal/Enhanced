@@ -44,8 +44,12 @@ public record AsgardProgress(int flags, @Nullable GlobalPos cameFrom, int hofund
     public static final int TALKED_VALKYRIE = 1 << 8;
     /** He has talked to the Warriors Three. */
     public static final int TALKED_WARRIORS = 1 << 9;
+    /** (3.25.0) He said yes to the old Professor X of the Mutant School: he is to bring him the ten potions. */
+    public static final int XAVIER_ASKED = 1 << 10;
+    /** (3.25.0) He brought them and became Beast, the X-Men's scientist. */
+    public static final int XAVIER_JOINED = 1 << 11;
     /** How many flags there are (the bits above are 0 to {@code FLAG_COUNT - 1}). */
-    public static final int FLAG_COUNT = 10;
+    public static final int FLAG_COUNT = 12;
 
     public static final AsgardProgress EMPTY = new AsgardProgress(0, null, 0, 0, 0L);
 

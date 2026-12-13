@@ -35,7 +35,10 @@ public enum Role {
     // zombies, the Gamma Bomb and Ultron. Appended. Each skin is a person of his own (a name, a face, his own words):
     // 8 citizens; survivors 0-7 of 2149, 8-15 of the Gamma Bomb's world, 16-19 of Ultron's.
     HYDRA_CITIZEN(20, 0, 1, 1.0F, 0xB8B0A4, Voice.MID, false, false, 8, false),
-    SURVIVOR(24, 1, 2, 1.0F, 0xD9A65A, Voice.MID, false, false, 20, false);
+    SURVIVOR(24, 1, 2, 1.0F, 0xD9A65A, Voice.MID, false, false, 20, false),
+    // 3.25.0: the old Professor X in his wheelchair in the study of the Mutant School (school.XavierQuest), who asks a
+    // player to be the X-Men's scientist and makes him Beast. Appended. He never leaves his chair.
+    XAVIER(40, 0, 1, 1.0F, 0x8FA6FF, Voice.LOW, false, false, 1, false);
 
     /** The pitch of a role's murmur ({@code npc_talk_low|mid|high}). */
     public enum Voice { LOW, MID, HIGH }
@@ -169,6 +172,11 @@ public enum Role {
     /** Whether the role lives in Agatha's Cottage (3.7: Agatha, Nicky, Rio), not in Asgard. */
     public boolean cottage() {
         return this == AGATHA || this == NICKY || this == RIO;
+    }
+
+    /** Whether the role is the old Professor X of the Mutant School's study (3.25.0), who stays in his wheelchair. */
+    public boolean seatedInChair() {
+        return this == XAVIER;
     }
 
     /** Whether the role lives in a What If universe (3.19.1: Hydra's citizens, the survivors), not in Asgard. */

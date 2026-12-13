@@ -50,7 +50,7 @@ public final class AsgardianPoses {
     /** The vanilla parts the poses change, before {@code setupAnim} runs: sitting is the riding pose, bowing a crouch. */
     static void before(PlayerModel<AsgardianEntity> model, AsgardianEntity npc, float partialTick) {
         NpcState state = npc.state();
-        model.riding = state == NpcState.SITTING || state == NpcState.DINING;
+        model.riding = state == NpcState.SITTING || state == NpcState.DINING || npc.role().seatedInChair();
         model.crouching = state == NpcState.BOWING && weight(npc, partialTick) > 0.5F;
     }
 
@@ -103,7 +103,16 @@ public final class AsgardianPoses {
         boolean moving = npc.walkAnimation.speed(partialTick) > 0.05F;
         switch (state) {
             case IDLE -> {
-                if (!moving) {
+                if (npc.role().seatedInChair()) {
+                    // (3.25.0) The old Professor X: his forearms on the armrests of his wheelchair.
+                    float breath = Mth.sin(ageInTicks * 0.06F) * 0.02F;
+                    model.rightArm.xRot = -0.42F + breath;
+                    model.leftArm.xRot = -0.42F + breath;
+                    model.rightArm.yRot = 0.0F;
+                    model.leftArm.yRot = 0.0F;
+                    model.rightArm.zRot = 0.10F;
+                    model.leftArm.zRot = -0.10F;
+                } else if (!moving) {
                     idle(model, npc, ageInTicks);
                 }
             }

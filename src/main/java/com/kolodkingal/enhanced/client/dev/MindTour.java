@@ -293,6 +293,107 @@ public final class MindTour {
         STEPS.add(new Step(10, () -> Minecraft.getInstance().setScreen(null)));
     }
 
+    /** (3.25.0) The study's School: where the tour put a mansion, for the old Professor X's quest. */
+    private static final com.kolodkingal.enhanced.school.LabSite[] STUDY = new com.kolodkingal.enhanced.school.LabSite[1];
+
+    /** Puts the player in the study of the tour's mansion, at (dx, dz) from the Professor's chair, looking a way. */
+    private static void inStudy(ServerPlayer p, double dx, double dz, float yaw, float pitch) {
+        if (STUDY[0] != null) {
+            BlockPos seat = com.kolodkingal.enhanced.school.XavierQuest.seat(STUDY[0]);
+            p.teleportTo(p.serverLevel(), seat.getX() + 0.5 + dx, seat.getY(), seat.getZ() + 0.5 + dz, yaw, pitch);
+        }
+    }
+
+    /**
+     * (3.25.0) -Denhanced.mindtour.mode=xavier: a Mutant School's mansion, the old Professor X in his wheelchair in its
+     * study, his mission, the ten potions, and the player becoming Beast.
+     */
+    private static void xavierQuest() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            net.minecraft.server.level.ServerLevel level = p.serverLevel();
+            level.setDayTime(6000);
+            com.kolodkingal.enhanced.registry.ModAttachments.ASGARD.set(p, com.kolodkingal.enhanced.asgard.AsgardProgress.EMPTY);
+            int x = (int) Math.floor(p.getX()) + 40;
+            int z = (int) Math.floor(p.getZ());
+            int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos origin = new BlockPos(x, ground - 7, z);
+            var template = level.getStructureManager().get(com.kolodkingal.enhanced.Enhanced.id("mutant_school/mansion"));
+            if (template.isPresent()) {
+                template.get().placeInWorld(level, origin, origin,
+                        new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), level.getRandom(), 2);
+            }
+            STUDY[0] = new com.kolodkingal.enhanced.school.LabSite(origin, net.minecraft.world.level.block.Rotation.NONE, BlockPos.ZERO);
+            com.kolodkingal.enhanced.school.XavierQuest.seatAt(level, STUDY[0]);
+            inStudy(p, -3.0, 0.0, -90.0F, 12.0F);
+        }, 80);
+        client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = true; }, 2);
+        shot("x01_study_front", 30);
+        server(p -> inStudy(p, 0.0, -2.6, 0.0F, 25.0F), 30);
+        shot("x02_chair_side", 5);
+        server(p -> inStudy(p, 2.3, 1.6, 125.0F, 22.0F), 30);
+        shot("x03_chair_back", 5);
+        server(p -> inStudy(p, -1.8, -0.9, -60.0F, 20.0F), 30);
+        shot("x04_chair_close", 5);
+        client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = false; }, 2);
+        server(p -> {
+            inStudy(p, -2.0, 0.0, -90.0F, 15.0F);
+            var npc = com.kolodkingal.enhanced.school.XavierQuest.professor(p.serverLevel(), STUDY[0]);
+            if (npc != null) {
+                com.kolodkingal.enhanced.asgard.npc.AsgardTalk.begin(p, npc);
+            }
+        }, 20);
+        shot("x05_mission", 100);
+        server(p -> {
+            var npc = com.kolodkingal.enhanced.school.XavierQuest.professor(p.serverLevel(), STUDY[0]);
+            if (npc != null) {
+                com.kolodkingal.enhanced.asgard.npc.AsgardTalk.tryChoose(p, npc.getId(), "xavier_yes");
+            }
+        }, 10);
+        shot("x06_quest", 160);
+        server(p -> {
+            com.kolodkingal.enhanced.asgard.npc.AsgardTalk.end(p);
+            java.util.List<net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>> ten = java.util.List.of(
+                    net.minecraft.world.item.alchemy.Potions.STRONG_SWIFTNESS, net.minecraft.world.item.alchemy.Potions.STRONG_STRENGTH,
+                    net.minecraft.world.item.alchemy.Potions.STRONG_HEALING, net.minecraft.world.item.alchemy.Potions.STRONG_HARMING,
+                    net.minecraft.world.item.alchemy.Potions.STRONG_POISON, net.minecraft.world.item.alchemy.Potions.STRONG_REGENERATION,
+                    net.minecraft.world.item.alchemy.Potions.STRONG_LEAPING, net.minecraft.world.item.alchemy.Potions.LONG_FIRE_RESISTANCE,
+                    net.minecraft.world.item.alchemy.Potions.LONG_INVISIBILITY, net.minecraft.world.item.alchemy.Potions.LONG_NIGHT_VISION);
+            p.getInventory().clearContent();
+            for (var potion : ten) {
+                p.getInventory().add(net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION, potion));
+            }
+        }, 20);
+        client(() -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player)), 20);
+        shot("x07_ten_potions", 10);
+        client(() -> Minecraft.getInstance().setScreen(null), 5);
+        server(p -> {
+            var npc = com.kolodkingal.enhanced.school.XavierQuest.professor(p.serverLevel(), STUDY[0]);
+            if (npc != null) {
+                com.kolodkingal.enhanced.asgard.npc.AsgardTalk.begin(p, npc);
+            }
+        }, 20);
+        shot("x08_waiting", 100);
+        server(p -> {
+            var npc = com.kolodkingal.enhanced.school.XavierQuest.professor(p.serverLevel(), STUDY[0]);
+            if (npc != null) {
+                com.kolodkingal.enhanced.asgard.npc.AsgardTalk.tryChoose(p, npc.getId(), "xavier_here");
+            }
+        }, 30);
+        shot("x09_welcome_beast", 80);
+        client(() -> Minecraft.getInstance().setScreen(null), 5);
+        server(p -> {
+            com.kolodkingal.enhanced.asgard.npc.AsgardTalk.end(p);
+            inStudy(p, -3.0, 0.0, -90.0F, 10.0F);
+        }, 30);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = true; }, 2);
+        shot("x10_beast", 20);
+        camera(CameraType.FIRST_PERSON);
+        client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = false; }, 2);
+    }
+
     private static void script() {
         if ("config".equals(System.getProperty("enhanced.mindtour.mode"))) {
             // (3.16.1) the settings screen and its client section, in a world (a player's report: an empty screen)
@@ -398,6 +499,10 @@ public final class MindTour {
             shot("j09_burst", 8);
             shot("j10_burst_late", 12);
             camera(CameraType.FIRST_PERSON);
+            return;
+        }
+        if ("xavier".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            xavierQuest();
             return;
         }
         if ("fix3241".equals(System.getProperty("enhanced.mindtour.mode"))) {

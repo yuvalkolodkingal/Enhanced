@@ -62,12 +62,14 @@ public class AsgardianRenderer extends LivingEntityRenderer<AsgardianEntity, Pla
         addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
         addLayer(new CapeLayer(this));
         addLayer(new HelmetLayer(this, new AsgardianHelmetModel(context.bakeLayer(AsgardianHelmetModel.LAYER))));
+        addLayer(new ChairLayer(this, context.bakeLayer(com.kolodkingal.enhanced.client.render.XavierChair.LAYER)));
     }
 
     /** The skin of a role's variant. Heimdall and Odin wear the skins of the heroes (lanes L2 and L3 draw them). */
     public static ResourceLocation texture(Role role, int variant) {
         return switch (role) {
             case HEIMDALL -> Enhanced.id("textures/entity/suit/heimdall_guardian.png");
+            case XAVIER -> Enhanced.id("textures/entity/suit/xavier_old.png");
             case ODIN -> Enhanced.id("textures/entity/suit/odin_allfather.png");
             case EINHERJAR, CITIZEN, HYDRA_CITIZEN, SURVIVOR -> Enhanced.id("textures/entity/asgardian/" + role.id() + "_" + Math.floorMod(variant, role.skins()) + ".png");
             default -> Enhanced.id("textures/entity/asgardian/" + role.id() + ".png");
@@ -227,6 +229,29 @@ public class AsgardianRenderer extends LivingEntityRenderer<AsgardianEntity, Pla
                 headgear.render(npc, getParentModel(), poseStack, buffers, packedLight, partialTick);
             }
             poseStack.popPose();
+        }
+    }
+
+    /**
+     * (3.25.0) The old Professor X of the Mutant School's study sits in his wheelchair: the hero's own chair model
+     * ({@code XavierChair}, the ground at y = 24 of the model's pixels), standing still.
+     */
+    private static final class ChairLayer extends RenderLayer<AsgardianEntity, PlayerModel<AsgardianEntity>> {
+        private static final ResourceLocation TEXTURE = Enhanced.id("textures/entity/xavier_chair.png");
+        private final net.minecraft.client.model.geom.ModelPart chair;
+
+        ChairLayer(RenderLayerParent<AsgardianEntity, PlayerModel<AsgardianEntity>> parent, net.minecraft.client.model.geom.ModelPart chair) {
+            super(parent);
+            this.chair = chair;
+        }
+
+        @Override
+        public void render(PoseStack poseStack, MultiBufferSource buffers, int packedLight, AsgardianEntity npc, float limbSwing,
+                           float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
+            if (npc.isInvisible() || !npc.role().seatedInChair()) {
+                return;
+            }
+            chair.render(poseStack, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), packedLight, OverlayTexture.NO_OVERLAY);
         }
     }
 
