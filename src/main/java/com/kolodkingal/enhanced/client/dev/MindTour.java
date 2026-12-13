@@ -343,15 +343,15 @@ public final class MindTour {
             if (npc != null) {
                 com.kolodkingal.enhanced.asgard.npc.AsgardTalk.begin(p, npc);
             }
-        }, 20);
-        shot("x05_mission", 100);
+        }, 160);
+        shot("x05_mission", 5);
         server(p -> {
             var npc = com.kolodkingal.enhanced.school.XavierQuest.professor(p.serverLevel(), STUDY[0]);
             if (npc != null) {
                 com.kolodkingal.enhanced.asgard.npc.AsgardTalk.tryChoose(p, npc.getId(), "xavier_yes");
             }
-        }, 10);
-        shot("x06_quest", 160);
+        }, 220);
+        shot("x06_quest", 5);
         server(p -> {
             com.kolodkingal.enhanced.asgard.npc.AsgardTalk.end(p);
             java.util.List<net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>> ten = java.util.List.of(
@@ -373,19 +373,19 @@ public final class MindTour {
             if (npc != null) {
                 com.kolodkingal.enhanced.asgard.npc.AsgardTalk.begin(p, npc);
             }
-        }, 20);
-        shot("x08_waiting", 100);
+        }, 180);
+        shot("x08_waiting", 5);
         server(p -> {
             var npc = com.kolodkingal.enhanced.school.XavierQuest.professor(p.serverLevel(), STUDY[0]);
             if (npc != null) {
                 com.kolodkingal.enhanced.asgard.npc.AsgardTalk.tryChoose(p, npc.getId(), "xavier_here");
             }
-        }, 30);
-        shot("x09_welcome_beast", 80);
+        }, 70);
+        shot("x09_welcome_beast", 5);
         client(() -> Minecraft.getInstance().setScreen(null), 5);
         server(p -> {
             com.kolodkingal.enhanced.asgard.npc.AsgardTalk.end(p);
-            inStudy(p, -3.0, 0.0, -90.0F, 10.0F);
+            inStudy(p, -5.5, -1.0, -70.0F, 10.0F);
         }, 30);
         camera(CameraType.THIRD_PERSON_FRONT);
         client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = true; }, 2);
