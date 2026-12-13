@@ -403,6 +403,7 @@ public final class MindTour {
         if ("fix3241".equals(System.getProperty("enhanced.mindtour.mode"))) {
             // (3.24.1) Nightcrawler's tail gripping a sword, a trident and a mace; Iceman's slide of drawn ice, and him
             // standing on it
+            client(() -> Minecraft.getInstance().options.fov().set(70), 1);
             server(p -> {
                 p.setGameMode(GameType.SURVIVAL);
                 { net.minecraft.server.level.ServerLevel level = p.getServer().overworld(); level.setDayTime(6000); }
@@ -426,17 +427,43 @@ public final class MindTour {
                     com.kolodkingal.enhanced.nightcrawler.NightcrawlerAbilities.armTail(p, Powers.get(p));
                     p.setYRot(0.0F);
                 }, 30);
+                // (3.24.1) seen from his side and from behind, close, by a camera standing beside him (no HUD)
+                server(p -> {
+                    p.setYRot(0.0F);
+                    p.setYHeadRot(0.0F);
+                    p.yBodyRot = 0.0F;
+                    p.level().getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, p.getBoundingBox().inflate(8))
+                            .forEach(net.minecraft.world.entity.Entity::discard);
+                    net.minecraft.world.entity.decoration.ArmorStand cam = new net.minecraft.world.entity.decoration.ArmorStand(p.level(),
+                            p.getX() + 2.6, p.getY() - 0.45, p.getZ() - 0.6);
+                    cam.setInvisible(true);
+                    cam.setNoGravity(true);
+                    cam.setYRot(90.0F);
+                    cam.setYHeadRot(90.0F);
+                    cam.setXRot(8.0F);
+                    p.level().addFreshEntity(cam);
+                }, 10);
+                client(() -> {
+                    Minecraft mc = Minecraft.getInstance();
+                    mc.options.hideGui = true;
+                    mc.player.setYRot(0.0F);
+                    mc.player.setXRot(10.0F);
+                    mc.level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, mc.player.getBoundingBox().inflate(8))
+                            .stream().findFirst().ifPresent(mc::setCameraEntity);
+                }, 5);
+                camera(CameraType.FIRST_PERSON);
+                shot("f" + (i + 1) + "1_tail_" + name + "_side", 5);
+                server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 3);
+                shot("f" + (i + 1) + "2_tail_" + name + "_lash_side", 2);
+                client(() -> Minecraft.getInstance().setCameraEntity(Minecraft.getInstance().player), 25);
                 camera(CameraType.THIRD_PERSON_BACK);
-                shot("f" + (i + 1) + "1_tail_" + name + "_back", 5);
-                camera(CameraType.THIRD_PERSON_FRONT);
-                shot("f" + (i + 1) + "2_tail_" + name + "_front", 5);
-                server(p -> p.setYRot(90.0F), 10);
-                camera(CameraType.THIRD_PERSON_BACK);
-                shot("f" + (i + 1) + "3_tail_" + name + "_side", 5);
-                server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 5);
-                shot("f" + (i + 1) + "4_tail_" + name + "_lash", 30);
+                shot("f" + (i + 1) + "3_tail_" + name + "_back", 5);
+                server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 3);
+                shot("f" + (i + 1) + "4_tail_" + name + "_lash_back", 2);
+                client(() -> Minecraft.getInstance().options.hideGui = false, 25);
             }
             // Iceman's slide
+            client(() -> Minecraft.getInstance().options.hideGui = true, 1);
             server(p -> {
                 p.getInventory().clearContent();
                 Powers.awaken(p, Power.ICEMAN, "film", false);
