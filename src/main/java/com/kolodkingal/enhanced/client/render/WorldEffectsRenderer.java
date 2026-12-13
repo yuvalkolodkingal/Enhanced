@@ -168,6 +168,10 @@ public final class WorldEffectsRenderer {
             buffers.endBatch(EnhancedRenderTypes.ENERGY_BEAM_OVER);
         }
         BarrierRenderer.render(mc, level, buffers, pose, camera, partialTick, time);
+        // (3.20) Storm: the Lightning Blast from both hands, her bolts from the sky and the Superstorm (it ends its own batches).
+        StormFx.render(mc, level, buffers, pose, camera, partialTick, time);
+        // (3.21) Iceman: the Freeze Ray, the ice round what he froze, the Ice Eruption, his shield and dome.
+        IcemanFx.render(mc, level, buffers, pose, camera, partialTick, time);
         // The Magnetic Pull: its pulse and lines of force, then the items flying to his hand (it ends its own batches).
         MagnetStreams.render(mc, level, buffers, camera, partialTick, level.getGameTime());
     }

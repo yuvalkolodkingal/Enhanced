@@ -92,6 +92,9 @@ public final class ClientSetup {
             EntityGlow.register(SpiderSenseClient::reveals, SpiderSenseClient::color);
             // ===== thanos =====
             EntityGlow.register(SoulSight::reveals, SoulSight::color);
+            // ===== iceman (3.21): his thermal vision =====
+            EntityGlow.register(com.kolodkingal.enhanced.client.render.IcemanFx::thermalReveals,
+                    com.kolodkingal.enhanced.client.render.IcemanFx::thermalColor);
             ThanosBossBar.register();
             ThanosViewer.register();
             // ===== ultron =====
@@ -233,6 +236,7 @@ public final class ClientSetup {
         // nothing until their lanes give them renderers.
         // ===== asgard (3.5) =====
         registrar.entityRenderer(ModEntities.SEAT, NoopRenderer::new);
+        registrar.entityRenderer(ModEntities.ICE_SLIDE, NoopRenderer::new);
         registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.BIFROST_MECHANISM,
                 com.kolodkingal.enhanced.client.asgard.BifrostMechanismRenderer::new);
         registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.HOFUND_SOCKET,
@@ -553,6 +557,8 @@ public final class ClientSetup {
                 renderer.addLayer(new com.kolodkingal.enhanced.client.falcon.FalconWingsLayer(renderer,
                         layers.context().bakeLayer(com.kolodkingal.enhanced.client.falcon.FalconWingsModel.LAYER)));
                 // ===== love (3.8) =====
+                // ===== nightcrawler (3.24): the blue demon tail on every look, his eyes in the dark =====
+                renderer.addLayer(new com.kolodkingal.enhanced.client.render.NightcrawlerLayer(renderer));
                 // ===== custom hero (3.4): the layers of his look =====
                 renderer.addLayer(new com.kolodkingal.enhanced.client.custom.CustomLooksLayer(renderer,
                         new PlayerModel<>(layers.context().bakeLayer(slim ? ENERGY_SLIM : ENERGY_WIDE), slim),

@@ -270,6 +270,16 @@ public final class ModEntities {
                     .noSave()
                     .noSummon()
                     .build("seat"));
+    /** (3.24.1) A piece of Iceman's ice slide: a plate of ice that can be stood on, never a block. */
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.iceman.IceSlideEntity>> ICE_SLIDE = ENTITIES.register("ice_slide",
+            () -> EntityType.Builder.<com.kolodkingal.enhanced.iceman.IceSlideEntity>of(com.kolodkingal.enhanced.iceman.IceSlideEntity::new, MobCategory.MISC)
+                    .sized(3.0F, 0.3F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("ice_slide"));
     // ===== heimdall (3.5) =====
     // ===== odin (3.5) =====
     /** Gungnir in flight: Odin's Gungnir Throw (it comes home to his hand). */

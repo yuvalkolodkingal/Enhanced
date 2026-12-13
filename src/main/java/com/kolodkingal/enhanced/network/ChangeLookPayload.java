@@ -42,6 +42,10 @@ public record ChangeLookPayload(int step) implements CustomPacketPayload {
             if (com.kolodkingal.enhanced.ability.Demiurge.cycle(player, Powers.get(player), payload.step() < 0 ? -1 : 1)) {
                 return;
             }
+            // (3.23) Rogue: H steps through the powers she holds (and her own keys); Sneak + H is her look
+            if (com.kolodkingal.enhanced.rogue.RogueAbilities.cycle(player, Powers.get(player), payload.step() < 0 ? -1 : 1)) {
+                return;
+            }
             if (Powers.power(player) == com.kolodkingal.enhanced.power.Power.IRON_MAN) {
                 com.kolodkingal.enhanced.ironman.IronSuits.onSuitKey(player, payload.step() < 0 ? -1 : 1);
                 return;

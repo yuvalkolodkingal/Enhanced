@@ -47,6 +47,16 @@ public final class HeroServers {
         register(new com.kolodkingal.enhanced.love.LoveServer());
         // 3.17: Jim Hammond.
         register(new JimServer());
+        // 3.20: Storm.
+        register(new com.kolodkingal.enhanced.storm.StormServer());
+        // 3.21: Iceman.
+        register(new com.kolodkingal.enhanced.iceman.IcemanServer());
+        // 3.22: Beast.
+        register(new com.kolodkingal.enhanced.beast.BeastServer());
+        // 3.24: Nightcrawler.
+        register(new com.kolodkingal.enhanced.nightcrawler.NightcrawlerServer());
+        // 3.23: Rogue.
+        register(new com.kolodkingal.enhanced.rogue.RogueServer());
     }
 
     /**

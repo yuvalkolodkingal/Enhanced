@@ -360,7 +360,7 @@ public final class CerebroRoom {
         ResourceKey<Level> home = player.level().dimension();
         List<ServerPlayer> found = new ArrayList<>();
         for (ServerPlayer other : player.server.getPlayerList().getPlayers()) {
-            if (other != player && other.isAlive() && !other.isSpectator() && !Telepathy.isShielded(other)
+            if (other != player && other.isAlive() && !other.isSpectator() && !Telepathy.isShielded(player, other)
                     && (all || other.level().dimension() == home)) {
                 found.add(other);
             }
