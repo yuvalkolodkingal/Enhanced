@@ -460,10 +460,10 @@ public final class MindTour {
                 shot("f" + (i + 1) + "3_tail_" + name + "_back", 5);
                 server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 3);
                 shot("f" + (i + 1) + "4_tail_" + name + "_lash_back", 2);
-                client(() -> Minecraft.getInstance().options.hideGui = false, 25);
+                client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = false; }, 25);
             }
             // Iceman's slide
-            client(() -> Minecraft.getInstance().options.hideGui = true, 1);
+            client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = true; }, 1);
             server(p -> {
                 p.getInventory().clearContent();
                 Powers.awaken(p, Power.ICEMAN, "film", false);
