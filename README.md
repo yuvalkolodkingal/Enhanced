@@ -72,6 +72,10 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.25.0
+
+* **Professor X's mission: become Beast** ([wiki](docs/wiki/Beast.md)). In the study of every Mutant School the old Professor X now sits in his wheelchair behind his desk. Talk to him: the X-Men are missing a scientist, do you want to join? Say yes and he asks for **10 potions of 10 different kinds, each at the highest level of that potion** (the II where the potion has one, otherwise the long one, otherwise the potion itself; drinkable, splash or lingering). Bring them and hand them over: you become **Beast**, and he welcomes you to the X-Men. He tells you how many of the ten you already carry. The server and every player need 3.25 (network protocol 28).
+
 ## What's new in 3.24.1
 
 * **Iceman: a real ice slide** ([wiki](docs/wiki/Iceman.md)). The slide is no longer built of ice blocks, so you can't get stuck in the ice and choke. While he slides (G) a slide of ice grows under him along his way, an animated sheet of clear ice three blocks wide with crystals along its edges, tilted up or down the way he goes. It never stops him while he glides, but anyone (and Iceman too, once he stops sliding) can climb onto it and walk on it until, after a few seconds (`slideIceTicks`), it cracks and shatters.
