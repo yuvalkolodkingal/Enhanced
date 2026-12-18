@@ -264,7 +264,8 @@ public final class CustomV2Tests {
                 check(data.acts(other) == (other == p), p + " acts only as himself");
             }
             for (HeroAbility a : HeroAbility.values()) {
-                boolean own = a.hero == p;
+                // (3.26: the Human Torch flies and burns with the Jim Hammond rows he borrows)
+                boolean own = a.hero == p || p == Power.HUMAN_TORCH && com.kolodkingal.enhanced.fantastic.TorchAbilities.borrows(a);
                 check(data.has(a) == own, p + " has " + a + " iff it is his");
                 int slot = own && a.home >= 1 && a.home <= 5 ? a.home : 0;
                 check(data.slot(a) == slot, p + " slot of " + a);

@@ -292,7 +292,8 @@ public final class PowerData {
         if (a == HeroAbility.XAVIER_TAKE_OVER && com.kolodkingal.enhanced.ability.UltimateWanda.is(this)) {
             return 3; // (3.19: her V takes a body and brings her back)
         }
-        if (power == a.hero || a.hero != Power.NONE && borrowed() == a.hero) {
+        if (power == a.hero || a.hero != Power.NONE && borrowed() == a.hero
+                || power == Power.HUMAN_TORCH && com.kolodkingal.enhanced.fantastic.TorchAbilities.borrows(a)) {
             return a.home >= 1 && a.home <= ABILITIES ? a.home : 0;
         }
         if (power != Power.CUSTOM || kit == null) {
