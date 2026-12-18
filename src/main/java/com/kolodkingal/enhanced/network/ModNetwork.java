@@ -163,7 +163,10 @@ public final class ModNetwork {
         registrar.clientbound(StormFxPayload.TYPE, StormFxPayload.STREAM_CODEC, StormFxPayload::handle);
         // 3.21 (Iceman): protocol 24. His ice for everyone to see, and the weapon he chose.
         registrar.clientbound(IcemanFxPayload.TYPE, IcemanFxPayload.STREAM_CODEC, IcemanFxPayload::handle);
+        // 3.26 (the Fantastic Four): protocol 29. Their moments for everyone to see; Earth-828's elevator and cosmic rays.
         registrar.clientbound(FantasticFxPayload.TYPE, FantasticFxPayload.STREAM_CODEC, FantasticFxPayload::handle);
+        registrar.clientbound(FantasticScreenPayload.TYPE, FantasticScreenPayload.STREAM_CODEC, FantasticScreenPayload::handle);
+        registrar.serverbound(FantasticChoicePayload.TYPE, FantasticChoicePayload.STREAM_CODEC, FantasticChoicePayload::handle);
         registrar.serverbound(IcemanWeaponPayload.TYPE, IcemanWeaponPayload.STREAM_CODEC, IcemanWeaponPayload::handle);
         // 3.24 (Nightcrawler): protocol 27. His bamf, kicks and tail for everyone to see, his teleport screen and its choice.
         registrar.clientbound(NightcrawlerFxPayload.TYPE, NightcrawlerFxPayload.STREAM_CODEC, NightcrawlerFxPayload::handle);

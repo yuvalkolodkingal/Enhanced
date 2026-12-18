@@ -40,6 +40,8 @@ public record FantasticFxPayload(int kind, int entityId, Vec3 a, Vec3 b, int arg
     public static final int NOVA = 7;
     /** The Thing's quake: a ring of shaken ground from {@code a} out to {@code arg} blocks. */
     public static final int QUAKE = 8;
+    /** The cosmic rays strike the rocket at {@code a}: a storm of light {@code arg} blocks round. */
+    public static final int COSMIC = 9;
 
     public static final Type<FantasticFxPayload> TYPE = new Type<>(Enhanced.id("fantastic_fx"));
 

@@ -90,6 +90,7 @@ public final class HydraEvents {
                 com.kolodkingal.enhanced.multiverse.WhatIfPeople.register();
                 // 3.25.0: what the old Professor X of the Mutant School's study says (the same talk table).
                 com.kolodkingal.enhanced.school.XavierQuest.register();
+                com.kolodkingal.enhanced.fantastic.world.FantasticTalk.register();
             });
         }
 

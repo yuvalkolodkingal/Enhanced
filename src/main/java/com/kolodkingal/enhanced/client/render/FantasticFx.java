@@ -98,6 +98,7 @@ public final class FantasticFx {
                     FIELDS.remove(p.entityId());
                 }
             }
+            case FantasticFxPayload.COSMIC -> MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), Vec3.ZERO, p.arg(), 0, now, 60));
             case FantasticFxPayload.NOVA -> MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), Vec3.ZERO, p.arg(), 0, now, 20));
             case FantasticFxPayload.QUAKE -> MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), Vec3.ZERO, p.arg(), p.arg2(), now,
                     p.arg2() == 1 ? 16 : 8));
@@ -282,6 +283,12 @@ public final class FantasticFx {
                     EnergyGeometry.ring(pose, vc, c, new Vec3(0, 1, 0), r, 1.2F, 48, EnergyGeometry.argb(0xFF7A1A, 0.85F * (1 - k)));
                     EnergyGeometry.ring(pose, vc, c, new Vec3(0, 1, 0), r * 0.85F, 0.7F, 48, EnergyGeometry.argb(0xFFE15A, 0.8F * (1 - k)));
                     EnergyGeometry.veil(pose, vc, c, r * 0.6F, 20, 12, 0xFF9A3A, 0.2F * (1 - k), 0.35F * (1 - k));
+                }
+                case FantasticFxPayload.COSMIC -> {
+                    Vec3 c = m.a().subtract(camera);
+                    float fade = k < 0.2F ? k * 5 : 1 - (k - 0.2F) / 0.8F;
+                    EnergyGeometry.veil(pose, vc, c, m.arg() * (0.4F + k), 24, 16, 0x9A6BFF, 0.12F * fade, 0.5F * fade);
+                    EnergyGeometry.veil(pose, vc, c, m.arg() * (0.25F + k * 0.6F), 24, 16, 0x6FD6FF, 0.1F * fade, 0.4F * fade);
                 }
                 case FantasticFxPayload.QUAKE -> {
                     Vec3 c = m.a().add(0, 0.15, 0).subtract(camera);

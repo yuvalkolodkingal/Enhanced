@@ -237,6 +237,9 @@ public final class ClientSetup {
         // ===== asgard (3.5) =====
         registrar.entityRenderer(ModEntities.SEAT, NoopRenderer::new);
         registrar.entityRenderer(ModEntities.ICE_SLIDE, NoopRenderer::new);
+        // ===== the fantastic four (3.26) =====
+        registrar.entityRenderer(ModEntities.FLYING_CAR, com.kolodkingal.enhanced.client.fantastic.FlyingCarRenderer::new);
+        registrar.entityRenderer(ModEntities.FANTASTIC_ROCKET, com.kolodkingal.enhanced.client.fantastic.RocketRenderer::new);
         registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.BIFROST_MECHANISM,
                 com.kolodkingal.enhanced.client.asgard.BifrostMechanismRenderer::new);
         registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.HOFUND_SOCKET,
