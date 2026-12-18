@@ -178,8 +178,9 @@ public enum Power implements StringRepresentable {
     public Component awakeningTitle() {
         // (3.3: "Agatha Harkness" is one character too wide: she wakes as "Agatha". 3.6: Doctor Strange's Hebrew name
         // is one too wide: he wakes as "ד"ר סטריינג'". 3.8: "Captain America" is one too wide: he wakes as "The
-        // Captain".)
+        // Captain". 3.26: "Mister Fantastic" and "Invisible Woman" are too wide: "Mr. Fantastic" and "Sue Storm".)
         return this == PHOENIX || this == AGATHA || this == DOCTOR_STRANGE || this == CAPTAIN_AMERICA
+                || this == MISTER_FANTASTIC || this == INVISIBLE_WOMAN
                 ? Component.translatable("power.enhanced." + getSerializedName() + ".title") : displayName();
     }
 

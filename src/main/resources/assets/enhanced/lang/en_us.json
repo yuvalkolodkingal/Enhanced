@@ -6161,6 +6161,8 @@
   "npc.enhanced.option.xavier_thanks": "Thank you, Professor",
   "npc.enhanced.option.xavier_bye": "Goodbye, Professor",
   "power.enhanced.mister_fantastic": "Mister Fantastic",
+  "power.enhanced.mister_fantastic.title": "Mr. Fantastic",
+  "power.enhanced.invisible_woman.title": "Sue Storm",
   "power.enhanced.mister_fantastic.awaken": "The stretching genius of the Fantastic Four",
   "power.enhanced.mister_fantastic.broadcast": "%s became Mister Fantastic, the stretching genius of the Fantastic Four!",
   "ability.enhanced.mister_fantastic.1": "Stretch Punch",
