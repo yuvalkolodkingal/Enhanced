@@ -123,6 +123,7 @@ public final class ClientEvents {
         SlowMotionEffect.tick(mc);
         TheNoise.tick(mc);
         HeroClients.tick(mc);
+        com.kolodkingal.enhanced.client.render.FantasticFx.tick(mc);
         com.kolodkingal.enhanced.client.render.DemiurgeFx.tick(mc.level); // (3.18.1: Billy the Demiurge's two looks)
         com.kolodkingal.enhanced.client.render.SorcererFx.tick(mc.level); // (the Sorceress Supreme's cloak, at rest and spread)
     }

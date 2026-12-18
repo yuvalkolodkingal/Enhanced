@@ -1,0 +1,76 @@
+package com.kolodkingal.enhanced.fantastic;
+
+import com.kolodkingal.enhanced.custom.HeroAbility;
+import com.kolodkingal.enhanced.platform.event.LivingIncomingDamageEvent;
+import com.kolodkingal.enhanced.platform.event.Priority;
+import com.kolodkingal.enhanced.platform.event.ProjectileImpactEvent;
+import com.kolodkingal.enhanced.platform.event.ServerTickEvent;
+import com.kolodkingal.enhanced.platform.event.Subscribe;
+import com.kolodkingal.enhanced.platform.event.Subscriber;
+import com.kolodkingal.enhanced.power.Live;
+import com.kolodkingal.enhanced.power.PowerData;
+import com.kolodkingal.enhanced.power.Powers;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.phys.EntityHitResult;
+
+/**
+ * The Fantastic Four's game-bus events (3.26): Mister Fantastic's rubber body and his ball (the blows and shots that go
+ * back), and the server's tick of what lives outside a player (the Torch's walls of fire, Sue's grabs and hurled fields,
+ * the rocket and the city of Earth-828).
+ */
+@Subscriber
+public final class FantasticEvents {
+    private FantasticEvents() {
+    }
+
+    /** Reed's rubber and his ball. */
+    @Subscribe(priority = Priority.LOW)
+    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        PowerData data = Powers.get(player);
+        if (!data.has(HeroAbility.REED_RUBBER) && !data.is(Live.REED_BALL)) {
+            return;
+        }
+        if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) || event.getSource().getEntity() == player) {
+            return;
+        }
+        if (data.is(Live.REED_BALL) && ReedAbilities.bounce(player, event.getSource(), event.getAmount())) {
+            event.setCanceled(true);
+            return;
+        }
+        if (data.has(HeroAbility.REED_RUBBER)) {
+            float left = ReedAbilities.rubber(event.getSource(), event.getAmount());
+            if (left <= 0.0F) {
+                event.setCanceled(true);
+            } else {
+                event.setAmount(left);
+            }
+        }
+    }
+
+    /** A shot that strikes Reed in his ball flies back to whoever sent it. */
+    @Subscribe
+    public static void onProjectileImpact(ProjectileImpactEvent event) {
+        if (!(event.getRayTraceResult() instanceof EntityHitResult hit) || !(hit.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        Projectile projectile = event.getProjectile();
+        if (projectile.getOwner() == player || !ReedAbilities.balled(player)) {
+            return;
+        }
+        ReedAbilities.reflect(player, projectile);
+        event.setCanceled(true);
+    }
+
+    @Subscribe
+    public static void onServerTick(ServerTickEvent.Post event) {
+        long now = event.getServer().overworld().getGameTime();
+        TorchAbilities.serverTick(now);
+        SueAbilities.serverTick(event.getServer());
+        com.kolodkingal.enhanced.fantastic.world.FantasticWorld.serverTick(event.getServer());
+    }
+}

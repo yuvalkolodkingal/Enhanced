@@ -172,6 +172,8 @@ public final class WorldEffectsRenderer {
         StormFx.render(mc, level, buffers, pose, camera, partialTick, time);
         // (3.21) Iceman: the Freeze Ray, the ice round what he froze, the Ice Eruption, his shield and dome.
         IcemanFx.render(mc, level, buffers, pose, camera, partialTick, time);
+        // (3.26) the Fantastic Four: Reed's arm, neck and ball, Sue's force fields, the Supernova, the Thing's quakes.
+        FantasticFx.render(mc, level, buffers, pose, camera, partialTick, time);
         // The Magnetic Pull: its pulse and lines of force, then the items flying to his hand (it ends its own batches).
         MagnetStreams.render(mc, level, buffers, camera, partialTick, level.getGameTime());
     }
