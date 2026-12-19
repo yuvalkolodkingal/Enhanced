@@ -169,6 +169,98 @@ public final class MindTour {
     }
 
     /** (3.26.1) Yuval's fixes to the Fantastic Four: Reed's arm, head and ball, the Torch's blast, body and nova, Sue's field. */
+    /** (3.26.2) Does the rocket stand on its pad in Earth-828, and does the old Professor sit in a real school's study? */
+    private static void check2612() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            net.minecraft.server.level.ServerLevel f4 = p.getServer().getLevel(com.kolodkingal.enhanced.multiverse.Multiverse.FANTASTIC_KEY);
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2612 f4 level {}", f4);
+            if (f4 != null) {
+                p.teleportTo(f4, com.kolodkingal.enhanced.fantastic.world.Baxter.PAD_X + 0.5, com.kolodkingal.enhanced.fantastic.world.Baxter.GROUND + 3,
+                        com.kolodkingal.enhanced.fantastic.world.Baxter.PAD_Z + 30.5, 180.0F, 0.0F);
+            }
+        }, 40);
+        for (int i = 0; i < 6; i++) {
+            int n = i;
+            server(p -> {
+                var level = p.serverLevel();
+                var box = new net.minecraft.world.phys.AABB(p.blockPosition()).inflate(200);
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2612 f4 t{} dim {} rockets {} npcs {} loadedPad {}", n, level.dimension().location(),
+                        level.getEntitiesOfClass(com.kolodkingal.enhanced.fantastic.world.RocketEntity.class, box).size(),
+                        level.getEntitiesOfClass(com.kolodkingal.enhanced.asgard.npc.AsgardianEntity.class, box).size(),
+                        level.isLoaded(new BlockPos(com.kolodkingal.enhanced.fantastic.world.Baxter.PAD_X, com.kolodkingal.enhanced.fantastic.world.Baxter.GROUND + 1,
+                                com.kolodkingal.enhanced.fantastic.world.Baxter.PAD_Z)));
+            }, 100);
+        }
+        shot("c01_f4_pad", 5);
+        // a car to fly: in, forward and up for 2 seconds, out
+        server(p -> {
+            com.kolodkingal.enhanced.fantastic.world.FantasticWorld.placeParkedCars(p.serverLevel());
+            var cars = p.serverLevel().getEntitiesOfClass(com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity.class,
+                    new net.minecraft.world.phys.AABB(p.blockPosition()).inflate(200), com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity::parked);
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2612 parked cars {}", cars.size());
+            if (!cars.isEmpty()) {
+                var car = cars.get(0);
+                p.teleportTo(p.serverLevel(), car.getX() + 3, car.getY(), car.getZ(), 90.0F, 10.0F);
+                boolean in = p.startRiding(car);
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2612 car at {} rider in {}", car.position(), in);
+            }
+        }, 40);
+        sideCamera(6.0, 2.0, 6.0, 135.0F, 15.0F);
+        shot("c02_car_parked", 10);
+        client(() -> {
+            Minecraft.getInstance().player.setXRot(-15.0F);
+            Minecraft.getInstance().options.keyUp.setDown(true);
+        }, 2);
+        for (int i = 0; i < 5; i++) {
+            client(() -> {
+                var mc = Minecraft.getInstance();
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2612 client car {} input {}", mc.player.getVehicle() == null ? null
+                        : mc.player.getVehicle().position(), java.util.Arrays.toString(com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity.CLIENT_INPUT));
+            }, 10);
+        }
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 2);
+        server(p -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2612 after driving car at {} riding {}",
+                p.getVehicle() == null ? null : p.getVehicle().position(), p.getVehicle()), 5);
+        sideCamera(6.0, 2.0, 6.0, 135.0F, 15.0F);
+        shot("c03_car_flying", 5);
+        ownCamera();
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("c04_car_back", 10);
+        camera(CameraType.FIRST_PERSON);
+        server(p -> p.stopRiding(), 5);
+        server(p -> {
+            // a school's mansion as the world makes it, recorded as a found school; the Professor is left to the tick
+            net.minecraft.server.level.ServerLevel level = p.getServer().overworld();
+            int x = 4000;
+            int z = 4000;
+            level.getChunk(x >> 4, z >> 4);
+            int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos origin = new BlockPos(x, ground - 7, z);
+            var template = level.getStructureManager().get(com.kolodkingal.enhanced.Enhanced.id("mutant_school/mansion"));
+            template.ifPresent(t -> t.placeInWorld(level, origin, origin,
+                    new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), level.getRandom(), 2));
+            STUDY[0] = new com.kolodkingal.enhanced.school.LabSite(origin, net.minecraft.world.level.block.Rotation.NONE, BlockPos.ZERO);
+            com.kolodkingal.enhanced.school.LabBuilder.record(com.kolodkingal.enhanced.school.SchoolLabs.get(level),
+                    net.minecraft.world.level.ChunkPos.asLong(x >> 4, z >> 4), STUDY[0]);
+            p.teleportTo(level, x, ground + 20, z, 0.0F, 0.0F);
+            inStudy(p, -3.0, 0.0, -90.0F, 12.0F);
+        }, 20);
+        for (int i = 0; i < 6; i++) {
+            int n = i;
+            server(p -> {
+                var level = p.serverLevel();
+                BlockPos seat = com.kolodkingal.enhanced.school.XavierQuest.seat(STUDY[0]);
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2612 school t{} dim {} labs {} seat {} below {} at {} xavier {}", n,
+                        level.dimension().location(), com.kolodkingal.enhanced.school.SchoolLabs.get(level).all().size(), seat,
+                        level.getBlockState(seat.below()), level.getBlockState(seat),
+                        com.kolodkingal.enhanced.school.XavierQuest.professor(level, STUDY[0]));
+            }, 60);
+        }
+        shot("c02_school", 5);
+    }
+
     private static void fantastic261() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
         server(p -> {
@@ -628,6 +720,10 @@ public final class MindTour {
         }
         if ("xavier".equals(System.getProperty("enhanced.mindtour.mode"))) {
             xavierQuest();
+            return;
+        }
+        if ("check2612".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            check2612();
             return;
         }
         if ("ff261".equals(System.getProperty("enhanced.mindtour.mode"))) {

@@ -72,6 +72,13 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.26.2
+
+* **The rocket stands on its pad** in Earth-828 again (it never appeared: the pad's wait timer overflowed).
+* **The old Professor X** sits in his study's wheelchair in every school a player comes near, even one the lab builder had not recorded (lab config off, or out of its range).
+* **Cars to fly.** Three flying cars stand on the Baxter Building's plaza, round the fountain. Right-click to get in (2 seats, the first one in drives): **W/S** fly along where you look (look up to climb), **A/D** to the sides, **Space** up, **Ctrl** down, **Shift** out. Left alone a car sinks slowly to the ground and stays where you left it; a new one appears on the plaza.
+* The server and every player need 3.26.2 (network protocol 31).
+
 ## What's new in 3.26.1
 
 * **Earth-828 fixes.** No more monsters spawning inside the city's buildings, and the Fantastic Four themselves now talk to you (right-click them).

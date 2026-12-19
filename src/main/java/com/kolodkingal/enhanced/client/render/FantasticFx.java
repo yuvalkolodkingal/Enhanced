@@ -174,6 +174,7 @@ public final class FantasticFx {
             dropEye(mc);
             return;
         }
+        carKeys(mc);
         long now = mc.level.getGameTime();
         MOMENTS.removeIf(m -> now - m.start() > m.life());
         HURLS.values().removeIf(m -> now - m.start() > m.life());
@@ -288,6 +289,17 @@ public final class FantasticFx {
         HEADS.put(mc.player.getId(), to);
         com.kolodkingal.enhanced.platform.net.Net.sendToServer(new com.kolodkingal.enhanced.network.FantasticHeadPayload(to.x, to.y, to.z));
         return to;
+    }
+
+    /** (3.26.2) The keys of the one driving a car to fly, for the car's own tick on this side. */
+    private static void carKeys(Minecraft mc) {
+        float[] in = com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity.CLIENT_INPUT;
+        boolean driving = mc.screen == null
+                && mc.player.getVehicle() instanceof com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity car && car.parked();
+        var o = mc.options;
+        in[0] = !driving ? 0 : (o.keyUp.isDown() ? 1 : 0) - (o.keyDown.isDown() ? 1 : 0);
+        in[1] = !driving ? 0 : (o.keyLeft.isDown() ? 1 : 0) - (o.keyRight.isDown() ? 1 : 0);
+        in[2] = !driving ? 0 : (o.keyJump.isDown() ? 1 : 0) - (o.keySprint.isDown() ? 1 : 0);
     }
 
     private static void turnEye(Minecraft mc) {

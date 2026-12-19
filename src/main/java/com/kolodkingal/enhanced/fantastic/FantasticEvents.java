@@ -83,4 +83,19 @@ public final class FantasticEvents {
             event.setResult(com.kolodkingal.enhanced.platform.event.MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
         }
     }
+
+    /** 3.26.2 (Yuval): a right-click gets into one of the plaza's cars to fly (the first one in drives). */
+    @Subscribe
+    public static void onInteractEntity(com.kolodkingal.enhanced.platform.event.PlayerInteractEvent.EntityInteract event) {
+        if (!(event.getTarget() instanceof com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity car) || !car.parked()
+                || event.getEntity().isShiftKeyDown() || event.getEntity().isPassenger()
+                || car.getPassengers().size() >= com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity.SEATS) {
+            return;
+        }
+        if (event.getEntity() instanceof ServerPlayer player) {
+            player.startRiding(car);
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+    }
 }

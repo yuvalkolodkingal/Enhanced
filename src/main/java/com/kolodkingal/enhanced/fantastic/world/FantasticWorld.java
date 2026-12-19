@@ -33,7 +33,8 @@ public final class FantasticWorld {
     static final int CARS = 12;
     static final int ROCKET_DELAY = 400;
 
-    private static long rocketGoneAt = Long.MIN_VALUE;
+    // (3.26.2) Not Long.MIN_VALUE: now - MIN_VALUE overflowed below ROCKET_DELAY, so no rocket was ever made.
+    private static long rocketGoneAt = -ROCKET_DELAY;
 
     private FantasticWorld() {
     }
@@ -53,6 +54,9 @@ public final class FantasticWorld {
             }
             if (nearBuilding) {
                 rocket(level, now);
+                if (now % 200 == 0) {
+                    parkedCars(level);
+                }
                 if (now % 100 == 0) {
                     four(level);
                 }
@@ -69,7 +73,7 @@ public final class FantasticWorld {
         if (now % 200 == 0) {
             List<Entity> gone = new ArrayList<>();
             for (Entity e : level.getAllEntities()) {
-                if ((e instanceof FlyingCarEntity || e instanceof AsgardianEntity npc && npc.role() == Role.FUTURE_CITIZEN)
+                if ((e instanceof FlyingCarEntity car && !car.parked() || e instanceof AsgardianEntity npc && npc.role() == Role.FUTURE_CITIZEN)
                         && level.getNearestPlayer(e, RANGE) == null) {
                     gone.add(e);
                 }
@@ -82,6 +86,11 @@ public final class FantasticWorld {
 
     static Vec3 pad() {
         return new Vec3(Baxter.PAD_X + 0.5, Baxter.GROUND + 1, Baxter.PAD_Z + 0.5);
+    }
+
+    /** Whether the pad still waits for a new rocket at game time {@code now} (a while after the last one flew). */
+    public static boolean rocketWaits(long now) {
+        return now - rocketGoneAt < ROCKET_DELAY;
     }
 
     /** The rocket on its pad (a new one a while after the last flew). */
@@ -97,12 +106,38 @@ public final class FantasticWorld {
             }
             return;
         }
-        if (now - rocketGoneAt < ROCKET_DELAY) {
+        if (rocketWaits(now)) {
             return;
         }
         RocketEntity rocket = new RocketEntity(ModEntities.FANTASTIC_ROCKET.get(), level);
         rocket.moveTo(pad.x, pad.y, pad.z, 0.0F, 0.0F);
         level.addFreshEntity(rocket);
+    }
+
+    // ---- the cars to fly (3.26.2) ----
+
+    /** Where the plaza's cars to fly stand, round the fountain (x, z, yaw). */
+    static final double[][] PARKING = {{48.5, 22.5, 0.0}, {26.5, 22.5, 0.0}, {37.5, 10.5, 90.0}};
+
+    /** A car to fly on each empty spot of the plaza (one that flew away is replaced). */
+    static void parkedCars(ServerLevel level) {
+        for (int i = 0; i < PARKING.length; i++) {
+            double[] spot = PARKING[i];
+            Vec3 at = new Vec3(spot[0], Baxter.GROUND + 1, spot[1]);
+            if (!level.isLoaded(BlockPos.containing(at))
+                    || !level.getEntitiesOfClass(FlyingCarEntity.class, new AABB(at, at).inflate(3, 4, 3), FlyingCarEntity::parked).isEmpty()) {
+                continue;
+            }
+            FlyingCarEntity car = new FlyingCarEntity(ModEntities.FLYING_CAR.get(), level);
+            car.moveTo(at.x, at.y, at.z, (float) spot[2], 0.0F);
+            car.park(i * 2 % FlyingCarEntity.COLORS, (float) spot[2]);
+            level.addFreshEntity(car);
+        }
+    }
+
+    /** The plaza's cars, the tests' look. */
+    public static void placeParkedCars(ServerLevel level) {
+        parkedCars(level);
     }
 
     // ---- the four at home ----
@@ -172,7 +207,7 @@ public final class FantasticWorld {
     // ---- the flying cars ----
 
     static void cars(ServerLevel level, ServerPlayer player) {
-        int near = level.getEntitiesOfClass(FlyingCarEntity.class, player.getBoundingBox().inflate(128, 96, 128)).size();
+        int near = level.getEntitiesOfClass(FlyingCarEntity.class, player.getBoundingBox().inflate(128, 96, 128), c -> !c.parked()).size();
         if (near >= CARS) {
             return;
         }

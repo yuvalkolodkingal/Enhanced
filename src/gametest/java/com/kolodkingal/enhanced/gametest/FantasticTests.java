@@ -252,6 +252,35 @@ public final class FantasticTests {
         helper.succeed();
     }
 
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void theRocketStandsAndTheCarsFly(GameTestHelper helper) {
+        // 3.26.2: the pad's wait overflowed (Long.MIN_VALUE), so no rocket was ever made
+        check(!com.kolodkingal.enhanced.fantastic.world.FantasticWorld.rocketWaits(0)
+                && !com.kolodkingal.enhanced.fantastic.world.FantasticWorld.rocketWaits(5_000_000L), "a new world's pad gets its rocket");
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer driver = f.player(5.5, FLOOR, 5.5, Power.NONE);
+        Vec3 at = helper.absoluteVec(new Vec3(7.5, FLOOR, 5.5));
+        var car = new com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity(com.kolodkingal.enhanced.registry.ModEntities.FLYING_CAR.get(), f.level());
+        car.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+        car.park(2, 0.0F);
+        check(f.level().addFreshEntity(car), "a car to fly");
+        f.onClose(car::discard);
+        check(car.isPickable() && car.shouldBeSaved(), "it can be clicked and is kept");
+        check(driver.startRiding(car) && car.getControllingPassenger() == driver, "the first one in drives");
+        Vec3 v = Vec3.ZERO;
+        for (int i = 0; i < 60; i++) {
+            v = com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity.steer(v, 0.0F, -30.0F, 1, 0, 0);
+        }
+        check(v.length() > 0.9 * com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity.DRIVE_SPEED && v.y > 0.4 && v.z > 0.8,
+                "W flies along the look and climbs: " + v);
+        for (int i = 0; i < 60; i++) {
+            v = com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity.steer(v, 0.0F, 0.0F, 0, 0, 0);
+        }
+        check(v.length() < 0.01, "no keys: it slows to a stop " + v);
+        driver.stopRiding();
+        helper.succeed();
+    }
+
     private static boolean solid(net.minecraft.world.level.block.state.BlockState state) {
         return state != null && !state.isAir();
     }
