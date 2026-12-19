@@ -63,7 +63,7 @@ public final class FantasticTests {
         check(Multiverse.named("828") == Multiverse.FANTASTIC && Multiverse.named("Earth-828") == Multiverse.FANTASTIC,
                 "Earth-828 names itself");
         check(!Multiverse.isWhatIf(Multiverse.FANTASTIC), "828 is its own world, not a What If");
-        check(Role.REED.hero() == null && Role.BEN.scale() > 1.0F && Role.FUTURE_CITIZEN.ordinal() == Role.values().length - 1,
+        check(Role.REED.hero() == null && Role.BEN.scale() > 1.0F && Role.HERBIE.ordinal() == Role.values().length - 1,
                 "the four at home and the city's people are appended roles");
         check(CosmicRays.CHOICES.length == 4, "four choices in the rocket");
         helper.succeed();
@@ -158,8 +158,45 @@ public final class FantasticTests {
         prey.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.0);
         TestKit.lookAt(sue, prey);
         WolverineTests.press(sue, 2, false);
-        check(200.0F - prey.getHealth() >= 10.0F, "heavy damage: " + (200.0F - prey.getHealth()));
+        check(200.0F - prey.getHealth() >= 6.0F, "the first wave hurts: " + (200.0F - prey.getHealth()));
         check(prey.getDeltaMovement().x > 0.5, "thrown away from her: " + prey.getDeltaMovement());
+        check(com.kolodkingal.enhanced.fantastic.SueAbilities.PUSH_RANGE >= 30, "far: 30 blocks");
+        // 3.26.3 (Eilon): five more waves, half a second apart
+        helper.runAfterDelay(com.kolodkingal.enhanced.fantastic.SueAbilities.PUSH_GAP * 2 + 3, () -> {
+            check(200.0F - prey.getHealth() >= 12.0F, "more waves came: " + (200.0F - prey.getHealth()));
+            helper.succeed();
+        });
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void suesShieldKeepsThoseInsideAndOthersOut(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer sue = hero(f, 5.5, 5.5, Power.INVISIBLE_WOMAN);
+        Husk friend = husk(helper, 7.5, 5.5);
+        Husk outside = husk(helper, 13.5, 5.5);
+        friend.setNoAi(true);
+        outside.setNoAi(true);
+        WolverineTests.press(sue, 5, false);
+        check(Powers.get(sue).is(Live.SUE_SHIELD), "N: the shield is up");
+        check(com.kolodkingal.enhanced.fantastic.SueShield.shielded(friend) && com.kolodkingal.enhanced.fantastic.SueShield.shielded(sue),
+                "the one who was inside is shielded with her");
+        check(!com.kolodkingal.enhanced.fantastic.SueShield.shielded(outside), "not the one outside");
+        float before = friend.getHealth();
+        friend.hurt(f.level().damageSources().mobAttack(outside), 5.0F);
+        check(friend.getHealth() == before, "a blow from outside does not reach him");
+        check(com.kolodkingal.enhanced.fantastic.SueShield.health(sue) == com.kolodkingal.enhanced.fantastic.SueShield.HEALTH - 5.0F,
+                "the shield takes it: " + com.kolodkingal.enhanced.fantastic.SueShield.health(sue));
+        Vec3 in = helper.absoluteVec(new Vec3(5.5, FLOOR, 8.5));
+        outside.teleportTo(in.x, in.y, in.z);
+        com.kolodkingal.enhanced.fantastic.SueShield.serverTick(f.level().getServer());
+        Vec3 mid = sue.position().add(0, 1, 0);
+        check(outside.position().add(0, outside.getBbHeight() * 0.5, 0).distanceTo(mid) > com.kolodkingal.enhanced.fantastic.SueShield.RADIUS,
+                "nobody gets in: " + outside.position());
+        TestKit.lookAt(sue, friend);
+        WolverineTests.press(sue, 5, true);
+        check(!com.kolodkingal.enhanced.fantastic.SueShield.shielded(friend), "Sneak + N throws him out");
+        WolverineTests.press(sue, 5, false);
+        check(!Powers.get(sue).is(Live.SUE_SHIELD) && com.kolodkingal.enhanced.fantastic.SueShield.health(sue) < 0, "N again lowers it");
         helper.succeed();
     }
 
@@ -231,7 +268,7 @@ public final class FantasticTests {
         ServerPlayer player = f.player(5.5, FLOOR, 5.5, Power.NONE);
         com.kolodkingal.enhanced.fantastic.world.FantasticTalk.register();
         Vec3 at = helper.absoluteVec(new Vec3(7.5, FLOOR, 5.5));
-        for (Role role : new Role[]{Role.REED, Role.SUE, Role.JOHNNY, Role.BEN}) {
+        for (Role role : new Role[]{Role.REED, Role.SUE, Role.JOHNNY, Role.BEN, Role.HERBIE}) {
             com.kolodkingal.enhanced.asgard.npc.AsgardianEntity npc = com.kolodkingal.enhanced.registry.ModEntities.ASGARDIAN.get().create(f.level());
             npc.setRole(role, 0);
             npc.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
@@ -279,6 +316,29 @@ public final class FantasticTests {
         check(v.length() < 0.01, "no keys: it slows to a stop " + v);
         driver.stopRiding();
         helper.succeed();
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void herbieHeatsWhatYouBringAndBringsItHot(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer player = f.player(5.5, FLOOR, 5.5, Power.NONE);
+        com.kolodkingal.enhanced.fantastic.world.FantasticTalk.register();
+        Vec3 at = helper.absoluteVec(new Vec3(8.5, FLOOR, 5.5));
+        com.kolodkingal.enhanced.asgard.npc.AsgardianEntity herbie = com.kolodkingal.enhanced.registry.ModEntities.ASGARDIAN.get().create(f.level());
+        herbie.setRole(Role.HERBIE, 0);
+        herbie.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+        check(f.level().addFreshEntity(herbie), "H.E.R.B.I.E. is there");
+        f.onClose(herbie::discard);
+        player.getInventory().clearContent();
+        player.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BEEF, 2));
+        check(com.kolodkingal.enhanced.fantastic.world.HerbieKitchen.order(player, herbie), "he takes the order");
+        check(!com.kolodkingal.enhanced.fantastic.world.HerbieKitchen.order(player, herbie), "one meal at a time");
+        check(player.getInventory().countItem(net.minecraft.world.item.Items.BEEF) == 1, "he took one raw beef to cook");
+        helper.runAfterDelay(com.kolodkingal.enhanced.fantastic.world.HerbieKitchen.HEAT_TICKS + 5, () -> {
+            check(player.getInventory().countItem(net.minecraft.world.item.Items.COOKED_BEEF) == 1, "and brings it back cooked");
+            check(herbie.getMainHandItem().isEmpty() && !com.kolodkingal.enhanced.fantastic.world.HerbieKitchen.pending(player), "done");
+            helper.succeed();
+        });
     }
 
     private static boolean solid(net.minecraft.world.level.block.state.BlockState state) {

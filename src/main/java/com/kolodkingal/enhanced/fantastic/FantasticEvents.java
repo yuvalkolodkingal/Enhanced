@@ -28,6 +28,11 @@ public final class FantasticEvents {
     /** Reed's rubber and his ball. */
     @Subscribe(priority = Priority.LOW)
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        // 3.26.3: Sue's force shield takes the blows from outside meant for those inside it
+        if (SueShield.absorbs(event.getEntity(), event.getSource(), event.getAmount())) {
+            event.setCanceled(true);
+            return;
+        }
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }

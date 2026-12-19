@@ -61,6 +61,8 @@ public final class FantasticFx {
     /** Reed's heads out: player id → where. */
     private static final Map<Integer, Vec3> HEADS = new HashMap<>();
     /** Sue's fields of invisibility: her id → (center, radius). */
+    /** (3.26.3) Sue's force shields: her id to {x, y, z, radius, health}. */
+    private static final Map<Integer, double[]> SHIELDS = new java.util.HashMap<>();
     private static final Map<Integer, double[]> FIELDS = new HashMap<>();
     /** Sue's grabs: target id → her id. */
     private static final Map<Integer, Integer> GRABS = new HashMap<>();
@@ -95,8 +97,8 @@ public final class FantasticFx {
                 }
             }
             case FantasticFxPayload.PUSH -> {
-                MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), p.b(), p.arg(), 0, now, 14));
-                for (int i = 0; i < 30; i++) {
+                MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), p.b(), p.arg(), 0, now, 22));
+                for (int i = 0; i < 70; i++) {
                     Vec3 at = p.a().add(p.b().scale(1.5 + mc.level.random.nextDouble() * p.arg()));
                     mc.level.addParticle(ParticleTypes.CLOUD, at.x, at.y, at.z, p.b().x * 0.6, p.b().y * 0.6, p.b().z * 0.6);
                 }
@@ -118,6 +120,15 @@ public final class FantasticFx {
                     FIELDS.put(p.entityId(), new double[] {p.a().x, p.a().y, p.a().z, p.arg() / 10.0});
                 } else {
                     FIELDS.remove(p.entityId());
+                }
+            }
+            case FantasticFxPayload.SHIELD -> {
+                if (p.arg2() > 0) {
+                    double[] old = SHIELDS.get(p.entityId());
+                    SHIELDS.put(p.entityId(), new double[] {p.a().x, p.a().y, p.a().z, p.arg() / 10.0, p.arg2(),
+                            old != null && old[4] > p.arg2() ? now : old != null ? old[5] : -100, old != null ? old[6] : now});
+                } else {
+                    SHIELDS.remove(p.entityId());
                 }
             }
             case FantasticFxPayload.COSMIC -> MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), Vec3.ZERO, p.arg(), 0, now, 60));
@@ -169,6 +180,7 @@ public final class FantasticFx {
             MOMENTS.clear();
             HEADS.clear();
             FIELDS.clear();
+            SHIELDS.clear();
             GRABS.clear();
             HURLS.clear();
             dropEye(mc);
@@ -327,7 +339,7 @@ public final class FantasticFx {
 
     public static void render(Minecraft mc, ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, Vec3 camera,
                               float partialTick, float time) {
-        boolean any = !MOMENTS.isEmpty() || !HEADS.isEmpty() || !FIELDS.isEmpty() || !GRABS.isEmpty() || !HURLS.isEmpty();
+        boolean any = !MOMENTS.isEmpty() || !HEADS.isEmpty() || !FIELDS.isEmpty() || !SHIELDS.isEmpty() || !GRABS.isEmpty() || !HURLS.isEmpty();
         List<AbstractClientPlayer> balls = new ArrayList<>();
         List<AbstractClientPlayer> torches = new ArrayList<>();
         for (AbstractClientPlayer player : level.players()) {
@@ -404,6 +416,17 @@ public final class FantasticFx {
                         0.08F + 0.03F * Mth.sin(t * 0.1F));
             }
         }
+        // (3.26.3) her force shields: a glassy blue dome, brighter where it was just struck, dimmer as it weakens
+        for (double[] sh : SHIELDS.values()) {
+            Vec3 c = new Vec3(sh[0], sh[1], sh[2]);
+            if (c.distanceToSqr(camera) < DRAW_DISTANCE * DRAW_DISTANCE) {
+                float life = (float) Mth.clamp(sh[4] / com.kolodkingal.enhanced.fantastic.SueShield.HEALTH, 0.15, 1.0);
+                float struck = Mth.clamp(1.0F - (t - (float) sh[5]) / 8.0F, 0, 1);
+                float rise = Mth.clamp((t - (float) sh[6]) / 8.0F, 0, 1);
+                EnergyGeometry.veil(pose, vc, c.subtract(camera), (float) sh[3] * rise, 40, 24, SUE_BLUE,
+                        0.10F + 0.06F * life + 0.25F * struck, 0.55F * life + 0.4F * struck);
+            }
+        }
         for (Map.Entry<Integer, Integer> grab : GRABS.entrySet()) {
             Entity e = level.getEntity(grab.getKey());
             if (e != null) {
@@ -461,11 +484,12 @@ public final class FantasticFx {
                 nova(pose, vc, m.a().add(0, 1.0, 0).subtract(camera), m.arg(), k, t);
             } else if (m.kind() == FantasticFxPayload.PUSH) {
                 // (3.26.1) the push: a ripple of bent light out of her hand, rings racing ahead of it
-                for (int i = 0; i < 3; i++) {
-                    float kk = Mth.clamp(k * 1.3F - i * 0.15F, 0, 1);
+                // (3.26.3, Eilon: giant, far and wide) a wall of rings racing out, wider than she is tall at once
+                for (int i = 0; i < 5; i++) {
+                    float kk = Mth.clamp(k * 1.3F - i * 0.1F, 0, 1);
                     Vec3 c = m.a().add(m.b().scale(1.0 + kk * m.arg())).subtract(camera);
-                    EnergyGeometry.ring(pose, vc, c, m.b(), 0.5F + kk * m.arg() * 0.45F, 0.18F, 32,
-                            EnergyGeometry.argb(SUE_BLUE, 0.55F * (1 - kk)));
+                    EnergyGeometry.ring(pose, vc, c, m.b(), 1.5F + kk * m.arg() * 0.75F, 0.45F - i * 0.06F, 48,
+                            EnergyGeometry.argb(SUE_BLUE, 0.6F * (1 - kk)));
                 }
             }
         }
@@ -500,6 +524,20 @@ public final class FantasticFx {
                 EnergyGeometry.ring(pose, vc, back, m.b(), 1.0F - i * 0.18F, 0.12F, 24, EnergyGeometry.argb(SUE_BLUE, 0.45F - i * 0.09F));
             }
             ChargedBeamFx.flareAt(pose, vc, c, 0.9F, new ChargedBeamFx.Colors(0x4FA8FF, 0xE6F6FF, 0x9FDCFF));
+        }
+        // her force shields: rings of light turning on the dome
+        for (double[] sh : SHIELDS.values()) {
+            Vec3 c = new Vec3(sh[0], sh[1], sh[2]);
+            if (c.distanceToSqr(camera) < DRAW_DISTANCE * DRAW_DISTANCE) {
+                Vec3 cc = c.subtract(camera);
+                float r = (float) sh[3] * Mth.clamp((t - (float) sh[6]) / 8.0F, 0, 1);
+                for (int i = 0; i < 4; i++) {
+                    Vec3 n = new Vec3(Mth.cos(t * 0.02F + i * 1.6F), 0.6F + i * 0.3F, Mth.sin(t * 0.02F + i * 1.6F));
+                    EnergyGeometry.ring(pose, vc, cc, n, r, 0.07F, 64, EnergyGeometry.argb(SUE_BLUE, 0.35F));
+                }
+                EnergyGeometry.ring(pose, vc, cc.add(0, -0.95, 0), new Vec3(0, 1, 0), r * 0.98F, 0.12F, 64,
+                        EnergyGeometry.argb(SUE_BLUE, 0.45F));
+            }
         }
         // her field of invisibility: two faint rings turning round her, its edge
         for (double[] f : FIELDS.values()) {
@@ -906,6 +944,7 @@ public final class FantasticFx {
         MOMENTS.clear();
         HEADS.clear();
         FIELDS.clear();
+        SHIELDS.clear();
         GRABS.clear();
         HURLS.clear();
         ROLL.clear();

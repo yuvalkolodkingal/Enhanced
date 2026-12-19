@@ -169,6 +169,86 @@ public final class MindTour {
     }
 
     /** (3.26.1) Yuval's fixes to the Fantastic Four: Reed's arm, head and ball, the Torch's blast, body and nova, Sue's field. */
+    /** (3.26.3) Sue's six-wave push and her shield; H.E.R.B.I.E. at home, heating a meal. */
+    private static void check2613() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            { net.minecraft.server.level.ServerLevel level = p.getServer().overworld(); level.setDayTime(6000); }
+            Powers.awaken(p, Power.INVISIBLE_WOMAN, "first_steps", false);
+            surface(p, p.getX(), p.getZ());
+            p.setYRot(0.0F);
+            p.setXRot(0.0F);
+            for (int i = 0; i < 6; i++) {
+                var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(p.serverLevel());
+                z.moveTo(p.getX() - 4 + i * 1.6, p.getY(), p.getZ() + 8 + i, 180.0F, 0.0F);
+                z.setNoAi(true);
+                p.serverLevel().addFreshEntity(z);
+            }
+        }, 40);
+        camera(CameraType.THIRD_PERSON_BACK);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false), 5);
+        shot("u01_push_wave1", 4);
+        shot("u02_push_wave2", 10);
+        shot("u03_push_wave4", 20);
+        server(p -> {
+            p.setYRot(0.0F);
+            for (int i = 0; i < 2; i++) {
+                var v = net.minecraft.world.entity.EntityType.VILLAGER.create(p.serverLevel());
+                v.moveTo(p.getX() + (i == 0 ? 2.5 : -2.5), p.getY(), p.getZ() + 1, 0.0F, 0.0F);
+                v.setNoAi(true);
+                p.serverLevel().addFreshEntity(v);
+            }
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, true, false);
+        }, 70);
+        sideCamera(9.0, 3.0, 9.0, 135.0F, 15.0F);
+        shot("u04_shield_side", 15);
+        server(p -> {
+            var arrow = net.minecraft.world.entity.EntityType.ARROW.create(p.serverLevel());
+            arrow.moveTo(p.getX(), p.getY() + 1.5, p.getZ() + 12, 0, 0);
+            arrow.setDeltaMovement(0, 0, -2.0);
+            p.serverLevel().addFreshEntity(arrow);
+        }, 2);
+        shot("u05_shield_hit", 6);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+        shot("u06_shield_inside", 5);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, true, false), 5);
+        // H.E.R.B.I.E. at home in the Baxter Building
+        server(p -> {
+            net.minecraft.server.level.ServerLevel f4 = p.getServer().getLevel(com.kolodkingal.enhanced.multiverse.Multiverse.FANTASTIC_KEY);
+            net.minecraft.world.phys.Vec3 h = com.kolodkingal.enhanced.fantastic.world.Baxter.herbieSpot();
+            p.teleportTo(f4, h.x, h.y, h.z - 3.5, 0.0F, 15.0F);
+            p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BEEF, 3));
+        }, 10);
+        shot("u07_baxter_home", 140);
+        server(p -> {
+            var list = p.serverLevel().getEntitiesOfClass(com.kolodkingal.enhanced.asgard.npc.AsgardianEntity.class,
+                    p.getBoundingBox().inflate(30), e -> e.role() == com.kolodkingal.enhanced.asgard.npc.Role.HERBIE);
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2613 herbie {}", list);
+            if (!list.isEmpty()) {
+                var h = list.get(0);
+                p.teleportTo(p.serverLevel(), h.getX(), h.getY(), h.getZ() - 3.0, 0.0F, 10.0F);
+                com.kolodkingal.enhanced.asgard.npc.AsgardTalk.begin(p, h);
+            }
+        }, 5);
+        shot("u08_herbie_hello", 30);
+        client(() -> Minecraft.getInstance().setScreen(null), 2);
+        server(p -> {
+            var list = p.serverLevel().getEntitiesOfClass(com.kolodkingal.enhanced.asgard.npc.AsgardianEntity.class,
+                    p.getBoundingBox().inflate(30), e -> e.role() == com.kolodkingal.enhanced.asgard.npc.Role.HERBIE);
+            if (!list.isEmpty()) {
+                com.kolodkingal.enhanced.asgard.npc.AsgardTalk.end(p);
+                com.kolodkingal.enhanced.fantastic.world.HerbieKitchen.order(p, list.get(0));
+            }
+        }, 2);
+        sideCamera(3.0, 1.5, 0.5, 100.0F, 10.0F);
+        shot("u09_herbie_heating", 30);
+        shot("u10_herbie_brings", 40);
+        server(p -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2613 cooked beef {}",
+                p.getInventory().countItem(net.minecraft.world.item.Items.COOKED_BEEF)), 2);
+    }
+
     /** (3.26.2) Does the rocket stand on its pad in Earth-828, and does the old Professor sit in a real school's study? */
     private static void check2612() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
@@ -720,6 +800,10 @@ public final class MindTour {
         }
         if ("xavier".equals(System.getProperty("enhanced.mindtour.mode"))) {
             xavierQuest();
+            return;
+        }
+        if ("check2613".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            check2613();
             return;
         }
         if ("check2612".equals(System.getProperty("enhanced.mindtour.mode"))) {

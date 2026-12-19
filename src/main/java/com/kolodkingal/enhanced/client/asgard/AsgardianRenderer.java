@@ -74,6 +74,7 @@ public class AsgardianRenderer extends LivingEntityRenderer<AsgardianEntity, Pla
             case SUE -> Enhanced.id("textures/entity/suit/invisible_woman_first_steps.png");
             case JOHNNY -> Enhanced.id("textures/entity/suit/human_torch_first_steps.png");
             case BEN -> Enhanced.id("textures/entity/suit/thing_first_steps.png");
+            case HERBIE -> Enhanced.id("textures/entity/fantastic/herbie.png");
             case ODIN -> Enhanced.id("textures/entity/suit/odin_allfather.png");
             case EINHERJAR, CITIZEN, HYDRA_CITIZEN, SURVIVOR, FUTURE_CITIZEN -> Enhanced.id("textures/entity/asgardian/" + role.id() + "_" + Math.floorMod(variant, role.skins()) + ".png");
             default -> Enhanced.id("textures/entity/asgardian/" + role.id() + ".png");

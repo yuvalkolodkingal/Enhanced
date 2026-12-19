@@ -51,11 +51,14 @@ import java.util.UUID;
  */
 public final class SueAbilities {
     public static final double FIELD_RADIUS = 6.0;
-    public static final double PUSH_RANGE = 12.0;
-    /** The cosine of half the push's cone (60 degrees wide). */
-    static final double PUSH_CONE = Math.cos(Math.toRadians(30));
-    static final float PUSH_DAMAGE = 10.0F;
-    static final int PUSH_COOLDOWN = 40;
+    /** 3.26.3 (Eilon): the push is giant, far and wide, six waves half a second apart. */
+    public static final double PUSH_RANGE = 30.0;
+    /** The cosine of half the push's cone (110 degrees wide). */
+    static final double PUSH_CONE = Math.cos(Math.toRadians(55));
+    static final float PUSH_DAMAGE = 6.0F;
+    public static final int PUSH_WAVES = 6;
+    public static final int PUSH_GAP = 10;
+    static final int PUSH_COOLDOWN = PUSH_WAVES * PUSH_GAP + 40;
     static final int PUSH_BLOCKS = 24;
     static final float PUSH_HARDNESS = 3.0F;
     public static final double GRAB_RANGE = 32.0;
@@ -117,6 +120,8 @@ public final class SueAbilities {
     private static final Map<UUID, Field> FIELDS = new HashMap<>();
     private static final Map<UUID, Grab> GRABS = new HashMap<>();
     private static final List<Hurl> HURLS = new ArrayList<>();
+    /** The waves of a push still to come: her id, how many are left, the tick of the next. */
+    private static final Map<UUID, long[]> WAVES = new HashMap<>();
     private static int nextHurl;
 
     private SueAbilities() {
@@ -138,6 +143,13 @@ public final class SueAbilities {
             case 2 -> push(player, data, now);
             case 3 -> grab(player, data, now);
             case 4 -> hurl(player, data, now);
+            case 5 -> {
+                if (alt) {
+                    SueShield.eject(player);
+                } else {
+                    SueShield.toggle(player, data, now);
+                }
+            }
             default -> {
             }
         }
@@ -222,6 +234,13 @@ public final class SueAbilities {
             return false;
         }
         data.startCooldown(HeroAbility.SUE_PUSH, now, PUSH_COOLDOWN);
+        wave(player);
+        WAVES.put(player.getUUID(), new long[] {PUSH_WAVES - 1, now + PUSH_GAP});
+        return true;
+    }
+
+    /** One wave of the push (the first at once, then one each {@link #PUSH_GAP} ticks). */
+    static void wave(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
@@ -232,7 +251,7 @@ public final class SueAbilities {
             if (distance > PUSH_RANGE || distance < 1.0E-3 || to.normalize().dot(look) < PUSH_CONE) {
                 continue;
             }
-            double strength = 2.6 * (1.0 - distance / (PUSH_RANGE + 2.0)) + 0.6;
+            double strength = 2.4 * (1.0 - distance / (PUSH_RANGE + 2.0)) + 0.8;
             if (e instanceof LivingEntity living) {
                 if (!FantasticFour.mayHurt(player, living)) {
                     continue;
@@ -246,9 +265,8 @@ public final class SueAbilities {
         }
         throwBlocks(player, level, eye, look);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WIND_CHARGE_BURST.value(),
-                SoundSource.PLAYERS, 1.4F, 0.7F);
+                SoundSource.PLAYERS, 2.0F, 0.6F);
         FantasticFour.fx(player, FantasticFxPayload.PUSH, eye, look, (int) PUSH_RANGE, 0);
-        return true;
     }
 
     /** The soft blocks in the push's way fly off with it. */
@@ -353,6 +371,26 @@ public final class SueAbilities {
 
     public static void serverTick(MinecraftServer server) {
         long now = server.overworld().getGameTime();
+        if (!WAVES.isEmpty()) {
+            Iterator<Map.Entry<UUID, long[]>> waves = WAVES.entrySet().iterator();
+            while (waves.hasNext()) {
+                Map.Entry<UUID, long[]> w = waves.next();
+                ServerPlayer owner = server.getPlayerList().getPlayer(w.getKey());
+                if (owner == null || !owner.isAlive() || !Powers.get(owner).has(HeroAbility.SUE_PUSH)) {
+                    waves.remove();
+                    continue;
+                }
+                if (owner.level().getGameTime() >= w.getValue()[1]) {
+                    wave(owner);
+                    w.getValue()[0]--;
+                    w.getValue()[1] = owner.level().getGameTime() + PUSH_GAP;
+                    if (w.getValue()[0] <= 0) {
+                        waves.remove();
+                    }
+                }
+            }
+        }
+        SueShield.serverTick(server);
         if (!GRABS.isEmpty()) {
             Iterator<Grab> grabs = GRABS.values().iterator();
             while (grabs.hasNext()) {
@@ -503,6 +541,8 @@ public final class SueAbilities {
         endField(player, data);
         letGo(player, data);
         HURLS.removeIf(h -> h.owner.equals(player.getUUID()));
+        WAVES.remove(player.getUUID());
+        SueShield.end(player);
     }
 
     static void release(ServerPlayer player) {
@@ -510,9 +550,13 @@ public final class SueAbilities {
         endField(player, data);
         letGo(player, data);
         HURLS.removeIf(h -> h.owner.equals(player.getUUID()));
+        WAVES.remove(player.getUUID());
+        SueShield.end(player);
     }
 
     static void clear() {
+        WAVES.clear();
+        SueShield.clear();
         FIELDS.clear();
         GRABS.clear();
         HURLS.clear();

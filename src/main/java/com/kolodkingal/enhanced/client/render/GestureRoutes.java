@@ -729,6 +729,7 @@ public final class GestureRoutes {
             case SUE_GRABBING -> "drawn, not acted: the field round what she holds (FantasticFx)";
             case THING_LEAPING -> "the Hulk's Super Leap, acted as his (HULK_LEAPING)";
             case THING_POUNDING -> "drawn, not acted: the quakes of the ground (FantasticFx)";
+            case SUE_SHIELD -> "drawn, not acted: the dome of force round her (FantasticFx)";
             // ===== thor and magneto (3.27) =====
             case THOR_ALLFATHER -> "drawn, not acted: his lightning turns gold (ThorEffects) and gold sparks fly round him";
             case MAGNETO_SCRAP_STORM -> "drawn, not acted: the scrap balls are entities of their own (ScrapBallRenderer)";

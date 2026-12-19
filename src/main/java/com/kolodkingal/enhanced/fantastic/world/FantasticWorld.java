@@ -40,6 +40,7 @@ public final class FantasticWorld {
     }
 
     public static void serverTick(MinecraftServer server) {
+        HerbieKitchen.tick(server);
         ServerLevel level = server.getLevel(Multiverse.FANTASTIC_KEY);
         if (level == null || level.players().isEmpty()) {
             return;
@@ -147,6 +148,7 @@ public final class FantasticWorld {
         place(level, Role.SUE, Baxter.sueSpot(), 180.0F);
         place(level, Role.JOHNNY, Baxter.johnnySpot(), 180.0F);
         place(level, Role.BEN, Baxter.benSpot(), 0.0F);
+        place(level, Role.HERBIE, Baxter.herbieSpot(), 180.0F);
     }
 
     /** One of the four at his place: made if he is not there, brought back if he wandered. */

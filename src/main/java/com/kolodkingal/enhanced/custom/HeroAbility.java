@@ -769,6 +769,13 @@ public enum HeroAbility implements CatalogEntry {
     SUE_FIELD(SUE_INVISIBILITY, "invisibility_field", variant(SUE_INVISIBILITY).icon("minecraft:tinted_glass")
             .on(d -> d.is(Live.SUE_FIELD))),
 
+    // ===== 3.26.3 (Eilon): appended =====
+    /** N: a dome of force round her; whoever was in it is shielded with her, nobody gets in; 78 health. */
+    SUE_SHIELD(Power.INVISIBLE_WOMAN, 5, "force_shield", press().alt(Act.PRESS).cost(3).group(Group.ENERGY)
+            .icon("minecraft:shield").on(d -> d.is(Live.SUE_SHIELD))),
+    /** Sneak + N: throws the one she looks at (one who is inside her shield) out of it. */
+    SUE_SHIELD_EJECT(SUE_SHIELD, "shield_eject", variant(SUE_SHIELD).icon("minecraft:piston")),
+
     // ===== thor and magneto (3.27): appended =====
     /** Sneak + V: seven giant balls of scrap metal, one a second, at what he looks at. */
     MAGNETO_SCRAP_STORM(MAGNETO_DISARM, "scrap_storm", variant(MAGNETO_DISARM).icon("minecraft:anvil")

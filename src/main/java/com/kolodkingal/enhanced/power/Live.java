@@ -316,6 +316,8 @@ public enum Live {
     THING_LEAPING,
     /** The Thing is pounding the ground (G). */
     THING_POUNDING,
+    /** (3.26.3) The Invisible Woman's force shield stands (N). */
+    SUE_SHIELD,
     // ===== thor and magneto (3.27) =====
     /** Thor carries Gungnir: he is the All-Father, his lightning golden and all his powers three times as strong. */
     THOR_ALLFATHER,

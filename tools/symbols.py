@@ -906,6 +906,16 @@ def m_ff_grab(p):
         p.line([(x, y), (x2, y2)], 4, p.light)
 
 
+def m_ff_shield(p):
+    """Sue's force shield: a dome of force over two figures, an arrow stopped on it."""
+    p.arc(50, 72, 38, 180, 360, 7, p.accent)
+    p.arc(50, 72, 30, 200, 340, 3, p.light)
+    p.line([(10, 72), (90, 72)], 5, p.light)
+    p.figure(40, 60, 0.45)
+    p.figure(60, 60, 0.45)
+    p.line([(4, 18), (20, 34)], 4, p.light)
+
+
 def m_ff_hurl(p):
     """The hurled force field: a glowing sphere flying with its trail."""
     p.disc(66, 40, 18, p.accent)

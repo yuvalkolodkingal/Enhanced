@@ -42,6 +42,8 @@ public record FantasticFxPayload(int kind, int entityId, Vec3 a, Vec3 b, int arg
     public static final int QUAKE = 8;
     /** The cosmic rays strike the rocket at {@code a}: a storm of light {@code arg} blocks round. */
     public static final int COSMIC = 9;
+    /** (3.26.3) Sue's force shield round {@code a}, radius {@code arg} tenths, {@code arg2} its health (0: gone). */
+    public static final int SHIELD = 10;
 
     public static final Type<FantasticFxPayload> TYPE = new Type<>(Enhanced.id("fantastic_fx"));
 
