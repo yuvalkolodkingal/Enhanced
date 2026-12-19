@@ -45,7 +45,9 @@ public enum Role {
     SUE(40, 2, 3, 1.0F, 0x8FD0FF, Voice.HIGH, false, false, 1, true),
     JOHNNY(40, 2, 4, 1.0F, 0xFF8A2A, Voice.MID, false, false, 1, false),
     BEN(80, 16, 9, 1.4F, 0xE08A3A, Voice.LOW, false, false, 1, false),
-    FUTURE_CITIZEN(20, 0, 1, 1.0F, 0xB9E4F2, Voice.MID, false, false, 8, false);
+    FUTURE_CITIZEN(20, 0, 1, 1.0F, 0xB9E4F2, Voice.MID, false, false, 8, false),
+    // 3.26.3 (Eilon): H.E.R.B.I.E., the Fantastic Four's robot, in their home: he heats a meal and brings it. Appended.
+    HERBIE(30, 4, 1, 0.9F, 0x5FC8FF, Voice.HIGH, false, false, 1, false);
 
     /** The pitch of a role's murmur ({@code npc_talk_low|mid|high}). */
     public enum Voice { LOW, MID, HIGH }
@@ -193,7 +195,7 @@ public enum Role {
 
     /** Whether the role is one of the Fantastic Four at home in the Baxter Building (3.26), who keep to their places. */
     public boolean fantastic() {
-        return this == REED || this == SUE || this == JOHNNY || this == BEN;
+        return this == REED || this == SUE || this == JOHNNY || this == BEN || this == HERBIE;
     }
 
     /** The Warriors Three. */

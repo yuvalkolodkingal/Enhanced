@@ -112,4 +112,9 @@ public final class Baxter {
     public static Vec3 benSpot() {
         return new Vec3(30.5, standY(HOME), 41.5);
     }
+
+    /** (3.26.3) H.E.R.B.I.E., the family's robot, in their home. */
+    public static Vec3 herbieSpot() {
+        return new Vec3(37.5, standY(HOME), 47.5);
+    }
 }

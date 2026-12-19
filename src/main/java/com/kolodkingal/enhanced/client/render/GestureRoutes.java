@@ -729,6 +729,7 @@ public final class GestureRoutes {
             case SUE_GRABBING -> "drawn, not acted: the field round what she holds (FantasticFx)";
             case THING_LEAPING -> "the Hulk's Super Leap, acted as his (HULK_LEAPING)";
             case THING_POUNDING -> "drawn, not acted: the quakes of the ground (FantasticFx)";
+            case SUE_SHIELD -> "drawn, not acted: the dome of force round her (FantasticFx)";
         };
     }
 

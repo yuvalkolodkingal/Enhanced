@@ -72,6 +72,13 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.26.3
+
+* **The Invisible Woman's force push** is giant: six waves of force, half a second apart, each reaching 30 blocks and far wider, throwing back people, creatures and blocks.
+* **Her new force shield (N).** A dome of force round her with 78 health. Whoever was inside when she raised it is shielded with her: blows, shots and blasts from outside hit the shield instead. Nobody else can get in. **Sneak + N** throws the one she looks at out of it; N again lowers it.
+* **H.E.R.B.I.E.**, the Fantastic Four's robot, lives in their home in the Baxter Building. Ask him for something to eat: he heats the raw food you carry (or makes a meal), hums a few seconds, and brings it to you hot. "Bzzzt!"
+* The server and every player need 3.26.3 (network protocol 32).
+
 ## What's new in 3.26.2
 
 * **The rocket stands on its pad** in Earth-828 again (it never appeared: the pad's wait timer overflowed).

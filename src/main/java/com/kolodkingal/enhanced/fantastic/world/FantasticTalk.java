@@ -28,6 +28,7 @@ public final class FantasticTalk {
         sue();
         johnny();
         ben();
+        herbie();
         citizens();
     }
 
@@ -67,6 +68,18 @@ public final class FantasticTalk {
         Option bye = Option.close("ben_bye");
         AsgardDialogue.node(role, "hello").when(ctx -> true).priority(1).option(Option.to("ben_clobber", "clobber")).option(bye).register();
         AsgardDialogue.node(role, "clobber").option(bye).register();
+    }
+
+    /** (3.26.3) H.E.R.B.I.E.: ask him for food and he heats it and brings it ({@link HerbieKitchen}). */
+    private static void herbie() {
+        Role role = Role.HERBIE;
+        Option bye = Option.close("herbie_bye");
+        AsgardDialogue.node(role, "hello").when(ctx -> true).priority(1).option(Option.to("herbie_food", "heating")).option(bye).register();
+        AsgardDialogue.node(role, "heating").onShow(ctx -> {
+            if (ctx.npc() != null) {
+                HerbieKitchen.order(ctx.player(), ctx.npc());
+            }
+        }).option(Option.close("herbie_thanks")).register();
     }
 
     private static void citizens() {

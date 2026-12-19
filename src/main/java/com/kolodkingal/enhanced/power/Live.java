@@ -316,6 +316,8 @@ public enum Live {
     THING_LEAPING,
     /** The Thing is pounding the ground (G). */
     THING_POUNDING,
+    /** (3.26.3) The Invisible Woman's force shield stands (N). */
+    SUE_SHIELD,
     ;
 
     /** The states that fit in one word of {@link PowerData}: the first word holds ordinals 0-63, the second 64-127. */

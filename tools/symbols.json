@@ -228,7 +228,7 @@
  "ability.enhanced.invisible_woman.2": "ff_push",
  "ability.enhanced.invisible_woman.3": "ff_grab",
  "ability.enhanced.invisible_woman.4": "ff_hurl",
- "ability.enhanced.invisible_woman.5": "empty_key",
+ "ability.enhanced.invisible_woman.5": "ff_shield",
  "ability.enhanced.human_torch.1": "ff_fire_blast",
  "ability.enhanced.human_torch.2": "ff_flame_on",
  "ability.enhanced.human_torch.3": "fireball",
