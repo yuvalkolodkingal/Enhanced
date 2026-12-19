@@ -299,6 +299,25 @@ public enum Live {
     NIGHTCRAWLER_CLIMB,
     /** Nightcrawler stands in the dark: he is all but invisible, only his yellow eyes glow. */
     NIGHTCRAWLER_SHADOW,
+    // ===== the fantastic four (3.26) =====
+    /** Mister Fantastic's arm is stretched out to a punch far away (R). */
+    REED_STRETCHING,
+    /** Mister Fantastic has rolled himself into a ball (G): blows and shots bounce back off him. */
+    REED_BALL,
+    /** Mister Fantastic's neck is stretched out (V): he looks from his head, far from his body. */
+    REED_HEAD,
+    /** The Invisible Woman is invisible (R). */
+    SUE_INVISIBLE,
+    /** The Invisible Woman's field of invisibility stands round where she made it (Sneak + R). */
+    SUE_FIELD,
+    /** The Invisible Woman holds someone in a force field (V). */
+    SUE_GRABBING,
+    /** The Thing is in his crushing leap (V). */
+    THING_LEAPING,
+    /** The Thing is pounding the ground (G). */
+    THING_POUNDING,
+    /** (3.26.3) The Invisible Woman's force shield stands (N). */
+    SUE_SHIELD,
     ;
 
     /** The states that fit in one word of {@link PowerData}: the first word holds ordinals 0-63, the second 64-127. */

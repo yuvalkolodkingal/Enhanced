@@ -42,6 +42,8 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
     private static final java.util.Map<Integer, float[]> LEVEL = new java.util.HashMap<>();
 
     private static final ResourceLocation GLOW = tex("glow");
+    /** (3.26.1) The Human Torch's body of fire: all of him that shows turns to flame while he burns. */
+    private static final ResourceLocation TORCH_BODY = Enhanced.id("textures/entity/torch/fire_body.png");
 
     static ResourceLocation tex(String name) {
         return Enhanced.id("textures/entity/jim/" + name + ".png");
@@ -114,6 +116,24 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         int glowColor = 0xFF000000 | Math.round(0xFF * lightF) << 16 | Math.round(0x9A * lightF) << 8 | Math.round(0x30 * lightF);
         glow.renderToBuffer(poseStack, buffer.getBuffer(RenderType.energySwirl(GLOW, (t * 0.003F) % 1.0F, (-t * 0.012F) % 1.0F)),
                 FULL_BRIGHT, OverlayTexture.NO_OVERLAY, glowColor);
+        if (data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH) {
+            // (3.26.1, Yuval) the Human Torch is not a man in flames but flame itself: every part of him that shows turns to fire,
+            // a sheet of burning colour over his whole skin, its tongues flowing up, and a bright heat over it
+            // (the second layers too: the skin's jacket, sleeves and hat burn as well)
+            glow.hat.visible = true;
+            glow.jacket.visible = true;
+            glow.leftSleeve.visible = true;
+            glow.rightSleeve.visible = true;
+            glow.leftPants.visible = true;
+            glow.rightPants.visible = true;
+            int alpha = Math.round(0xF0 * k);
+            glow.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityTranslucentEmissive(TORCH_BODY)), FULL_BRIGHT,
+                    OverlayTexture.NO_OVERLAY, alpha << 24 | 0xFFFFFF);
+            float heat = (0.45F + 0.2F * pulse) * k;
+            int heatColor = 0xFF000000 | Math.round(0xFF * heat) << 16 | Math.round(0xA0 * heat) << 8 | Math.round(0x30 * heat);
+            glow.renderToBuffer(poseStack, buffer.getBuffer(RenderType.energySwirl(TORCH_BODY, (t * 0.004F) % 1.0F, (t * 0.03F) % 1.0F)),
+                    FULL_BRIGHT, OverlayTexture.NO_OVERLAY, heatColor);
+        }
         PlayerModel<AbstractClientPlayer> body = getParentModel();
         // 2. the fire: sheets of rising flame on every part, always facing the camera, rising up and back along his motion
         Vec3 velocity = player.getDeltaMovement();

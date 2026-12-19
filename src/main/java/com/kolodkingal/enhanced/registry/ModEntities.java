@@ -280,6 +280,25 @@ public final class ModEntities {
                     .noSave()
                     .noSummon()
                     .build("ice_slide"));
+    // ===== the fantastic four (3.26) =====
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity>> FLYING_CAR = ENTITIES.register("flying_car",
+            () -> EntityType.Builder.<com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity>of(com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity::new, MobCategory.MISC)
+                    .sized(2.0F, 1.2F)
+                    .clientTrackingRange(12)
+                    .updateInterval(10)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("flying_car"));
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.fantastic.world.RocketEntity>> FANTASTIC_ROCKET = ENTITIES.register("fantastic_rocket",
+            () -> EntityType.Builder.<com.kolodkingal.enhanced.fantastic.world.RocketEntity>of(com.kolodkingal.enhanced.fantastic.world.RocketEntity::new, MobCategory.MISC)
+                    .sized(3.0F, 14.0F)
+                    .clientTrackingRange(16)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("fantastic_rocket"));
     // ===== heimdall (3.5) =====
     // ===== odin (3.5) =====
     /** Gungnir in flight: Odin's Gungnir Throw (it comes home to his hand). */

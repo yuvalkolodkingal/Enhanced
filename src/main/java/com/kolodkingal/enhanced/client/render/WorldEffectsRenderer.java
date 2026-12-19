@@ -172,6 +172,8 @@ public final class WorldEffectsRenderer {
         StormFx.render(mc, level, buffers, pose, camera, partialTick, time);
         // (3.21) Iceman: the Freeze Ray, the ice round what he froze, the Ice Eruption, his shield and dome.
         IcemanFx.render(mc, level, buffers, pose, camera, partialTick, time);
+        // (3.26) the Fantastic Four: Reed's arm, neck and ball, Sue's force fields, the Supernova, the Thing's quakes.
+        FantasticFx.render(mc, level, buffers, pose, camera, partialTick, time);
         // The Magnetic Pull: its pulse and lines of force, then the items flying to his hand (it ends its own batches).
         MagnetStreams.render(mc, level, buffers, camera, partialTick, level.getGameTime());
     }
@@ -198,6 +200,16 @@ public final class WorldEffectsRenderer {
         if (com.kolodkingal.enhanced.ability.UltimateWanda.is(data) && (data.is(com.kolodkingal.enhanced.power.Live.BEAM_CHARGING)
                 || data.is(com.kolodkingal.enhanced.power.Live.BEAM_FIRING))) {
             ChargedBeamFx.renderGiant(mc, player, data, handPosition(mc, player, partialTick), pose, beams, camera, partialTick, time);
+        }
+        // (3.26.1) the Human Torch: his fire blast, a great stream of flame out of his hand, and his fireballs
+        if (data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH) {
+            if (data.is(com.kolodkingal.enhanced.power.Live.BEAM_FIRING)) {
+                FantasticFx.torchBlast(mc, player, pose, beams, camera, partialTick, time);
+            } else {
+                FantasticFx.torchBlastOff(player.getId());
+            }
+            JimFx.balls(mc, player, pose, beams, camera, partialTick, time);
+            return;
         }
         // (3.17) Jim Hammond: his Fire Beam (continuous, in fire), his fireballs and the Nova Flame
         if (data.power() == com.kolodkingal.enhanced.power.Power.JIM_HAMMOND) {

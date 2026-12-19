@@ -498,6 +498,49 @@ public enum HeroAbility implements CatalogEntry {
     NIGHTCRAWLER_SHADOWS(Power.NIGHTCRAWLER, 0, "shadows", body().cost(2).group(Group.BODY).icon("minecraft:black_dye").fixed()
             .on(d -> d.is(Live.NIGHTCRAWLER_SHADOW))),
 
+    // ===== the fantastic four (3.26) =====
+    // (Eilon's lists, in his order. Mister Fantastic: 1 the stretching punch from far away (R), his rubber body that
+    // takes blows and blasts better (the body), 2 the ball that sends back every blow, shot and arrow (G), 3 the neck
+    // that stretches out to look from far away (V).)
+    REED_PUNCH(Power.MISTER_FANTASTIC, 1, "stretch_punch", press().cost(2).group(Group.BODY).icon("minecraft:slime_ball")
+            .on(d -> d.is(Live.REED_STRETCHING))),
+    REED_BALL(Power.MISTER_FANTASTIC, 2, "ball_form", toggle().cost(2).group(Group.BODY).icon("minecraft:slime_block")
+            .on(d -> d.is(Live.REED_BALL))),
+    REED_HEAD(Power.MISTER_FANTASTIC, 3, "head_stretch", toggle().cost(1).group(Group.MIND).icon("minecraft:spyglass")
+            .on(d -> d.is(Live.REED_HEAD))),
+    /** His body is rubber: blows, falls and blasts hurt him far less. */
+    REED_RUBBER(Power.MISTER_FANTASTIC, 0, "rubber_body", body().cost(2).group(Group.BODY).icon("minecraft:honey_block").fixed()),
+    // (The Invisible Woman: 1 invisibility (R; Sneak: a field round her that makes whoever is in it invisible, until she
+    // ends it), 2 the force push that hurls blocks and people (G), 3 the force grab that holds and hurts (V), 4 great
+    // force fields hurled far (B).)
+    SUE_INVISIBILITY(Power.INVISIBLE_WOMAN, 1, "invisibility", toggle().alt(Act.TOGGLE).cost(2).group(Group.MIND)
+            .icon("minecraft:glass").on(d -> d.is(Live.SUE_INVISIBLE))),
+    SUE_PUSH(Power.INVISIBLE_WOMAN, 2, "force_push", press().cost(2).group(Group.ENERGY).icon("minecraft:wind_charge")),
+    SUE_GRAB(Power.INVISIBLE_WOMAN, 3, "force_grab", press().cost(2).group(Group.ENERGY).icon("minecraft:light_blue_stained_glass")
+            .on(d -> d.is(Live.SUE_GRABBING))),
+    SUE_HURL(Power.INVISIBLE_WOMAN, 4, "force_hurl", press().cost(3).group(Group.ENERGY).icon("minecraft:heart_of_the_sea")),
+    // (The Human Torch: flame flight as the first Human Torch's, and all of him ablaze when his powers are on, as in the
+    // film (G; Sneak: thermal vision); 1 a great blast of fire from the hand (R); 2 fireballs (V); 3 a wall of fire (B);
+    // 4 the Supernova, a great ring of fire all round him, after which his powers rest a few seconds (N); immune to fire.)
+    TORCH_BLAST(Power.HUMAN_TORCH, 1, "fire_blast", hold().cost(2).group(Group.ELEMENT).icon("minecraft:blaze_rod")
+            .on(d -> d.is(Live.BEAM_FIRING))),
+    TORCH_FIREBALL(Power.HUMAN_TORCH, 3, "fireball", press().cost(2).group(Group.ELEMENT).icon("minecraft:fire_charge")),
+    TORCH_WALL(Power.HUMAN_TORCH, 4, "fire_wall", press().cost(2).group(Group.ELEMENT).icon("minecraft:campfire")),
+    TORCH_NOVA(Power.HUMAN_TORCH, 5, "supernova", press().cost(3).group(Group.ELEMENT).icon("minecraft:magma_block")),
+    /** Flame on: fire cannot hurt him, and while his powers burn, whoever strikes him burns. */
+    TORCH_FLAME_ON(Power.HUMAN_TORCH, 0, "flame_on", body().cost(1).group(Group.BODY).icon("minecraft:blaze_powder").fixed()
+            .on(d -> d.is(Live.JIM_FLAMING))),
+    // (The Thing: 1 giant bricks hurled at the foe (R), 2 the ground pound: blow after blow, then the ground shakes and
+    // everyone round him flies back (G), 3 the leap onto the foe with all his weight (V); his rock is as hard as diamond
+    // armour, he is far stronger, and as big as the Hulk in his Ragnarok suit.)
+    THING_BRICK(Power.THING, 1, "brick_throw", press().cost(2).group(Group.BODY).icon("minecraft:bricks")),
+    THING_POUND(Power.THING, 2, "ground_pound", press().cost(2).group(Group.BODY).icon("minecraft:cracked_stone_bricks")
+            .on(d -> d.is(Live.THING_POUNDING))),
+    THING_CRUSH(Power.THING, 3, "crushing_leap", press().cost(2).group(Group.MOVE).icon("minecraft:anvil")
+            .on(d -> d.is(Live.THING_LEAPING))),
+    /** His orange rock: as hard as a full suit of diamond armour, far stronger, and big. */
+    THING_ROCK(Power.THING, 0, "rock_body", body().cost(3).group(Group.BODY).icon("minecraft:terracotta").fixed()),
+
     // ===== variants (3.5, the creator lane) =====
     // Every Sneak variant of a built-in hero's key as a card of its own (the user: "all abilities listed, like Billy's
     // shield"). A variant row is its parent's Sneak half: picked alone it sits on any key (plain or Sneak) and presses
@@ -719,7 +762,19 @@ public enum HeroAbility implements CatalogEntry {
     /** Sneak + B: marks the place he stands on, to teleport back to it. */
     NIGHTCRAWLER_MARK(NIGHTCRAWLER_PLACES, "mark_place", variant(NIGHTCRAWLER_PLACES).icon("minecraft:lodestone")),
     /** Sneak + N: takes the people near him to a marked place or to a player he has met. */
-    NIGHTCRAWLER_CARRY_TO(NIGHTCRAWLER_CARRY, "carry_to", variant(NIGHTCRAWLER_CARRY).icon("minecraft:compass"));
+    NIGHTCRAWLER_CARRY_TO(NIGHTCRAWLER_CARRY, "carry_to", variant(NIGHTCRAWLER_CARRY).icon("minecraft:compass")),
+
+    // ===== the fantastic four (3.26): appended =====
+    /** Sneak + R: a field round where she stands; whoever is in it is invisible, until she ends it. */
+    SUE_FIELD(SUE_INVISIBILITY, "invisibility_field", variant(SUE_INVISIBILITY).icon("minecraft:tinted_glass")
+            .on(d -> d.is(Live.SUE_FIELD))),
+
+    // ===== 3.26.3 (Eilon): appended =====
+    /** N: a dome of force round her; whoever was in it is shielded with her, nobody gets in; 78 health. */
+    SUE_SHIELD(Power.INVISIBLE_WOMAN, 5, "force_shield", press().alt(Act.PRESS).cost(3).group(Group.ENERGY)
+            .icon("minecraft:shield").on(d -> d.is(Live.SUE_SHIELD))),
+    /** Sneak + N: throws the one she looks at (one who is inside her shield) out of it. */
+    SUE_SHIELD_EJECT(SUE_SHIELD, "shield_eject", variant(SUE_SHIELD).icon("minecraft:piston"));
 
     /** The table's short names of how a Sneak variant acts (the generic modules' kinds). */
     private static final class Act {

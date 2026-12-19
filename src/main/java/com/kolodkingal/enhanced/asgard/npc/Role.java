@@ -38,7 +38,16 @@ public enum Role {
     SURVIVOR(24, 1, 2, 1.0F, 0xD9A65A, Voice.MID, false, false, 20, false),
     // 3.25.0: the old Professor X in his wheelchair in the study of the Mutant School (school.XavierQuest), who asks a
     // player to be the X-Men's scientist and makes him Beast. Appended. He never leaves his chair.
-    XAVIER(40, 0, 1, 1.0F, 0x8FA6FF, Voice.LOW, false, false, 1, false);
+    XAVIER(40, 0, 1, 1.0F, 0x8FA6FF, Voice.LOW, false, false, 1, false),
+    // 3.26: the Fantastic Four at home in the Baxter Building of Earth-828 (fantastic.world.FantasticWorld): Reed in his
+    // laboratory, Sue, Johnny and Ben in their home; and the people of Earth-828's city of the future. Appended.
+    REED(40, 2, 3, 1.0F, 0x4A8BF0, Voice.MID, false, false, 1, false),
+    SUE(40, 2, 3, 1.0F, 0x8FD0FF, Voice.HIGH, false, false, 1, true),
+    JOHNNY(40, 2, 4, 1.0F, 0xFF8A2A, Voice.MID, false, false, 1, false),
+    BEN(80, 16, 9, 1.4F, 0xE08A3A, Voice.LOW, false, false, 1, false),
+    FUTURE_CITIZEN(20, 0, 1, 1.0F, 0xB9E4F2, Voice.MID, false, false, 8, false),
+    // 3.26.3 (Eilon): H.E.R.B.I.E., the Fantastic Four's robot, in their home: he heats a meal and brings it. Appended.
+    HERBIE(30, 4, 1, 0.9F, 0x5FC8FF, Voice.HIGH, false, false, 1, false);
 
     /** The pitch of a role's murmur ({@code npc_talk_low|mid|high}). */
     public enum Voice { LOW, MID, HIGH }
@@ -179,9 +188,14 @@ public enum Role {
         return this == XAVIER;
     }
 
-    /** Whether the role lives in a What If universe (3.19.1: Hydra's citizens, the survivors), not in Asgard. */
+    /** Whether the role lives in a What If universe (3.19.1: Hydra's citizens, the survivors; 3.26: Earth-828's people), not in Asgard. */
     public boolean whatIf() {
-        return this == HYDRA_CITIZEN || this == SURVIVOR;
+        return this == HYDRA_CITIZEN || this == SURVIVOR || this == FUTURE_CITIZEN;
+    }
+
+    /** Whether the role is one of the Fantastic Four at home in the Baxter Building (3.26), who keep to their places. */
+    public boolean fantastic() {
+        return this == REED || this == SUE || this == JOHNNY || this == BEN || this == HERBIE;
     }
 
     /** The Warriors Three. */

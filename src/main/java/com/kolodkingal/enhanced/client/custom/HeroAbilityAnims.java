@@ -118,6 +118,25 @@ public final class HeroAbilityAnims {
         row(HeroAbility.NIGHTCRAWLER_PLACES);
         row(HeroAbility.NIGHTCRAWLER_CARRY);
         row(HeroAbility.NIGHTCRAWLER_SHADOWS);
+        // ===== the fantastic four (3.26) =====
+        row(HeroAbility.REED_PUNCH);
+        row(HeroAbility.REED_BALL);
+        row(HeroAbility.REED_HEAD);
+        row(HeroAbility.REED_RUBBER);
+        row(HeroAbility.SUE_INVISIBILITY);
+        row(HeroAbility.SUE_PUSH);
+        row(HeroAbility.SUE_GRAB);
+        row(HeroAbility.SUE_HURL);
+        row(HeroAbility.SUE_SHIELD); // (3.26.3)
+        row(HeroAbility.TORCH_BLAST);
+        row(HeroAbility.TORCH_FIREBALL);
+        row(HeroAbility.TORCH_WALL);
+        row(HeroAbility.TORCH_NOVA);
+        row(HeroAbility.TORCH_FLAME_ON);
+        row(HeroAbility.THING_BRICK);
+        row(HeroAbility.THING_POUND);
+        row(HeroAbility.THING_CRUSH);
+        row(HeroAbility.THING_ROCK);
         // ===== billy =====
         // (The Hex Beam begins with the bolt's cast, and with billy.beam off R is the single bolt, told by its cooldown.)
         row(HeroAbility.BILLY_HEX_BEAM).mainCd(GestureId.BILLY_BOLT).stances(Stance.BEAM_HAND);

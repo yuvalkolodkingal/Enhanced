@@ -57,6 +57,8 @@ public final class HeroServers {
         register(new com.kolodkingal.enhanced.nightcrawler.NightcrawlerServer());
         // 3.23: Rogue.
         register(new com.kolodkingal.enhanced.rogue.RogueServer());
+        // 3.26: the Fantastic Four.
+        com.kolodkingal.enhanced.fantastic.FantasticServers.all().forEach(HeroServers::register);
     }
 
     /**

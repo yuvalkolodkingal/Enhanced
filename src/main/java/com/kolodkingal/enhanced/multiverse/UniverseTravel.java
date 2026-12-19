@@ -94,8 +94,8 @@ public final class UniverseTravel {
                 whatIf = Multiverse.fold(player.getRandom().nextInt(Multiverse.CELLS) + 1L);
             } while (whatIf == here);
         }
-        List<Integer> universes = List.of(Multiverse.MAIN, Multiverse.XMEN, Multiverse.ZOMBIES, Multiverse.GAMMA,
-                Multiverse.HYDRA, Multiverse.ULTRON, whatIf);
+        List<Integer> universes = List.of(Multiverse.MAIN, Multiverse.XMEN, Multiverse.ZOMBIES, Multiverse.FANTASTIC,
+                Multiverse.GAMMA, Multiverse.HYDRA, Multiverse.ULTRON, whatIf);
         List<UniverseScreenPayload.UniverseOption> options = new ArrayList<>();
         for (int universe : universes) {
             String reason = reasonAgainst(player, universe);
@@ -198,6 +198,8 @@ public final class UniverseTravel {
                 around = last;
             } else if (universe == Multiverse.HYDRA || universe == Multiverse.ULTRON) {
                 around = CityChunkGenerator.ARRIVAL;
+            } else if (universe == Multiverse.FANTASTIC) {
+                around = com.kolodkingal.enhanced.fantastic.world.Baxter.ARRIVAL;
             } else if (universe == Multiverse.MAIN) {
                 return SpaceRealms.overworld(player);
             } else {
