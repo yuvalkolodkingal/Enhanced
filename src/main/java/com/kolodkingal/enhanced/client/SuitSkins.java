@@ -119,7 +119,9 @@ public final class SuitSkins {
             return null;
         }
         if (power == Power.MAGNETO && MagnetoAbilities.wearsHelmet(player)) {
-            return MAGNETO;
+            // (3.27) his helmet puts on the look he chose: his own suit or the Doomsday one
+            Variant chosen = Powers.variant(player);
+            return chosen.skin() == null || "suit".equals(chosen.id()) ? MAGNETO : skinOf(chosen);
         }
         if (power == Power.SCARLET_WITCH) {
             // Her crown puts the suit on: the look she chose (her own suit, or the Sorceress Supreme's). Without it she is

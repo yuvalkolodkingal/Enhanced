@@ -54,6 +54,11 @@ public final class ThorEffects {
     /** 3.5: the colour a custom hero's pick chose for what is being drawn now, or -1 (Thor's blues and white). */
     private static int tint = -1;
 
+    /** (3.27) The All-Father's lightning is golden (unless a colour was chosen for it). */
+    private static int gold(Entity thor, int chosen) {
+        return chosen < 0 && com.kolodkingal.enhanced.ability.ThorAllFather.is(thor) ? com.kolodkingal.enhanced.ability.ThorAllFather.GOLD : chosen;
+    }
+
     /** One of Thor's colours, or it recoloured to the colour chosen for what is being drawn. */
     private static int col(int rgb) {
         return tint < 0 ? rgb : AbilityColors.recolor(rgb, tint);
@@ -146,8 +151,8 @@ public final class ThorEffects {
             switch (e.kind()) {
                 case ThorFxPayload.ARC -> {
                     Entity thor = level.getEntity(e.entityId());
-                    tint = AbilityColors.chosen(thor, AbilityColors.first(thor, HeroAbility.THOR_THUNDER,
-                            HeroAbility.THOR_LIGHTNING));
+                    tint = gold(thor, AbilityColors.chosen(thor, AbilityColors.first(thor, HeroAbility.THOR_THUNDER,
+                            HeroAbility.THOR_LIGHTNING)));
                     float fade = 1.0F - age / ARC_TICKS;
                     long seed = e.start() * 104729L;
                     for (int i = 0; i + 1 < e.points().size(); i++) {
@@ -191,10 +196,10 @@ public final class ThorEffects {
                 continue;
             }
             if (data.has(HeroAbility.THOR_THUNDER) && data.toggle(Toggle.GOD_OF_THUNDER) && !player.isInvisible()) {
-                tint = AbilityColors.chosen(player, HeroAbility.THOR_THUNDER);
+                tint = gold(player, AbilityColors.chosen(player, HeroAbility.THOR_THUNDER));
                 crackle(pose, vc, player, camera, partialTick, time);
             }
-            tint = AbilityColors.chosen(player, HeroAbility.THOR_LIGHTNING);
+            tint = gold(player, AbilityColors.chosen(player, HeroAbility.THOR_LIGHTNING));
             // The beam is drawn even for an invisible Thor: it hurts all the same.
             // (3.6: his own seen from behind him is drawn over his body, after the batch: OwnBeams.)
             if (data.has(HeroAbility.THOR_LIGHTNING) && data.is(Live.CALLING_LIGHTNING) && !OwnBeams.behind(mc, player)) {
@@ -218,7 +223,7 @@ public final class ThorEffects {
                 // (3.16) a custom hero's colour
                 tint = love ? AbilityColors.color(self, HeroAbility.LOVE_LIGHTNING,
                         com.kolodkingal.enhanced.love.LoveAbilities.LIGHTNING)
-                        : AbilityColors.chosen(self, HeroAbility.THOR_LIGHTNING);
+                        : gold(self, AbilityColors.chosen(self, HeroAbility.THOR_LIGHTNING));
                 beam(mc, self, ThorAbilities.holdsWeapon(self), data.toggle(Toggle.GOD_OF_THUNDER), pose, over, camera,
                         partialTick, time);
                 tint = -1;

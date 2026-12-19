@@ -159,7 +159,7 @@ public final class CyclopsTests {
         check(Power.CYCLOPS.ordinal() > Power.APOCALYPSE.ordinal(), "Cyclops comes after Apocalypse");
         check(Power.byName("cyclops") == Power.CYCLOPS, "found by its name");
         List<String> looks = Variants.of(Power.CYCLOPS).stream().map(v -> v.id()).toList();
-        check(looks.equals(List.of("apocalypse", "classic", "own")), "his looks: " + looks);
+        check(looks.equals(List.of("apocalypse", "classic", "doomsday", "own")), "his looks: " + looks);
         check(RubyQuartzGlassesItem.OPTIC.id().equals("cyclops_optic") && RubyQuartzGlassesItem.UNLEASHED.id().equals("cyclops_unleashed"),
                 "his two beam styles");
         helper.succeed();

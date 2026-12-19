@@ -285,6 +285,8 @@ public final class ClientSetup {
                 com.kolodkingal.enhanced.client.hulk.HulkBoulderRenderer::new);
         registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.GAMMA_EMITTER,
                 com.kolodkingal.enhanced.client.hulk.GammaEmitterRenderer::new);
+        // ===== magneto (3.27) =====
+        registrar.entityRenderer(ModEntities.SCRAP_BALL, com.kolodkingal.enhanced.client.magneto.ScrapBallRenderer::new);
         // ===== hydra (3.6) =====
         registrar.entityRenderer(ModEntities.HYDRA_SOLDIER,
                 com.kolodkingal.enhanced.client.hydra.HydraSoldierRenderer::new);

@@ -23,6 +23,11 @@ public final class ModDataComponents {
      * made. A copy whose bond is lower than the owner's current one (his {@code AsgardProgress}) crumbles when it next ticks:
      * that is how a lost weapon is replaced. Saved with the item, sent to clients.
      */
+    /** (3.27) The game time until which the All-Father's golden energy charges Mjolnir or Stormbreaker. */
+    public static final RegEntry<DataComponentType<?>, DataComponentType<Long>> GOLD_CHARGE =
+            DATA_COMPONENTS.registerComponentType("gold_charge", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.LONG)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG));
     public static final RegEntry<DataComponentType<?>, DataComponentType<Integer>> BOND =
             DATA_COMPONENTS.registerComponentType("bond", builder -> builder
                     .persistent(com.mojang.serialization.Codec.INT)

@@ -30,6 +30,7 @@ public class BlackEyesLayer extends RenderLayer<AbstractClientPlayer, PlayerMode
     private static final ResourceLocation BLACK_HOMEMADE = texture("black_homemade");
     private static final ResourceLocation BLACK_IRON = texture("black_iron");
     private static final ResourceLocation BLACK_BND = texture("black_bnd");
+    private static final ResourceLocation BLACK_DOOMSDAY = texture("black_doomsday");
     private static final ResourceLocation BLACK_OWN = texture("black_own");
     /** The red slits of Instant Kill (the Iron Spider only). */
     private static final ResourceLocation KILL_IRON = texture("kill_iron");
@@ -48,6 +49,7 @@ public class BlackEyesLayer extends RenderLayer<AbstractClientPlayer, PlayerMode
             case "homemade" -> BLACK_HOMEMADE;
             case "iron_spider" -> BLACK_IRON;
             case "brand_new_day" -> BLACK_BND;
+            case "doomsday" -> BLACK_DOOMSDAY;
             default -> BLACK_OWN;
         };
     }

@@ -33,7 +33,7 @@ public enum HeroAbility implements CatalogEntry {
             .res(Resource.GRIP).family(Family.TELEKINESIS)),
     MAGNETO_SHRAPNEL(Power.MAGNETO, 2, "shrapnel", hold().cost(2).group(Group.ENERGY).icon("minecraft:iron_nugget")
             .res(Resource.IRON_CHARGE).on(PowerData::shrapnelActive)),
-    MAGNETO_DISARM(Power.MAGNETO, 3, "disarm", press().cost(2).group(Group.MIND).icon("minecraft:iron_sword")),
+    MAGNETO_DISARM(Power.MAGNETO, 3, "disarm", press().alt(Act.PRESS).cost(2).group(Group.MIND).icon("minecraft:iron_sword")),
     MAGNETO_SHIELD(Power.MAGNETO, 4, "shield", toggle().cost(2).group(Group.ENERGY).icon("minecraft:lodestone")
             .fixed().on(PowerData::magneticShield)),
 
@@ -115,7 +115,7 @@ public enum HeroAbility implements CatalogEntry {
             .res(Resource.WEAPON).traits(Trait.WORTHY)),
     THOR_LIGHTNING(Power.THOR, 3, "lightning", hold().cost(3).group(Group.ELEMENT).icon("minecraft:lightning_rod")
             .family(Family.BEAM).on(d -> d.is(Live.CALLING_LIGHTNING))),
-    THOR_THUNDER(Power.THOR, 4, "thunder", toggle().cost(2).group(Group.ELEMENT).icon("minecraft:trident")
+    THOR_THUNDER(Power.THOR, 4, "thunder", toggle().alt(Act.PRESS).cost(2).group(Group.ELEMENT).icon("minecraft:trident")
             .on(d -> d.toggle(Toggle.GOD_OF_THUNDER))),
     THOR_BIFROST(Power.THOR, 5, "bifrost", press().alt(Act.PRESS).cost(2).group(Group.MOVE).icon("minecraft:end_crystal").world()),
     THOR_BODY(Power.THOR, 0, "body", body().cost(1).group(Group.BODY).icon("minecraft:netherite_chestplate")
@@ -767,7 +767,14 @@ public enum HeroAbility implements CatalogEntry {
     // ===== the fantastic four (3.26): appended =====
     /** Sneak + R: a field round where she stands; whoever is in it is invisible, until she ends it. */
     SUE_FIELD(SUE_INVISIBILITY, "invisibility_field", variant(SUE_INVISIBILITY).icon("minecraft:tinted_glass")
-            .on(d -> d.is(Live.SUE_FIELD)));
+            .on(d -> d.is(Live.SUE_FIELD))),
+
+    // ===== thor and magneto (3.27): appended =====
+    /** Sneak + V: seven giant balls of scrap metal, one a second, at what he looks at. */
+    MAGNETO_SCRAP_STORM(MAGNETO_DISARM, "scrap_storm", variant(MAGNETO_DISARM).icon("minecraft:anvil")
+            .on(d -> d.is(Live.MAGNETO_SCRAP_STORM))),
+    /** Sneak + B, as the All-Father (Gungnir in his inventory): his axe and hammer charged with golden energy. */
+    THOR_GOLD_CHARGE(THOR_THUNDER, "gold_charge", variant(THOR_THUNDER).icon("minecraft:gold_block"));
 
     /** The table's short names of how a Sneak variant acts (the generic modules' kinds). */
     private static final class Act {
