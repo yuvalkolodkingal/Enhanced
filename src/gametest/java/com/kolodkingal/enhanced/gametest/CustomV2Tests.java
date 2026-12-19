@@ -208,9 +208,10 @@ public final class CustomV2Tests {
             check(ids.add(a.id()), "ids are unique: " + a.id());
             check(HeroAbility.byId(a.id()) == a && Catalog.byId(a.id().toUpperCase()) == a, a + " is found by its id");
             if (a == HeroAbility.MAGNETO_MAGNETIC_PULL || a == HeroAbility.VISION_MIND_PALACE
-                    || a == HeroAbility.WANDA_STONE_BEARER || a == HeroAbility.SPIDER_COSMIC) {
+                    || a == HeroAbility.WANDA_STONE_BEARER || a == HeroAbility.SPIDER_COSMIC
+                    || a == HeroAbility.MAGNETO_SCRAP_STORM) {
                 // (3.5: the creator lane's region of variant rows, appended after the rest, has its own order;
-                // 3.12: so does each region appended after it; 3.17: the passives; 3.18: Cosmic Spider-Man)
+                // 3.12: so does each region appended after it; 3.17: the passives; 3.18: Cosmic Spider-Man; 3.27: Magneto and Thor again)
                 lastHero = -1;
             }
             check(a.hero.ordinal() >= lastHero, a + " sits in its hero's region, in the order of the heroes");
