@@ -20,7 +20,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * (3.27, Eilon) One giant ball of scrap metal of Magneto's Scrap Storm (Sneak + V): iron, anvils, chains, rails and rusty
+ * (3.27, Eilon) One giant ball of scrap metal of Magneto's Scrap Storm (Sneak + V): iron, anvils, chains, rails and raw
  * copper pressed together. It gathers for {@link #GATHER_TICKS} over his shoulder, then flies straight at what he looks at
  * that moment, through the air (no gravity): whoever it hits takes {@link #DAMAGE} and is hurled back, everyone within
  * {@link #SPLASH} blocks of where it crashes takes {@link #SPLASH_DAMAGE}. Drawn by {@code ScrapBallRenderer}.

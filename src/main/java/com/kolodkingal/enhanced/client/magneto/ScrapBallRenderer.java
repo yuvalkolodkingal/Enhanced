@@ -15,15 +15,15 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * (3.27) A giant ball of scrap metal of Magneto's Scrap Storm: an iron core with scrap of every kind pressed round it (anvils,
- * chains, bars, rails, hoppers, cauldrons, rusty copper), turning as it flies. Each ball's scrap lies its own way (its id).
+ * chains, bars, rails, hoppers, cauldrons, furnaces, raw copper), turning as it flies. Each ball's scrap lies its own way (its id).
  */
 public class ScrapBallRenderer extends EntityRenderer<ScrapBallEntity> {
     private static final BlockState[] SCRAP = {
             Blocks.IRON_BLOCK.defaultBlockState(), Blocks.ANVIL.defaultBlockState(), Blocks.CHAIN.defaultBlockState(),
             Blocks.IRON_BARS.defaultBlockState(), Blocks.RAIL.defaultBlockState(), Blocks.HOPPER.defaultBlockState(),
-            Blocks.CAULDRON.defaultBlockState(), Blocks.WEATHERED_CUT_COPPER.defaultBlockState(), Blocks.RAW_IRON_BLOCK.defaultBlockState(),
+            Blocks.CAULDRON.defaultBlockState(), Blocks.BLAST_FURNACE.defaultBlockState(), Blocks.RAW_IRON_BLOCK.defaultBlockState(),
             Blocks.IRON_TRAPDOOR.defaultBlockState(), Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE.defaultBlockState(),
-            Blocks.OXIDIZED_CUT_COPPER.defaultBlockState(), Blocks.CHIPPED_ANVIL.defaultBlockState(), Blocks.LANTERN.defaultBlockState()};
+            Blocks.RAW_COPPER_BLOCK.defaultBlockState(), Blocks.CHIPPED_ANVIL.defaultBlockState(), Blocks.LANTERN.defaultBlockState()};
     /** The pieces round the core: 22 points spread over a sphere. */
     private static final int PIECES = 22;
     private static final float RADIUS = 1.05F;
