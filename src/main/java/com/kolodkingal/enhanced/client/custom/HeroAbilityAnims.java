@@ -127,6 +127,7 @@ public final class HeroAbilityAnims {
         row(HeroAbility.SUE_PUSH);
         row(HeroAbility.SUE_GRAB);
         row(HeroAbility.SUE_HURL);
+        row(HeroAbility.SUE_SHIELD); // (3.26.3)
         row(HeroAbility.TORCH_BLAST);
         row(HeroAbility.TORCH_FIREBALL);
         row(HeroAbility.TORCH_WALL);
