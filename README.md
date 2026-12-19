@@ -72,6 +72,15 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.26.1
+
+* **Earth-828 fixes.** No more monsters spawning inside the city's buildings, and the Fantastic Four themselves now talk to you (right-click them).
+* **Ability icons.** The four heroes' abilities have their own icons in the comic-style HUD instead of the purple-black square.
+* **The Human Torch.** The fire blast is a huge, wide stream of fire that pours out of his hand (three times wider, rolling flame balls, a burst where it hits). The supernova glows with a flash, layered rings and dozens of flame tongues. In flight his whole body turns to living fire.
+* **Mister Fantastic.** The stretch punch uses his own arm (it leaves his shoulder, no third arm). The head stretch has no time limit: move the head with the movement keys, Jump and Sneak (up to 32 blocks) and press V again to bring it back; his body has no head while it is out, and his real head sits at the end of the neck. The ball is bigger and puffier, rolls with the 4 on its sides, and his head shows on top.
+* **The Invisible Woman.** Her invisibility field moves with her, hiding everyone near her. Sparkles when she vanishes or returns, a tether from her hand to whatever she grabs, ripples for the push and the hurled fields.
+* The server and every player need 3.26.1 (network protocol 30).
+
 ## What's new in 3.26.0
 
 * **Earth-828: the Fantastic Four's universe.** A new universe in the Multiverse Bridge's list: a future city of white towers, glass domes, stepped towers and parks, its streets full of people and its sky full of **flying cars**. In its middle stands the **Baxter Building**, its blue glass front crowned with the 4. The lobby has the sunken couch; the **elevator** (use its panel) goes to the lobby, the Fantastic Four's home, Mister Fantastic's lab and the roof. The four live there and talk to you, and **Mister Fantastic tells you how to build the Multiverse Bridge**.

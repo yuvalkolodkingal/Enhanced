@@ -248,6 +248,7 @@ event net.neoforged.neoforge.event.entity.living.MobSpawnEvent$PositionCheck -> 
     HIGH - com.kolodkingal.enhanced.boss.BossArenaEvents#onSpawn
 event net.neoforged.neoforge.event.entity.living.MobSpawnEvent$SpawnPlacementCheck -> com.kolodkingal.enhanced.platform.event.MobSpawnEvent$SpawnPlacementCheck
     NORMAL - com.kolodkingal.enhanced.vishanti.WardEvents#onSpawnPlacement
+    NORMAL - com.kolodkingal.enhanced.fantastic.FantasticEvents#onSpawnPlacement
 event net.neoforged.neoforge.event.entity.player.AttackEntityEvent -> com.kolodkingal.enhanced.platform.event.AttackEntityEvent
     HIGH - com.kolodkingal.enhanced.strange.StrangeEvents#onAttack
     HIGH - com.kolodkingal.enhanced.event.XavierEvents#onAttack
@@ -1020,6 +1021,7 @@ event net.neoforged.neoforge.event.entity.living.MobSpawnEvent$PositionCheck -> 
     HIGH - com.kolodkingal.enhanced.boss.BossArenaEvents#onSpawn
 event net.neoforged.neoforge.event.entity.living.MobSpawnEvent$SpawnPlacementCheck -> com.kolodkingal.enhanced.platform.event.MobSpawnEvent$SpawnPlacementCheck
     NORMAL - com.kolodkingal.enhanced.vishanti.WardEvents#onSpawnPlacement
+    NORMAL - com.kolodkingal.enhanced.fantastic.FantasticEvents#onSpawnPlacement
 event net.neoforged.neoforge.event.entity.player.AttackEntityEvent -> com.kolodkingal.enhanced.platform.event.AttackEntityEvent
     HIGH - com.kolodkingal.enhanced.strange.StrangeEvents#onAttack
     HIGH - com.kolodkingal.enhanced.event.XavierEvents#onAttack

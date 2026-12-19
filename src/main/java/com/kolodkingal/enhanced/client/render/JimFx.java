@@ -214,7 +214,9 @@ public final class JimFx {
         long now = level.getGameTime();
         for (AbstractClientPlayer player : level.players()) {
             PowerData data = Powers.get(player);
-            boolean jim = data.power() == com.kolodkingal.enhanced.power.Power.JIM_HAMMOND;
+            // (3.26.1: and the Human Torch, who throws Jim's fireballs)
+            boolean jim = data.power() == com.kolodkingal.enhanced.power.Power.JIM_HAMMOND
+                    || data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH;
             if (jim && data.is(Live.JIM_FIREBALL_CHARGING)) {
                 CHARGING.putIfAbsent(player.getId(), now);
             } else {

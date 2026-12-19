@@ -8,7 +8,15 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -35,6 +43,15 @@ public final class FantasticFx {
     private static final int REED_SKIN = 0xE7B897;
     private static final int SUE_BLUE = 0x9FDCFF;
     private static final double DRAW_DISTANCE = 128.0;
+    private static final int NOVA_TICKS = 30;
+    /** How fast he steers his stretched head (blocks a tick). */
+    private static final double HEAD_SPEED = 0.6;
+    /** (3.26.1) How far each ball has rolled: player id → {last x, last z, angle, axis x, axis z}. */
+    private static final Map<Integer, double[]> ROLL = new HashMap<>();
+    /** When each Torch's blast began (the client's time), for its ramp-up. */
+    private static final Map<Integer, Float> BLAST_SINCE = new HashMap<>();
+    /** Who was invisible last tick (Sue), for the shimmer as she fades out and in. */
+    private static final java.util.Set<Integer> UNSEEN = new java.util.HashSet<>();
 
     /** A moment drawn for a while: kind, who, where, since when, how long. */
     private record Moment(int kind, int entityId, Vec3 a, Vec3 b, int arg, int arg2, long start, int life) {
@@ -51,6 +68,8 @@ public final class FantasticFx {
     private static final Map<Integer, Moment> HURLS = new HashMap<>();
 
     private static ArmorStand eye;
+    /** (MindTour's pictures) The camera stays where it is set while his head is out. */
+    public static boolean devOutsideView;
 
     private FantasticFx() {
     }
@@ -67,13 +86,16 @@ public final class FantasticFx {
             case FantasticFxPayload.STRETCH -> MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), p.b(), p.arg(), 0, now, Math.max(2, p.arg())));
             case FantasticFxPayload.HEAD -> {
                 if (p.arg() == 1) {
+                    if (mc.player != null && p.entityId() == mc.player.getId() && HEADS.containsKey(p.entityId())) {
+                        return; // (3.26.1: he steers his own head here; the server only follows)
+                    }
                     HEADS.put(p.entityId(), p.a());
                 } else {
                     HEADS.remove(p.entityId());
                 }
             }
             case FantasticFxPayload.PUSH -> {
-                MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), p.b(), p.arg(), 0, now, 10));
+                MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), p.b(), p.arg(), 0, now, 14));
                 for (int i = 0; i < 30; i++) {
                     Vec3 at = p.a().add(p.b().scale(1.5 + mc.level.random.nextDouble() * p.arg()));
                     mc.level.addParticle(ParticleTypes.CLOUD, at.x, at.y, at.z, p.b().x * 0.6, p.b().y * 0.6, p.b().z * 0.6);
@@ -99,7 +121,17 @@ public final class FantasticFx {
                 }
             }
             case FantasticFxPayload.COSMIC -> MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), Vec3.ZERO, p.arg(), 0, now, 60));
-            case FantasticFxPayload.NOVA -> MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), Vec3.ZERO, p.arg(), 0, now, 20));
+            case FantasticFxPayload.NOVA -> {
+                MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), Vec3.ZERO, p.arg(), 0, now, NOVA_TICKS));
+                // (3.26.1) the burst: flames thrown out all round, embers and lava sparks
+                for (int i = 0; i < 160; i++) {
+                    double a = mc.level.random.nextDouble() * Math.PI * 2;
+                    double up = (mc.level.random.nextDouble() - 0.3) * 0.5;
+                    double speed = 0.5 + mc.level.random.nextDouble() * 0.9;
+                    mc.level.addParticle(i % 3 == 0 ? ParticleTypes.LAVA : ParticleTypes.FLAME, p.a().x, p.a().y + 1.0, p.a().z,
+                            Math.cos(a) * speed, up, Math.sin(a) * speed);
+                }
+            }
             case FantasticFxPayload.QUAKE -> MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), Vec3.ZERO, p.arg(), p.arg2(), now,
                     p.arg2() == 1 ? 16 : 8));
             default -> {
@@ -145,9 +177,47 @@ public final class FantasticFx {
         long now = mc.level.getGameTime();
         MOMENTS.removeIf(m -> now - m.start() > m.life());
         HURLS.values().removeIf(m -> now - m.start() > m.life());
-        // Reed's eyes go out with his head
+        // Sue's fields go with her (3.26.1)
+        for (Map.Entry<Integer, double[]> f : FIELDS.entrySet()) {
+            if (mc.level.getEntity(f.getKey()) instanceof Player sue) {
+                f.getValue()[0] = sue.getX();
+                f.getValue()[1] = sue.getY() + sue.getBbHeight() * 0.5;
+                f.getValue()[2] = sue.getZ();
+            }
+        }
+        for (Player p : mc.level.players()) {
+            PowerData data = Powers.get(p);
+            // Sue fades out and in with a shimmer of light
+            boolean unseen = data.is(Live.SUE_INVISIBLE);
+            if (unseen != UNSEEN.contains(p.getId())) {
+                if (unseen) {
+                    UNSEEN.add(p.getId());
+                } else {
+                    UNSEEN.remove(p.getId());
+                }
+                for (int i = 0; i < 40; i++) {
+                    mc.level.addParticle(ParticleTypes.END_ROD, p.getRandomX(0.9), p.getRandomY(), p.getRandomZ(0.9),
+                            (mc.level.random.nextDouble() - 0.5) * 0.05, 0.02, (mc.level.random.nextDouble() - 0.5) * 0.05);
+                }
+            }
+            // the Torch's blast throws flames and embers along its stream
+            if (data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH && data.is(Live.BEAM_FIRING)) {
+                Vec3 from = p.getEyePosition();
+                Vec3 look = p.getLookAngle();
+                for (int i = 0; i < 6; i++) {
+                    double d = 1.5 + mc.level.random.nextDouble() * 18.0;
+                    Vec3 at = from.add(look.scale(d));
+                    double spread = 0.1 + d * 0.06;
+                    mc.level.addParticle(i % 3 == 0 ? ParticleTypes.LAVA : ParticleTypes.FLAME,
+                            at.x + (mc.level.random.nextDouble() - 0.5) * spread, at.y + (mc.level.random.nextDouble() - 0.5) * spread,
+                            at.z + (mc.level.random.nextDouble() - 0.5) * spread, look.x * 0.3, look.y * 0.3 + 0.02, look.z * 0.3);
+                }
+            }
+        }
+        // Reed's eyes go out with his head; he steers it with the movement keys (3.26.1), his body staying put
         Vec3 head = HEADS.get(mc.player.getId());
         if (head != null && Powers.get(mc.player).is(Live.REED_HEAD)) {
+            head = steer(mc, head);
             if (eye == null) {
                 eye = new ArmorStand(mc.level, head.x, head.y, head.z);
                 eye.setInvisible(true);
@@ -161,7 +231,7 @@ public final class FantasticFx {
             eye.yOld = eye.getY();
             eye.zOld = eye.getZ();
             turnEye(mc);
-            if (mc.getCameraEntity() != eye) {
+            if (mc.getCameraEntity() != eye && !devOutsideView) {
                 mc.setCameraEntity(eye);
             }
         } else {
@@ -174,6 +244,50 @@ public final class FantasticFx {
                 mc.level.addParticle(ParticleTypes.END_ROD, e.getRandomX(0.8), e.getRandomY(), e.getRandomZ(0.8), 0, 0.01, 0);
             }
         }
+    }
+
+    /** One tick of steering his own head: forward and back along his look, sideways, up (jump) and down (sneak). */
+    private static Vec3 steer(Minecraft mc, Vec3 head) {
+        Vec3 look = mc.player.getLookAngle();
+        Vec3 flat = new Vec3(look.x, 0, look.z);
+        flat = flat.lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : flat.normalize();
+        Vec3 right = new Vec3(-flat.z, 0, flat.x);
+        Vec3 move = Vec3.ZERO;
+        if (mc.screen == null) {
+            if (mc.options.keyUp.isDown()) {
+                move = move.add(look);
+            }
+            if (mc.options.keyDown.isDown()) {
+                move = move.subtract(look);
+            }
+            if (mc.options.keyRight.isDown()) {
+                move = move.add(right);
+            }
+            if (mc.options.keyLeft.isDown()) {
+                move = move.subtract(right);
+            }
+            if (mc.options.keyJump.isDown()) {
+                move = move.add(0, 1, 0);
+            }
+            if (mc.options.keyShift.isDown()) {
+                move = move.add(0, -1, 0);
+            }
+        }
+        if (move.lengthSqr() < 1.0E-6) {
+            return head;
+        }
+        Vec3 to = head.add(move.normalize().scale(HEAD_SPEED));
+        Vec3 eyes = mc.player.getEyePosition();
+        if (to.distanceTo(eyes) > com.kolodkingal.enhanced.fantastic.ReedAbilities.HEAD_RANGE) {
+            to = eyes.add(to.subtract(eyes).normalize().scale(com.kolodkingal.enhanced.fantastic.ReedAbilities.HEAD_RANGE - 0.01));
+        }
+        BlockPos pos = BlockPos.containing(to);
+        if (!mc.level.getBlockState(pos).getCollisionShape(mc.level, pos).isEmpty()) {
+            return head;
+        }
+        HEADS.put(mc.player.getId(), to);
+        com.kolodkingal.enhanced.platform.net.Net.sendToServer(new com.kolodkingal.enhanced.network.FantasticHeadPayload(to.x, to.y, to.z));
+        return to;
     }
 
     private static void turnEye(Minecraft mc) {
@@ -217,34 +331,58 @@ public final class FantasticFx {
         long now = level.getGameTime();
         float t = now + partialTick;
         VertexConsumer vc = buffers.getBuffer(EnhancedRenderTypes.ENERGY_VEIL);
-        // Reed: his arm, his neck and head, his ball
+        // Reed: his arm (the arm itself, stretched: the model's own right arm is hidden meanwhile), his neck with his own head at its
+        // end (the head on his shoulders is hidden), his ball with the 4 on it and his head on top
+        List<Object[]> skinHeads = new ArrayList<>();
         for (Moment m : MOMENTS) {
             if (m.kind() == FantasticFxPayload.STRETCH && level.getEntity(m.entityId()) instanceof AbstractClientPlayer reed) {
                 float k = (t - m.start()) / m.life();
                 float out = k < 0.5F ? k * 2 : (1 - k) * 2;
                 out = Mth.clamp(out * 1.4F, 0, 1);
                 Vec3 shoulder = shoulder(reed, partialTick);
-                Vec3 fist = shoulder.add(m.a().subtract(shoulder).scale(out));
-                tube(pose, vc, shoulder.subtract(camera), fist.subtract(camera), 0.13F, REED_BLUE, 0.98F);
-                EnergyGeometry.veil(pose, vc, fist.subtract(camera), 0.2F, 10, 6, REED_SKIN, 0.98F, 0.0F);
+                Vec3 fist = shoulder.add(m.a().subtract(shoulder).scale(Math.max(0.12F, out)));
+                float scale = (float) reed.getScale();
+                Vec3 sa = shoulder.subtract(camera);
+                Vec3 fa = fist.subtract(camera);
+                // a rubber arm: the blue sleeve thinning as it stretches, a little sag in the middle, the glove and fist at its end
+                float thin = 0.14F * scale * (1.0F - 0.35F * out);
+                Vec3 mid = sa.add(fa).scale(0.5).add(0, -0.25 * out * Math.min(1.0, fist.distanceTo(shoulder) / 8.0), 0);
+                tube(pose, vc, sa, mid, thin, REED_BLUE, 1.0F);
+                tube(pose, vc, mid, fa, thin, REED_BLUE, 1.0F);
+                cube(pose, vc, fa, 0.17F * scale, 0x1C2A44, 1.0F);
             }
         }
         for (Map.Entry<Integer, Vec3> head : HEADS.entrySet()) {
             if (level.getEntity(head.getKey()) instanceof AbstractClientPlayer reed && reed.position().distanceToSqr(camera) < DRAW_DISTANCE * DRAW_DISTANCE) {
-                Vec3 neck = reed.getPosition(partialTick).add(0, reed.getBbHeight() * 0.8, 0);
-                Vec3 at = head.getValue();
-                tube(pose, vc, neck.subtract(camera), at.subtract(camera), 0.09F, REED_SKIN, 0.98F);
-                if (!(mc.getCameraEntity() == eye && reed == mc.player)) {
-                    cube(pose, vc, at.subtract(camera), 0.25F, REED_SKIN, 0.98F);
+                float scale = (float) reed.getScale();
+                Vec3 neck = reed.getPosition(partialTick).add(0, reed.getBbHeight() * 0.78, 0);
+                Vec3 at = head.getKey() == (mc.player == null ? -1 : mc.player.getId()) ? head.getValue() : head.getValue();
+                Vec3 chin = at.add(0, -0.25 * scale, 0);
+                // the neck: a skin-coloured rubber tube that curves up out of his collar and on to the head
+                Vec3 n0 = neck.subtract(camera);
+                Vec3 bend = neck.add(0, Math.min(2.0, neck.distanceTo(chin) * 0.25), 0).subtract(camera);
+                Vec3 n1 = chin.subtract(camera);
+                Vec3 prev = n0;
+                for (int i = 1; i <= 8; i++) {
+                    float u = i / 8.0F;
+                    Vec3 q = n0.scale((1 - u) * (1 - u)).add(bend.scale(2 * u * (1 - u))).add(n1.scale(u * u));
+                    tube(pose, vc, prev, q, 0.1F * scale, REED_SKIN, 1.0F);
+                    prev = q;
+                }
+                if (!(mc.getCameraEntity() == eye && reed == mc.player) || devOutsideView) {
+                    skinHeads.add(new Object[]{reed, at, reed.getYHeadRot(), reed.getXRot(), scale});
                 }
             }
         }
         for (AbstractClientPlayer reed : balls) {
-            Vec3 at = reed.getPosition(partialTick).add(0, 0.55, 0).subtract(camera);
-            EnergyGeometry.veil(pose, vc, at, 0.6F, 16, 10, REED_BLUE, 0.97F, 0.0F);
-            float roll = (float) ((reed.getX() + reed.getZ()) * 1.5);
-            Vec3 axis = new Vec3(Mth.cos(roll), 0, Mth.sin(roll));
-            EnergyGeometry.ring(pose, vc, at, axis, 0.61F, 0.08F, 20, EnergyGeometry.argb(0x111111, 1.0F));
+            float scale = (float) reed.getScale();
+            float r = BALL_RADIUS * scale;
+            Vec3 world = reed.getPosition(partialTick).add(0, r, 0);
+            double[] roll = rolled(reed, partialTick, r);
+            Vec3 at = world.subtract(camera);
+            Vec3 axis = new Vec3(roll[3], 0, roll[4]);
+            puffyBall(pose, vc, at, r, (float) roll[2], axis, t);
+            skinHeads.add(new Object[]{reed, world.add(0, r + 0.2 * scale, 0), reed.getYHeadRot(), 0.0F, scale});
         }
         // Sue: her fields of invisibility (only a shimmer at the edge), the grabs, the hurled fields
         for (double[] f : FIELDS.values()) {
@@ -277,13 +415,6 @@ public final class FantasticFx {
                 }
                 case FantasticFxPayload.HURL_END -> EnergyGeometry.veil(pose, vc, m.a().subtract(camera), 1.0F + k * m.arg(), 16, 10,
                         SUE_BLUE, 0.3F * (1 - k), 0.5F * (1 - k));
-                case FantasticFxPayload.NOVA -> {
-                    Vec3 c = m.a().add(0, 1.0, 0).subtract(camera);
-                    float r = 1.0F + k * m.arg();
-                    EnergyGeometry.ring(pose, vc, c, new Vec3(0, 1, 0), r, 1.2F, 48, EnergyGeometry.argb(0xFF7A1A, 0.85F * (1 - k)));
-                    EnergyGeometry.ring(pose, vc, c, new Vec3(0, 1, 0), r * 0.85F, 0.7F, 48, EnergyGeometry.argb(0xFFE15A, 0.8F * (1 - k)));
-                    EnergyGeometry.veil(pose, vc, c, r * 0.6F, 20, 12, 0xFF9A3A, 0.2F * (1 - k), 0.35F * (1 - k));
-                }
                 case FantasticFxPayload.COSMIC -> {
                     Vec3 c = m.a().subtract(camera);
                     float fade = k < 0.2F ? k * 5 : 1 - (k - 0.2F) / 0.8F;
@@ -301,10 +432,406 @@ public final class FantasticFx {
             }
         }
         buffers.endBatch(EnhancedRenderTypes.ENERGY_VEIL);
+        glow(level, buffers, pose, camera, partialTick, t);
+        for (Object[] h : skinHeads) {
+            skinHead(level, buffers, pose, (AbstractClientPlayer) h[0], ((Vec3) h[1]).subtract(camera), (Vec3) h[1], (float) h[2],
+                    (float) h[3], (float) h[4]);
+        }
+    }
+
+    // ---- what glows (drawn additively, light on light) ----
+
+    private static void glow(ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, Vec3 camera, float partialTick, float t) {
+        VertexConsumer vc = buffers.getBuffer(EnhancedRenderTypes.ENERGY_BEAM);
+        for (Moment m : MOMENTS) {
+            float k = Mth.clamp((t - m.start()) / m.life(), 0, 1);
+            if (m.kind() == FantasticFxPayload.NOVA) {
+                nova(pose, vc, m.a().add(0, 1.0, 0).subtract(camera), m.arg(), k, t);
+            } else if (m.kind() == FantasticFxPayload.PUSH) {
+                // (3.26.1) the push: a ripple of bent light out of her hand, rings racing ahead of it
+                for (int i = 0; i < 3; i++) {
+                    float kk = Mth.clamp(k * 1.3F - i * 0.15F, 0, 1);
+                    Vec3 c = m.a().add(m.b().scale(1.0 + kk * m.arg())).subtract(camera);
+                    EnergyGeometry.ring(pose, vc, c, m.b(), 0.5F + kk * m.arg() * 0.45F, 0.18F, 32,
+                            EnergyGeometry.argb(SUE_BLUE, 0.55F * (1 - kk)));
+                }
+            }
+        }
+        // her grabs: a thread of force from her hand to what she holds, and the sphere's bright edge
+        for (Map.Entry<Integer, Integer> grab : GRABS.entrySet()) {
+            Entity e = level.getEntity(grab.getKey());
+            if (e == null) {
+                continue;
+            }
+            Vec3 c = e.getPosition(partialTick).add(0, e.getBbHeight() * 0.5, 0).subtract(camera);
+            float r = (float) Math.max(e.getBbWidth(), e.getBbHeight()) * 0.75F + 0.2F;
+            for (int i = 0; i < 3; i++) {
+                Vec3 n = new Vec3(Mth.cos(t * 0.05F + i * 2.1F), Mth.sin(t * 0.07F + i), Mth.sin(t * 0.05F + i * 2.1F));
+                EnergyGeometry.ring(pose, vc, c, n, r, 0.06F, 32, EnergyGeometry.argb(SUE_BLUE, 0.5F));
+            }
+            if (level.getEntity(grab.getValue()) instanceof Player sue) {
+                Vec3 hand = HandTracker.hand(sue, sue.getMainArm(), partialTick);
+                if (hand == null) {
+                    hand = sue.getEyePosition(partialTick).add(0, -0.4, 0);
+                }
+                Vec3 h = hand.subtract(camera);
+                EnergyGeometry.ribbon(pose, vc, h, c, 0.12F, r * 0.6F, EnergyGeometry.argb(SUE_BLUE, 0.5F), EnergyGeometry.argb(SUE_BLUE, 0.15F));
+                ChargedBeamFx.flareAt(pose, vc, h, 0.18F, new ChargedBeamFx.Colors(0x6FC8FF, 0xE6F6FF, 0x9FDCFF));
+            }
+        }
+        // the hurled fields: a sphere of force with rings trailing behind it
+        for (Moment m : HURLS.values()) {
+            float age = t - m.start();
+            Vec3 c = m.a().add(m.b().scale(age)).subtract(camera);
+            for (int i = 1; i <= 4; i++) {
+                Vec3 back = c.subtract(m.b().scale(i * 0.6));
+                EnergyGeometry.ring(pose, vc, back, m.b(), 1.0F - i * 0.18F, 0.12F, 24, EnergyGeometry.argb(SUE_BLUE, 0.45F - i * 0.09F));
+            }
+            ChargedBeamFx.flareAt(pose, vc, c, 0.9F, new ChargedBeamFx.Colors(0x4FA8FF, 0xE6F6FF, 0x9FDCFF));
+        }
+        // her field of invisibility: two faint rings turning round her, its edge
+        for (double[] f : FIELDS.values()) {
+            Vec3 c = new Vec3(f[0], f[1], f[2]);
+            if (c.distanceToSqr(camera) < DRAW_DISTANCE * DRAW_DISTANCE) {
+                Vec3 cc = c.subtract(camera);
+                EnergyGeometry.ring(pose, vc, cc.add(0, -0.8, 0), new Vec3(0, 1, 0), (float) f[3], 0.08F, 48,
+                        EnergyGeometry.argb(SUE_BLUE, 0.25F + 0.1F * Mth.sin(t * 0.15F)));
+                EnergyGeometry.ring(pose, vc, cc, new Vec3(Mth.sin(t * 0.03F), 1, Mth.cos(t * 0.03F)), (float) f[3] * 0.98F, 0.05F, 48,
+                        EnergyGeometry.argb(SUE_BLUE, 0.15F));
+            }
+        }
+        buffers.endBatch(EnhancedRenderTypes.ENERGY_BEAM);
+    }
+
+    /**
+     * (3.26.1, Yuval: brighter, much more fire) The Supernova: a white-hot flash at its heart, then a wall of flame racing out
+     * in a ring (layers of red, orange and yellow, tall tongues licking up from it) and a second, lower ring after it, the
+     * heat glowing over all of it and fading as it spreads.
+     */
+    private static void nova(Matrix4f pose, VertexConsumer vc, Vec3 c, int radius, float k, float t) {
+        float fade = 1.0F - k;
+        if (k < 0.3F) {
+            float flash = 1.0F - k / 0.3F;
+            ChargedBeamFx.flareAt(pose, vc, c, 2.5F + 4.0F * k, ChargedBeamFx.FIRE);
+            EnergyGeometry.veil(pose, vc, c, 1.5F + 8.0F * k, 20, 12, 0xFFE8A0, 0.5F * flash, 0.4F * flash);
+        }
+        Vec3 up = new Vec3(0, 1, 0);
+        float r = 1.0F + (float) Math.sqrt(k) * radius;
+        int[] colours = {0xC82808, 0xFF6A14, 0xFFC040, 0xFFF0B0};
+        float[] widths = {3.2F, 2.2F, 1.2F, 0.5F};
+        for (int i = 0; i < colours.length; i++) {
+            EnergyGeometry.ring(pose, vc, c, up, r, widths[i], 64, EnergyGeometry.argb(colours[i], 0.8F * fade));
+        }
+        EnergyGeometry.ring(pose, vc, c.add(0, -0.6, 0), up, r * 0.7F, 1.6F, 56, EnergyGeometry.argb(0xFF8A20, 0.6F * fade));
+        // the tongues of flame standing up out of the ring
+        int tongues = 40;
+        for (int i = 0; i < tongues; i++) {
+            float a = Mth.TWO_PI * i / tongues + t * 0.02F;
+            float h = (1.4F + 1.2F * (0.5F + 0.5F * Mth.sin(t * 0.8F + i * 1.9F))) * fade + 0.3F;
+            Vec3 base = c.add(Mth.cos(a) * r, -0.6, Mth.sin(a) * r);
+            Vec3 tip = base.add(Mth.cos(a) * 0.4, h, Mth.sin(a) * 0.4);
+            EnergyGeometry.ribbon(pose, vc, base, tip, 0.9F, 0.0F, EnergyGeometry.argb(0xFFB030, 0.75F * fade),
+                    EnergyGeometry.argb(0xFF3A08, 0.0F));
+        }
+        // the heat over all of it
+        EnergyGeometry.veil(pose, vc, c, r * 0.8F, 24, 12, 0xFF7A20, 0.1F * fade, 0.3F * fade);
+    }
+
+    // ---- Reed's ball ----
+
+    static final float BALL_RADIUS = 0.95F;
+
+    /** How far his ball has rolled (by the way it went): {last x, last z, angle, axis x, axis z}. */
+    private static double[] rolled(AbstractClientPlayer reed, float partialTick, float radius) {
+        Vec3 now = reed.getPosition(partialTick);
+        double[] r = ROLL.computeIfAbsent(reed.getId(), k -> {
+            float yaw = reed.yBodyRot * Mth.DEG_TO_RAD;
+            return new double[]{now.x, now.z, 0, Math.cos(yaw), Math.sin(yaw)};
+        });
+        double dx = now.x - r[0];
+        double dz = now.z - r[1];
+        double d = Math.sqrt(dx * dx + dz * dz);
+        if (d > 1.0E-4 && d < 4.0) {
+            // the axis lies across the way he rolls; the angle grows by the way gone over the radius
+            r[3] = -dz / d;
+            r[4] = dx / d;
+            r[2] += d / radius;
+        }
+        r[0] = now.x;
+        r[1] = now.z;
+        return r;
+    }
+
+    /**
+     * His ball (3.26.1, Yuval: bigger, puffed, the 4 on it as it rolls): a shaded blue sphere swelling a little in and out, the
+     * black seams of the suit rolling round it, and on both its sides a white ring with the 4 turning with the roll.
+     */
+    private static void puffyBall(Matrix4f pose, VertexConsumer vc, Vec3 c, float radius, float angle, Vec3 axis, float t) {
+        float breathe = 1.0F + 0.03F * Mth.sin(t * 0.25F);
+        int rings = 14;
+        int segs = 22;
+        for (int i = 0; i < rings; i++) {
+            float la0 = Mth.PI * i / rings - Mth.HALF_PI;
+            float la1 = Mth.PI * (i + 1) / rings - Mth.HALF_PI;
+            for (int j = 0; j < segs; j++) {
+                float lo0 = Mth.TWO_PI * j / segs;
+                float lo1 = Mth.TWO_PI * (j + 1) / segs;
+                ballVertex(pose, vc, c, radius * breathe, la0, lo0, t);
+                ballVertex(pose, vc, c, radius * breathe, la0, lo1, t);
+                ballVertex(pose, vc, c, radius * breathe, la1, lo1, t);
+                ballVertex(pose, vc, c, radius * breathe, la1, lo0, t);
+            }
+        }
+        // the seams roll round the axis
+        Vec3 ax = axis.normalize();
+        Vec3 up = new Vec3(0, 1, 0);
+        Vec3 fwd = up.cross(ax).normalize();
+        for (int k = 0; k < 2; k++) {
+            double a = angle + k * Math.PI / 2;
+            Vec3 normal = fwd.scale(Math.cos(a)).add(up.scale(Math.sin(a)));
+            EnergyGeometry.ring(pose, vc, c, normal, radius * breathe + 0.01F, 0.07F, 28, EnergyGeometry.argb(0x15182A, 1.0F));
+        }
+        // the 4 on both sides, turning as it rolls
+        for (int side = -1; side <= 1; side += 2) {
+            Vec3 face = c.add(ax.scale(side * (radius * breathe + 0.02)));
+            Vec3 u = fwd.scale(Math.cos(angle)).add(up.scale(Math.sin(angle)));
+            Vec3 v = ax.scale(side).cross(u).normalize();
+            float e = radius * 0.5F;
+            EnergyGeometry.ring(pose, vc, face, ax, e, 0.09F, 24, EnergyGeometry.argb(0xF4F7FF, 1.0F));
+            // the 4: its upright, its slanted stroke and its bar
+            Vec3 top = face.add(u.scale(e * 0.62)).add(v.scale(e * 0.12));
+            Vec3 bottom = face.add(u.scale(-e * 0.7)).add(v.scale(e * 0.12));
+            Vec3 left = face.add(u.scale(-e * 0.12)).add(v.scale(-e * 0.42));
+            Vec3 bar = face.add(u.scale(-e * 0.12)).add(v.scale(e * 0.36));
+            flat(pose, vc, top, bottom, ax, 0.08F, 0xF4F7FF);
+            flat(pose, vc, top, left, ax, 0.08F, 0xF4F7FF);
+            flat(pose, vc, left, bar, ax, 0.08F, 0xF4F7FF);
+        }
+    }
+
+    private static void ballVertex(Matrix4f pose, VertexConsumer vc, Vec3 c, float radius, float lat, float lon, float t) {
+        float cl = Mth.cos(lat);
+        float nx = cl * Mth.cos(lon);
+        float ny = Mth.sin(lat);
+        float nz = cl * Mth.sin(lon);
+        // puffed: the rubber bulges a little between the seams
+        float puff = 1.0F + 0.035F * Mth.sin(lon * 4.0F) * Mth.cos(lat * 3.0F);
+        float light = 0.62F + 0.38F * Mth.clamp(0.55F * ny + 0.45F * nx * 0.3F + 0.45F, 0.0F, 1.0F);
+        float r = ((REED_BLUE >> 16) & 0xFF) / 255F * light;
+        float g = ((REED_BLUE >> 8) & 0xFF) / 255F * light;
+        float b = (REED_BLUE & 0xFF) / 255F * light;
+        vc.addVertex(pose, (float) (c.x + nx * radius * puff), (float) (c.y + ny * radius * puff), (float) (c.z + nz * radius * puff))
+                .setColor(r, g, b, 1.0F);
+    }
+
+    /** A flat strip from {@code a} to {@code b} lying in the plane facing {@code normal}. */
+    private static void flat(Matrix4f pose, VertexConsumer vc, Vec3 a, Vec3 b, Vec3 normal, float width, int rgb) {
+        Vec3 d = b.subtract(a);
+        Vec3 side = d.cross(normal);
+        if (side.lengthSqr() < 1.0E-8) {
+            return;
+        }
+        side = side.normalize().scale(width * 0.5);
+        float r = ((rgb >> 16) & 0xFF) / 255F;
+        float g = ((rgb >> 8) & 0xFF) / 255F;
+        float bl = (rgb & 0xFF) / 255F;
+        vertex(pose, vc, a.add(side), r, g, bl, 1.0F);
+        vertex(pose, vc, a.subtract(side), r, g, bl, 1.0F);
+        vertex(pose, vc, b.subtract(side), r, g, bl, 1.0F);
+        vertex(pose, vc, b.add(side), r, g, bl, 1.0F);
+    }
+
+    // ---- his own head, drawn where it is ----
+
+    /**
+     * The player's head as his skin has it (3.26.1): a cube of the skin's head and hat faces, turned his way, at {@code at}
+     * ({@code world} is where that is, for its light). At the end of Reed's neck, and on top of his ball.
+     */
+    static void skinHead(ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, AbstractClientPlayer player, Vec3 at,
+                         Vec3 world, float yawDeg, float pitchDeg, float scale) {
+        PlayerSkin skin = com.kolodkingal.enhanced.client.SuitSkins.skinFor(player, player.getSkin());
+        ResourceLocation texture = skin.texture();
+        RenderType type = RenderType.entityTranslucent(texture);
+        VertexConsumer vc = buffers.getBuffer(type);
+        int light = LevelRenderer.getLightColor(level, BlockPos.containing(world));
+        float yaw = yawDeg * Mth.DEG_TO_RAD;
+        float pitch = pitchDeg * Mth.DEG_TO_RAD;
+        Vec3 f = new Vec3(-Mth.sin(yaw) * Mth.cos(pitch), -Mth.sin(pitch), Mth.cos(yaw) * Mth.cos(pitch));
+        Vec3 r = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
+        Vec3 u = r.cross(f).normalize();
+        headBox(pose, vc, at, f, r, u, 0.25F * scale, 0, light);
+        headBox(pose, vc, at, f, r, u, 0.28F * scale, 32, light);
+        buffers.endBatch(type);
+    }
+
+    /** One box of the head: its six faces from the skin's 8×8 squares ({@code du} 32 for the hat). */
+    private static void headBox(Matrix4f pose, VertexConsumer vc, Vec3 c, Vec3 f, Vec3 r, Vec3 u, float h, int du, int light) {
+        // front (faces f): u 8..16 runs from his right to his left
+        face(pose, vc, c, f, r.scale(h), u.scale(h), f.scale(h), 8 + du, 8, light);
+        // back (faces -f): from his left to his right
+        face(pose, vc, c, f.scale(-1), r.scale(-h), u.scale(h), f.scale(-h), 24 + du, 8, light);
+        // his right side (faces r): from the back to the front
+        face(pose, vc, c, r, f.scale(-h), u.scale(h), r.scale(h), du, 8, light);
+        // his left side (faces -r): from the front to the back
+        face(pose, vc, c, r.scale(-1), f.scale(h), u.scale(h), r.scale(-h), 16 + du, 8, light);
+        // top (faces u): his right to his left, the back at the top of the square
+        face(pose, vc, c, u, r.scale(h), f.scale(-h), u.scale(h), 8 + du, 0, light);
+        // bottom (faces -u)
+        face(pose, vc, c, u.scale(-1), r.scale(h), f.scale(h), u.scale(-h), 16 + du, 0, light);
+    }
+
+    /**
+     * One face: centre {@code c + out}; {@code left} points to where the square's left edge is, {@code top} to its top edge;
+     * the texture square starts at ({@code u0}, {@code v0}) pixels of the 64×64 skin.
+     */
+    private static void face(Matrix4f pose, VertexConsumer vc, Vec3 c, Vec3 normal, Vec3 left, Vec3 top, Vec3 out, int u0, int v0, int light) {
+        Vec3 m = c.add(out);
+        float a0 = u0 / 64.0F;
+        float a1 = (u0 + 8) / 64.0F;
+        float b0 = v0 / 64.0F;
+        float b1 = (v0 + 8) / 64.0F;
+        skinVertex(pose, vc, m.add(left).add(top), a0, b0, normal, light);
+        skinVertex(pose, vc, m.add(left).subtract(top), a0, b1, normal, light);
+        skinVertex(pose, vc, m.subtract(left).subtract(top), a1, b1, normal, light);
+        skinVertex(pose, vc, m.subtract(left).add(top), a1, b0, normal, light);
+    }
+
+    private static void skinVertex(Matrix4f pose, VertexConsumer vc, Vec3 p, float u, float v, Vec3 n, int light) {
+        vc.addVertex(pose, (float) p.x, (float) p.y, (float) p.z).setColor(0xFFFFFFFF).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light).setNormal((float) n.x, (float) n.y, (float) n.z);
+    }
+
+    // ---- the parts of the body that are elsewhere ----
+
+    /** The parts hidden on each model this frame (to give back before the next player is drawn with it). */
+    private static final java.util.Map<PlayerModel<?>, boolean[]> HID = new java.util.IdentityHashMap<>();
+
+    /**
+     * (3.26.1, Yuval) While Mister Fantastic's arm is stretched out to a punch, the arm on his shoulder is not drawn (it is the
+     * one stretched, not a third arm); while his neck is out, the head on his shoulders is not drawn (it is at the neck's end).
+     * Called as the model is posed; {@link #giveBackParts} puts them back before the model draws anyone else.
+     */
+    public static void hideParts(PlayerModel<?> model, Player player) {
+        PowerData data = Powers.get(player);
+        boolean arm = data.is(Live.REED_STRETCHING);
+        boolean head = data.is(Live.REED_HEAD);
+        if (!arm && !head) {
+            return;
+        }
+        boolean[] was = {model.rightArm.visible, model.rightSleeve.visible, model.head.visible, model.hat.visible, arm, head};
+        HID.put(model, was);
+        if (arm) {
+            model.rightArm.visible = false;
+            model.rightSleeve.visible = false;
+        }
+        if (head) {
+            model.head.visible = false;
+            model.hat.visible = false;
+        }
+    }
+
+    public static void giveBackParts(PlayerModel<?> model) {
+        boolean[] was = HID.remove(model);
+        if (was == null) {
+            return;
+        }
+        if (was[4]) {
+            model.rightArm.visible = was[0];
+            model.rightSleeve.visible = was[1];
+        }
+        if (was[5]) {
+            model.head.visible = was[2];
+            model.hat.visible = was[3];
+        }
+    }
+
+    // ---- the Human Torch's blast ----
+
+    /**
+     * (3.26.1, Yuval: not fire out of nowhere but a great fire out of his hand) The blast: a stream of flame from his hand along
+     * his look, widening as it goes, made of layers (a white-yellow heart, orange, a red rim) that waver, with balls of flame
+     * rolling along it, a blaze at his hand and a splash of fire where it strikes.
+     */
+    static void torchBlast(Minecraft mc, AbstractClientPlayer player, Matrix4f pose, VertexConsumer vc, Vec3 camera, float partialTick,
+                           float time) {
+        Float since = BLAST_SINCE.computeIfAbsent(player.getId(), k -> time);
+        float strength = Mth.clamp((time - since) / 4.0F, 0.0F, 1.0F);
+        double range = com.kolodkingal.enhanced.EnhancedConfig.SPEC.isLoaded() ? com.kolodkingal.enhanced.config.JimConfig.BEAM_RANGE.get() : 40;
+        Vec3 end = com.kolodkingal.enhanced.ability.Raycasts.block(player, range, partialTick).getLocation();
+        boolean first = player == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson();
+        Vec3 look = player.getViewVector(partialTick);
+        Vec3 hand = first ? null : HandTracker.hand(player, player.getMainArm(), partialTick);
+        if (hand == null) {
+            Vec3 right = look.cross(new Vec3(0, 1, 0));
+            right = right.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : right.normalize();
+            hand = player.getEyePosition(partialTick).add(right.scale(first ? 0.3 : 0.35)).add(0, first ? -0.45 : -0.35, 0)
+                    .add(look.scale(first ? 0.6 : 0.4));
+        }
+        Vec3 a = hand.subtract(camera);
+        Vec3 b = end.subtract(camera);
+        Vec3 d = b.subtract(a);
+        double length = d.length();
+        if (length < 0.5) {
+            return;
+        }
+        Vec3 dir = d.normalize();
+        Vec3 side = dir.cross(new Vec3(0, 1, 0));
+        side = side.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : side.normalize();
+        Vec3 lift = side.cross(dir).normalize();
+        float scale = first ? 0.6F : 1.0F;
+        int steps = 28;
+        long seed = player.getId() * 7349L;
+        // the layers of the stream: the rim, the body of the flame, the heart
+        int[] colours = {0xD8300A, 0xFF7A18, 0xFFE27A};
+        float[] widths = {2.4F, 1.5F, 0.6F};
+        float[] alphas = {0.38F, 0.55F, 0.85F};
+        for (int layer = 0; layer < 3; layer++) {
+            Vec3 prev = a;
+            float prevW = 0.12F * scale;
+            for (int i = 1; i <= steps; i++) {
+                float u = i / (float) steps;
+                float wave = Mth.sin(time * 0.9F + u * 9.0F + layer * 1.7F) * 0.12F * u * (float) Math.min(1.0, length / 10.0) * 3.0F;
+                float wave2 = Mth.cos(time * 0.7F + u * 7.0F + layer) * 0.1F * u * 3.0F;
+                Vec3 q = a.add(d.scale(u)).add(side.scale(wave)).add(lift.scale(wave2 + u * u * 0.3));
+                float w = (0.15F + 1.25F * (float) Math.pow(u, 0.65)) * widths[layer] * 0.55F * scale * strength;
+                float alphaA = alphas[layer] * strength * (1.0F - 0.35F * (i - 1) / steps);
+                float alphaB = alphas[layer] * strength * (1.0F - 0.35F * u);
+                EnergyGeometry.ribbon(pose, vc, prev, q, prevW, w, EnergyGeometry.argb(colours[layer], alphaA),
+                        EnergyGeometry.argb(colours[layer], alphaB));
+                prev = q;
+                prevW = w;
+            }
+        }
+        // balls of flame rolling down the stream, swelling as they go
+        for (int k = 0; k < 18; k++) {
+            float phase = (time * 0.07F + k * 0.137F + (seed % 7) * 0.01F) % 1.0F;
+            Vec3 at = a.add(d.scale(phase)).add(side.scale(Mth.sin(k * 2.3F + time * 0.3F) * 0.35 * phase * 2))
+                    .add(lift.scale(Mth.cos(k * 1.7F + time * 0.4F) * 0.3 * phase * 2));
+            float size = (0.18F + 0.9F * phase) * scale * strength;
+            ChargedBeamFx.flareAt(pose, vc, at, size, phase < 0.5F ? ChargedBeamFx.FIRE : new ChargedBeamFx.Colors(0xE04010, 0xFFB040, 0xFF6020));
+        }
+        // the blaze in his hand and the fire where it strikes
+        float flicker = 0.9F + 0.15F * Mth.sin(time * 1.7F);
+        ChargedBeamFx.flareAt(pose, vc, a, 0.35F * scale * strength * flicker, ChargedBeamFx.FIRE);
+        ChargedBeamFx.flareAt(pose, vc, b, (1.4F + 0.3F * Mth.sin(time * 1.3F)) * strength, ChargedBeamFx.FIRE);
+        for (int i = 0; i < 8; i++) {
+            float ang = i * 0.785F + time * 0.2F;
+            Vec3 tip = b.add(side.scale(Mth.cos(ang) * 1.2)).add(lift.scale(Mth.sin(ang) * 1.2 + 0.6)).subtract(dir.scale(0.6));
+            EnergyGeometry.ribbon(pose, vc, b, tip, 0.5F * strength, 0.0F, EnergyGeometry.argb(0xFFC040, 0.7F * strength),
+                    EnergyGeometry.argb(0xFF3A08, 0.0F));
+        }
+    }
+
+    static void torchBlastOff(int playerId) {
+        BLAST_SINCE.remove(playerId);
     }
 
     /** His right shoulder, as the body turns. */
     private static Vec3 shoulder(AbstractClientPlayer player, float partialTick) {
+        Vec3 tracked = HandTracker.shoulder(player, HumanoidArm.RIGHT, partialTick);
+        if (tracked != null) {
+            return tracked.add(0, -0.12 * player.getScale(), 0);
+        }
         float yaw = Mth.lerp(partialTick, player.yBodyRotO, player.yBodyRot) * Mth.DEG_TO_RAD;
         Vec3 base = player.getPosition(partialTick).add(0, player.getBbHeight() * 0.75, 0);
         double scale = player.getScale();
@@ -369,6 +896,10 @@ public final class FantasticFx {
         FIELDS.clear();
         GRABS.clear();
         HURLS.clear();
+        ROLL.clear();
+        BLAST_SINCE.clear();
+        UNSEEN.clear();
+        HID.clear();
         eye = null;
     }
 

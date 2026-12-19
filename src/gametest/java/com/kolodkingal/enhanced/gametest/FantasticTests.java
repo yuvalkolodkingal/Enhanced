@@ -125,6 +125,32 @@ public final class FantasticTests {
     }
 
     @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void reedSteersHisHeadAndSuesFieldGoesWithHer(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer reed = hero(f, 3.5, 3.5, Power.MISTER_FANTASTIC);
+        TestKit.look(reed, -90.0F, 0.0F);
+        WolverineTests.press(reed, 3, false);
+        Vec3 head = ReedAbilities.headAt(reed);
+        check(head != null && Powers.get(reed).is(Live.REED_HEAD), "V: the neck goes out");
+        Vec3 step = head.add(0, 1.0, 0);
+        check(ReedAbilities.steerHead(reed, step) && ReedAbilities.headAt(reed).equals(step), "he steers it up a block");
+        check(!ReedAbilities.steerHead(reed, step.add(5, 0, 0)), "but not in a jump");
+        check(!ReedAbilities.steerHead(reed, reed.getEyePosition().add(0, ReedAbilities.HEAD_RANGE + 1, 0)), "nor out of reach");
+        WolverineTests.press(reed, 3, false);
+        check(ReedAbilities.headAt(reed) == null, "V again: it comes back");
+        ServerPlayer sue = hero(f, 5.5, 14.5, Power.INVISIBLE_WOMAN);
+        Husk near = husk(helper, 16.5, 14.5);
+        WolverineTests.press(sue, 1, true);
+        check(!SueAbilities.inField(near), "the husk is far from her");
+        Vec3 to = helper.absoluteVec(new Vec3(14.5, FLOOR, 14.5));
+        sue.teleportTo(to.x, to.y, to.z);
+        WolverineTests.step(helper, 2, () -> {
+            check(SueAbilities.inField(near), "she walked to it: her field came with her");
+            helper.succeed();
+        }, sue);
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH)
     public static void suesPushThrowsAndHurts(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer sue = hero(f, 3.5, 10.5, Power.INVISIBLE_WOMAN);
@@ -196,6 +222,33 @@ public final class FantasticTests {
         check(!solid(FutureCityGenerator.block(Baxter.ARRIVAL.getX(), Baxter.ARRIVAL.getY() + 1, Baxter.ARRIVAL.getZ())),
                 "and the plaza is open where travellers arrive");
         check(!solid(FutureCityGenerator.block((int) Baxter.CX, Baxter.GROUND + Baxter.HEIGHT + 60, (int) Baxter.CZ)), "sky above");
+        helper.succeed();
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void theFourAndTheCitysPeopleTalk(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer player = f.player(5.5, FLOOR, 5.5, Power.NONE);
+        com.kolodkingal.enhanced.fantastic.world.FantasticTalk.register();
+        Vec3 at = helper.absoluteVec(new Vec3(7.5, FLOOR, 5.5));
+        for (Role role : new Role[]{Role.REED, Role.SUE, Role.JOHNNY, Role.BEN}) {
+            com.kolodkingal.enhanced.asgard.npc.AsgardianEntity npc = com.kolodkingal.enhanced.registry.ModEntities.ASGARDIAN.get().create(f.level());
+            npc.setRole(role, 0);
+            npc.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
+            check(f.level().addFreshEntity(npc), role + " is there");
+            f.onClose(npc::discard);
+            check(com.kolodkingal.enhanced.asgard.npc.AsgardTalk.begin(player, npc)
+                    && "hello".equals(com.kolodkingal.enhanced.asgard.npc.AsgardTalk.currentNode(player)), role + " says hello");
+            com.kolodkingal.enhanced.asgard.npc.AsgardTalk.end(player);
+            npc.discard();
+        }
+        com.kolodkingal.enhanced.asgard.npc.AsgardianEntity citizen = com.kolodkingal.enhanced.multiverse.WhatIfPeople.person(f.level(),
+                Role.FUTURE_CITIZEN, 3, at.x, at.y, at.z, null);
+        check(f.level().addFreshEntity(citizen), "a citizen");
+        f.onClose(citizen::discard);
+        check(com.kolodkingal.enhanced.asgard.npc.AsgardTalk.begin(player, citizen)
+                && "p3".equals(com.kolodkingal.enhanced.asgard.npc.AsgardTalk.currentNode(player)), "a citizen talks in her own words");
+        com.kolodkingal.enhanced.asgard.npc.AsgardTalk.end(player);
         helper.succeed();
     }
 

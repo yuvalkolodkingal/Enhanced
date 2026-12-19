@@ -73,4 +73,14 @@ public final class FantasticEvents {
         SueAbilities.serverTick(event.getServer());
         com.kolodkingal.enhanced.fantastic.world.FantasticWorld.serverTick(event.getServer());
     }
+
+    /** 3.26.1 (Yuval): no monsters in Earth-828's city (they came out in the dark of the towers). */
+    @Subscribe
+    public static void onSpawnPlacement(com.kolodkingal.enhanced.platform.event.MobSpawnEvent.SpawnPlacementCheck event) {
+        if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level
+                && level.dimension() == com.kolodkingal.enhanced.multiverse.Multiverse.FANTASTIC_KEY
+                && event.getEntityType().getCategory() == net.minecraft.world.entity.MobCategory.MONSTER) {
+            event.setResult(com.kolodkingal.enhanced.platform.event.MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
+        }
+    }
 }

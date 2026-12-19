@@ -138,6 +138,131 @@ public final class MindTour {
         STEPS.add(new Step(2, () -> Minecraft.getInstance().options.setCameraType(type)));
     }
 
+    /** (3.26.1) A camera standing beside him (dx, dz from him, looking at him), or back to his own eyes with null. */
+    private static void sideCamera(double dx, double dy, double dz, float yaw, float pitch) {
+        server(p -> {
+            p.level().getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, p.getBoundingBox().inflate(30))
+                    .forEach(net.minecraft.world.entity.Entity::discard);
+            net.minecraft.world.entity.decoration.ArmorStand cam = new net.minecraft.world.entity.decoration.ArmorStand(p.level(),
+                    p.getX() + dx, p.getY() + dy, p.getZ() + dz);
+            cam.setInvisible(true);
+            cam.setNoGravity(true);
+            cam.setYRot(yaw);
+            cam.setYHeadRot(yaw);
+            cam.setXRot(pitch);
+            p.level().addFreshEntity(cam);
+        }, 8);
+        client(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.options.hideGui = true;
+            mc.level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, mc.player.getBoundingBox().inflate(30))
+                    .stream().findFirst().ifPresent(mc::setCameraEntity);
+        }, 4);
+    }
+
+    private static void ownCamera() {
+        client(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.setCameraEntity(mc.player);
+            mc.options.hideGui = false;
+        }, 2);
+    }
+
+    /** (3.26.1) Yuval's fixes to the Fantastic Four: Reed's arm, head and ball, the Torch's blast, body and nova, Sue's field. */
+    private static void fantastic261() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            { net.minecraft.server.level.ServerLevel level = p.getServer().overworld(); level.setDayTime(6000); }
+            Powers.awaken(p, Power.MISTER_FANTASTIC, "first_steps", false);
+            surface(p, p.getX(), p.getZ());
+            p.setYRot(0.0F);
+            p.setXRot(0.0F);
+        }, 40);
+        // Reed's punch from his side: one arm, stretched
+        sideCamera(5.0, 0.6, 3.0, 120.0F, 5.0F);
+        camera(CameraType.FIRST_PERSON);
+        shot("r01_reed_stand_side", 5);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, false), 3);
+        shot("r02_punch_out", 1);
+        shot("r03_punch_far", 2);
+        // his head: out, then steered up and to the side, seen from beside him
+        client(() -> com.kolodkingal.enhanced.client.render.FantasticFx.devOutsideView = true, 1);
+        server(p -> {
+            p.setXRot(-10.0F);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false);
+        }, 10);
+        sideCamera(7.0, 1.5, 8.0, 140.0F, 10.0F);
+        shot("r04_head_out_side", 5);
+        client(() -> Minecraft.getInstance().options.keyJump.setDown(true), 10);
+        client(() -> Minecraft.getInstance().options.keyJump.setDown(false), 2);
+        shot("r05_head_steered_up", 5);
+        sideCamera(-4.0, 1.5, 2.0, -110.0F, 5.0F);
+        shot("r06_body_without_head", 5);
+        client(() -> com.kolodkingal.enhanced.client.render.FantasticFx.devOutsideView = false, 2);
+        ownCamera();
+        shot("r07_head_own_view", 10);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 10);
+        // the ball, rolling
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false), 10);
+        sideCamera(4.5, 0.8, 1.0, 100.0F, 10.0F);
+        shot("r08_ball_side", 5);
+        sideCamera(1.0, 1.2, 4.5, 170.0F, 10.0F);
+        shot("r09_ball_front", 5);
+        ownCamera();
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(true), 12);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("r10_ball_rolling_back", 3);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("r11_ball_rolling_front", 6);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 3);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false), 10);
+        // the Torch: his body of fire in flight, his blast, the nova
+        server(p -> {
+            Powers.awaken(p, Power.HUMAN_TORCH, "first_steps", false);
+            p.teleportTo(p.getX(), p.getY() + 5.0, p.getZ());
+            p.getAbilities().mayfly = true;
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.setXRot(0.0F);
+        }, 30);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("t01_flying_front", 10);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("t02_flying_back", 5);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, false), 12);
+        shot("t03_blast_back", 3);
+        sideCamera(6.0, 0.5, 4.0, 125.0F, 5.0F);
+        shot("t04_blast_side", 5);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+        shot("t05_blast_first", 5);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, false, false), 30);
+        server(p -> {
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+        }, 30);
+        sideCamera(10.0, 6.0, 10.0, 135.0F, 25.0F);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, true, false), 3);
+        shot("t06_nova_start", 3);
+        shot("t07_nova_ring", 6);
+        shot("t08_nova_wide", 8);
+        ownCamera();
+        // Sue: her field goes with her
+        server(p -> {
+            Powers.awaken(p, Power.INVISIBLE_WOMAN, "first_steps", false);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, true);
+        }, 20);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("s01_field", 5);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(true), 20);
+        shot("s02_field_walking", 2);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 5);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false), 3);
+        shot("s03_push", 4);
+        camera(CameraType.FIRST_PERSON);
+    }
+
     private static BlockPos o(ServerPlayer p) {
         return MindRealm.origin(MindProgress.of(p).plot());
     }
@@ -503,6 +628,10 @@ public final class MindTour {
         }
         if ("xavier".equals(System.getProperty("enhanced.mindtour.mode"))) {
             xavierQuest();
+            return;
+        }
+        if ("ff261".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            fantastic261();
             return;
         }
         if ("fix3241".equals(System.getProperty("enhanced.mindtour.mode"))) {

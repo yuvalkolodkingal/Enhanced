@@ -201,6 +201,16 @@ public final class WorldEffectsRenderer {
                 || data.is(com.kolodkingal.enhanced.power.Live.BEAM_FIRING))) {
             ChargedBeamFx.renderGiant(mc, player, data, handPosition(mc, player, partialTick), pose, beams, camera, partialTick, time);
         }
+        // (3.26.1) the Human Torch: his fire blast, a great stream of flame out of his hand, and his fireballs
+        if (data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH) {
+            if (data.is(com.kolodkingal.enhanced.power.Live.BEAM_FIRING)) {
+                FantasticFx.torchBlast(mc, player, pose, beams, camera, partialTick, time);
+            } else {
+                FantasticFx.torchBlastOff(player.getId());
+            }
+            JimFx.balls(mc, player, pose, beams, camera, partialTick, time);
+            return;
+        }
         // (3.17) Jim Hammond: his Fire Beam (continuous, in fire), his fireballs and the Nova Flame
         if (data.power() == com.kolodkingal.enhanced.power.Power.JIM_HAMMOND) {
             if (data.is(com.kolodkingal.enhanced.power.Live.BEAM_FIRING)) {

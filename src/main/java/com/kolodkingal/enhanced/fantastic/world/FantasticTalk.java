@@ -37,7 +37,7 @@ public final class FantasticTalk {
         Option rocket = Option.to("reed_rocket", "rocket");
         Option lab = Option.to("reed_lab", "lab");
         Option bye = Option.close("reed_bye");
-        AsgardDialogue.node(role, "hello").priority(1).option(bridge).option(rocket).option(lab).option(bye).register();
+        AsgardDialogue.node(role, "hello").when(ctx -> true).priority(1).option(bridge).option(rocket).option(lab).option(bye).register();
         AsgardDialogue.node(role, "bridge").option(Option.to("reed_next", "bridge2")).register();
         AsgardDialogue.node(role, "bridge2").option(Option.to("reed_next", "bridge3")).register();
         AsgardDialogue.node(role, "bridge3").option(rocket).option(Option.close("reed_thanks")).register();
@@ -49,7 +49,7 @@ public final class FantasticTalk {
     private static void sue() {
         Role role = Role.SUE;
         Option bye = Option.close("sue_bye");
-        AsgardDialogue.node(role, "hello").priority(1).option(Option.to("sue_powers", "powers"))
+        AsgardDialogue.node(role, "hello").when(ctx -> true).priority(1).option(Option.to("sue_powers", "powers"))
                 .option(Option.to("sue_family", "family")).option(bye).register();
         AsgardDialogue.node(role, "powers").option(Option.to("sue_family", "family")).option(bye).register();
         AsgardDialogue.node(role, "family").option(Option.to("sue_powers", "powers")).option(bye).register();
@@ -58,14 +58,14 @@ public final class FantasticTalk {
     private static void johnny() {
         Role role = Role.JOHNNY;
         Option bye = Option.close("johnny_bye");
-        AsgardDialogue.node(role, "hello").priority(1).option(Option.to("johnny_flame", "flame")).option(bye).register();
+        AsgardDialogue.node(role, "hello").when(ctx -> true).priority(1).option(Option.to("johnny_flame", "flame")).option(bye).register();
         AsgardDialogue.node(role, "flame").option(bye).register();
     }
 
     private static void ben() {
         Role role = Role.BEN;
         Option bye = Option.close("ben_bye");
-        AsgardDialogue.node(role, "hello").priority(1).option(Option.to("ben_clobber", "clobber")).option(bye).register();
+        AsgardDialogue.node(role, "hello").when(ctx -> true).priority(1).option(Option.to("ben_clobber", "clobber")).option(bye).register();
         AsgardDialogue.node(role, "clobber").option(bye).register();
     }
 

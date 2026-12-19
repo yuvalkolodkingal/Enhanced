@@ -171,13 +171,17 @@ public final class SueAbilities {
             player.displayClientMessage(Component.translatable("message.enhanced.sue.field.off").withStyle(ChatFormatting.AQUA), true);
             return;
         }
-        Field field = new Field(player.level().dimension(), player.position(), FIELD_RADIUS);
+        Field field = new Field(player.level().dimension(), center(player), FIELD_RADIUS);
         FIELDS.put(player.getUUID(), field);
         data.set(Live.SUE_FIELD, true);
         sendField(player, field, true);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE,
                 SoundSource.PLAYERS, 0.7F, 1.6F);
         player.displayClientMessage(Component.translatable("message.enhanced.sue.field.on").withStyle(ChatFormatting.AQUA), true);
+    }
+
+    private static Vec3 center(Player player) {
+        return player.position().add(0, player.getBbHeight() * 0.5, 0);
     }
 
     static void endField(ServerPlayer player, PowerData data) {
@@ -460,6 +464,9 @@ public final class SueAbilities {
             if (field.level() != player.level().dimension() || !data.has(HeroAbility.SUE_INVISIBILITY)) {
                 endField(player, data);
             } else {
+                // 3.26.1 (Yuval): the field goes with her
+                field = new Field(field.level(), center(player), field.radius());
+                FIELDS.put(player.getUUID(), field);
                 ServerLevel level = player.serverLevel();
                 for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class,
                         new AABB(field.center(), field.center()).inflate(field.radius() + 1.0), field::holds)) {

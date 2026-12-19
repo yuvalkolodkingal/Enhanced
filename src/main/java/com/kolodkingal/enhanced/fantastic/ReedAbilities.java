@@ -53,9 +53,11 @@ public final class ReedAbilities {
     static final int PUNCH_COOLDOWN = 16;
     /** How long the arm is out (ticks): out and back. */
     public static final int PUNCH_TICKS = 8;
-    public static final double HEAD_RANGE = 16.0;
-    /** The longest the neck stays out (ticks). */
-    static final int HEAD_TICKS = 20 * 60;
+    public static final double HEAD_RANGE = 32.0;
+    /** How far the head first goes out (then he steers it, 3.26.1, up to {@link #HEAD_RANGE}). */
+    public static final double HEAD_START = 16.0;
+    /** The most a steered head moves in one step. */
+    public static final double HEAD_STEP = 1.5;
     /** What his rubber leaves of a blow, of a blast. */
     public static final float RUBBER_BLOW = 0.4F;
     public static final float RUBBER_BLAST = 0.3F;
@@ -198,9 +200,9 @@ public final class ReedAbilities {
         }
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
-        BlockHitResult hit = player.level().clip(new ClipContext(eye, eye.add(look.scale(HEAD_RANGE)), ClipContext.Block.COLLIDER,
+        BlockHitResult hit = player.level().clip(new ClipContext(eye, eye.add(look.scale(HEAD_START)), ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE, player));
-        double reach = hit.getType() == HitResult.Type.MISS ? HEAD_RANGE : Math.max(1.0, hit.getLocation().distanceTo(eye) - 0.6);
+        double reach = hit.getType() == HitResult.Type.MISS ? HEAD_START : Math.max(1.0, hit.getLocation().distanceTo(eye) - 0.6);
         Vec3 at = eye.add(look.scale(reach));
         HEADS.put(player.getUUID(), new Head(at, player.level().getGameTime()));
         data.set(Live.REED_HEAD, true);
@@ -214,6 +216,25 @@ public final class ReedAbilities {
         data.set(Live.REED_HEAD, false);
         hold(player, false);
         FantasticFour.fx(player, FantasticFxPayload.HEAD, player.getEyePosition(), Vec3.ZERO, 0, 0);
+    }
+
+    /**
+     * 3.26.1 (Yuval): he steers his head (the movement keys move it, his body stays) until he calls it back. Refused when
+     * the neck is not out, the step is too long, the head would leave its reach or go into a block. Returns whether it moved.
+     */
+    public static boolean steerHead(ServerPlayer player, Vec3 to) {
+        Head head = HEADS.get(player.getUUID());
+        if (head == null || !Powers.get(player).is(Live.REED_HEAD) || !Double.isFinite(to.x + to.y + to.z)
+                || head.at().distanceTo(to) > HEAD_STEP + 0.01 || to.distanceTo(player.getEyePosition()) > HEAD_RANGE) {
+            return false;
+        }
+        net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.containing(to);
+        if (!player.level().getBlockState(pos).getCollisionShape(player.level(), pos).isEmpty()) {
+            return false;
+        }
+        HEADS.put(player.getUUID(), new Head(to, head.since()));
+        FantasticFour.fx(player, FantasticFxPayload.HEAD, to, Vec3.ZERO, 1, 0);
+        return true;
     }
 
     /** Where his head is while the neck is out (the tests'), or null. */
@@ -272,7 +293,7 @@ public final class ReedAbilities {
         }
         if (data.is(Live.REED_HEAD)) {
             Head head = HEADS.get(player.getUUID());
-            if (head == null || now - head.since() > HEAD_TICKS || head.at().distanceToSqr(player.getEyePosition()) > (HEAD_RANGE + 4) * (HEAD_RANGE + 4)) {
+            if (head == null || head.at().distanceToSqr(player.getEyePosition()) > (HEAD_RANGE + 4) * (HEAD_RANGE + 4)) {
                 endHead(player, data);
             } else if (player.tickCount % 40 == 0) {
                 // (again now and then, for whoever came near since)
