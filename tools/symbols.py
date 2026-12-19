@@ -841,6 +841,129 @@ def m_nc_carry(p):
     p.line([(44, 52), (56, 52)], 4, p.light)
 
 
+# ---- 3.26.1: the Fantastic Four ----
+
+def m_ff_stretch(p):
+    """Mister Fantastic's stretch punch: a long rubber arm in a wave, a fist at its end."""
+    p.wave(16, 64, 58, 7, 1.5, 9, p.accent)
+    p.disc(74, 50, 14, p.light)
+    for i in range(3):
+        p.line([(68 + i * 5, 40), (68 + i * 5, 46)], 3, p.dark)
+    p.star(88, 30, 7, 4, 0.35, p.light)
+
+
+def m_ff_ball(p):
+    """The ball form: a puffed rubber ball with the 4 on it, bouncing."""
+    p.disc(50, 54, 28, p.accent)
+    p.ring(50, 54, 28, 4, p.light)
+    p.disc(50, 22, 9, p.light)
+    m_ff_four_mark(p, 50, 54, 0.8)
+    p.arc(50, 54, 36, 200, 250, 3, p.light)
+    p.arc(50, 54, 36, 290, 340, 3, p.light)
+
+
+def m_ff_four_mark(p, x, y, s=1.0):
+    p.ring(x, y, 15 * s, 4 * s, p.light)
+    p.line([(x + 3 * s, y - 10 * s), (x - 6 * s, y + 3 * s), (x + 7 * s, y + 3 * s)], 4 * s, p.light)
+    p.line([(x + 3 * s, y - 10 * s), (x + 3 * s, y + 11 * s)], 4 * s, p.light)
+
+
+def m_ff_head(p):
+    """The head stretch: a body below, a long neck rising and bending, the head far away with an eye."""
+    p.figure(26, 70, 0.6)
+    p.line([(26, 54), (30, 34), (48, 22), (70, 24)], 5, p.accent)
+    p.disc(76, 26, 11, p.light)
+    p.disc(79, 24, 3, p.dark)
+
+
+def m_ff_invisible(p):
+    """Invisibility: an eye, crossed out, over a faint figure."""
+    p.figure(50, 60, 0.9, p.accent)
+    p.arc(50, 62, 30, 215, 325, 5, p.light)
+    p.arc(50, 22, 30, 35, 145, 5, p.light)
+    p.disc(50, 42, 8, p.light)
+    p.line([(26, 70), (74, 16)], 5, p.light)
+
+
+def m_ff_push(p):
+    """The force push: a hand, the waves of force in front of it and a block flying off."""
+    p.hand(28, 54, 0.9)
+    for r in (16, 26, 36):
+        p.arc(30, 54, r, 300, 420, 4, p.accent)
+    p.rect(70, 30, 84, 44, p.light)
+    p.rect(74, 60, 86, 72, p.light)
+
+
+def m_ff_grab(p):
+    """The force grab: a figure held inside a sphere of force, rays of the squeeze."""
+    p.ring(50, 52, 26, 6, p.accent)
+    p.figure(50, 54, 0.6)
+    for a in range(0, 360, 60):
+        x = 50 + 36 * math.cos(math.radians(a))
+        y = 52 + 36 * math.sin(math.radians(a))
+        x2 = 50 + 29 * math.cos(math.radians(a))
+        y2 = 52 + 29 * math.sin(math.radians(a))
+        p.line([(x, y), (x2, y2)], 4, p.light)
+
+
+def m_ff_hurl(p):
+    """The hurled force field: a glowing sphere flying with its trail."""
+    p.disc(66, 40, 18, p.accent)
+    p.ring(66, 40, 18, 4, p.light)
+    for i, w in enumerate((7, 5, 3)):
+        p.line([(18 + i * 6, 76 - i * 4), (46, 54)], w, p.light)
+    p.star(66, 40, 7, 4, 0.4, p.light)
+
+
+def m_ff_fire_blast(p):
+    """The Human Torch's blast: a hand and a great cone of fire out of it."""
+    p.poly([(30, 56), (88, 30), (92, 56), (88, 82)], p.accent)
+    p.flame(70, 56, 30, p.light)
+    p.hand(22, 56, 0.8)
+
+
+def m_ff_flame_on(p):
+    """Flame on: a figure flying, all of him fire."""
+    p.flame(54, 50, 56, p.accent, p.light)
+    p.figure(54, 56, 0.6, p.dark)
+    p.line([(18, 80), (34, 66)], 4, p.light)
+    p.line([(28, 86), (42, 72)], 3, p.light)
+
+
+def m_ff_nova(p):
+    """The supernova: a burning figure in the middle of a ring of fire bursting out."""
+    p.star(50, 50, 40, 12, 0.6, p.accent)
+    p.ring(50, 50, 30, 4, p.light)
+    p.disc(50, 50, 16, p.light)
+    p.flame(50, 50, 20, p.accent)
+
+
+def m_ff_brick(p):
+    """The Thing's throw: a huge brick block flying from a rocky fist."""
+    p.bricks(46, 18, 86, 52, 3, p.light)
+    p.rock(26, 70, 14, p.accent)
+    p.arrow(30, 58, 44, 46, 4, 8, p.light)
+
+
+def m_ff_pound(p):
+    """The ground pound: two fists down on cracking ground, the shock flying out."""
+    p.rock(36, 40, 12, p.light)
+    p.rock(64, 40, 12, p.light)
+    p.line([(12, 66), (88, 66)], 5, p.accent)
+    p.line([(50, 66), (42, 80), (54, 88)], 3, p.light)
+    for r in (14, 24):
+        p.arc(50, 66, r + 20, 190, 230, 4, p.light)
+        p.arc(50, 66, r + 20, 310, 350, 4, p.light)
+
+
+def m_ff_crush(p):
+    """The crushing leap: an arc through the air and a crater where he lands."""
+    p.arc(50, 60, 32, 180, 340, 4, p.accent)
+    p.rock(78, 52, 10, p.light)
+    p.line([(56, 80), (94, 80)], 5, p.light)
+    p.star(75, 76, 10, 6, 0.4, p.accent)
+
+
 MOTIFS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("m_") and callable(fn)}
 
 

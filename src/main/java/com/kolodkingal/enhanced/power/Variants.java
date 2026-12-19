@@ -232,6 +232,25 @@ public final class Variants {
         beast();
         nightcrawler();
         rogue();
+        fantasticFour();
+    }
+
+    private static void fantasticFour() {
+        // ===== the fantastic four (3.26) =====
+        // Eilon's four Planet Minecraft skins of The Fantastic Four: First Steps (2025), as they are: the blue suits with
+        // the white collars and the 4 on the chest; the Thing in his orange rock.
+        add(Power.MISTER_FANTASTIC,
+                new Variant("first_steps", Power.MISTER_FANTASTIC, Variant.suit("mister_fantastic_first_steps"), null, false, 0x2E6FD8, 0xDCEBFF),
+                own(Power.MISTER_FANTASTIC));
+        add(Power.INVISIBLE_WOMAN,
+                new Variant("first_steps", Power.INVISIBLE_WOMAN, Variant.suit("invisible_woman_first_steps"), null, true, 0x7EC8FF, 0xE6F6FF),
+                own(Power.INVISIBLE_WOMAN));
+        add(Power.HUMAN_TORCH,
+                new Variant("first_steps", Power.HUMAN_TORCH, Variant.suit("human_torch_first_steps"), null, false, 0xFF7A1A, 0xFFE15A),
+                own(Power.HUMAN_TORCH));
+        add(Power.THING,
+                new Variant("first_steps", Power.THING, Variant.suit("thing_first_steps"), null, false, 0xD9832F, 0x3A8EE6),
+                own(Power.THING));
     }
 
     private static void rogue() {

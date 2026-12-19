@@ -56,6 +56,11 @@ public final class HeroClients {
         register(new NightcrawlerClient());
         // 3.23: Rogue.
         register(new RogueClient());
+        // 3.26.1: the Fantastic Four.
+        register(new FantasticClients.Reed());
+        register(new FantasticClients.Sue());
+        register(new FantasticClients.Torch());
+        register(new FantasticClients.Thing());
     }
 
     /**

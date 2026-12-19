@@ -562,6 +562,14 @@ public final class GestureRoutes {
             case NIGHTCRAWLER -> ability == 2 ? "toggle:NIGHTCRAWLER_CLIMB_OFF"
                     : "none: every move of Nightcrawler is told by the payload of its effect, which names him"
                     + " (NightcrawlerGestures.gestureOf)";
+            // ===== the Fantastic Four (3.26) =====
+            // (Their moves are drawn, not acted: FantasticFx draws what their payload tells, the arm, the neck, the force
+            // fields, the Supernova and the quakes.)
+            case MISTER_FANTASTIC -> "none: the stretching arm, the ball and the neck are drawn by FantasticFx from its payload";
+            case INVISIBLE_WOMAN -> "none: she is unseen, and her force fields are drawn by FantasticFx from its payload";
+            case HUMAN_TORCH -> ability == 2 ? "flight" : "none: the Torch's fire is JimFlameLayer's and FantasticFx's, as Jim Hammond's";
+            case THING -> ability == 3 ? "none: the crushing leap is the Hulk's Super Leap, acted as his"
+                    : "none: the brick is its own entity and the pound's quakes are FantasticFx's";
             default -> "none: no abilities";
         };
     }
@@ -713,6 +721,14 @@ public final class GestureRoutes {
             // (3.24) Nightcrawler
             case NIGHTCRAWLER_CLIMB -> "a stance (WOLVERINE_CLIMBING) from NightcrawlerClient: he crawls up the wall on all fours, the tail curled up";
             case NIGHTCRAWLER_SHADOW -> "drawn, not acted: in the dark he is invisible but for his glowing yellow eyes (NightcrawlerLayer)";
+            case REED_STRETCHING -> "drawn, not acted: his arm stretched out to the punch (FantasticFx)";
+            case REED_BALL -> "drawn, not acted: he is a rolling ball (FantasticFx), his body hidden";
+            case REED_HEAD -> "drawn, not acted: his neck stretched out and his head at its end (FantasticFx)";
+            case SUE_INVISIBLE -> "she is invisible: nobody sees her";
+            case SUE_FIELD -> "drawn, not acted: the shimmer at the edge of her field (FantasticFx)";
+            case SUE_GRABBING -> "drawn, not acted: the field round what she holds (FantasticFx)";
+            case THING_LEAPING -> "the Hulk's Super Leap, acted as his (HULK_LEAPING)";
+            case THING_POUNDING -> "drawn, not acted: the quakes of the ground (FantasticFx)";
         };
     }
 

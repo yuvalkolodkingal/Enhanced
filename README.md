@@ -72,6 +72,28 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.26.2
+
+* **The rocket stands on its pad** in Earth-828 again (it never appeared: the pad's wait timer overflowed).
+* **The old Professor X** sits in his study's wheelchair in every school a player comes near, even one the lab builder had not recorded (lab config off, or out of its range).
+* **Cars to fly.** Three flying cars stand on the Baxter Building's plaza, round the fountain. Right-click to get in (2 seats, the first one in drives): **W/S** fly along where you look (look up to climb), **A/D** to the sides, **Space** up, **Ctrl** down, **Shift** out. Left alone a car sinks slowly to the ground and stays where you left it; a new one appears on the plaza.
+* The server and every player need 3.26.2 (network protocol 31).
+
+## What's new in 3.26.1
+
+* **Earth-828 fixes.** No more monsters spawning inside the city's buildings, and the Fantastic Four themselves now talk to you (right-click them).
+* **Ability icons.** The four heroes' abilities have their own icons in the comic-style HUD instead of the purple-black square.
+* **The Human Torch.** The fire blast is a huge, wide stream of fire that pours out of his hand (three times wider, rolling flame balls, a burst where it hits). The supernova glows with a flash, layered rings and dozens of flame tongues. In flight his whole body turns to living fire.
+* **Mister Fantastic.** The stretch punch uses his own arm (it leaves his shoulder, no third arm). The head stretch has no time limit: move the head with the movement keys, Jump and Sneak (up to 32 blocks) and press V again to bring it back; his body has no head while it is out, and his real head sits at the end of the neck. The ball is bigger and puffier, rolls with the 4 on its sides, and his head shows on top.
+* **The Invisible Woman.** Her invisibility field moves with her, hiding everyone near her. Sparkles when she vanishes or returns, a tether from her hand to whatever she grabs, ripples for the push and the hurled fields.
+* The server and every player need 3.26.1 (network protocol 30).
+
+## What's new in 3.26.0
+
+* **Earth-828: the Fantastic Four's universe.** A new universe in the Multiverse Bridge's list: a future city of white towers, glass domes, stepped towers and parks, its streets full of people and its sky full of **flying cars**. In its middle stands the **Baxter Building**, its blue glass front crowned with the 4. The lobby has the sunken couch; the **elevator** (use its panel) goes to the lobby, the Fantastic Four's home, Mister Fantastic's lab and the roof. The four live there and talk to you, and **Mister Fantastic tells you how to build the Multiverse Bridge**.
+* **The rocket.** Next to the building stands a rocket for up to 4. Walk onto its pad: 10 seconds from the first one in, so the others can board, then it flies to space, the **cosmic rays** strike it, and each rider chooses who to become.
+* **Four new heroes** (the First Steps suits). **Mister Fantastic**: stretch punch (R, 24 blocks), **ball form** (G: hits, shots and arrows go back to whoever sent them), **head stretch** (V: your view goes with his head, 16 blocks), and a rubber body that takes punches and bombs and no falls. **The Invisible Woman**: invisibility (R; **Sneak + R** an unseen circle that hides everyone in it until she ends it), **force push** (G: throws creatures and blocks, heavy damage), **force grab** (V: holds the target still and crushes it), **hurled force fields** (B: far and hard). **The Human Torch**: flame flight (G) with his whole body on fire, fire blast from the hand (R), fireballs (V), **thermal vision** (Sneak + G), a **fire wall** (B) and the **supernova** (N: a huge ring of flame, then a few seconds without powers); fire can't hurt him. **The Thing**: rock body as hard as diamond armour, great strength, the size of Ragnarok's Hulk; **giant brick** (R), **ground pound** (G: he beats the ground, it shakes and everyone flies back) and the **crushing leap** (V). The server and every player need 3.26 (network protocol 29).
+
 ## What's new in 3.25.0
 
 * **Professor X's mission: become Beast** ([wiki](docs/wiki/Beast.md)). In the study of every Mutant School the old Professor X now sits in his wheelchair behind his desk. Talk to him: the X-Men are missing a scientist, do you want to join? Say yes and he asks for **10 potions of 10 different kinds, each at the highest level of that potion** (the II where the potion has one, otherwise the long one, otherwise the potion itself; drinkable, splash or lingering). Bring them and hand them over: you become **Beast**, and he welcomes you to the X-Men. He tells you how many of the ten you already carry. The server and every player need 3.25 (network protocol 28).

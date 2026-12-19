@@ -282,7 +282,15 @@ public final class XavierQuest {
             return;
         }
         ServerLevel level = player.serverLevel();
-        for (SchoolLabs.Lab lab : SchoolLabs.get(level).all()) {
+        // (3.26.2) The schools near him are found here too, not only by the lab builder (which waits on its config and
+        // its own radius): a school with no record had no Professor.
+        SchoolLabs store = SchoolLabs.get(level);
+        for (long start : LabBuilder.startsNear(level, player.blockPosition(), RANGE)) {
+            if (store.byKey(start) == null) {
+                LabBuilder.resolve(level, store, start);
+            }
+        }
+        for (SchoolLabs.Lab lab : store.all()) {
             LabSite site = lab.site();
             BlockPos seat = seat(site);
             double dx = seat.getX() - player.getX();

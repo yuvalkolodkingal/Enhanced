@@ -71,13 +71,19 @@ public final class HeroPoses {
     }
 
     public static void reset(PlayerModel<?> model) {
+        FantasticFx.giveBackParts(model);
         model.head.zRot = 0.0F;
         model.body.zRot = 0.0F;
     }
 
     public static void apply(PlayerModel<?> model, LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks) {
         // The first-person hand is drawn with an all-zero animation call: leave it alone.
-        if (!(entity instanceof Player player) || ageInTicks == 0.0F) {
+        if (!(entity instanceof Player player)) {
+            return;
+        }
+        // (3.26.1) Mister Fantastic's stretched arm and head are drawn where they are, not on his body
+        FantasticFx.hideParts(model, player);
+        if (ageInTicks == 0.0F) {
             return;
         }
         HeroAnimState st = HeroAnimator.peek(player);

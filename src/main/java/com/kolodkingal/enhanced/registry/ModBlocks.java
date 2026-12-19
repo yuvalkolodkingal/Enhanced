@@ -263,6 +263,17 @@ public final class ModBlocks {
                     .lightLevel(state -> 10)
                     .pushReaction(PushReaction.BLOCK));
 
+    // ===== the fantastic four (3.26) =====
+    /** The panel of the Baxter Building's elevator in Earth-828: used, it opens the floors' screen. Unbreakable. */
+    public static final BlockEntry<com.kolodkingal.enhanced.fantastic.world.ElevatorBlock> BAXTER_ELEVATOR = BLOCKS.registerBlock(
+            "baxter_elevator", com.kolodkingal.enhanced.fantastic.world.ElevatorBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SNOW)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> 7)
+                    .pushReaction(PushReaction.BLOCK));
+
     /** A block of the bridge's ring, raised by its core: it drops nothing (the core is the bridge). */
     public static final BlockEntry<Block> MULTIVERSE_BRIDGE_FRAME = BLOCKS.registerBlock(
             "multiverse_bridge_frame", Block::new, BlockBehaviour.Properties.of()

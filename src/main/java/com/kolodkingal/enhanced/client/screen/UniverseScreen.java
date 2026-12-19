@@ -163,6 +163,7 @@ public class UniverseScreen extends Screen {
             Component label = switch (realm.universe()) {
                 case Multiverse.GAMMA -> Component.translatable("screen.enhanced.multiverse.gamma");
                 case Multiverse.HYDRA -> Component.translatable("screen.enhanced.multiverse.hydra");
+                case Multiverse.FANTASTIC -> Component.translatable("screen.enhanced.multiverse.fantastic");
                 case Multiverse.ULTRON -> Component.translatable("screen.enhanced.multiverse.ultron");
                 default -> Component.translatable("screen.enhanced.multiverse.earth", realm.universe());
             };
@@ -262,6 +263,30 @@ public class UniverseScreen extends Screen {
                     int sy = y + (int) ((hash(i + 60) * h + time * 0.3F * (1 + i % 3)) % h);
                     g.fill(sx, sy, sx + 1, sy + 1, 0xFFC8FF9A);
                 }
+            }
+            case Multiverse.FANTASTIC -> {
+                // (3.26) Earth-828: a city of the future at sunset, white towers with saucers, the Baxter Building, a flying car.
+                g.fillGradient(x, y, x + w, y + h, 0xFF4FA8E8, 0xFFFFD9A8);
+                int base = y + h * 86 / 100;
+                for (int b = 0; b < 6; b++) {
+                    int bx = x + w * (5 + b * 17) / 100;
+                    int bh = (int) (h * (0.3F + hash(b + 520) * 0.3F));
+                    g.fill(bx, base - bh, bx + w / 14, base, 0xFFEFF4F8);
+                    g.fill(bx - w / 40, base - bh - 2, bx + w / 14 + w / 40, base - bh + 1, 0xFFDDE8F0);
+                    g.fill(bx + 1, base - bh + 3, bx + w / 14 - 1, base - bh + 5, 0xFF7FC8F0);
+                }
+                int cx = x + w / 2;
+                g.fill(cx - w / 10, y + h / 6, cx + w / 10, base, 0xFFF4F6F8);
+                g.fill(cx - w / 10 + 2, y + h / 6 + 4, cx + w / 10 - 2, base, 0xFF2A4C8A);
+                g.fill(cx - w / 10, y + h / 6 - h / 10, cx - w / 10 + 2, y + h / 6, 0xFFF4F6F8);
+                g.fill(cx + w / 10 - 2, y + h / 6 - h / 10, cx + w / 10, y + h / 6, 0xFFF4F6F8);
+                disc(g, cx, y + h / 4 + 2, Math.max(3, h / 14), 0xFFFFFFFF);
+                disc(g, cx, y + h / 4 + 2, Math.max(2, h / 14 - 1), 0xFF2E6FD8);
+                int carX = x + (int) ((time * 0.6F) % (w + 20)) - 10;
+                int carY = y + h / 3;
+                ellipse(g, carX, carY, Math.max(4, w / 16), 2, 0xFFE0745E);
+                ellipse(g, carX, carY - 2, Math.max(2, w / 32), 2, 0xC0BFEFFF);
+                g.fill(x, base, x + w, y + h, 0xFFD8DEE4);
             }
             case Multiverse.HYDRA -> {
                 // A grey city under smog: blocks of flats with red stripes, chimneys smoking, the black Citadel.

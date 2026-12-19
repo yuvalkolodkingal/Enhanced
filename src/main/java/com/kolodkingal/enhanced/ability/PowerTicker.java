@@ -138,7 +138,7 @@ public final class PowerTicker {
             case THOR -> ThorAbilities.tick(player, data);
             case PHOENIX, SPIDER_MAN, THANOS, ULTRON, APOCALYPSE, AGATHA, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN,
                     HELA, DOCTOR_STRANGE, HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, IRON_MAN, FALCON,
-                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER -> HeroServers.tick(hero, player, data);
+                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING -> HeroServers.tick(hero, player, data);
             case NONE -> {
             }
         }
@@ -167,7 +167,7 @@ public final class PowerTicker {
             case QUICKSILVER -> QuicksilverAbilities.endAll(player, data);
             case PHOENIX, SPIDER_MAN, THANOS, ULTRON, APOCALYPSE, AGATHA, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN,
                     HELA, DOCTOR_STRANGE, HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, IRON_MAN, FALCON,
-                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER -> HeroServers.endAll(hero, player, data);
+                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING -> HeroServers.endAll(hero, player, data);
             default -> {
             }
         }

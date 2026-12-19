@@ -1,0 +1,332 @@
+package com.kolodkingal.enhanced.fantastic;
+
+import com.kolodkingal.enhanced.Enhanced;
+import com.kolodkingal.enhanced.ability.Raycasts;
+import com.kolodkingal.enhanced.custom.HeroAbility;
+import com.kolodkingal.enhanced.network.FantasticFxPayload;
+import com.kolodkingal.enhanced.power.Live;
+import com.kolodkingal.enhanced.power.Power;
+import com.kolodkingal.enhanced.power.PowerData;
+import com.kolodkingal.enhanced.power.Powers;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Mister Fantastic, Reed Richards (3.26), as Eilon wrote him:
+ * <ul>
+ *   <li>R: the <b>stretching punch</b>: his arm stretches out to what he looks at, up to {@link #PUNCH_RANGE} blocks,
+ *   and punches it;</li>
+ *   <li>his <b>rubber body</b>: punches hurt him less (the rubber takes them), and blasts too ("he can take bombs");
+ *   falls never hurt him;</li>
+ *   <li>G: the <b>ball</b>: he rolls himself into a ball; every blow, shot and arrow that strikes him goes back to
+ *   whoever sent it;</li>
+ *   <li>V: the <b>stretching neck</b>: his head goes out to where he looks, up to {@link #HEAD_RANGE} blocks, and he
+ *   looks from there (the client puts his eyes there) while his body stays still; V again brings it back.</li>
+ * </ul>
+ */
+public final class ReedAbilities {
+    public static final double PUNCH_RANGE = 24.0;
+    static final float PUNCH_DAMAGE = 10.0F;
+    static final int PUNCH_COOLDOWN = 16;
+    /** How long the arm is out (ticks): out and back. */
+    public static final int PUNCH_TICKS = 8;
+    public static final double HEAD_RANGE = 32.0;
+    /** How far the head first goes out (then he steers it, 3.26.1, up to {@link #HEAD_RANGE}). */
+    public static final double HEAD_START = 16.0;
+    /** The most a steered head moves in one step. */
+    public static final double HEAD_STEP = 1.5;
+    /** What his rubber leaves of a blow, of a blast. */
+    public static final float RUBBER_BLOW = 0.4F;
+    public static final float RUBBER_BLAST = 0.3F;
+
+    private static final ResourceLocation BODY_HEALTH = Enhanced.id("reed_health");
+    private static final ResourceLocation BALL_SPEED = Enhanced.id("reed_ball_speed");
+    private static final ResourceLocation HEAD_HOLD = Enhanced.id("reed_head_hold");
+    private static final ResourceLocation HEAD_JUMP = Enhanced.id("reed_head_jump");
+
+    /** Where his head is while the neck is out, and since when; when the arm goes back. */
+    record Head(Vec3 at, long since) {
+    }
+
+    private static final Map<UUID, Head> HEADS = new HashMap<>();
+    private static final Map<UUID, Long> ARM_BACK = new HashMap<>();
+
+    private ReedAbilities() {
+    }
+
+    static void onKey(ServerPlayer player, PowerData data, int ability, boolean down, boolean alt) {
+        if (!down) {
+            return;
+        }
+        long now = player.level().getGameTime();
+        switch (ability) {
+            case 1 -> punch(player, data, now);
+            case 2 -> ball(player, data);
+            case 3 -> head(player, data);
+            default -> {
+            }
+        }
+    }
+
+    // ---- R: the stretching punch ----
+
+    /** R: the arm stretches out to what he looks at and strikes it. Returns whether he punched. */
+    public static boolean punch(ServerPlayer player, PowerData data, long now) {
+        if (!data.has(HeroAbility.REED_PUNCH) || !data.isReady(HeroAbility.REED_PUNCH, now)) {
+            return false;
+        }
+        data.startCooldown(HeroAbility.REED_PUNCH, now, PUNCH_COOLDOWN);
+        ServerLevel level = player.serverLevel();
+        Vec3 eye = player.getEyePosition();
+        EntityHitResult hit = Raycasts.entity(player, PUNCH_RANGE, 0.8,
+                e -> e instanceof LivingEntity l && FantasticFour.mayHurt(player, l), 1.0F);
+        Vec3 fist;
+        if (hit != null) {
+            LivingEntity target = (LivingEntity) hit.getEntity();
+            fist = target.position().add(0, target.getBbHeight() * 0.6, 0);
+            float amount = PUNCH_DAMAGE + (float) Math.max(0.0, player.getAttributeValue(Attributes.ATTACK_DAMAGE) - 1.0);
+            if (FantasticFour.hurt(player, target, net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK, amount, null)) {
+                FantasticFour.push(target, player.position(), 1.6, 0.45, player);
+            }
+            level.sendParticles(ParticleTypes.CRIT, fist.x, fist.y, fist.z, 12, 0.3, 0.3, 0.3, 0.2);
+            level.playSound(null, fist.x, fist.y, fist.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.2F, 0.8F);
+        } else {
+            BlockHitResult block = player.level().clip(new ClipContext(eye, eye.add(player.getLookAngle().scale(PUNCH_RANGE)),
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+            fist = block.getType() == HitResult.Type.MISS ? eye.add(player.getLookAngle().scale(PUNCH_RANGE)) : block.getLocation();
+            if (block.getType() != HitResult.Type.MISS) {
+                level.sendParticles(ParticleTypes.CLOUD, fist.x, fist.y, fist.z, 6, 0.2, 0.2, 0.2, 0.02);
+            }
+        }
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_JUMP, SoundSource.PLAYERS, 1.0F, 0.6F);
+        data.set(Live.REED_STRETCHING, true);
+        ARM_BACK.put(player.getUUID(), now + PUNCH_TICKS);
+        FantasticFour.fx(player, FantasticFxPayload.STRETCH, fist, Vec3.ZERO, PUNCH_TICKS, 0);
+        return true;
+    }
+
+    // ---- G: the ball ----
+
+    public static void ball(ServerPlayer player, PowerData data) {
+        if (!data.has(HeroAbility.REED_BALL)) {
+            return;
+        }
+        boolean on = !data.is(Live.REED_BALL);
+        if (on && data.is(Live.REED_HEAD)) {
+            endHead(player, data);
+        }
+        data.set(Live.REED_BALL, on);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), on ? SoundEvents.SLIME_SQUISH : SoundEvents.SLIME_JUMP,
+                SoundSource.PLAYERS, 1.0F, on ? 0.7F : 1.1F);
+        player.displayClientMessage(Component.translatable(on ? "message.enhanced.reed.ball.on" : "message.enhanced.reed.ball.off")
+                .withStyle(ChatFormatting.AQUA), true);
+        player.refreshDimensions();
+    }
+
+    /** Whether the player is Mister Fantastic rolled into his ball. */
+    public static boolean balled(Entity entity) {
+        return entity instanceof Player player && Powers.get(player).is(Live.REED_BALL);
+    }
+
+    /**
+     * A blow or a shot struck him in his ball: it goes back to whoever sent it. Returns whether it was turned back (the
+     * blow then does him no harm).
+     */
+    public static boolean bounce(ServerPlayer player, DamageSource source, float amount) {
+        Entity direct = source.getDirectEntity();
+        Entity attacker = source.getEntity();
+        ServerLevel level = player.serverLevel();
+        if (direct instanceof Projectile) {
+            return true; // (ProjectileImpactEvent sends the shot itself back; this is the damage of one that got through)
+        }
+        if (attacker instanceof LivingEntity striker && striker != player && direct == attacker) {
+            if (FantasticFour.mayHurt(player, striker)) {
+                FantasticFour.hurt(player, striker, DamageTypes.THORNS, amount, player);
+                FantasticFour.push(striker, player.position(), 1.4, 0.4, player);
+            }
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_HIT, SoundSource.PLAYERS, 1.2F, 0.6F);
+            level.sendParticles(ParticleTypes.ITEM_SLIME, player.getX(), player.getY() + 0.6, player.getZ(), 10, 0.4, 0.4, 0.4, 0.1);
+            return true;
+        }
+        return false;
+    }
+
+    /** A shot hits him in his ball: it flies back the way it came, his now. */
+    public static void reflect(ServerPlayer player, Projectile projectile) {
+        Vec3 motion = projectile.getDeltaMovement();
+        projectile.setDeltaMovement(motion.scale(-1.1));
+        projectile.setOwner(player);
+        projectile.setPos(projectile.position().add(motion.normalize().scale(-1.2)));
+        projectile.hurtMarked = true;
+        projectile.hasImpulse = true;
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_HIT, SoundSource.PLAYERS, 1.0F, 1.4F);
+    }
+
+    // ---- V: the stretching neck ----
+
+    public static void head(ServerPlayer player, PowerData data) {
+        if (!data.has(HeroAbility.REED_HEAD)) {
+            return;
+        }
+        if (data.is(Live.REED_HEAD)) {
+            endHead(player, data);
+            return;
+        }
+        if (data.is(Live.REED_BALL)) {
+            ball(player, data);
+        }
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        BlockHitResult hit = player.level().clip(new ClipContext(eye, eye.add(look.scale(HEAD_START)), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, player));
+        double reach = hit.getType() == HitResult.Type.MISS ? HEAD_START : Math.max(1.0, hit.getLocation().distanceTo(eye) - 0.6);
+        Vec3 at = eye.add(look.scale(reach));
+        HEADS.put(player.getUUID(), new Head(at, player.level().getGameTime()));
+        data.set(Live.REED_HEAD, true);
+        hold(player, true);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_JUMP, SoundSource.PLAYERS, 1.0F, 0.5F);
+        FantasticFour.fx(player, FantasticFxPayload.HEAD, at, Vec3.ZERO, 1, 0);
+    }
+
+    static void endHead(ServerPlayer player, PowerData data) {
+        HEADS.remove(player.getUUID());
+        data.set(Live.REED_HEAD, false);
+        hold(player, false);
+        FantasticFour.fx(player, FantasticFxPayload.HEAD, player.getEyePosition(), Vec3.ZERO, 0, 0);
+    }
+
+    /**
+     * 3.26.1 (Yuval): he steers his head (the movement keys move it, his body stays) until he calls it back. Refused when
+     * the neck is not out, the step is too long, the head would leave its reach or go into a block. Returns whether it moved.
+     */
+    public static boolean steerHead(ServerPlayer player, Vec3 to) {
+        Head head = HEADS.get(player.getUUID());
+        if (head == null || !Powers.get(player).is(Live.REED_HEAD) || !Double.isFinite(to.x + to.y + to.z)
+                || head.at().distanceTo(to) > HEAD_STEP + 0.01 || to.distanceTo(player.getEyePosition()) > HEAD_RANGE) {
+            return false;
+        }
+        net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.containing(to);
+        if (!player.level().getBlockState(pos).getCollisionShape(player.level(), pos).isEmpty()) {
+            return false;
+        }
+        HEADS.put(player.getUUID(), new Head(to, head.since()));
+        FantasticFour.fx(player, FantasticFxPayload.HEAD, to, Vec3.ZERO, 1, 0);
+        return true;
+    }
+
+    /** Where his head is while the neck is out (the tests'), or null. */
+    public static Vec3 headAt(Player player) {
+        Head head = HEADS.get(player.getUUID());
+        return head == null ? null : head.at();
+    }
+
+    /** His body stays where it is while he looks from his head. */
+    private static void hold(ServerPlayer player, boolean on) {
+        FantasticFour.setModifier(player, Attributes.MOVEMENT_SPEED, HEAD_HOLD, -1.0, on, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        FantasticFour.setModifier(player, Attributes.JUMP_STRENGTH, HEAD_JUMP, -1.0, on, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+    }
+
+    // ---- his body ----
+
+    static void applyBody(ServerPlayer player, PowerData data) {
+        boolean body = data.has(HeroAbility.REED_RUBBER);
+        FantasticFour.setModifier(player, Attributes.MAX_HEALTH, BODY_HEALTH, 6.0, body);
+        if (player.getHealth() > player.getMaxHealth()) {
+            player.setHealth(player.getMaxHealth());
+        }
+    }
+
+    /**
+     * What his rubber body leaves of a blow (Eilon: "he takes punches better with his rubber body, and bombs too"): a
+     * punch or a weapon {@link #RUBBER_BLOW}, a blast {@link #RUBBER_BLAST}, a fall nothing.
+     */
+    public static float rubber(DamageSource source, float amount) {
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
+            return 0.0F;
+        }
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) {
+            return amount * RUBBER_BLAST;
+        }
+        Entity direct = source.getDirectEntity();
+        if (direct != null && direct == source.getEntity() && direct instanceof LivingEntity) {
+            return amount * RUBBER_BLOW;
+        }
+        return amount;
+    }
+
+    // ---- every tick ----
+
+    static void tick(ServerPlayer player, PowerData data) {
+        long now = player.level().getGameTime();
+        Long back = ARM_BACK.get(player.getUUID());
+        if (back != null && now >= back) {
+            ARM_BACK.remove(player.getUUID());
+            data.set(Live.REED_STRETCHING, false);
+        }
+        boolean ball = data.is(Live.REED_BALL);
+        FantasticFour.setModifier(player, Attributes.MOVEMENT_SPEED, BALL_SPEED, 0.5, ball, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        if (ball) {
+            player.fallDistance = 0.0F;
+        }
+        if (data.is(Live.REED_HEAD)) {
+            Head head = HEADS.get(player.getUUID());
+            if (head == null || head.at().distanceToSqr(player.getEyePosition()) > (HEAD_RANGE + 4) * (HEAD_RANGE + 4)) {
+                endHead(player, data);
+            } else if (player.tickCount % 40 == 0) {
+                // (again now and then, for whoever came near since)
+                FantasticFour.fx(player, FantasticFxPayload.HEAD, head.at(), Vec3.ZERO, 1, 0);
+            }
+        }
+    }
+
+    static void endAll(ServerPlayer player, PowerData data) {
+        if (data.is(Live.REED_HEAD)) {
+            endHead(player, data);
+        }
+        hold(player, false);
+        data.set(Live.REED_BALL, false);
+        data.set(Live.REED_STRETCHING, false);
+        FantasticFour.setModifier(player, Attributes.MOVEMENT_SPEED, BALL_SPEED, 0, false);
+        FantasticFour.setModifier(player, Attributes.MAX_HEALTH, BODY_HEALTH, 0, false);
+        forget(player.getUUID());
+        player.refreshDimensions();
+    }
+
+    static void forget(UUID player) {
+        HEADS.remove(player);
+        ARM_BACK.remove(player);
+    }
+
+    static void clear() {
+        HEADS.clear();
+        ARM_BACK.clear();
+    }
+
+    /** Whether a power is Mister Fantastic's. */
+    static boolean is(Power power) {
+        return power == Power.MISTER_FANTASTIC;
+    }
+}

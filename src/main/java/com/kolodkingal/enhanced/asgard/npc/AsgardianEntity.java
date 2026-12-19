@@ -432,7 +432,8 @@ public class AsgardianEntity extends PathfinderMob implements Merchant {
         }
         goalsMade = true;
         Role role = role();
-        if (role.seatedInChair()) {
+        if (role.seatedInChair() || role.fantastic()) {
+            // (3.26: the Fantastic Four keep to their places in the Baxter Building too.)
             // (3.25.0) The old Professor X never leaves his wheelchair: he only turns his head to whoever comes in.
             goalSelector.addGoal(0, new AsgardianGoals.HoldStill(this));
             goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));

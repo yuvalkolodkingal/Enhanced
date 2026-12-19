@@ -255,6 +255,11 @@ public final class PowerData {
                 && com.kolodkingal.enhanced.ability.UltimateWanda.is(this)) {
             return true;
         }
+        // (3.26: the Human Torch's fire is the first Human Torch's: his beam, his fireballs, his immunity and his burning body
+        // are Jim Hammond's code, run for him: com.kolodkingal.enhanced.fantastic.TorchAbilities)
+        if (power == Power.HUMAN_TORCH && com.kolodkingal.enhanced.fantastic.TorchAbilities.borrows(a)) {
+            return true;
+        }
         return power == a.hero || power == Power.CUSTOM && kit != null && kit.has(a)
                 && (a == HeroAbility.HULK_TRANSFORM || a == HeroAbility.RED_HULK_TRANSFORM
                 || !toggle(Toggle.HUMAN_FORM));
@@ -287,7 +292,8 @@ public final class PowerData {
         if (a == HeroAbility.XAVIER_TAKE_OVER && com.kolodkingal.enhanced.ability.UltimateWanda.is(this)) {
             return 3; // (3.19: her V takes a body and brings her back)
         }
-        if (power == a.hero || a.hero != Power.NONE && borrowed() == a.hero) {
+        if (power == a.hero || a.hero != Power.NONE && borrowed() == a.hero
+                || power == Power.HUMAN_TORCH && com.kolodkingal.enhanced.fantastic.TorchAbilities.borrows(a)) {
             return a.home >= 1 && a.home <= ABILITIES ? a.home : 0;
         }
         if (power != Power.CUSTOM || kit == null) {

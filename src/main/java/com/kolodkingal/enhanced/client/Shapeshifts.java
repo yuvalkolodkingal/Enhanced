@@ -51,7 +51,7 @@ public final class Shapeshifts {
     @Subscribe(priority = Priority.HIGH)
     public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
         Player player = event.getEntity();
-        if (LokiAbilities.isHidden(player)) {
+        if (LokiAbilities.isHidden(player) || com.kolodkingal.enhanced.client.render.FantasticFx.hidden(player)) {
             event.setCanceled(true);
             return;
         }

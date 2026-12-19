@@ -30,6 +30,8 @@ import java.util.UUID;
  */
 public final class JimBeam {
     private static final Map<UUID, Long> HELD = new HashMap<>();
+    /** How much wider the Human Torch's fire blast is than Jim Hammond's beam (3.26.1). */
+    public static final double TORCH_WIDTH = 3.0;
 
     private JimBeam() {
     }
@@ -92,7 +94,8 @@ public final class JimBeam {
             return;
         }
         if (age % 4 == 0) {
-            double width = JimConfig.BEAM_WIDTH.get();
+            // (3.26.1, Yuval: the Human Torch's blast is a great stream of fire out of his hand, three times as wide)
+            double width = JimConfig.BEAM_WIDTH.get() * (data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH ? TORCH_WIDTH : 1.0);
             for (Entity e : level.getEntities(player, new AABB(eye, end).inflate(width + 1.0), WandaAbilities.BEAM_TARGET)) {
                 double reach = width + e.getBbWidth() / 2.0;
                 if (distanceToSegment(e.getBoundingBox().getCenter(), eye, end) > reach
