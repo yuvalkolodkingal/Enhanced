@@ -576,7 +576,7 @@ public final class MindTour {
             level.setDayTime(4000);
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 20 * 600, 0, false, false));
         }, 10);
-        client(() -> Minecraft.getInstance().options.hideGui = true, 1);
+        client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = true; }, 1);
         latveria(0.5, 81, -126.5, 0.0F, -8.0F);
         client(() -> {}, 300);
         server(p -> {
@@ -667,7 +667,7 @@ public final class MindTour {
         server(p -> p.level().getEntitiesOfClass(com.kolodkingal.enhanced.doom.DoomWitchEntity.class, p.getBoundingBox().inflate(40))
                 .forEach(net.minecraft.world.entity.Entity::discard), 2);
         camera(CameraType.FIRST_PERSON);
-        client(() -> Minecraft.getInstance().options.hideGui = false, 1);
+        client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = false; }, 1);
         doomKey(2, true, true, 2);
         shot("e16_blade_first_person", 45);
         doomKey(2, true, false, 1);

@@ -72,6 +72,14 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.29.0
+
+* **Doctor Doom (Avengers: Doomsday) is a hero.** His Doomsday suit and long green cape; armour-like defence and more strength; telepathy can't read or control him (Professor X can still freeze him). R: 10 dark magic orbs, Sneak+R: the Mystic Energy Barrage (its hits rot). G: flight, Sneak+G: a long magic blade round his right hand. V: Magic Throw, Sneak+V: portals and travel to other universes. B: a one-way shield, Sneak+B: a giant dome. N: summon his 3 witches, Sneak+N: a big green rune trap with black runes. Y: absorb a power that was used on him, for a timed boost.
+* **His witches** (purple, green, orange, in the film's robes and metal masks) cast the orbs and the barrage, fly and shapeshift. They are a playable hero too.
+* **Latveria**, a new universe: Castle Doom's black tower with its green window and four Doom statues, the throne hall with its green window, trophies (Kang's helmet and more) and the family tapestry, and a snowy Balkan-gothic town full of frightened Latverians who praise Doom (and say Reed is always wrong), food stalls and Doombots.
+* **Doom on his throne** offers a deal: join him and get a dark book with a witch's powers (Sneak+use puts on the mask), and bring him the item he asks for every day; or fight him and his witches and win the item that makes you Doom.
+* The server and every player need 3.29.0 (network protocol 53). It also has everything of 3.28.13.
+
 ## What's new in 3.28.11
 
 * **The cars to fly and the rocket are smooth on a server too.** On a server the game's packets of where they are came late (by your ping) and pulled them back for a moment, again and again, so they looked glitchy and laggy. Now the game of the one driving a car, and every game once the rocket flies, keeps their place itself; the server still knows where they are.
