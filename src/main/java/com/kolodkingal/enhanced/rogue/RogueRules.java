@@ -19,7 +19,7 @@ import net.minecraft.world.entity.player.Player;
  * <ul>
  * <li>Thor: his powers, yes, but never Mjolnir (it asks to be worthy, not strong): his hammer stays out of her hands, and
  * his divine power asks twice the blows ({@link #blowsPerStep});</li>
- * <li>the Scarlet Witch and Billy: yes, but it costs her some life, and the chaos she cannot master hits half as hard;
+ * <li>(3.27.2, Yuval) the Scarlet Witch, Billy and Thor the All-Father (the Odin Force): never, their power refuses her;
  * their Ultimate forms (Ultimate Wanda, Billy the Demiurge) are cosmic beings: she cannot, and trying hurts her;</li>
  * <li>Jean Grey: her telepathy and telekinesis only, never the Phoenix (no fire shield, no Phoenix blast, no fire body);</li>
  * <li>the Hulk: yes, but the gamma hurts her the first time;</li>
@@ -39,7 +39,9 @@ public final class RogueRules {
         /** A machine: nothing living to take. */
         MACHINE,
         /** A cosmic being: it refuses her, and hurts her. */
-        COSMIC
+        COSMIC,
+        /** (3.27.2) A power she may never take (the Scarlet Witch's, Billy's, the All-Father's): it refuses her. */
+        REFUSED
     }
 
     /** The hero whose powers a creature carries, or {@link Power#NONE}. */
@@ -76,6 +78,12 @@ public final class RogueRules {
             if (UltimateWanda.is(data) || Demiurge.is(data)) {
                 return Verdict.COSMIC;
             }
+            if (com.kolodkingal.enhanced.ability.ThorAllFather.is(data)) {
+                return Verdict.REFUSED;
+            }
+        }
+        if (p == Power.SCARLET_WITCH || p == Power.BILLY) {
+            return Verdict.REFUSED;
         }
         return Verdict.TAKE;
     }

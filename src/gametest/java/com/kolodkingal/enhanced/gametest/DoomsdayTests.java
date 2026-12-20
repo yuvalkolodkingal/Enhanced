@@ -86,7 +86,14 @@ public final class DoomsdayTests {
         }
         PowerTicker.tick(thor);
         PowerTicker.tick(thor);
-        check(!data.is(Live.THOR_ALLFATHER), "without the spear he is Thor again");
+        // (3.27.2, Yuval: once he held it, the Odin Force is his for good)
+        check(data.is(Live.THOR_ALLFATHER), "without the spear he is still the All-Father");
+        check(com.kolodkingal.enhanced.registry.ModAttachments.ASGARD.get(thor).has(com.kolodkingal.enhanced.asgard.AsgardProgress.ALLFATHER),
+                "and it is saved");
+        check(ThorAllFather.GOLD == com.kolodkingal.enhanced.odin.OdinAbilities.GOLD, "his powers in the Odin Force's gold");
+        ThorAllFather.forget(thor, data);
+        PowerTicker.tick(thor);
+        check(!data.is(Live.THOR_ALLFATHER), "Thor no more: the Odin Force leaves him");
         check(thor.getMaxHealth() <= health + 0.01, "his health is Thor's again");
         WolverineTests.press(thor, 4, true);
         check(!ThorAllFather.charged(thor.getMainHandItem(), thor.level().getGameTime()), "Thor alone cannot charge");
