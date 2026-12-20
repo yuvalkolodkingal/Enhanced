@@ -601,6 +601,93 @@ public final class MindTour {
         camera(CameraType.THIRD_PERSON_BACK);
         shot("v05_shield_back", 15);
         camera(CameraType.FIRST_PERSON);
+    private static final net.minecraft.world.phys.Vec3[] RING_AT = new net.minecraft.world.phys.Vec3[2];
+
+    /** (3.27.5) Opens Billy's or Wanda's own Multiverse screen (Sneak + V looking down). */
+    private static void chaosScreen(String name) {
+        server(p -> {
+            p.setXRot(90.0F);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, true);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, false, true);
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2705 {} pending {} in {}", name,
+                    com.kolodkingal.enhanced.multiverse.UniverseTravel.pendingMode(p), p.level().dimension().location());
+        }, 20);
+        shot(name, 40);
+    }
+
+    /** (3.27.5) Picks universe {@code index} on the open screen, then walks him through the near portal. */
+    private static void chaosGo(int index, String name) {
+        server(p -> {
+            p.connection.teleport(p.getX(), p.getY(), p.getZ(), 0.0F, 10.0F);
+            p.setYRot(0.0F);
+            p.setXRot(10.0F);
+            com.kolodkingal.enhanced.multiverse.UniverseTravel.choose(p, index);
+        }, 2);
+        client(() -> Minecraft.getInstance().setScreen(null), 2);
+        shot(name + "_portal", 30);
+        client(() -> { }, 80);
+        server(p -> {
+            var rings = p.level().getEntitiesOfClass(com.kolodkingal.enhanced.strange.SlingPortalEntity.class, p.getBoundingBox().inflate(8));
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2705 {} rings near {}", name, rings.size());
+            if (!rings.isEmpty()) {
+                var r = rings.get(0);
+                RING_AT[0] = r.center();
+                RING_AT[1] = r.normal();
+                net.minecraft.world.phys.Vec3 a = r.center().add(r.normal().scale(1.2));
+                p.teleportTo(a.x, a.y - 0.9, a.z);
+            }
+        }, 2);
+        server(p -> {
+            if (RING_AT[0] != null && p.position().distanceTo(RING_AT[0]) < 4.0) {
+                net.minecraft.world.phys.Vec3 b = RING_AT[0].subtract(RING_AT[1].scale(0.4));
+                p.teleportTo(b.x, b.y - 0.9, b.z);
+            }
+            RING_AT[0] = null;
+        }, 3);
+        server(p -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2705 {} now in {} at {}", name,
+                p.level().dimension().location(), p.blockPosition()), 80);
+        shot(name + "_arrived", 40);
+    }
+
+    /**
+     * (3.27.5) -Denhanced.mindtour.mode=check2705: Billy's own Multiverse screen, his portal to the X-Men universe and
+     * through it, then to Earth-828 and the screen from there; Ultimate Wanda's red screen and the Scarlet Witch's own.
+     */
+    private static void check2705() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            p.getAbilities().mayfly = true;
+            com.kolodkingal.enhanced.power.Powers.setPower(p, com.kolodkingal.enhanced.power.Power.BILLY);
+        }, 20);
+        chaosScreen("b01_billy_screen");
+        chaosGo(1, "b02_billy_xmen");
+        chaosScreen("b03_billy_screen_in_xmen");
+        chaosGo(3, "b04_billy_828");
+        chaosScreen("b05_billy_screen_in_828");
+        chaosGo(0, "b06_billy_616");
+        server(p -> {
+            com.kolodkingal.enhanced.power.Powers.setPower(p, com.kolodkingal.enhanced.power.Power.SCARLET_WITCH);
+            com.kolodkingal.enhanced.ultimate.Ultimate.grant(p, true);
+        }, 20);
+        chaosScreen("w01_wanda_screen");
+        client(() -> Minecraft.getInstance().setScreen(null), 2);
+        server(p -> {
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, false, true);
+        }, 20);
+        server(p -> {
+            var data = com.kolodkingal.enhanced.power.Powers.get(p);
+            for (int i = 0; i < 3 && !com.kolodkingal.enhanced.ability.UltimateWanda.multiverseMenu(data); i++) {
+                com.kolodkingal.enhanced.ability.UltimateWanda.onLookKey(p, data, 1);
+            }
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2705 ultimate {} multiverse menu {}",
+                    com.kolodkingal.enhanced.ability.UltimateWanda.is(data), com.kolodkingal.enhanced.ability.UltimateWanda.multiverseMenu(data));
+        }, 40);
+        client(com.kolodkingal.enhanced.client.strange.SlingRingScreen::openWanda, 20);
+        shot("w02_ultimate_wanda_red_screen", 30);
+        client(() -> Minecraft.getInstance().setScreen(null), 2);
+        client(() -> Minecraft.getInstance().stop(), 40);
     }
 
     /**
@@ -1345,6 +1432,10 @@ public final class MindTour {
         }
         if ("signs2801".equals(System.getProperty("enhanced.mindtour.mode"))) {
             signs2801();
+            return;
+        }
+        if ("check2705".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            check2705();
             return;
         }
         if ("check2612".equals(System.getProperty("enhanced.mindtour.mode"))) {
