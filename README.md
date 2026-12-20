@@ -72,6 +72,18 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.28.4
+
+* Everything of 3.28.2 and 3.28.3 together in one jar.
+* The server and every player need 3.28.4 (network protocol 42).
+
+## What's new in 3.28.3
+
+* **Wanda and Billy reach every universe with their own magic.** The Scarlet Witch, Ultimate Wanda (in her witch's menu), Billy and Billy the Demiurge: Sneak + V while looking straight down (with nothing in your telekinetic grip) opens the Multiverse screen, and a pair of portals opens in your colour, no Sling Ring needed.
+* **Ultimate Wanda's red portals reach Earth-828** too, and their buttons show short names that fit.
+* **Portals to the X-Men universe always open.** Its large biomes often put a whole ocean where you stood, and no portal opened; now the way looks much further for land, and over open sea it lays a small landing.
+* The server and every player need 3.28.3 (network protocol 40).
+
 ## What's new in 3.28.1
 
 * **The signs say their words again.** In 26.3 (and every version from 1.21.5) the signs of the X-Men school's lower lab (Weapon X, Cerebro, the lower levels...) showed the raw text of their translation, like `{"translate":"sign.enhanced.school_lab.cerebro"}`. They now read properly, in your language, both in new schools and in schools already built in your world (they mend themselves when you come near). The other structures' signs (the mansion, Avengers Tower, the Hydra outpost, Agatha's cottage, the Eternity shrine, Horton's manor, the mind) were checked and read properly.

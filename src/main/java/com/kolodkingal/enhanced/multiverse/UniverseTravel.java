@@ -234,6 +234,18 @@ public final class UniverseTravel {
             // Islands over the void with none near, or a hollow world without a floor: a landing of the land's own stone.
             spot = landing(level, around.atY(islands ? 70 : Math.max(level.getSeaLevel() + 8, 72)));
         }
+        if (spot == null) {
+            // (3.27.5) The X-Men universe's large biomes (and 2149, 828, the cities): a whole ocean where one stood, wider
+            // than the first search. Look much further for land, and else stand on a landing on the sea, never nothing.
+            BlockPos far = land(level, around, FAR_LAND_SEARCH, FAR_LAND_STEP);
+            if (!far.equals(around)) {
+                spot = SpaceRealms.surfaceNear(level, player, far, 16);
+            }
+            if (spot == null) {
+                spot = landing(level, around.atY(level.getSeaLevel() + 1));
+            }
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("No ground near {} in universe {}: arriving at {}", around, universe, spot);
+        }
         return spot == null ? null : new SpaceRealms.Arrival(level, spot, player.getYRot());
     }
 
@@ -242,7 +254,8 @@ public final class UniverseTravel {
      * across, with room above it. Returns where to stand.
      */
     static Vec3 landing(ServerLevel level, BlockPos at) {
-        net.minecraft.world.level.block.state.BlockState stone = UniverseRecipe.of(Multiverse.universeAt(level, at)).stone();
+        net.minecraft.world.level.block.state.BlockState stone = Multiverse.isRandomDimension(level.dimension())
+                ? UniverseRecipe.of(Multiverse.universeAt(level, at)).stone() : null;
         if (stone == null || !stone.isCollisionShapeFullBlock(level, at)) {
             stone = net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState();
         }
@@ -269,11 +282,19 @@ public final class UniverseTravel {
      * from the noise, without making a chunk. {@code around} itself if it is land, or if no land is near.
      */
     static BlockPos land(ServerLevel level, BlockPos around) {
+        return land(level, around, LAND_SEARCH, LAND_STEP);
+    }
+
+    /** (3.27.5) The far search for land, when the near one found none (large biomes have oceans thousands of blocks wide). */
+    static final int FAR_LAND_SEARCH = 6144;
+    static final int FAR_LAND_STEP = 128;
+
+    static BlockPos land(ServerLevel level, BlockPos around, int search, int step) {
         net.minecraft.world.level.chunk.ChunkGenerator generator = level.getChunkSource().getGenerator();
         net.minecraft.world.level.levelgen.RandomState random = level.getChunkSource().randomState();
         int sea = generator.getSeaLevel();
-        for (int r = 0; r <= LAND_SEARCH; r += LAND_STEP) {
-            int steps = r == 0 ? 1 : Math.max(8, (int) (Mth.TWO_PI * r / LAND_STEP));
+        for (int r = 0; r <= search; r += step) {
+            int steps = r == 0 ? 1 : Math.max(8, (int) (Mth.TWO_PI * r / step));
             for (int i = 0; i < steps; i++) {
                 double angle = i * Mth.TWO_PI / steps;
                 int x = around.getX() + Mth.floor(Math.cos(angle) * r);
