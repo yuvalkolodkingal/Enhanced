@@ -42,7 +42,7 @@ import java.util.UUID;
  *   and punches it;</li>
  *   <li>his <b>rubber body</b>: punches hurt him less (the rubber takes them), and blasts too ("he can take bombs");
  *   falls never hurt him;</li>
- *   <li>G: the <b>ball</b>: he rolls himself into a ball; every blow, shot and arrow that strikes him goes back to
+ *   <li>G: the <b>ball</b> (3.27.7: blows knock it away, harmless, instead of going back): he rolls himself into a ball; every blow, shot and arrow that strikes him goes back to
  *   whoever sent it;</li>
  *   <li>V: the <b>stretching neck</b>: his head goes out to where he looks, up to {@link #HEAD_RANGE} blocks, and he
  *   looks from there (the client puts his eyes there) while his body stays still; V again brings it back.</li>
@@ -198,34 +198,37 @@ public final class ReedAbilities {
     }
 
     /**
-     * A blow or a shot struck him in his ball: it goes back to whoever sent it. Returns whether it was turned back (the
-     * blow then does him no harm).
+     * A blow or a shot struck him in his ball (3.27.7, Yuval: the ball does not dodge; people can hit it and move it): it
+     * does him no harm, and the ball flies off the way it was hit, like a ball that is kicked. Returns whether the blow was
+     * taken by the ball (always, for a blow or a shot from someone).
      */
     public static boolean bounce(ServerPlayer player, DamageSource source, float amount) {
         Entity direct = source.getDirectEntity();
         Entity attacker = source.getEntity();
         ServerLevel level = player.serverLevel();
-        if (direct instanceof Projectile) {
-            return true; // (ProjectileImpactEvent sends the shot itself back; this is the damage of one that got through)
+        Entity from = direct != null ? direct : attacker;
+        if (from == null || from == player) {
+            return false;
         }
-        if (attacker instanceof LivingEntity striker && striker != player && direct == attacker) {
-            if (FantasticFour.mayHurt(player, striker)) {
-                FantasticFour.hurt(player, striker, DamageTypes.THORNS, amount, player);
-                FantasticFour.push(striker, player.position(), 1.4, 0.4, player);
-            }
-            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_HIT, SoundSource.PLAYERS, 1.2F, 0.6F);
-            level.sendParticles(ParticleTypes.ITEM_SLIME, player.getX(), player.getY() + 0.6, player.getZ(), 10, 0.4, 0.4, 0.4, 0.1);
-            return true;
+        if (!(direct instanceof Projectile)) {
+            // a blow: harder blows send it further
+            double strength = net.minecraft.util.Mth.clamp(0.8 + amount * 0.12, 0.8, 2.4);
+            FantasticFour.push(player, from.position(), strength, 0.35, attacker);
         }
-        return false;
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_HIT, SoundSource.PLAYERS, 1.2F, 0.6F);
+        level.sendParticles(ParticleTypes.ITEM_SLIME, player.getX(), player.getY() + 0.6, player.getZ(), 10, 0.4, 0.4, 0.4, 0.1);
+        return true;
     }
 
-    /** A shot hits him in his ball: it flies back the way it came, his now. */
+    /** A shot hits him in his ball: the ball is knocked along the shot's way and the shot drops off it, harmless. */
     public static void reflect(ServerPlayer player, Projectile projectile) {
         Vec3 motion = projectile.getDeltaMovement();
-        projectile.setDeltaMovement(motion.scale(-1.1));
-        projectile.setOwner(player);
-        projectile.setPos(projectile.position().add(motion.normalize().scale(-1.2)));
+        Vec3 along = new Vec3(motion.x, 0, motion.z);
+        if (along.lengthSqr() > 1.0E-4) {
+            FantasticFour.push(player, player.position().subtract(along.normalize()), 0.9, 0.25, projectile.getOwner());
+        }
+        projectile.setDeltaMovement(motion.scale(-0.15).add(0, 0.15, 0));
+        projectile.setPos(projectile.position().add(motion.normalize().scale(-0.6)));
         projectile.hurtMarked = true;
         projectile.hasImpulse = true;
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_HIT, SoundSource.PLAYERS, 1.0F, 1.4F);

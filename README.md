@@ -72,6 +72,11 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.28.4
+
+* Everything of 3.28.2 and 3.28.3 together in one jar.
+* The server and every player need 3.28.4 (network protocol 42).
+
 ## What's new in 3.28.3
 
 * **Wanda and Billy reach every universe with their own magic.** The Scarlet Witch, Ultimate Wanda (in her witch's menu), Billy and Billy the Demiurge: Sneak + V while looking straight down (with nothing in your telekinetic grip) opens the Multiverse screen, and a pair of portals opens in your colour, no Sling Ring needed.

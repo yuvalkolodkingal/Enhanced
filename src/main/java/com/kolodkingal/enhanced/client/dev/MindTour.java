@@ -327,6 +327,14 @@ public final class MindTour {
                 }
                 p.level().addFreshEntity(e);
             }
+            // an invisible villager: thermal vision sees it by its heat
+            net.minecraft.world.entity.Entity ghost = net.minecraft.world.entity.EntityType.VILLAGER.create(p.level());
+            ghost.moveTo(p.getX() + 5, p.getY(), p.getZ() + 9, 180, 0);
+            if (ghost instanceof net.minecraft.world.entity.Mob gm) {
+                gm.setNoAi(true);
+                gm.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY, 6000));
+            }
+            p.level().addFreshEntity(ghost);
             net.minecraft.core.BlockPos fire = p.blockPosition().offset(3, 0, 5);
             p.level().setBlockAndUpdate(fire.below(), net.minecraft.world.level.block.Blocks.NETHERRACK.defaultBlockState());
             p.level().setBlockAndUpdate(fire, net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState());

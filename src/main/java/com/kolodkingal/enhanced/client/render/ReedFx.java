@@ -262,12 +262,58 @@ public final class ReedFx {
     }
 
     /** The arm of a punch: from the shoulder, sagging a little in the middle, to the fist. */
+    /** (3.27.7) The last way found for each arm (by key), kept while its ends barely move. */
+    private static final Map<String, Vec3[]> ROUTES = new HashMap<>();
+
+    /**
+     * (3.27.7, Yuval: the arm finds the best way, like the neck) The way a stretched arm goes from {@code from} to {@code to}:
+     * straight (with a little sag) when nothing is in between, otherwise round the blocks in the way, over, under or past
+     * their side by the shortest way it finds that is clear (the end itself may touch the block it holds).
+     */
+    static List<Vec3> route(ClientLevel level, Entity reed, String key, Vec3 from, Vec3 to, double sag) {
+        Vec3 shy = to.subtract(to.subtract(from).normalize().scale(Math.min(0.35, from.distanceTo(to) * 0.5)));
+        if (clear(level, reed, from, shy)) {
+            ROUTES.remove(key);
+            return List.of(from, from.lerp(to, 0.5).add(0, -sag, 0), to);
+        }
+        Vec3[] last = ROUTES.get(key);
+        if (last != null && last[0].distanceToSqr(from) < 0.04 && last[1].distanceToSqr(to) < 0.04) {
+            return last[2] == null ? List.of(from, to) : List.of(from, last[2], to);
+        }
+        Vec3 d = to.subtract(from);
+        Vec3 side = d.cross(new Vec3(0, 1, 0));
+        side = side.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : side.normalize();
+        Vec3 up = side.cross(d).normalize();
+        Vec3[] dirs = {up, side, side.scale(-1), up.add(side).normalize(), up.subtract(side).normalize(), up.scale(-1)};
+        Vec3 best = null;
+        double bestLength = Double.MAX_VALUE;
+        for (double along : new double[]{0.5, 0.3, 0.7}) {
+            Vec3 base = from.lerp(to, along);
+            for (Vec3 dir : dirs) {
+                for (double out = 0.6; out <= 6.0; out += 0.6) {
+                    Vec3 c = base.add(dir.scale(out));
+                    double length = from.distanceTo(c) + c.distanceTo(to);
+                    if (length >= bestLength) {
+                        break;
+                    }
+                    if (clear(level, reed, from, c) && clear(level, reed, c, shy)) {
+                        best = c;
+                        bestLength = length;
+                        break;
+                    }
+                }
+            }
+        }
+        ROUTES.put(key, new Vec3[]{from, to, best});
+        return best == null ? List.of(from, to) : List.of(from, best, to);
+    }
+
     static void punchArm(ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, Vec3 camera,
                          AbstractClientPlayer reed, Vec3 shoulder, Vec3 fist, float out, float partialTick) {
         float scale = (float) reed.getScale();
         double length = fist.distanceTo(shoulder);
-        Vec3 mid = shoulder.add(fist).scale(0.5).add(0, -0.25 * out * Math.min(1.0, length / 8.0), 0);
-        arm(level, buffers, pose, camera, reed, List.of(shoulder, mid, fist), 0.13F * scale * (1.0F - 0.3F * out), true);
+        arm(level, buffers, pose, camera, reed, route(level, reed, "punch" + reed.getId(), shoulder, fist, 0.25 * out * Math.min(1.0, length / 8.0)),
+                0.13F * scale * (1.0F - 0.3F * out), true);
     }
 
     /** A stretched arm along {@code points} (world), with a fist at its end when {@code fist}. */
@@ -324,8 +370,7 @@ public final class ReedFx {
             if (level.getEntity(s.getKey()) instanceof AbstractClientPlayer reed) {
                 Vec3 shoulder = shoulder(reed, partialTick);
                 Vec3 hold = s.getValue()[0];
-                Vec3 mid = shoulder.lerp(hold, 0.5);
-                arm(level, buffers, pose, camera, reed, List.of(shoulder, mid, hold), 0.11F * (float) reed.getScale(), true);
+                arm(level, buffers, pose, camera, reed, route(level, reed, "swing" + reed.getId(), shoulder, hold, 0.0), 0.11F * (float) reed.getScale(), true);
             }
         }
         long now = level.getGameTime();
@@ -336,7 +381,7 @@ public final class ReedFx {
                 Vec3 shoulder = shoulder(reed, partialTick);
                 Vec3 at = target.getPosition(partialTick).add(0, target.getBbHeight() * 0.55, 0);
                 Vec3 fist = shoulder.lerp(at, k);
-                arm(level, buffers, pose, camera, reed, List.of(shoulder, shoulder.lerp(fist, 0.5).add(0, -0.15, 0), fist),
+                arm(level, buffers, pose, camera, reed, route(level, reed, "pull" + reed.getId(), shoulder, fist, 0.15),
                         0.12F * (float) reed.getScale(), true);
             }
         }
@@ -636,6 +681,7 @@ public final class ReedFx {
     }
 
     static void clear() {
+        ROUTES.clear();
         CORNERS.clear();
         LAST_HEAD.clear();
         EXTEND_SINCE.clear();

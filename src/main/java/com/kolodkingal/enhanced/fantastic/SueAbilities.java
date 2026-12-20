@@ -500,6 +500,12 @@ public final class SueAbilities {
     // ---- every tick of hers ----
 
     static void tick(ServerPlayer player, PowerData data) {
+        //#if >=1.21.11
+        //$$ // (3.27.7, Yuval) invisible, she is not on anyone's locator bar either
+        //$$ FantasticFour.setModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.WAYPOINT_TRANSMIT_RANGE,
+        //$$         com.kolodkingal.enhanced.Enhanced.id("sue_unseen_on_locator_bar"), -1.0, data.is(Live.SUE_INVISIBLE),
+        //$$         net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        //#endif
         if (data.is(Live.SUE_INVISIBLE)) {
             hide(player);
             drop(player);
