@@ -164,6 +164,7 @@ public class UniverseScreen extends Screen {
                 case Multiverse.GAMMA -> Component.translatable("screen.enhanced.multiverse.gamma");
                 case Multiverse.HYDRA -> Component.translatable("screen.enhanced.multiverse.hydra");
                 case Multiverse.FANTASTIC -> Component.translatable("screen.enhanced.multiverse.fantastic");
+                case Multiverse.LATVERIA -> Component.translatable("screen.enhanced.multiverse.latveria");
                 case Multiverse.ULTRON -> Component.translatable("screen.enhanced.multiverse.ultron");
                 default -> Component.translatable("screen.enhanced.multiverse.earth", realm.universe());
             };
@@ -287,6 +288,59 @@ public class UniverseScreen extends Screen {
                 ellipse(g, carX, carY, Math.max(4, w / 16), 2, 0xFFE0745E);
                 ellipse(g, carX, carY - 2, Math.max(2, w / 32), 2, 0xC0BFEFFF);
                 g.fill(x, base, x + w, y + h, 0xFFD8DEE4);
+            }
+            case Multiverse.LATVERIA -> {
+                // (3.29) Latveria: a grey snowy sky, white mountains, steep roofs of a little town under snow and the dark
+                // keep over them, its arched windows glowing, snow falling.
+                g.fillGradient(x, y, x + w, y + h, 0xFF6F7A86, 0xFFC4CCD4);
+                int base = y + h * 84 / 100;
+                for (int m = 0; m < 5; m++) {
+                    int mx = x + w * (m * 24 + 4) / 100;
+                    int mh = (int) (h * (0.3F + hash(m + 290) * 0.25F));
+                    for (int r = 0; r < mh; r++) {
+                        int half = (mh - r) * w / (h * 3) + 1;
+                        g.fill(mx - half, base - r - 1, mx + half, base - r, r > mh * 2 / 3 ? 0xFFF4F7FA : 0xFF8B95A2);
+                    }
+                }
+                int cx = x + w / 2;
+                int tw = Math.max(5, w / 8);
+                int top = y + h / 5;
+                // the keep, its two turrets with green roofs, the spire between them
+                g.fill(cx - tw, top + h / 8, cx + tw, base, 0xFF1B1D24);
+                g.fill(cx - tw - 2, top, cx - tw + 3, base, 0xFF24262E);
+                g.fill(cx + tw - 3, top, cx + tw + 2, base, 0xFF24262E);
+                for (int r = 0; r < 5; r++) {
+                    g.fill(cx - tw - 2 + r / 2, top - r - 1, cx - tw + 3 - r / 2, top - r, 0xFF2F6B5A);
+                    g.fill(cx + tw - 3 + r / 2, top - r - 1, cx + tw + 2 - r / 2, top - r, 0xFF2F6B5A);
+                }
+                for (int r = 0; r < h / 6; r++) {
+                    int half = Math.max(1, (h / 6 - r) * tw / (h / 3));
+                    g.fill(cx - half, top + h / 8 - r - 1, cx + half, top + h / 8 - r, 0xFF2F6B5A);
+                }
+                float glow = 0.75F + 0.25F * (float) Math.sin(time * 0.08F);
+                int green = 0xFF000000 | (int) (150 * glow) << 16 | (int) (255 * glow) << 8 | (int) (90 * glow);
+                for (int wn = -1; wn <= 1; wn++) {
+                    int wx = cx + wn * tw / 2;
+                    g.fill(wx - 1, top + h / 4, wx + 1, top + h / 4 + h / 7, green);
+                    g.fill(wx, top + h / 4 - 1, wx + 1, top + h / 4, green);
+                }
+                for (int b = 0; b < 7; b++) {
+                    int bx = x + w * (b * 14 + 3) / 100;
+                    if (Math.abs(bx + w / 20 - cx) < tw + 2) {
+                        continue;
+                    }
+                    int bh = h / 8 + (int) (hash(b + 77) * h / 10);
+                    g.fill(bx, base - bh, bx + w / 10, base, (b & 1) == 0 ? 0xFFD9CDB8 : 0xFF8A7A6A);
+                    for (int r = 0; r < w / 20 + 1; r++) {
+                        g.fill(bx + r, base - bh - r - 1, bx + w / 10 - r, base - bh - r, r > w / 40 ? 0xFFF4F7FA : 0xFF6E3A32);
+                    }
+                }
+                g.fill(x, base, x + w, y + h, 0xFFE9EEF2);
+                for (int s = 0; s < 26; s++) {
+                    int sx = x + (int) (hash(s + 900) * w);
+                    int sy = y + (int) ((hash(s + 950) * h + time * (0.3F + hash(s + 990) * 0.4F)) % h);
+                    g.fill(sx, sy, sx + 1, sy + 1, 0xE0FFFFFF);
+                }
             }
             case Multiverse.HYDRA -> {
                 // A grey city under smog: blocks of flats with red stripes, chimneys smoking, the black Citadel.

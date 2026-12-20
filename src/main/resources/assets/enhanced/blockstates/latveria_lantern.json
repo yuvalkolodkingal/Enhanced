@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "enhanced:block/latveria/lantern"
+    },
+    "hanging=true": {
+      "model": "enhanced:block/latveria/lantern_hanging"
+    }
+  }
+}

@@ -16,14 +16,20 @@ import net.minecraft.world.level.Level;
  */
 public final class Latveria {
     public static final ResourceKey<Level> KEY = ResourceKey.create(Registries.DIMENSION, Enhanced.id("latveria"));
-    /** The centre of the castle's tower, on the ground of the town square. */
+    /** The centre of the castle's tower, on the ground of the town square (its hall's floor is three steps up). */
     public static final BlockPos CASTLE = new BlockPos(0, 80, 0);
-    /** The block the boss sits on: the seat of the giant throne. */
-    public static final BlockPos THRONE_SEAT = new BlockPos(0, 82, 14);
+    /**
+     * The block the boss sits on: the seat of the giant throne (a solid block on top of the hall's dais; the sitter is
+     * on top of it, the throne's back behind him and the great green window behind that).
+     */
+    public static final BlockPos THRONE_SEAT = new BlockPos(0, 87, 8);
     /** The way the throne faces (towards the hall's doors). */
     public static final Direction THRONE_FACING = Direction.NORTH;
-    /** Where the three witches stand before the throne (left, middle, right as Doom sees them). */
-    public static final BlockPos[] WITCH_SPOTS = {new BlockPos(-4, 81, 10), new BlockPos(0, 81, 8), new BlockPos(4, 81, 10)};
+    /**
+     * Where the three witches stand before the throne (left, middle, right as Doom sees them): their feet, on the
+     * hall's floor before the dais (the floor is the block below; the hall is clear round them).
+     */
+    public static final BlockPos[] WITCH_SPOTS = {new BlockPos(-5, 84, 1), new BlockPos(0, 84, -1), new BlockPos(5, 84, 1)};
 
     private Latveria() {
     }

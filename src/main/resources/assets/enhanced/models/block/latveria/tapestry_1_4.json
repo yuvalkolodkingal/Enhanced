@@ -1,0 +1,77 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "t": "enhanced:block/latveria/tapestry",
+    "particle": "enhanced:block/latveria/tapestry"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        15
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            6,
+            4,
+            8
+          ],
+          "texture": "#t"
+        },
+        "south": {
+          "uv": [
+            13,
+            0,
+            15,
+            2
+          ],
+          "texture": "#t"
+        },
+        "east": {
+          "uv": [
+            13,
+            0,
+            13.125,
+            2
+          ],
+          "texture": "#t"
+        },
+        "west": {
+          "uv": [
+            13,
+            0,
+            13.125,
+            2
+          ],
+          "texture": "#t"
+        },
+        "up": {
+          "uv": [
+            13,
+            0,
+            15,
+            0.125
+          ],
+          "texture": "#t"
+        },
+        "down": {
+          "uv": [
+            13,
+            0,
+            15,
+            0.125
+          ],
+          "texture": "#t"
+        }
+      }
+    }
+  ]
+}

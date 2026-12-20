@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "enhanced:block/latveria/relic_fallen_crown"
+    },
+    "facing=east": {
+      "model": "enhanced:block/latveria/relic_fallen_crown",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "enhanced:block/latveria/relic_fallen_crown",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "enhanced:block/latveria/relic_fallen_crown",
+      "y": 270
+    }
+  }
+}
