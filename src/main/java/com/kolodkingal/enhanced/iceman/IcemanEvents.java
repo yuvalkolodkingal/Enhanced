@@ -98,7 +98,7 @@ public final class IcemanEvents {
             return;
         }
         if (source.getDirectEntity() == attacker && (attacker.getMainHandItem().getItem() instanceof IceWeaponItem
-                || attacker.getMainHandItem().getItem() instanceof IceAxeItem)) {
+                || attacker.getMainHandItem().getItem() instanceof IceAxeItem || attacker.getMainHandItem().is(ModItems.ICE_SPEAR.get()))) {
             victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1), attacker);
             victim.clearFire();
         } else if (source.getDirectEntity() instanceof AbstractArrow arrow && IcemanArrows.isIce(arrow)) {
