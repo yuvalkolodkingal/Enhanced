@@ -149,8 +149,49 @@ public class FlyingCarEntity extends Entity {
     private Vec3 hereSpeed = Vec3.ZERO;
     private float hereYaw;
 
+    /** (3.28.9, the tour's) How often a packet had moved the driven car between two of its ticks on the driver's side. */
+    public static int pulledBack;
+    /** (3.28.9, the tour's) -Denhanced.dev.noVehicleAuthority=true: the packets move it as before, to see the difference. */
+    static final boolean NO_AUTHORITY = Boolean.getBoolean("enhanced.dev.noVehicleAuthority");
+
     /** The driver's side: the car flies from his keys at once, from where his game last had it. */
     private void flyHere(Player driver) {
+        if (here != null && position().distanceToSqr(here) > 1.0E-4) {
+            pulledBack++;
+        }
+        flying = true;
+        try {
+            flyHere0(driver);
+        } finally {
+            flying = false;
+        }
+    }
+
+    /** (3.28.9) Its own tick is moving it (flyHere). */
+    private boolean flying;
+    /** (3.28.9, the tour's) Packet places the driver's game left out, because it flies the car itself. */
+    public static int packetsIgnored;
+
+    /**
+     * (3.28.9, Yuval: glitchy and laggy on a server) While the one here drives it, only its own tick moves it: the
+     * server's packets of where it was, late by the ping and applied between ticks, pulled it back for a frame. (Not by
+     * making the game "control" it: then vanilla sends the server vehicle moves, and the server, seeing nobody
+     * controlling it, sends the place back about once a second.) A place far off (a teleport) is still taken.
+     */
+    @Override
+    public void setPos(double x, double y, double z) {
+        if (!flying && here != null && level().isClientSide() && drivenHereNow()) {
+            double dx = x - getX(), dy = y - getY(), dz = z - getZ();
+            if (dx * dx + dy * dy + dz * dz < FOLLOW * FOLLOW) {
+                packetsIgnored++;
+                return;
+            }
+            here = null;
+        }
+        super.setPos(x, y, z);
+    }
+
+    private void flyHere0(Player driver) {
         if (here == null) {
             here = position();
             hereSpeed = Vec3.ZERO;
@@ -236,6 +277,12 @@ public class FlyingCarEntity extends Entity {
         super.removePassenger(passenger);
         INPUTS.remove(passenger.getUUID());
     }
+
+    /** (3.28.9) The one here drives it (his game flies it, see {@link #setPos}). */
+    private boolean drivenHereNow() {
+        return !NO_AUTHORITY && level().isClientSide() && parked() && getFirstPassenger() instanceof Player driver && driver.isLocalPlayer();
+    }
+
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {

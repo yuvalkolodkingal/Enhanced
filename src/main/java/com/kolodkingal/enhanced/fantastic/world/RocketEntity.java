@@ -50,6 +50,9 @@ public class RocketEntity extends Entity {
     /** (3.27.3) Who got out, and when: not taken in again at once as he lands on the pad. */
     private final java.util.Map<UUID, Integer> leftAt = new java.util.HashMap<>();
     static final int REBOARD = 60;
+    /** (3.28.9, the tour's) How often a packet had moved the flying rocket between two of its client ticks. */
+    public static int pulledBack;
+    private double lastSetY;
     /** (3.27.3) The client's own count of the ticks of flight. */
     private int clientFlight = -1;
     private boolean stormed;
@@ -104,10 +107,16 @@ public class RocketEntity extends Entity {
                 // (3.27.3, Yuval: smooth, the riders following it exactly) its own climb, tick by tick, the same as the server's
                 int served = flight();
                 clientFlight = clientFlight < 0 || Math.abs(clientFlight - served) > 6 ? served : clientFlight + 1;
+                if (clientFlight > 0 && Math.abs(getY() - lastSetY) > 1.0E-3) {
+                    pulledBack++;
+                }
                 double base = entityData.get(BASE);
                 double before = base + climbed(clientFlight - 1);
                 double now = base + climbed(clientFlight);
+                climbing = true;
                 setPos(getX(), now, getZ());
+                climbing = false;
+                lastSetY = now;
                 yo = yOld = before;
                 xo = xOld = getX();
                 zo = zOld = getZ();
@@ -205,6 +214,30 @@ public class RocketEntity extends Entity {
         entityData.set(FLIGHT, 0);
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 2.0F, 0.6F);
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
+    }
+
+    /**
+     * (3.28.9, Yuval: glitchy and laggy on a server) Once it flies, each game works its climb out itself: the server's
+     * packets of where it is, late by the ping and applied between ticks, no longer pull it back for a frame. (Not by
+     * making the game "control" it: then vanilla sends the server vehicle moves, and the server, seeing nobody
+     * controlling it, sends the place back about once a second, which is worse.)
+     */
+    private boolean flownHere() {
+        return !FlyingCarEntity.NO_AUTHORITY && level().isClientSide() && launched() && clientFlight >= 0;
+    }
+
+    /** (3.28.9) Its own climb is setting its place (the client's tick). */
+    private boolean climbing;
+    /** (3.28.9, the tour's) Packet places the client left out, because it flies itself. */
+    public static int packetsIgnored;
+
+    @Override
+    public void setPos(double x, double y, double z) {
+        if (!climbing && flownHere() && Math.abs(y - getY()) < 32 && Math.abs(x - getX()) < 1 && Math.abs(z - getZ()) < 1) {
+            packetsIgnored++;
+            return;
+        }
+        super.setPos(x, y, z);
     }
 
     @Override
