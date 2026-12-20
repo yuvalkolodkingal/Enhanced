@@ -318,10 +318,11 @@ public final class MindTour {
                 }
             }
             net.minecraft.world.entity.EntityType<?>[] types = {net.minecraft.world.entity.EntityType.COW, net.minecraft.world.entity.EntityType.VILLAGER,
-                    net.minecraft.world.entity.EntityType.PIG, net.minecraft.world.entity.EntityType.ZOMBIE, net.minecraft.world.entity.EntityType.SHEEP};
+                    net.minecraft.world.entity.EntityType.PIG, net.minecraft.world.entity.EntityType.ZOMBIE, net.minecraft.world.entity.EntityType.SHEEP,
+                    net.minecraft.world.entity.EntityType.SNOW_GOLEM, net.minecraft.world.entity.EntityType.CREEPER, net.minecraft.world.entity.EntityType.STRAY};
             for (int i = 0; i < types.length; i++) {
                 net.minecraft.world.entity.Entity e = types[i].create(p.level());
-                e.moveTo(p.getX() - 4 + i * 2, p.getY(), p.getZ() + 7 + (i % 2) * 2, 180, 0);
+                e.moveTo(p.getX() - 5 + i * 1.5, p.getY(), p.getZ() + 7 + (i % 2) * 2, 180, 0);
                 if (e instanceof net.minecraft.world.entity.Mob m) {
                     m.setNoAi(true);
                 }
@@ -339,12 +340,24 @@ public final class MindTour {
             p.level().setBlockAndUpdate(fire.below(), net.minecraft.world.level.block.Blocks.NETHERRACK.defaultBlockState());
             p.level().setBlockAndUpdate(fire, net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState());
             p.level().setBlockAndUpdate(p.blockPosition().offset(-3, -1, 5), net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState());
+            // (3.28.9) cold things: snow, ice and a pool of water
+            for (int x = -7; x <= -5; x++) {
+                p.level().setBlockAndUpdate(p.blockPosition().offset(x, 0, 4), net.minecraft.world.level.block.Blocks.SNOW_BLOCK.defaultBlockState());
+                p.level().setBlockAndUpdate(p.blockPosition().offset(x + 11, 0, 4), net.minecraft.world.level.block.Blocks.PACKED_ICE.defaultBlockState());
+                for (int z = 2; z <= 3; z++) {
+                    p.level().setBlockAndUpdate(p.blockPosition().offset(x + 5, -1, z), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+                }
+            }
         }, 30);
         shot("t03_normal_view", 10);
         server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 10);
         shot("t04_thermal", 10);
         camera(CameraType.THIRD_PERSON_BACK);
         shot("t05_thermal_back", 10);
+        // (3.28.9) the Torch flames on: the hottest thing in sight
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false), 20);
+        shot("t06_thermal_flame_on", 5);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false), 10);
         camera(CameraType.FIRST_PERSON);
         server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 10);
     }

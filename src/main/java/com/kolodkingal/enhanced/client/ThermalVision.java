@@ -33,9 +33,6 @@ public final class ThermalVision {
     //#else
     private static final ResourceLocation SHADER = Enhanced.id("post_chain/thermal.json");
     //#endif
-    /** The key colour's green for a person's body and a beast's (the post effect reads it as the heat). */
-    private static final float PERSON = 0.5F;
-    private static final float BEAST = 0.36F;
     private static boolean active;
 
     private ThermalVision() {
@@ -79,9 +76,61 @@ public final class ThermalVision {
 
     /** Whether a creature is warm (the undead and the creatures of snow are not). */
     public static boolean warm(Entity entity) {
-        return entity instanceof LivingEntity && !entity.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD)
-                && entity.getType() != EntityType.SNOW_GOLEM && entity.getType() != EntityType.STRAY
-                && entity.getType() != EntityType.IRON_GOLEM && !(entity instanceof net.minecraft.world.entity.decoration.ArmorStand);
+        return entity instanceof LivingEntity && temperature((LivingEntity) entity) >= 0.5F;
+    }
+
+    /**
+     * (3.28.9, Yuval: real temperatures, each thing its own) How hot a creature shows, 0 (as cold as ice) to 1 (white-hot):
+     * the undead and the creatures of snow cold, fish and frogs cool, creepers, spiders and insects tepid, beasts and birds
+     * warm, people warmer, the creatures of fire hot, and the Human Torch in flames the hottest of all. Iceman is ice.
+     */
+    public static float temperature(LivingEntity entity) {
+        EntityType<?> type = entity.getType();
+        if (entity instanceof net.minecraft.world.entity.player.Player player) {
+            com.kolodkingal.enhanced.power.PowerData data = Powers.get(player);
+            if (data.is(Live.JIM_FLAMING)) {
+                return 1.0F;
+            }
+            if (data.power() == com.kolodkingal.enhanced.power.Power.ICEMAN) {
+                return 0.06F;
+            }
+            return 0.74F;
+        }
+        if (type == EntityType.SNOW_GOLEM || type == EntityType.STRAY) {
+            return 0.03F;
+        }
+        if (type.is(net.minecraft.tags.EntityTypeTags.UNDEAD)) {
+            return 0.1F;
+        }
+        if (type == EntityType.BLAZE || type == EntityType.MAGMA_CUBE || type == EntityType.STRIDER) {
+            return 0.95F;
+        }
+        if (type == EntityType.GHAST) {
+            return 0.8F;
+        }
+        if (type == EntityType.IRON_GOLEM || type == EntityType.SHULKER) {
+            return 0.18F;
+        }
+        if (type == EntityType.COD || type == EntityType.SALMON || type == EntityType.TROPICAL_FISH || type == EntityType.PUFFERFISH
+                || type == EntityType.SQUID || type == EntityType.GLOW_SQUID || type == EntityType.AXOLOTL || type == EntityType.FROG
+                || type == EntityType.TADPOLE || type == EntityType.TURTLE || type == EntityType.SLIME || type == EntityType.GUARDIAN
+                || type == EntityType.ELDER_GUARDIAN) {
+            return 0.3F;
+        }
+        if (type == EntityType.ENDERMAN || type == EntityType.ENDERMITE || type == EntityType.CREEPER || type == EntityType.SPIDER
+                || type == EntityType.CAVE_SPIDER || type == EntityType.SILVERFISH || type == EntityType.BEE || type == EntityType.ALLAY
+                || type == EntityType.VEX || type == EntityType.PHANTOM || type == EntityType.BREEZE) {
+            return 0.45F;
+        }
+        if (type == EntityType.VILLAGER || type == EntityType.WANDERING_TRADER || type == EntityType.WITCH
+                || type.is(net.minecraft.tags.EntityTypeTags.RAIDERS)) {
+            return 0.72F;
+        }
+        if (type == EntityType.POLAR_BEAR) {
+            return 0.5F;
+        }
+        // beasts and birds
+        return 0.64F;
     }
 
 
@@ -99,20 +148,16 @@ public final class ThermalVision {
         // (3.27.7, Yuval) the invisible are seen too (by their heat), all but a spirit out of its body: that shows cold
         boolean spirit = entity instanceof net.minecraft.world.entity.player.Player p
                 && com.kolodkingal.enhanced.strange.AstralProjection.isAstral(p);
-        if (!on(mc) || !spirit && !warm(entity)) {
+        if (!on(mc) || entity instanceof net.minecraft.world.entity.decoration.ArmorStand) {
             return;
-        }
-        if (Boolean.getBoolean("enhanced.thermal.debug") && entity.tickCount % 100 == 0) {
-            Enhanced.LOGGER.info("thermal shape: {}", entity);
         }
         double range = EnhancedConfig.SPEC.isLoaded() ? IcemanConfig.THERMAL_RANGE.get() : 48;
         if (entity.distanceToSqr(mc.player) > range * range) {
             return;
         }
-        // people (and the Human Torch most of all) are the hottest, beasts a little less
-        float heat = entity instanceof net.minecraft.world.entity.player.Player || entity.getType().is(net.minecraft.tags.EntityTypeTags.RAIDERS)
-                || entity.getType() == EntityType.VILLAGER || entity.getType() == EntityType.WANDERING_TRADER ? PERSON : BEAST;
-        int g = Mth.clamp(Math.round(heat * 255), 0, 255);
+        float heat = temperature(entity);
+        // (the key: full red and blue, the green 0.8 of the red at the hottest; the post effect reads green over red)
+        int g = Mth.clamp(Math.round(heat * 0.8F * 255), 0, 255);
         // (the post effect's cold key, pure cyan: an icy blue shape)
         int color = spirit ? 0xFF00FFFF : 0xFF000000 | 0xFF << 16 | g << 8 | 0xFF;
         // a hair bigger than the creature (about its middle), so the creature's own model, drawn at the same depth in any
