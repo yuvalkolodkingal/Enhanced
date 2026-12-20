@@ -6253,6 +6253,7 @@
   "message.enhanced.torch.thermal.on": "Thermal vision on",
   "message.enhanced.torch.thermal.off": "Thermal vision off",
   "message.enhanced.baxter.arrived": "Ding! %s",
+  "message.enhanced.rocket.hint": "Walk into the rocket to get in: up to 4 can fly.",
   "message.enhanced.rocket.boarded": "You are in the rocket (%s of %s seats). Sneak to get out.",
   "message.enhanced.rocket.countdown": "Launch in %s... (%s of %s aboard)",
   "message.enhanced.rocket.liftoff": "Liftoff!",

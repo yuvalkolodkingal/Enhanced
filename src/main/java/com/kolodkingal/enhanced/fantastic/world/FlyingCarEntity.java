@@ -30,7 +30,8 @@ public class FlyingCarEntity extends Entity {
     private static final EntityDataAccessor<Boolean> PARKED = SynchedEntityData.defineId(FlyingCarEntity.class, EntityDataSerializers.BOOLEAN);
     /** A driven car's top speed (blocks a tick) and how fast it gets there. */
     public static final double DRIVE_SPEED = 1.1;
-    static final double GRIP = 0.12;
+    /** How fast it takes the wanted speed (3.27.3: quicker, easier to steer). */
+    static final double GRIP = 0.22;
     public static final int SEATS = 2;
     /**
      * The driver's keys on his own side (forward, sideways, up), set each tick by the client (FantasticFx); always zero on
@@ -38,7 +39,7 @@ public class FlyingCarEntity extends Entity {
      */
     public static final float[] CLIENT_INPUT = new float[3];
     /** (3.27.1) The drivers' keys on the server, by driver. */
-    private static final java.util.Map<java.util.UUID, float[]> INPUTS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<java.util.UUID, Driven> INPUTS = new java.util.concurrent.ConcurrentHashMap<>();
     private static final float[] NO_KEYS = new float[3];
     /** How long a car flies before it is gone (ticks). */
     public static final int LIFE = 700;
@@ -99,19 +100,35 @@ public class FlyingCarEntity extends Entity {
     }
 
     /**
-     * A parked car's tick (3.27.1: on the server alone, from the keys its driver's client sends, {@link #input}; the
-     * clients draw it where the server says, every tick): with nobody at the wheel it sinks slowly down.
+     * A parked car's tick (3.27.3, Yuval: smooth, and the one in it follows it exactly). The driver's own game flies it
+     * at once from his keys (no wait for the server), with the blocks in its way, and tells the server where it is each
+     * tick ({@link #input}); the server takes that place if it is near (else it flies it from his keys itself) and every
+     * other player sees it there. With nobody at the wheel it sinks slowly down.
      */
     private void drive() {
+        Entity first = getFirstPassenger();
         if (level().isClientSide()) {
+            if (first instanceof Player driver && driver.isLocalPlayer()) {
+                flyHere(driver);
+            } else {
+                here = null;
+            }
             return;
         }
-        if (getFirstPassenger() instanceof Player driver) {
-            float[] in = INPUTS.getOrDefault(driver.getUUID(), NO_KEYS);
-            setYRot(driver.getYRot());
-            Vec3 v = steer(getDeltaMovement(), driver.getYRot(), driver.getXRot(), in[0], in[1], in[2]);
-            setDeltaMovement(v);
-            move(MoverType.SELF, v);
+        if (first instanceof Player driver) {
+            Driven d = INPUTS.get(driver.getUUID());
+            Vec3 from = position();
+            if (d != null && d.at != null && tickCount - d.tick <= 10 && d.at.distanceToSqr(from) < FOLLOW * FOLLOW) {
+                setPos(d.at.x, d.at.y, d.at.z);
+                setYRot(d.yaw);
+                setDeltaMovement(d.at.subtract(from));
+            } else {
+                float[] in = d == null ? NO_KEYS : d.keys;
+                setYRot(driver.getYRot());
+                Vec3 v = steer(getDeltaMovement(), driver.getYRot(), driver.getXRot(), in[0], in[1], in[2]);
+                setDeltaMovement(v);
+                move(MoverType.SELF, v);
+            }
             hasImpulse = true;
             return;
         }
@@ -124,13 +141,63 @@ public class FlyingCarEntity extends Entity {
         }
     }
 
-    /** (3.27.1) The keys a driver's client sent, kept for his car's ticks on the server. */
+    /** How far (blocks) the server lets the place a driver's game reports be from where it has the car. */
+    static final double FOLLOW = 12.0;
+    /** (3.27.3) On the driver's own side: where his game has the car, and its speed (a packet's place never moves it back). */
+    @Nullable
+    private Vec3 here;
+    private Vec3 hereSpeed = Vec3.ZERO;
+    private float hereYaw;
+
+    /** The driver's side: the car flies from his keys at once, from where his game last had it. */
+    private void flyHere(Player driver) {
+        if (here == null) {
+            here = position();
+            hereSpeed = Vec3.ZERO;
+            hereYaw = getYRot();
+        }
+        setPos(here.x, here.y, here.z);
+        xo = xOld = here.x;
+        yo = yOld = here.y;
+        zo = zOld = here.z;
+        Vec3 v = steer(hereSpeed, driver.getYRot(), driver.getXRot(), CLIENT_INPUT[0], CLIENT_INPUT[1], CLIENT_INPUT[2]);
+        move(MoverType.SELF, v);
+        hereSpeed = position().subtract(here);
+        here = position();
+        setDeltaMovement(hereSpeed);
+        yRotO = hereYaw;
+        hereYaw = driver.getYRot();
+        setYRot(hereYaw);
+    }
+
+    /** (3.27.3) Where the driver's game has its car now (the payload's), or null when he drives none. */
+    @Nullable
+    public static double[] drivenHere(Player player) {
+        if (player.getVehicle() instanceof FlyingCarEntity car && car.parked() && car.getFirstPassenger() == player && car.here != null) {
+            return new double[] {car.here.x, car.here.y, car.here.z, car.getYRot()};
+        }
+        return null;
+    }
+
+    /** What a driver's game last told the server: his keys, where his car is, and when (the car's tick). */
+    private record Driven(float[] keys, @Nullable Vec3 at, float yaw, int tick) {
+    }
+
+    /** (3.27.1; 3.27.3 with the car's place) The keys and place a driver's client sent, for his car's ticks. */
     public static void input(net.minecraft.server.level.ServerPlayer player, int forward, int strafe, int up) {
+        input(player, forward, strafe, up, null, player.getYRot());
+    }
+
+    public static void input(net.minecraft.server.level.ServerPlayer player, int forward, int strafe, int up, @Nullable Vec3 at, float yaw) {
         if (!(player.getVehicle() instanceof FlyingCarEntity car) || car.getFirstPassenger() != player) {
             INPUTS.remove(player.getUUID());
             return;
         }
-        INPUTS.put(player.getUUID(), new float[] {Mth.clamp(forward, -1, 1), Mth.clamp(strafe, -1, 1), Mth.clamp(up, -1, 1)});
+        if (at != null && (!Double.isFinite(at.x) || !Double.isFinite(at.y) || !Double.isFinite(at.z))) {
+            at = null;
+        }
+        INPUTS.put(player.getUUID(), new Driven(new float[] {Mth.clamp(forward, -1, 1), Mth.clamp(strafe, -1, 1), Mth.clamp(up, -1, 1)},
+                at, yaw, car.tickCount));
     }
 
     /** The keys of a driver (the tests'). */

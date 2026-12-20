@@ -6253,6 +6253,7 @@
   "message.enhanced.torch.thermal.on": "ראיה תרמית פועלת",
   "message.enhanced.torch.thermal.off": "ראיה תרמית כבויה",
   "message.enhanced.baxter.arrived": "דינג! %s",
+  "message.enhanced.rocket.hint": "היכנסו לתוך הטיל כדי לעלות: עד 4 יכולים לטוס.",
   "message.enhanced.rocket.boarded": "נכנסת לטיל (%s מתוך %s מושבים). שיפוף כדי לצאת.",
   "message.enhanced.rocket.countdown": "שיגור בעוד %s... (%s מתוך %s על הסיפון)",
   "message.enhanced.rocket.liftoff": "המראה!",

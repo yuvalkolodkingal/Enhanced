@@ -32,6 +32,8 @@ import java.util.UUID;
 public class RocketEntity extends Entity {
     private static final EntityDataAccessor<Integer> COUNT = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FLIGHT = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
+    /** (3.27.3) Where it stood when it launched: both sides draw its climb from this and the ticks of flight. */
+    private static final EntityDataAccessor<Float> BASE = SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.FLOAT);
     public static final int SEATS = 4;
     /** The countdown from the first one in to the launch: 10 seconds. */
     public static final int COUNTDOWN = 200;
@@ -45,6 +47,11 @@ public class RocketEntity extends Entity {
     static final double CEILING = 300.0;
 
     private final Set<UUID> crew = new HashSet<>();
+    /** (3.27.3) Who got out, and when: not taken in again at once as he lands on the pad. */
+    private final java.util.Map<UUID, Integer> leftAt = new java.util.HashMap<>();
+    static final int REBOARD = 60;
+    /** (3.27.3) The client's own count of the ticks of flight. */
+    private int clientFlight = -1;
     private boolean stormed;
 
     public RocketEntity(EntityType<? extends RocketEntity> type, Level level) {
@@ -69,8 +76,9 @@ public class RocketEntity extends Entity {
 
     /** Whether the player may get in now. */
     public boolean mayBoard(ServerPlayer player) {
+        Integer left = leftAt.get(player.getUUID());
         return !launched() && getPassengers().size() < SEATS && !player.isPassenger() && !player.isSpectator()
-                && player.isAlive() && !player.isShiftKeyDown();
+                && player.isAlive() && !player.isShiftKeyDown() && (left == null || tickCount - left > REBOARD);
     }
 
     /** He gets in (the tests' and the pad's). Returns whether he is in. */
@@ -93,6 +101,16 @@ public class RocketEntity extends Entity {
         super.tick();
         if (!(level() instanceof ServerLevel level)) {
             if (launched()) {
+                // (3.27.3, Yuval: smooth, the riders following it exactly) its own climb, tick by tick, the same as the server's
+                int served = flight();
+                clientFlight = clientFlight < 0 || Math.abs(clientFlight - served) > 6 ? served : clientFlight + 1;
+                double base = entityData.get(BASE);
+                double before = base + climbed(clientFlight - 1);
+                double now = base + climbed(clientFlight);
+                setPos(getX(), now, getZ());
+                yo = yOld = before;
+                xo = xOld = getX();
+                zo = zOld = getZ();
                 Vec3 at = position();
                 for (int i = 0; i < 4; i++) {
                     level().addParticle(ParticleTypes.FLAME, at.x + (random.nextDouble() - 0.5) * 1.2, at.y - 0.3,
@@ -103,6 +121,13 @@ public class RocketEntity extends Entity {
             return;
         }
         if (!launched()) {
+            // (3.27.3) easier: those near the pad are told how to get in
+            if (tickCount % 40 == 0 && getPassengers().size() < SEATS) {
+                for (ServerPlayer near : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(7, 2, 7),
+                        p -> !p.isPassenger() && !p.isSpectator())) {
+                    near.displayClientMessage(Component.translatable("message.enhanced.rocket.hint").withStyle(ChatFormatting.AQUA), true);
+                }
+            }
             for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, new AABB(getX() - 1.6, getY() - 0.5, getZ() - 1.6,
                     getX() + 1.6, getY() + 2.5, getZ() + 1.6), this::mayBoard)) {
                 board(player);
@@ -136,8 +161,7 @@ public class RocketEntity extends Entity {
         int t = flight() + 1;
         entityData.set(FLIGHT, t);
         if (t <= CLIMB) {
-            double speed = Math.min(2.0, 0.05 + t * 0.02);
-            setPos(getX(), Math.min(CEILING, getY() + speed), getZ());
+            setPos(getX(), entityData.get(BASE) + climbed(t), getZ());
             level.sendParticles(ParticleTypes.FLAME, getX(), getY() - 0.5, getZ(), 12, 0.5, 0.3, 0.5, 0.05);
             level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() - 1.5, getZ(), 8, 0.8, 0.5, 0.8, 0.02);
             if (t % 10 == 0) {
@@ -166,11 +190,27 @@ public class RocketEntity extends Entity {
         }
     }
 
+    /** (3.27.3) How high above where it launched it has climbed after {@code t} ticks of flight (both sides). */
+    public double climbed(int t) {
+        double up = 0.0;
+        for (int i = 1; i <= Math.min(t, CLIMB); i++) {
+            up += Math.min(2.0, 0.05 + i * 0.02);
+        }
+        return Math.min(up, Math.max(0.0, CEILING - entityData.get(BASE)));
+    }
+
     private void launch(ServerLevel level) {
+        entityData.set(BASE, (float) getY());
         entityData.set(COUNT, -1);
         entityData.set(FLIGHT, 0);
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 2.0F, 0.6F);
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
+    }
+
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        leftAt.put(passenger.getUUID(), tickCount);
     }
 
     @Override
@@ -190,6 +230,7 @@ public class RocketEntity extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(COUNT, -1);
         builder.define(FLIGHT, -1);
+        builder.define(BASE, 0.0F);
     }
 
     @Override

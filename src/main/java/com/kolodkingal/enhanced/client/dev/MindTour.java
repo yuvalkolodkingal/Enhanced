@@ -328,9 +328,19 @@ public final class MindTour {
         shot("k03_rocket_pad", 5);
         client(() -> Minecraft.getInstance().options.keyUp.setDown(true), 25);
         client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 5);
-        for (int i = 0; i < 5; i++) {
+        client(() -> {}, 200);
+        for (int i = 0; i < 40; i++) {
             int n = i;
-            server(p -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 rocket t{} at {} vehicle {}", n, p.position(), p.getVehicle()), 60);
+            client(() -> {
+                var mc = Minecraft.getInstance();
+                var r = mc.player.getVehicle();
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2703 rocket t{} y {} yo {} rider-dy {} cam {}", n, r == null ? null : r.getY(),
+                        r == null ? null : r.yo, r == null ? null : mc.player.getY() - r.getY(), mc.options.getCameraType());
+            }, 1);
+        }
+        for (int i = 0; i < 1; i++) {
+            int n = i;
+            server(p -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 rocket t{} at {} vehicle {}", n, p.position(), p.getVehicle()), 1);
             client(() -> {
                 var mc = Minecraft.getInstance();
                 com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 rocket client {} vehicle {} screen {}", mc.player.position(),
@@ -380,16 +390,17 @@ public final class MindTour {
             Minecraft.getInstance().player.setXRot(-20.0F);
             Minecraft.getInstance().options.keyUp.setDown(true);
         }, 2);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 30; i++) {
             int n = i;
-            server(p -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 driving t{} server car {}", n,
-                    p.getVehicle() == null ? null : p.getVehicle().position()), 1);
             client(() -> {
                 var mc = Minecraft.getInstance();
-                com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 driving client car {}", mc.player.getVehicle() == null ? null
-                        : mc.player.getVehicle().position());
-            }, 15);
+                var car = mc.player.getVehicle();
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2703 drive t{} car {} old {} rider-car {}", n, car == null ? null : car.position(),
+                        car == null ? null : new net.minecraft.world.phys.Vec3(car.xo, car.yo, car.zo),
+                        car == null ? null : mc.player.position().subtract(car.position()));
+            }, 1);
         }
+        server(p -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2703 server car {}", p.getVehicle() == null ? null : p.getVehicle().position()), 1);
         client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 2);
         camera(CameraType.THIRD_PERSON_BACK);
         shot("k06_car_flying", 10);
