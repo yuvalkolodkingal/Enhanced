@@ -50,7 +50,7 @@ public class RocketEntity extends Entity {
     /** (3.27.3) Who got out, and when: not taken in again at once as he lands on the pad. */
     private final java.util.Map<UUID, Integer> leftAt = new java.util.HashMap<>();
     static final int REBOARD = 60;
-    /** (3.28.9, the tour's) How often a packet had moved the flying rocket between two of its client ticks. */
+    /** (3.28.11, the tour's) How often a packet had moved the flying rocket between two of its client ticks. */
     public static int pulledBack;
     private double lastSetY;
     /** (3.27.3) The client's own count of the ticks of flight. */
@@ -217,7 +217,7 @@ public class RocketEntity extends Entity {
     }
 
     /**
-     * (3.28.9, Yuval: glitchy and laggy on a server) Once it flies, each game works its climb out itself: the server's
+     * (3.28.11, Yuval: glitchy and laggy on a server) Once it flies, each game works its climb out itself: the server's
      * packets of where it is, late by the ping and applied between ticks, no longer pull it back for a frame. (Not by
      * making the game "control" it: then vanilla sends the server vehicle moves, and the server, seeing nobody
      * controlling it, sends the place back about once a second, which is worse.)
@@ -226,9 +226,9 @@ public class RocketEntity extends Entity {
         return !FlyingCarEntity.NO_AUTHORITY && level().isClientSide() && launched() && clientFlight >= 0;
     }
 
-    /** (3.28.9) Its own climb is setting its place (the client's tick). */
+    /** (3.28.11) Its own climb is setting its place (the client's tick). */
     private boolean climbing;
-    /** (3.28.9, the tour's) Packet places the client left out, because it flies itself. */
+    /** (3.28.11, the tour's) Packet places the client left out, because it flies itself. */
     public static int packetsIgnored;
 
     @Override

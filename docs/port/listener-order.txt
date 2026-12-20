@@ -536,6 +536,7 @@ event net.neoforged.neoforge.event.tick.PlayerTickEvent$Post -> com.kolodkingal.
     NORMAL - com.kolodkingal.enhanced.mind.MindEvents#onPlayerTick
     NORMAL - com.kolodkingal.enhanced.multiverse.MultiverseEvents#onPlayerTick
     NORMAL - com.kolodkingal.enhanced.nexus.NexusEvents#onPlayerTick
+    NORMAL - com.kolodkingal.enhanced.world.SignRepair#onPlayerTick
 event net.neoforged.neoforge.event.tick.PlayerTickEvent$Pre -> com.kolodkingal.enhanced.platform.event.PlayerTickEvent$Pre
     NORMAL - com.kolodkingal.enhanced.protect.ShelterEvents#onPlayerTick
     NORMAL - com.kolodkingal.enhanced.wolverine.WolverineEvents#onPlayerTick

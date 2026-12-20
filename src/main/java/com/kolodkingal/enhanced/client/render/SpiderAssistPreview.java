@@ -40,6 +40,9 @@ public final class SpiderAssistPreview {
     private static float alpha;
     private static float alphaOld;
     private static boolean sky;
+    /** (3.28.6) Mister Fantastic's last previewed hold (worked out every other tick). */
+    @Nullable
+    private static SwingAssist.Anchor reedTarget;
 
     @Subscribe
     public static void onClientTick(ClientTickEvent.Post event) {
@@ -57,6 +60,20 @@ public final class SpiderAssistPreview {
         atOld = at;
         alphaOld = alpha;
         SwingAssist.Anchor target = SpiderMotion.preview();
+        if (target == null) {
+            // (3.28.6, Yuval) Mister Fantastic's stretch swing has Web Assist too: where his arm would hold, shown the same way
+            com.kolodkingal.enhanced.power.PowerData reed = com.kolodkingal.enhanced.power.Powers.get(mc.player);
+            if (reed.has(com.kolodkingal.enhanced.custom.HeroAbility.REED_SWING) && !reed.is(com.kolodkingal.enhanced.power.Live.REED_SWINGING)
+                    && !reed.is(com.kolodkingal.enhanced.power.Live.REED_BALL) && mc.player.tickCount % 2 == 0) {
+                target = com.kolodkingal.enhanced.fantastic.ReedAbilities.anchorFor(mc.player, mc.player.getDeltaMovement());
+                reedTarget = target;
+            } else if (reed.has(com.kolodkingal.enhanced.custom.HeroAbility.REED_SWING) && !reed.is(com.kolodkingal.enhanced.power.Live.REED_SWINGING)
+                    && !reed.is(com.kolodkingal.enhanced.power.Live.REED_BALL)) {
+                target = reedTarget;
+            } else {
+                reedTarget = null;
+            }
+        }
         if (target == null) {
             alpha = Math.max(0.0F, alpha - FADE);
             return;

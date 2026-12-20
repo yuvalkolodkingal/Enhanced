@@ -30,7 +30,7 @@ public final class Variants {
         // (render.SorcererGlowLayer). All of them are worn only with her crown on (SuitSkins).
         // ===== magneto (3.27) =====
         // His own suit (the id a hero without looks has, HeroLooks.SUIT, so saved heroes still find it) and Eilon's Avengers:
-        // Doomsday skin, changed a little (tools/gen_doomsday.py). Like the Scarlet Witch's, worn only with his helmet on.
+        // Doomsday skin, changed a little (tools/gen_doomsday.py). Like the Scarlet Witch's, worn only with his helmet on (3.27.3: old Magneto's head, with the helmet item).
         add(Power.MAGNETO,
                 new Variant("suit", Power.MAGNETO, Variant.suit("magneto"), Variant.suit("magneto_cape"), false, Power.MAGNETO.color, Power.MAGNETO.glow),
                 new Variant("doomsday", Power.MAGNETO, Variant.suit("magneto_doomsday"), null, true, Power.MAGNETO.color, Power.MAGNETO.glow));
