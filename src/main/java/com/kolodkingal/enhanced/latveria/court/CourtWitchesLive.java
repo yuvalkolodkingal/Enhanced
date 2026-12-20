@@ -39,9 +39,9 @@ public final class CourtWitchesLive implements CourtWitches {
         List<DoomWitchEntity> have = all(level, doom);
         boolean[] suits = new boolean[3];
         for (DoomWitchEntity witch : have) {
-            for (String tag : witch.getTags()) {
-                if (tag.startsWith(TAG + "_")) {
-                    suits[Math.floorMod(tag.charAt(tag.length() - 1) - '0', 3)] = true;
+            for (int suit = 0; suit < 3; suit++) {
+                if (witch.getTags().contains(TAG + "_" + suit)) {
+                    suits[suit] = true;
                 }
             }
         }

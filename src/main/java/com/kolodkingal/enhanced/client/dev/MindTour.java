@@ -519,6 +519,140 @@ public final class MindTour {
         client(() -> Minecraft.getInstance().stop(), 40);
     }
 
+    /** (3.29) Where the doom tour stands Doctor Doom to cast: inside Latveria's north gate, looking south up the avenue. */
+    private static final double DOOM_X = 0.5;
+    private static final double DOOM_Z = -112.5;
+
+    /** (3.29) To Latveria, at (x, y, z) looking (yaw, pitch). */
+    private static void latveria(double x, double y, double z, float yaw, float pitch) {
+        server(p -> {
+            ServerLevel lat = p.getServer().getLevel(com.kolodkingal.enhanced.latveria.Latveria.KEY);
+            if (lat != null) {
+                p.teleportTo(lat, x, y, z, yaw, pitch);
+            }
+        }, 4);
+    }
+
+    /** (3.29) Doom presses a key (Sneak with {@code alt}). */
+    private static void doomKey(int key, boolean alt, boolean down, int delay) {
+        server(p -> {
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, key, down, alt);
+        }, delay);
+    }
+
+    /**
+     * (3.29) -Denhanced.mindtour.mode=doom: Latveria (the gate, the town, Castle Doom, the throne hall, the tapestry), then
+     * Doctor Doom's cape and every one of his powers, and his witch.
+     */
+    private static void doomTour() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(4000);
+        }, 10);
+        latveria(0.5, 81, -126.5, 0.0F, -8.0F);
+        client(() -> {}, 300);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(4000);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        }, 5);
+        shot("d01_gate_view", 120);
+        latveria(0.5, 112, -150.5, 0.0F, 8.0F);
+        shot("d02_castle_from_north", 200);
+        latveria(-30.5, 100, -70.5, -40.0F, 30.0F);
+        shot("d03_market_from_above", 200);
+        latveria(6.5, 82, -82.5, 20.0F, 5.0F);
+        shot("d04_street_level", 120);
+        latveria(0.5, 84, -10.5, 0.0F, -6.0F);
+        shot("d05_throne_hall", 200);
+        latveria(0.5, 88, 1.5, 0.0F, 5.0F);
+        shot("d06_doom_on_throne", 60);
+        latveria(-4.5, 85, -2.5, 270.0F, -18.0F);
+        shot("d07_tapestry", 80);
+        latveria(6.5, 85, -2.5, 90.0F, 0.0F);
+        shot("d08_trophies_east", 60);
+        latveria(-6.5, 85, -2.5, 90.0F, 0.0F);
+        shot("d08b_trophies_look_west", 10);
+        // ---- Doctor Doom himself ----
+        server(p -> {
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            p.setGameMode(GameType.SURVIVAL);
+            Powers.awaken(p, Power.DOCTOR_DOOM);
+        }, 10);
+        latveria(DOOM_X, 81, DOOM_Z, 0.0F, 0.0F);
+        server(p -> {
+            net.minecraft.world.entity.monster.Husk husk = net.minecraft.world.entity.EntityType.HUSK.create(p.level());
+            if (husk != null) {
+                husk.moveTo(DOOM_X, 81, DOOM_Z + 10, 180.0F, 0.0F);
+                husk.setNoAi(true);
+                husk.setPersistenceRequired();
+                p.level().addFreshEntity(husk);
+            }
+            p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, new Vec3(DOOM_X, 82.2, DOOM_Z + 10));
+        }, 60);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("e01_doom_front", 60);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("e02_doom_back_cape", 20);
+        sideCamera(5.0, 0.6, 0.0, 90.0F, 5.0F);
+        shot("e03_doom_side", 20);
+        doomKey(1, false, true, 2);
+        shot("e04_orbs_a", 6);
+        shot("e05_orbs_b", 8);
+        doomKey(1, false, false, 1);
+        client(() -> {}, 80);
+        doomKey(1, true, true, 2);
+        shot("e06_barrage_a", 8);
+        shot("e07_barrage_b", 10);
+        doomKey(1, true, false, 1);
+        client(() -> {}, 80);
+        doomKey(2, true, true, 2);
+        shot("e08_blade", 25);
+        doomKey(2, true, false, 1);
+        doomKey(4, false, true, 2);
+        shot("e09_shield", 20);
+        doomKey(4, false, false, 4);
+        doomKey(4, true, true, 2);
+        shot("e10_dome", 30);
+        doomKey(4, true, false, 2);
+        sideCamera(7.0, 3.0, -4.0, 120.0F, 20.0F);
+        doomKey(5, true, true, 2);
+        shot("e11_runes", 30);
+        doomKey(5, true, false, 2);
+        doomKey(5, false, true, 2);
+        shot("e12_witches_arrive", 20);
+        shot("e13_witches", 40);
+        doomKey(5, false, false, 2);
+        sideCamera(5.0, 0.6, 0.0, 90.0F, 5.0F);
+        doomKey(3, false, true, 2);
+        shot("e14_magic_throw_hold", 30);
+        doomKey(3, false, false, 2);
+        doomKey(2, false, true, 2);
+        doomKey(2, false, false, 2);
+        server(p -> p.setDeltaMovement(0.0, 0.6, 0.0), 2);
+        shot("e15_flight", 30);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+        doomKey(2, true, true, 2);
+        shot("e16_blade_first_person", 25);
+        doomKey(2, true, false, 1);
+        // ---- his witch ----
+        server(p -> Powers.awaken(p, Power.DOOM_WITCH, "purple"), 20);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("f01_witch_purple", 40);
+        server(p -> Powers.awaken(p, Power.DOOM_WITCH, "green_bare"), 20);
+        shot("f02_witch_green_bare", 40);
+        server(p -> Powers.awaken(p, Power.DOOM_WITCH, "orange"), 20);
+        shot("f03_witch_orange", 40);
+        client(() -> Minecraft.getInstance().stop(), 40);
+    }
+
     /** (3.28.1) The signs the signs2801 tour found round the X-Men universe's school, in the order it shows them. */
     private static final java.util.List<BlockPos> SIGNS = new java.util.ArrayList<>();
 
@@ -1426,6 +1560,10 @@ public final class MindTour {
         }
         if ("xavier".equals(System.getProperty("enhanced.mindtour.mode"))) {
             xavierQuest();
+            return;
+        }
+        if ("doom".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            doomTour();
             return;
         }
         if ("check2613".equals(System.getProperty("enhanced.mindtour.mode"))) {
