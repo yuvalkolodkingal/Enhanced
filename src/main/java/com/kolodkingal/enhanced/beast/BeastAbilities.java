@@ -47,7 +47,8 @@ import java.util.UUID;
  * a little faster, three hearts more, and he heals four times as fast as anyone. His keys:
  * <ul>
  * <li>R, the Wall Climb (on unless he turns it off, {@link Toggle#BEAST_CLIMB_OFF}): pushed against any solid wall he goes
- * up it as on a ladder, holding Sneak he hangs still; no fall hurts him while he clings;</li>
+ * up it as on a ladder (3.28: back climbs down, no key hangs still, Sneak lets go), and he hangs from ceilings by his
+ * hands and walks along them ({@link #onCeiling}); no fall hurts him while he clings;</li>
  * <li>G, the Pounce (3.23.1: Wolverine's leap, {@code Pounce.beastPounce}): he crouches and leaps in an arc onto the
  * creature he looks at (within {@link #POUNCE_RANGE}), tears it with his claws ({@link #CLAW_DAMAGE}), holds it up a
  * moment ({@link #HOLD_TICKS}) and hurls it far along his look ({@link #THROW_DAMAGE} more where it lands); a boss takes
@@ -58,7 +59,7 @@ import java.util.UUID;
  * players and monsters near him, smelled again every second. Sneak + V: Track, as Wolverine's: a scent trail leads him
  * to the creature he looks at (or the last that hurt him).</li>
  * </ul>
- * B and N are empty (3.23.1, Yuval: the bound and the roar nobody asked for are gone). The climb (R) is drawn as a
+ * B (3.28, Yuval): the Claw Dash ({@link #dash}). N is empty (3.23.1, Yuval: the bound and the roar nobody asked for are gone). The climb (R) is drawn as a
  * climb, hand over hand, with the sounds of the wall under his hands and feet ({@code BeastClient}, {@link #climbFx}).
  * Numbers are constants (no config section).
  */
@@ -85,7 +86,18 @@ public final class BeastAbilities {
 
     // ---- the climb ----
     public static final double CLIMB_SPEED = 0.16;
+    /** (3.28) Down a wall (back). */
+    public static final double CLIMB_DOWN_SPEED = 0.13;
     static final double REACH = 0.08;
+    /** (3.28) The pull that keeps him on the wall while he goes along it. */
+    static final double WALL_PULL = 0.03;
+    /** (3.28) Along a ceiling: Beast swings hand over hand, Nightcrawler scuttles flat to it. */
+    public static final double CEILING_SPEED = 0.13;
+    public static final double NIGHTCRAWLER_CEILING_SPEED = 0.15;
+    static final double CEILING_REACH = 0.12;
+    /** The room under his feet he needs to hang (blocks). */
+    static final double CEILING_ROOM = 0.6;
+    static final double CEILING_HOLD = 0.05;
 
     // ---- the pounce and the throw ----
     public static final double POUNCE_RANGE = 16.0;
@@ -96,6 +108,16 @@ public final class BeastAbilities {
     public static final int HOLD_TICKS = 8;
     public static final double THROW_STRENGTH = 3.2;
     public static final double THROW_LIFT = 0.75;
+
+    // ---- the claw dash (3.28) ----
+    /** B: he dashes at the creature he looks at within this range (or this far along his look). */
+    public static final double DASH_RANGE = 12.0;
+    /** Yuval: "2.5 damage": two and a half hearts. */
+    public static final float DASH_DAMAGE = 5.0F;
+    /** Blocks a tick. */
+    public static final double DASH_SPEED = 1.25;
+    public static final int DASH_MAX_TICKS = 12;
+    public static final int DASH_COOLDOWN = 30;
 
     // ---- the scent ----
     public static final double SCENT_RADIUS = 48.0;
@@ -117,11 +139,20 @@ public final class BeastAbilities {
         boolean pouncing;
         /** The climb: the last time its sound and dust came, and where he was then. */
         long lastClimbFx;
-        double lastClimbY;
+        @Nullable
+        Vec3 lastClimbAt;
         /** Until when no fall hurts him (his own leaps). */
         long fallGuardUntil;
         /** Until when his nose is open, and the last time it smelled. */
         long scentUntil;
+        /** (3.28) The claw dash: until when it lasts (game time, -1: none), its way, the creature it goes for. */
+        long dashUntil = -1;
+        Vec3 dashDir = Vec3.ZERO;
+        @Nullable
+        UUID dashTarget;
+        /** The last creature his dash struck (for the tests). */
+        @Nullable
+        UUID lastDashed;
         /** The last creature he threw (for the tests). */
         @Nullable
         UUID lastThrown;
@@ -140,6 +171,7 @@ public final class BeastAbilities {
         switch (ability) {
             case 1 -> toggleClimb(player, data);
             case 2 -> pounce(player, data);
+            case 4 -> dash(player, data);
             case 3 -> {
                 if (alt) {
                     com.kolodkingal.enhanced.wolverine.Senses.toggleTrack(player, data, HeroAbility.BEAST_SCENT);
@@ -178,6 +210,18 @@ public final class BeastAbilities {
     /** The block of a wall beside him he can climb, or null: anything solid (he climbs glass and ice too). */
     @Nullable
     public static BlockPos wall(Player player) {
+        return findWall(player, null);
+    }
+
+    /** (3.28) The side of him the wall he can climb is on (toward it), or null. */
+    @Nullable
+    public static Direction wallSide(Player player) {
+        Direction[] side = new Direction[1];
+        return findWall(player, side) == null ? null : side[0];
+    }
+
+    @Nullable
+    private static BlockPos findWall(Player player, @Nullable Direction[] sideOut) {
         Level level = player.level();
         AABB body = player.getBoundingBox().deflate(0.0, 0.05, 0.0);
         for (Direction dir : Direction.Plane.HORIZONTAL) {
@@ -190,6 +234,9 @@ public final class BeastAbilities {
                     continue;
                 }
                 if (shape.bounds().move(pos).intersects(moved) && !shape.bounds().move(pos).intersects(body)) {
+                    if (sideOut != null) {
+                        sideOut[0] = dir;
+                    }
                     return pos.immutable();
                 }
             }
@@ -198,25 +245,108 @@ public final class BeastAbilities {
     }
 
     /**
-     * One tick of his own movement (his client for a real player, the server for one without): against a wall, pushing
-     * into it or already off the ground, he goes up; holding Sneak he hangs still. Returns whether he climbs.
+     * (3.28) The block of a ceiling right over his head he can hang from, or null: anything solid within
+     * {@link #CEILING_REACH} above the top of his head.
+     */
+    @Nullable
+    public static BlockPos ceiling(Player player) {
+        Level level = player.level();
+        AABB body = player.getBoundingBox().deflate(0.05, 0.0, 0.05);
+        AABB above = new AABB(body.minX, body.maxY, body.minZ, body.maxX, body.maxY + CEILING_REACH, body.maxZ);
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(above.minX, above.minY, above.minZ),
+                BlockPos.containing(above.maxX, above.maxY, above.maxZ))) {
+            BlockState state = level.getBlockState(pos);
+            if (state.isAir()) {
+                continue;
+            }
+            VoxelShape shape = state.getCollisionShape(level, pos);
+            if (!shape.isEmpty() && shape.bounds().move(pos).intersects(above)) {
+                return pos.immutable();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * (3.28, Yuval: "be in the ceiling") Whether he hangs from a ceiling now: the climb on, off the ground, a ceiling over
+     * his head and room under his feet (in a passage two blocks high a jump must not stick him to its roof), not letting
+     * go (Sneak). Both sides, so every client draws him hanging.
+     */
+    public static boolean onCeiling(Player player, PowerData data) {
+        if (!climbs(player, data) || player.onGround() || player.isShiftKeyDown() || ceiling(player) == null) {
+            return false;
+        }
+        AABB box = player.getBoundingBox();
+        AABB under = new AABB(box.minX, box.minY - CEILING_ROOM, box.minZ, box.maxX, box.minY, box.maxZ);
+        return player.level().noCollision(player, under);
+    }
+
+    /** How fast he goes along a ceiling: Beast swings hand over hand, Nightcrawler scuttles. */
+    static double ceilingSpeed(PowerData data) {
+        return data.has(HeroAbility.NIGHTCRAWLER_CLIMB) && !data.toggle(Toggle.NIGHTCRAWLER_CLIMB_OFF)
+                ? NIGHTCRAWLER_CEILING_SPEED : CEILING_SPEED;
+    }
+
+    /**
+     * One tick of his own movement (his client for a real player, the server for one without). 3.28 (Yuval: "much
+     * better"): on a wall, forward (or pushing into it) climbs up, back climbs down, no key hangs still, and he stays on
+     * it whichever way he goes along it; Sneak lets go. Under a ceiling he hangs from it and goes where he walks, Sneak
+     * drops him. Returns whether he clings.
      */
     public static boolean climb(Player player) {
         PowerData data = Powers.get(player);
         if (!climbs(player, data)) {
             return false;
         }
-        if (!player.horizontalCollision && player.zza <= 0.0F && player.onGround()) {
+        if (onCeiling(player, data)) {
+            Vec3 walk = walk(player, ceilingSpeed(data));
+            // (a little up, so he stays against the ceiling: the ceiling stops it)
+            player.setDeltaMovement(walk.x, CEILING_HOLD, walk.z);
+            player.resetFallDistance();
+            return true;
+        }
+        if (player.isShiftKeyDown()) {
             return false;
         }
-        if (wall(player) == null) {
+        Direction side = wallSide(player);
+        if (side == null) {
+            return false;
+        }
+        boolean ground = player.onGround();
+        if (ground && !player.horizontalCollision && player.zza <= 0.0F) {
+            return false;
+        }
+        double up = player.zza > 0.0F || player.horizontalCollision ? CLIMB_SPEED
+                : player.zza < 0.0F ? (ground ? 0.0 : -CLIMB_DOWN_SPEED) : 0.0;
+        if (ground && up <= 0.0) {
             return false;
         }
         Vec3 m = player.getDeltaMovement();
-        double up = player.isShiftKeyDown() ? 0.0 : CLIMB_SPEED;
-        player.setDeltaMovement(m.x * 0.6, up, m.z * 0.6);
+        // Along the wall he keeps what he walks; away from it he does not drift (a little pull holds him to it).
+        double nx = side.getStepX();
+        double nz = side.getStepZ();
+        double into = m.x * nx + m.z * nz;
+        double x = (m.x - into * nx) * 0.6 + nx * WALL_PULL;
+        double z = (m.z - into * nz) * 0.6 + nz * WALL_PULL;
+        player.setDeltaMovement(x, up, z);
         player.resetFallDistance();
         return true;
+    }
+
+    /** What his keys walk him at {@code speed} along the ground's plane (vanilla's own turn of the input). */
+    static Vec3 walk(Player player, double speed) {
+        double f = player.xxa;
+        double g = player.zza;
+        double length = Math.sqrt(f * f + g * g);
+        if (length < 0.01) {
+            return Vec3.ZERO;
+        }
+        f /= Math.max(1.0, length);
+        g /= Math.max(1.0, length);
+        double yaw = player.getYRot() * (Math.PI / 180.0);
+        double sin = Math.sin(yaw);
+        double cos = Math.cos(yaw);
+        return new Vec3((f * cos - g * sin) * speed, 0.0, (g * cos + f * sin) * speed);
     }
 
     /** Whether no fall should hurt him now: his own leaps, or clinging to a wall. */
@@ -224,7 +354,7 @@ public final class BeastAbilities {
         State state = STATES.get(player.getUUID());
         PowerData data = Powers.get(player);
         return state != null && (state.pouncing || player.level().getGameTime() <= state.fallGuardUntil)
-                || climbs(player, data) && wall(player) != null;
+                || climbs(player, data) && (wall(player) != null || ceiling(player) != null);
     }
 
     // ---- G: the Pounce and the throw ----
@@ -392,6 +522,120 @@ public final class BeastAbilities {
         }
     }
 
+    // ---- B: the Claw Dash (3.28) ----
+
+    /**
+     * B (3.28, Yuval: "a 2.5 damage dash ... with his claws he just dashes towards you"): he dashes low and fast at the
+     * creature he looks at (within {@link #DASH_RANGE}), or along his look with none, and the first creature in his way
+     * takes his claws ({@link #DASH_DAMAGE}, two and a half hearts) and is knocked back; the dash ends there.
+     */
+    public static boolean dash(ServerPlayer player, PowerData data) {
+        long now = player.level().getGameTime();
+        State state = state(player.getUUID());
+        if (!data.has(HeroAbility.BEAST_DASH) || !data.isReady(HeroAbility.BEAST_DASH, now) || state.pouncing
+                || state.dashUntil >= now) {
+            return false;
+        }
+        EntityHitResult hit = Raycasts.entity(player, DASH_RANGE, 0.6, e -> e instanceof LivingEntity living
+                && mayHurt(player, living), 1.0F);
+        LivingEntity target = hit != null && hit.getEntity() instanceof LivingEntity living && player.hasLineOfSight(living)
+                ? living : null;
+        Vec3 way = target != null ? target.position().subtract(player.position()) : player.getLookAngle();
+        way = new Vec3(way.x, 0.0, way.z);
+        if (way.lengthSqr() < 1.0E-6) {
+            way = Vec3.directionFromRotation(0.0F, player.getYRot());
+        }
+        way = way.normalize();
+        double distance = target != null ? Math.max(1.0, player.distanceTo(target)) : DASH_RANGE * 0.6;
+        int ticks = Math.min(DASH_MAX_TICKS, (int) Math.ceil(distance / DASH_SPEED) + 2);
+        state.dashUntil = now + ticks;
+        state.dashDir = way;
+        state.dashTarget = target == null ? null : target.getUUID();
+        state.fallGuardUntil = Math.max(state.fallGuardUntil, now + ticks + 20);
+        data.startCooldown(HeroAbility.BEAST_DASH, now, DASH_COOLDOWN);
+        ServerLevel level = player.serverLevel();
+        sound(level, player.position(), SoundEvents.RAVAGER_ROAR, 0.5F, 1.5F);
+        sound(level, player.position(), com.kolodkingal.enhanced.registry.ModSounds.WOLVERINE_SHINK.get(), 0.8F, 0.8F);
+        fx(level, player, com.kolodkingal.enhanced.network.WolverineFxPayload.POUNCE,
+                List.of(player.position(), player.position().add(way.scale(distance))), 1);
+        player.setDeltaMovement(way.x * DASH_SPEED, Math.min(0.1, player.getDeltaMovement().y), way.z * DASH_SPEED);
+        player.hurtMarked = true;
+        return true;
+    }
+
+    /** Whether his claw dash goes on now (for the tests and the animation). */
+    public static boolean dashing(Player player) {
+        State state = STATES.get(player.getUUID());
+        return state != null && state.dashUntil >= player.level().getGameTime();
+    }
+
+    @Nullable
+    public static UUID lastDashed(Player player) {
+        State state = STATES.get(player.getUUID());
+        return state == null ? null : state.lastDashed;
+    }
+
+    static void dashTick(ServerPlayer player, State state, long now) {
+        if (state.dashUntil < 0) {
+            return;
+        }
+        if (now > state.dashUntil || !player.isAlive()) {
+            state.dashUntil = -1;
+            return;
+        }
+        ServerLevel level = player.serverLevel();
+        Vec3 way = state.dashDir;
+        AABB reach = player.getBoundingBox().inflate(0.7, 0.2, 0.7).expandTowards(way.scale(0.6));
+        LivingEntity struck = null;
+        double best = Double.MAX_VALUE;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, reach, e -> mayHurt(player, e))) {
+            double d = e.distanceToSqr(player);
+            if (e.getUUID().equals(state.dashTarget)) {
+                d -= 100.0;
+            }
+            if (d < best) {
+                best = d;
+                struck = e;
+            }
+        }
+        if (struck != null) {
+            state.dashUntil = -1;
+            state.lastDashed = struck.getUUID();
+            hurt(player, struck, DASH_DAMAGE);
+            if (!isBoss(struck)) {
+                struck.knockback(0.8, -way.x, -way.z);
+                struck.hurtMarked = true;
+            }
+            player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+            Vec3 at = struck.position().add(0, struck.getBbHeight() * 0.6, 0);
+            sound(level, at, com.kolodkingal.enhanced.registry.ModSounds.WOLVERINE_SLASH.get(), 1.0F, 0.85F);
+            sound(level, at, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8F, 0.9F);
+            level.sendParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+            level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 10, 0.3, 0.3, 0.3, 0.2);
+            fx(level, player, com.kolodkingal.enhanced.network.WolverineFxPayload.SLASH, List.of(at), 0);
+            Vec3 m = player.getDeltaMovement();
+            player.setDeltaMovement(m.x * 0.15, m.y, m.z * 0.15);
+            player.hurtMarked = true;
+            return;
+        }
+        if (player.horizontalCollision && now - (state.dashUntil - DASH_MAX_TICKS) > 1) {
+            state.dashUntil = -1;
+            return;
+        }
+        player.setDeltaMovement(way.x * DASH_SPEED, Math.min(player.getDeltaMovement().y, 0.1), way.z * DASH_SPEED);
+        player.hurtMarked = true;
+        player.resetFallDistance();
+        if ((now & 1) == 0) {
+            level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.1, player.getZ(), 2, 0.2, 0.05, 0.2, 0.01);
+        }
+    }
+
+    /** Wolverine's effects payloads, for Beast's claws (his client plays Wolverine's gestures for them). */
+    static void fx(ServerLevel level, ServerPlayer player, int kind, List<Vec3> points, int arg) {
+        com.kolodkingal.enhanced.platform.net.Net.sendToPlayersNear(level, null, player.getX(), player.getY(), player.getZ(), 64.0,
+                new com.kolodkingal.enhanced.network.WolverineFxPayload(kind, player.getId(), points, arg));
+    }
+
     // ---- R: the climb's sound and dust ----
 
     /**
@@ -403,16 +647,18 @@ public final class BeastAbilities {
         if (!climbs(player, data) || player.onGround()) {
             return;
         }
-        BlockPos wall = wall(player);
+        boolean roof = onCeiling(player, data);
+        BlockPos wall = roof ? ceiling(player) : wall(player);
         if (wall == null) {
             return;
         }
-        boolean moving = Math.abs(player.getY() - state.lastClimbY) > 0.05;
-        if (now - state.lastClimbFx < (moving ? 5 : 30)) {
+        Vec3 was = state.lastClimbAt == null ? player.position() : state.lastClimbAt;
+        boolean moving = player.position().distanceTo(was) > 0.05;
+        if (now - state.lastClimbFx < (moving ? (roof ? 7 : 5) : 30)) {
             return;
         }
         state.lastClimbFx = now;
-        state.lastClimbY = player.getY();
+        state.lastClimbAt = player.position();
         ServerLevel level = player.serverLevel();
         BlockState block = level.getBlockState(wall);
         net.minecraft.world.level.block.SoundType type = block.getSoundType();
@@ -423,10 +669,16 @@ public final class BeastAbilities {
             level.playSound(null, at.x, y, at.z, type.getStepSound(), SoundSource.PLAYERS, type.getVolume() * 0.9F, pitch);
             level.playSound(null, at.x, y, at.z, SoundEvents.LADDER_STEP, SoundSource.PLAYERS, 0.35F,
                     0.7F + level.random.nextFloat() * 0.2F);
-            Vec3 off = player.position().subtract(at).multiply(1, 0, 1);
-            Vec3 face = off.lengthSqr() < 1.0E-6 ? at : at.add(off.normalize().scale(0.52));
-            level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, block),
-                    face.x, player.getY() + 1.2, face.z, 4, 0.15, 0.3, 0.15, 0.02);
+            if (roof) {
+                // (the dust falls from the ceiling round his hands)
+                level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, block),
+                        player.getX(), wall.getY() - 0.05, player.getZ(), 5, 0.3, 0.02, 0.3, 0.02);
+            } else {
+                Vec3 off = player.position().subtract(at).multiply(1, 0, 1);
+                Vec3 face = off.lengthSqr() < 1.0E-6 ? at : at.add(off.normalize().scale(0.52));
+                level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, block),
+                        face.x, player.getY() + 1.2, face.z, 4, 0.15, 0.3, 0.15, 0.02);
+            }
         } else {
             level.playSound(null, at.x, y, at.z, type.getHitSound(), SoundSource.PLAYERS, type.getVolume() * 0.4F, pitch * 0.9F);
         }
@@ -451,7 +703,7 @@ public final class BeastAbilities {
             if (data.is(Live.BEAST_CLIMB) != on) {
                 data.set(Live.BEAST_CLIMB, on);
             }
-            if (climbs(player, data) && !player.onGround() && wall(player) != null) {
+            if (climbs(player, data) && !player.onGround() && (wall(player) != null || onCeiling(player, data))) {
                 player.resetFallDistance();
             }
             climbFx(player, data, state, now);
@@ -460,6 +712,7 @@ public final class BeastAbilities {
             com.kolodkingal.enhanced.wolverine.Senses.beastTick(player, data, now);
         }
         pounceTick(player, data, state, now);
+        dashTick(player, state, now);
         scentTick(player, data, state, now);
         if (data.has(HeroAbility.BEAST_BODY) && !player.isDeadOrDying() && player.getHealth() < player.getMaxHealth()
                 && now - state.lastHeal >= HEAL_EVERY) {
@@ -547,6 +800,7 @@ public final class BeastAbilities {
             state.pouncing = false;
             state.prey = null;
             state.scentUntil = 0;
+            state.dashUntil = -1;
         }
         com.kolodkingal.enhanced.wolverine.Pounce.beastEnd(player);
         com.kolodkingal.enhanced.wolverine.Senses.beastEnd(player, data);

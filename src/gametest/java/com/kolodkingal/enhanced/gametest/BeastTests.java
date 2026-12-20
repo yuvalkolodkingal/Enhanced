@@ -56,12 +56,12 @@ public final class BeastTests {
         check(looks.get(0).id().equals("classic") && looks.get(1).id().equals("film") && looks.get(2).id().equals("lab"),
                 "in Eilon's order");
         check(!Power.BEAST.canFly() && Power.BEAST.flightAbility() == -1, "he does not fly");
-        check(HeroAbility.of(Power.BEAST).size() == 4, "3 keys and his body: " + HeroAbility.of(Power.BEAST).size());
+        check(HeroAbility.of(Power.BEAST).size() == 5, "4 keys (3.28: the Claw Dash) and his body: " + HeroAbility.of(Power.BEAST).size());
         for (int key = 1; key <= 3; key++) {
             check(HeroAbility.at(Power.BEAST, key) != null, "key " + key + " has a row");
         }
-        check(HeroAbility.at(Power.BEAST, 4) == null && HeroAbility.at(Power.BEAST, 5) == null,
-                "Yuval: no bound and no roar on B and N");
+        check(HeroAbility.at(Power.BEAST, 4) == HeroAbility.BEAST_DASH && HeroAbility.at(Power.BEAST, 5) == null,
+                "Yuval: B is the Claw Dash (3.28), no roar on N");
         helper.succeed();
     }
 
@@ -95,6 +95,81 @@ public final class BeastTests {
         WolverineTests.press(hank, 1, false);
         check(BeastAbilities.climbs(hank, data(hank)), "R again: on");
         helper.succeed();
+    }
+
+    /** 3.28 (Yuval): back climbs down, no key hangs still, Sneak lets go. */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void onTheWallBackGoesDownAndNoKeyHangs(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer hank = beast(f, 5.5, 5.5);
+        for (int y = 0; y < 5; y++) {
+            helper.setBlock(new BlockPos(6, FLOOR_Y() + y, 5), Blocks.STONE);
+        }
+        hank.setPos(helper.absoluteVec(new Vec3(5.69, FLOOR + 2.0, 5.5)));
+        hank.setOnGround(false);
+        hank.horizontalCollision = false;
+        hank.zza = 0.0F;
+        check(BeastAbilities.climb(hank) && Math.abs(hank.getDeltaMovement().y) < 1.0E-6, "no key: he hangs still");
+        hank.zza = -1.0F;
+        check(BeastAbilities.climb(hank) && hank.getDeltaMovement().y < -0.1, "back: down the wall");
+        check(hank.getDeltaMovement().x >= 0.0, "and he does not drift off it: " + hank.getDeltaMovement());
+        hank.zza = 0.0F;
+        hank.setShiftKeyDown(true);
+        check(!BeastAbilities.climb(hank), "Sneak lets go");
+        helper.succeed();
+    }
+
+    /** 3.28 (Yuval: "be in the ceiling"): he hangs from a ceiling and walks along it; Sneak drops him. */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void heHangsFromTheCeilingAndWalksAlongIt(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer hank = beast(f, 5.5, 5.5);
+        int roof = FLOOR_Y() + 4;
+        for (int x = 3; x <= 8; x++) {
+            for (int z = 3; z <= 8; z++) {
+                helper.setBlock(new BlockPos(x, roof, z), Blocks.STONE);
+            }
+        }
+        double feet = roof - 1.8 - 0.05;
+        hank.setPos(helper.absoluteVec(new Vec3(5.5, feet, 5.5)));
+        hank.setOnGround(false);
+        check(BeastAbilities.ceiling(hank) != null, "the stone over his head is a ceiling");
+        check(BeastAbilities.onCeiling(hank, data(hank)), "he hangs from it");
+        hank.zza = 1.0F;
+        hank.setYRot(0.0F);
+        check(BeastAbilities.climb(hank) && hank.getDeltaMovement().y > 0.0, "he holds on (pushed up to it)");
+        check(hank.getDeltaMovement().horizontalDistance() > 0.1, "and walks along it: " + hank.getDeltaMovement());
+        check(BeastAbilities.fallGuarded(hank), "no fall hurts him under it");
+        hank.setShiftKeyDown(true);
+        check(!BeastAbilities.onCeiling(hank, data(hank)) && !BeastAbilities.climb(hank), "Sneak drops him");
+        hank.setShiftKeyDown(false);
+        // (in a passage two blocks high a jump does not stick him to its roof)
+        helper.setBlock(new BlockPos(5, roof - 3, 5), Blocks.STONE);
+        hank.setPos(helper.absoluteVec(new Vec3(5.5, feet, 5.5)));
+        check(!BeastAbilities.onCeiling(hank, data(hank)), "no room under his feet: no hanging");
+        helper.succeed();
+    }
+
+    /** 3.28 (Yuval): B, the Claw Dash: he dashes at the husk and his claws take two and a half hearts. */
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 80)
+    public static void bDashesAtTheEnemyWithTheClaws(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer hank = beast(f, 3.5, 5.5);
+        Husk prey = TestKit.spawnWithNoFreeWill(helper, EntityType.HUSK, new Vec3(10.5, FLOOR, 5.5));
+        prey.getAttribute(Attributes.ARMOR).setBaseValue(0.0);
+        prey.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100.0);
+        prey.setHealth(100.0F);
+        TestKit.lookAt(hank, prey);
+        WolverineTests.press(hank, 4, false);
+        check(BeastAbilities.dashing(hank), "he dashes");
+        check(!data(hank).isReady(HeroAbility.BEAST_DASH, hank.level().getGameTime()), "its cooldown runs");
+        WolverineTests.until(helper, 40, () -> prey.getUUID().equals(BeastAbilities.lastDashed(hank)), () -> {
+            float lost = 100.0F - prey.getHealth();
+            check(lost >= BeastAbilities.DASH_DAMAGE - 0.01F && lost <= BeastAbilities.DASH_DAMAGE * 1.6F,
+                    "two and a half hearts of claws: " + lost);
+            check(!BeastAbilities.dashing(hank), "and the dash ends there");
+            helper.succeed();
+        }, hank);
     }
 
     private static int FLOOR_Y() {

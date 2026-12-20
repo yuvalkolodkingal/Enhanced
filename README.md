@@ -72,6 +72,21 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.28.1
+
+* **The signs say their words again.** In 26.3 (and every version from 1.21.5) the signs of the X-Men school's lower lab (Weapon X, Cerebro, the lower levels...) showed the raw text of their translation, like `{"translate":"sign.enhanced.school_lab.cerebro"}`. They now read properly, in your language, both in new schools and in schools already built in your world (they mend themselves when you come near). The other structures' signs (the mansion, Avengers Tower, the Hydra outpost, Agatha's cottage, the Eternity shrine, Horton's manor, the mind) were checked and read properly.
+* **Billy's and Wanda's portals reach the X-Men universe** even where its wide oceans leave no land near the arrival point (a landing is laid on the sea), and Ultimate Wanda's red portal buttons show short names.
+* This is the all-in-one version: it holds 3.28.0 (the climbers and Beast's Claw Dash) and 3.27.6 (ability effects next to water, Mister Fantastic's swing, grab and bind, the Human Torch's fire, the smooth cars and rocket, Wanda's and Billy's portals).
+* The server and every player need 3.28.1 (network protocol 38).
+
+## What's new in 3.28.0
+
+* **Wall crawling is redone for Beast, Nightcrawler and Spider-Man.** Each climbs in his own way, his hands and feet on the wall and his body turned to it, the strokes following how fast he goes and his body swaying with each reach. Beast climbs hand over hand like a great ape; Nightcrawler crawls flat and splayed like a gecko, his spine snaking; Spider-Man's hands go out wide and pull in under him, his head turning to watch round him when he stops.
+* **Beast and Nightcrawler climb better.** On a wall, forward climbs up, back climbs down, no key hangs still, and you stay on the wall going along it. Sneak lets go.
+* **All three cling to ceilings, each differently.** Climb or jump up to a ceiling and walk along it. Beast hangs by his hands alone and swings hand over hand, his legs swinging under him. Nightcrawler lies flat against it with his whole body, limbs splayed like a lizard, his tail trailing. Spider-Man crouches upside down like a spider, hands and feet on the ceiling, head low and watching. Sneak drops you.
+* **Beast's new Claw Dash (B).** He dashes low and fast at the enemy you look at (up to 12 blocks) and tears it with his claws as he reaches it: two and a half hearts, and it is knocked back.
+* The server and every player need 3.28.0 (network protocol 35).
+
 ## What's new in 3.27.6
 
 * **Ability effects next to water look right.** Beams, lightning, energy fields, shields, glows and the other see-through effects of every hero were drawn before the water, and the water was painted over them, so next to a lake, the sea or lava they looked as if they were under it. They are drawn after the water now, as the game draws its own see-through particles (on 1.21.1, 1.21.4, 1.21.11 and 26.3, with Fast or Fancy graphics; Fabulous and 26.3's improved transparency already sorted them). Like the game's particles, an effect that is entirely under the water's surface is not seen from above it.

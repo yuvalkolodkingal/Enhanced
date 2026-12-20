@@ -190,6 +190,14 @@ public enum Stance {
     // ===== iceman (3.21.1) =====
     /** Iceman on his ice slide: side-on as on a board, one leg forward and one back, the arms out for balance, a crouch. */
     ICEMAN_SLIDE(3.0F, 4.0F, false),
+    // ===== the climbers (3.28) =====
+    /**
+     * Beast or Nightcrawler under a ceiling, each in his own way ({@link ClimbPoses}): Beast hangs by his hands and swings
+     * hand over hand, Nightcrawler lies flat against it, his whole body to it, and crawls like a lizard.
+     */
+    HANG_CEILING(2.5F, 3.0F, true),
+    /** Beast's Claw Dash: low and forward, the arms swept back with the claws out, then the slash. */
+    BEAST_DASH(1.0F, 3.0F, true),
     ;
 
     public static final Stance[] VALUES = values();
