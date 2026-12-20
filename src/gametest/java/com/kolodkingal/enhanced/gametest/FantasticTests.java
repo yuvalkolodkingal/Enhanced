@@ -63,7 +63,7 @@ public final class FantasticTests {
         check(Multiverse.named("828") == Multiverse.FANTASTIC && Multiverse.named("Earth-828") == Multiverse.FANTASTIC,
                 "Earth-828 names itself");
         check(!Multiverse.isWhatIf(Multiverse.FANTASTIC), "828 is its own world, not a What If");
-        check(Role.REED.hero() == null && Role.BEN.scale() > 1.0F && Role.HERBIE.ordinal() == Role.values().length - 1,
+        check(Role.REED.hero() == null && Role.BEN.scale() > 1.0F && Role.HERBIE.ordinal() == 21,
                 "the four at home and the city's people are appended roles");
         check(CosmicRays.CHOICES.length == 4, "four choices in the rocket");
         helper.succeed();

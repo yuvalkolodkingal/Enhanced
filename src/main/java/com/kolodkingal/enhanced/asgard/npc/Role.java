@@ -53,7 +53,10 @@ public enum Role {
     // iron guards, the Doombots, who stand at their posts. Appended.
     LATVERIAN(20, 0, 1, 1.0F, 0xC8D9C0, Voice.MID, false, false, 10, false),
     LATVERIAN_VENDOR(20, 0, 1, 1.0F, 0xE6C98F, Voice.MID, false, true, 4, false),
-    DOOMBOT(80, 18, 8, 1.1F, 0x8FB89A, Voice.LOW, false, false, 1, false);
+    DOOMBOT(80, 18, 8, 1.1F, 0x8FB89A, Voice.LOW, false, false, 1, false),
+    // 3.29: Doctor Doom on his throne in Latveria (latveria.court): the entity enhanced:doctor_doom_boss, not an
+    // Asgardian; the role is his name, his colour and his words on the talk screen. Appended.
+    DOCTOR_DOOM(500, 20, 10, 1.0F, 0x2BD957, Voice.LOW, false, false, 1, false);
 
     /** The pitch of a role's murmur ({@code npc_talk_low|mid|high}). */
     public enum Voice { LOW, MID, HIGH }

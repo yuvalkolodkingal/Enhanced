@@ -385,6 +385,20 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("asgardian"));
 
+    // ===== the throne's court (3.29) =====
+    /** Doctor Doom on the throne of Castle Doom, the boss of Latveria. Never saved: the court's keeper seats him (latveria.court.Court). */
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.latveria.court.DoomBossEntity>> DOCTOR_DOOM_BOSS =
+            ENTITIES.register("doctor_doom_boss",
+                    () -> EntityType.Builder.<com.kolodkingal.enhanced.latveria.court.DoomBossEntity>of(
+                                    com.kolodkingal.enhanced.latveria.court.DoomBossEntity::new, MobCategory.MONSTER)
+                            .sized(0.7F, 2.0F)
+                            .eyeHeight(1.75F)
+                            .fireImmune()
+                            .clientTrackingRange(12)
+                            .updateInterval(1)
+                            .noSave()
+                            .build("doctor_doom_boss"));
+
     // ===== strange (3.6) =====
     // (The skeleton registers every entity of 3.6, drawn as nothing or as a placeholder; each lane owns its classes.)
     /** One ring of a pair of Sling-Ring portals (lane L3). Never saved. */
@@ -695,6 +709,8 @@ public final class ModEntities {
         attributes(BERSERKER, () -> BerserkerEntity.createAttributes().build());
         attributes(FENRIS, () -> FenrisEntity.createAttributes().build());
         attributes(ASGARDIAN, () -> AsgardianEntity.createAttributes().build());
+        // 3.29
+        attributes(DOCTOR_DOOM_BOSS, () -> com.kolodkingal.enhanced.latveria.court.DoomBossEntity.createAttributes().build());
         // 3.6
         attributes(ASTRAL_BODY, () -> com.kolodkingal.enhanced.strange.AstralBodyEntity.createAttributes().build());
         attributes(STONEKEEPER, () -> com.kolodkingal.enhanced.vormir.StonekeeperEntity.createAttributes().build());
