@@ -94,7 +94,12 @@ public enum Power implements StringRepresentable {
     MISTER_FANTASTIC(0x2E6FD8, 0xDCEBFF),
     INVISIBLE_WOMAN(0x7EC8FF, 0xE6F6FF),
     HUMAN_TORCH(0xFF7A1A, 0xFFE15A),
-    THING(0xD9832F, 0x3A8EE6);
+    THING(0xD9832F, 0x3A8EE6),
+    // The heroes of 3.29, appended after THING in this order: Doctor Doom of Latveria (Avengers: Doomsday), his dark magic
+    // the emerald green of the film with a black heart, its glow a pale sickly green; and a witch of his court, whose
+    // power his Dark Book gives (her magic is his).
+    DOCTOR_DOOM(0x2BD957, 0xB8FFC8),
+    DOOM_WITCH(0x34C76A, 0xC4FFD6);
 
     /**
      * By name. A name this version does not know (a hero it no longer has) reads as {@link #NONE} instead of
@@ -158,6 +163,9 @@ public enum Power implements StringRepresentable {
             case INVISIBLE_WOMAN -> 0x8FD0FF;
             case HUMAN_TORCH -> 0xFF8A2A;
             case THING -> 0xE08A3A;
+            // (3.29: Doctor Doom in the emerald of his magic, his witch a little paler.)
+            case DOCTOR_DOOM -> 0x3FE06A;
+            case DOOM_WITCH -> 0x5FD98A;
             default -> color;
         };
     }
@@ -204,7 +212,7 @@ public enum Power implements StringRepresentable {
         return switch (this) {
             // (A custom hero flies only if Flight is one of its powers: PowerTicker asks its definition.)
             case MAGNETO, SCARLET_WITCH, VISION, BILLY, THOR, PHOENIX, ULTRON, APOCALYPSE, AGATHA, CUSTOM,
-                    DOCTOR_STRANGE, IRON_MAN, FALCON, LOVE, JIM_HAMMOND, STORM, ICEMAN, ROGUE, HUMAN_TORCH -> true;
+                    DOCTOR_STRANGE, IRON_MAN, FALCON, LOVE, JIM_HAMMOND, STORM, ICEMAN, ROGUE, HUMAN_TORCH, DOCTOR_DOOM, DOOM_WITCH -> true;
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, HEIMDALL, ODIN, HELA,
                     HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN,
                     THING -> false;
@@ -236,6 +244,8 @@ public enum Power implements StringRepresentable {
             case ICEMAN -> com.kolodkingal.enhanced.config.IcemanConfig.SLIDE_SPEED.get().floatValue();
             // (3.26: the Human Torch flies as fast as the first Human Torch)
             case HUMAN_TORCH -> com.kolodkingal.enhanced.config.JimConfig.FLIGHT_SPEED.get().floatValue();
+            // (3.29: Doctor Doom and his witches fly as Agatha does)
+            case DOCTOR_DOOM, DOOM_WITCH -> AgathaConfig.FLIGHT_SPEED.get().floatValue();
             case ROGUE -> 0.05F; // (3.23.1: she flies only with a flier's power, at his speed: PowerTicker asks RogueAbilities)
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, HEIMDALL, ODIN, HELA,
                     HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN,
@@ -248,7 +258,7 @@ public enum Power implements StringRepresentable {
         return switch (this) {
             case MAGNETO -> 5;
             case SCARLET_WITCH, VISION, BILLY, THOR, PHOENIX, ULTRON, APOCALYPSE, AGATHA, DOCTOR_STRANGE, IRON_MAN,
-                    FALCON, LOVE, JIM_HAMMOND, STORM, ICEMAN, HUMAN_TORCH -> 2;
+                    FALCON, LOVE, JIM_HAMMOND, STORM, ICEMAN, HUMAN_TORCH, DOCTOR_DOOM, DOOM_WITCH -> 2;
             // (A custom hero's Flight is on whichever key its player put it; 3.6: all five of the Hulk's keys are
             // rows; 3.7: and Wolverine's and Deadpool's; 3.8: and Captain America's and Red Hulk's.)
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN, HELA,

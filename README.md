@@ -79,6 +79,7 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **All three cling to ceilings, each differently.** Climb or jump up to a ceiling and walk along it. Beast hangs by his hands alone and swings hand over hand, his legs swinging under him. Nightcrawler lies flat against it with his whole body, limbs splayed like a lizard, his tail trailing. Spider-Man crouches upside down like a spider, hands and feet on the ceiling, head low and watching. Sneak drops you.
 * **Beast's new Claw Dash (B).** He dashes low and fast at the enemy you look at (up to 12 blocks) and tears it with his claws as he reaches it: two and a half hearts, and it is knocked back.
 * The server and every player need 3.28.0 (network protocol 35).
+
 ## What's new in 3.27.4
 
 * **The cars to fly are smooth.** Your own game flies the car the moment you press a key (no waiting for the server), and you sit in it exactly as it moves; the server and the other players follow where you flew it. It also answers the keys quicker, so it is easier to steer.

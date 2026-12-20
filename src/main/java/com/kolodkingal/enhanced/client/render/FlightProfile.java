@@ -271,6 +271,8 @@ public final class FlightProfile {
             case ICEMAN -> VISION; // (he stands upright on his ice slide)
             // ===== human torch (3.26): he streaks through the sky head first, as Iron Man does =====
             case HUMAN_TORCH -> IRON_MAN;
+            // ===== doctor doom (3.29): upright and regal, his cape below him, as Vision flies =====
+            case DOCTOR_DOOM, DOOM_WITCH -> VISION;
             // A custom hero flies with the profile of his flight style (3.4: of(HeroAnimState)); the plain style is the
             // game's own pose.
             case NONE, QUICKSILVER, TOMMY, LOKI, CUSTOM, BEAST, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, THING -> null; // (3.22: Beast leaps and climbs)
