@@ -156,6 +156,8 @@ public class NightcrawlerLayer extends RenderLayer<AbstractClientPlayer, PlayerM
     private static final Shape SNEAK = Shape.of(72, 122, 0, 0, 10, 0.08F, 0.95F);
     private static final Shape AIR = Shape.of(84, 168, 0, 0, 30, 0.18F, 1.0F);
     private static final Shape CLIMB = Shape.of(70, 205, 0, 0, 26, 0.16F, 1.0F);
+    /** (3.28) Flat to a ceiling: the tail trails out behind him along it, its tip curling and swishing. */
+    private static final Shape CEILING = Shape.of(30, 120, 0, 0, 34, 0.12F, 1.05F);
     private static final Shape KICK = Shape.of(96, 132, 0, 0, 10, 0.3F, 1.05F);
     private static final Shape LANDED = Shape.of(92, 218, 0, 0, 12, 0.1F, 1.0F);
     /** The lash over the shoulder: reared up behind the head, then down in front of him. */
@@ -167,7 +169,9 @@ public class NightcrawlerLayer extends RenderLayer<AbstractClientPlayer, PlayerM
 
     static Shape shape(AbstractClientPlayer p, PowerData data, float limbSwingAmount, float pt, float age) {
         Shape s;
-        if (NightcrawlerActing.climbing(p, data)) {
+        if (NightcrawlerActing.onCeiling(p, data)) {
+            s = CEILING;
+        } else if (NightcrawlerActing.climbing(p, data)) {
             s = CLIMB;
         } else if (!p.onGround() && !p.isPassenger()) {
             s = STAND.blend(AIR, Mth.clamp((float) Math.abs(p.getDeltaMovement().y) * 4.0F + 0.5F, 0.0F, 1.0F));
