@@ -18,12 +18,16 @@
   ],
   "client": [
     "client.AbstractClientPlayerMixin",
+    "client.BufferSourceMixin",
+    "client.CompositeRenderTypeAccessor",
+    "client.CompositeStateAccessor",
     "client.CapeLayerMixin",
     "client.DeathScreenAccessor",
     "client.GuiAccessor",
     "client.HumanoidArmorLayerMixin",
     "client.ItemInHandLayerMixin",
     "client.ItemInHandRendererAccessor",
+    "client.LevelRendererAfterWaterMixin",
     "client.LevelRendererMixin",
     "client.LivingEntityRendererMixin",
     "client.LocalPlayerAccessor",
@@ -35,7 +39,8 @@
     "client.ParticleMixin",
     "client.PlayerModelMixin",
     "client.PlayerRendererMixin",
-    "client.SlowRenderMixin"
+    "client.SlowRenderMixin",
+    "client.WriteMaskStateShardAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

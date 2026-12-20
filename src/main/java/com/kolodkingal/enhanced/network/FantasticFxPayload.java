@@ -44,6 +44,12 @@ public record FantasticFxPayload(int kind, int entityId, Vec3 a, Vec3 b, int arg
     public static final int COSMIC = 9;
     /** (3.26.3) Sue's force shield round {@code a}, radius {@code arg} tenths, {@code arg2} its health (0: gone). */
     public static final int SHIELD = 10;
+    /** (3.27.2) Reed's stretch swing: his arm holds on at {@code a}, swinging about {@code b} ({@code arg} 1), or lets go (0). */
+    public static final int SWING = 11;
+    /** (3.27.2) Reed's rubber bind: his arm is wrapped round entity {@code arg} ({@code arg2} 1), or lets go (0). */
+    public static final int WRAP = 12;
+    /** (3.27.2) Reed's stretch grab: his arm goes out to entity {@code arg} and drags it to him over {@code arg2} ticks. */
+    public static final int PULL = 13;
 
     public static final Type<FantasticFxPayload> TYPE = new Type<>(Enhanced.id("fantastic_fx"));
 

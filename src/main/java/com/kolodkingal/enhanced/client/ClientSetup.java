@@ -485,6 +485,7 @@ public final class ClientSetup {
                 boolean slim = skin == PlayerSkin.Model.SLIM;
                 PlayerModel<net.minecraft.client.player.AbstractClientPlayer> energy =
                         new PlayerModel<>(layers.context().bakeLayer(slim ? ENERGY_SLIM : ENERGY_WIDE), slim);
+                renderer.addLayer(new com.kolodkingal.enhanced.client.world.WhatIfLayer(renderer)); // (3.27.7: thermal shapes)
                 renderer.addLayer(new PowerAuraLayer(renderer, energy));
                 renderer.addLayer(new GlowingEyesLayer(renderer));
                 renderer.addLayer(new MindStoneLayer(renderer));

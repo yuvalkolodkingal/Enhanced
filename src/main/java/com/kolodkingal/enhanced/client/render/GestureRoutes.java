@@ -740,6 +740,8 @@ public final class GestureRoutes {
             // ===== thor and magneto (3.27) =====
             case THOR_ALLFATHER -> "drawn, not acted: his lightning turns gold (ThorEffects) and gold sparks fly round him";
             case MAGNETO_SCRAP_STORM -> "drawn, not acted: the scrap balls are entities of their own (ScrapBallRenderer)";
+            case REED_SWINGING -> "drawn, not acted: his arm stretched to the block he swings from (ReedFx)";
+            case REED_WRAPPING -> "drawn, not acted: his arm coiled round what he binds (ReedFx)";
             // ===== doctor doom (3.29) =====
             case DOOM_CASTING -> "a stance (BEAM_HAND) from DoomClients: the raised casting hand, crackling (DoomFx)";
             case DOOM_BARRAGE -> "a stance (ULTRON_FIRE) from DoomClients: both palms forward, the torrent pouring from them";

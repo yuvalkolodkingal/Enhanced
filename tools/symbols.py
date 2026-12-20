@@ -862,6 +862,25 @@ def m_ff_stretch(p):
     p.star(88, 30, 7, 4, 0.35, p.light)
 
 
+def m_ff_swing(p):
+    """(3.27.2) The stretch swing: a long rubber arm up to a ledge, the hero swinging under it."""
+    p.rect(58, 10, 92, 20, p.light)
+    p.wave(28, 70, 64, 4, 1.0, 6, p.accent)
+    p.line([(30, 70), (70, 18)], 7, p.accent)
+    p.disc(70, 20, 7, p.light)
+    p.figure(26, 74, 0.5)
+    p.arc(50, 60, 34, 120, 170, 3, p.light)
+
+
+def m_ff_bind(p):
+    """(3.27.2) The rubber bind: a rubber arm coiled round a figure."""
+    p.figure(50, 52, 0.75)
+    for i in range(4):
+        y = 34 + i * 12
+        p.arc(50, y, 20, 200, 340, 6, p.accent)
+    p.wave(6, 30, 26, 4, 1.0, 6, p.accent)
+
+
 def m_ff_ball(p):
     """The ball form: a puffed rubber ball with the 4 on it, bouncing."""
     p.disc(50, 54, 28, p.accent)

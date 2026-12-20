@@ -52,8 +52,13 @@ public final class Shapeshifts {
     public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
         Player player = event.getEntity();
         if (LokiAbilities.isHidden(player) || com.kolodkingal.enhanced.client.render.FantasticFx.hidden(player)) {
-            event.setCanceled(true);
-            return;
+            // (3.27.7, Yuval) thermal vision sees the hidden by their heat (Sue invisible, those in her field, a hidden Loki):
+            // drawn, and their warm shape drawn over them (Reed in his ball stays a ball)
+            if (!(ThermalVision.on(Minecraft.getInstance()) && !com.kolodkingal.enhanced.power.Powers.get(player)
+                    .is(com.kolodkingal.enhanced.power.Live.REED_BALL))) {
+                event.setCanceled(true);
+                return;
+            }
         }
         LivingEntity body = body(player);
         if (body == null) {

@@ -788,26 +788,16 @@ public final class IcemanFx {
 
     /** Whether the local player's thermal vision shows this creature through the walls. */
     public static boolean thermalReveals(Entity entity) {
-        Minecraft mc = Minecraft.getInstance();
-        Player me = mc.player;
-        if (me == null || entity == me || !(entity instanceof LivingEntity) || !entity.isAlive()
-                || !Powers.get(me).is(Live.ICEMAN_THERMAL)) {
-            return false;
-        }
-        double range = EnhancedConfig.SPEC.isLoaded() ? IcemanConfig.THERMAL_RANGE.get() : 48;
-        return entity.distanceToSqr(me) <= range * range;
+        // (3.27.7, Yuval: thermal vision that makes sense) a thermal camera sees no heat through walls: no outlines
+        // through them; the creatures in sight show as their own warm shapes (ThermalVision.shape)
+        return false;
     }
 
-    /** Warm creatures glow orange and red; the cold ones (the undead, the creatures of snow) blue. */
+    /**
+     * (3.27.2) Seen through walls, a warm creature's outline is in the thermal camera's key colour (it comes out hot, orange
+     * to yellow, like its body of heat); the cold ones (the undead, the creatures of snow) are a cold blue.
+     */
     public static int thermalColor(Entity entity) {
-        if (entity instanceof LivingEntity && (entity.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD)
-                || entity.getType() == net.minecraft.world.entity.EntityType.SNOW_GOLEM
-                || entity.getType() == net.minecraft.world.entity.EntityType.STRAY)) {
-            return 0x4FA8FF;
-        }
-        if (entity instanceof Player) {
-            return 0xFF4A1A;
-        }
-        return entity instanceof net.minecraft.world.entity.monster.Enemy ? 0xFF7A1E : 0xFFC23A;
+        return 0x3050A0;
     }
 }

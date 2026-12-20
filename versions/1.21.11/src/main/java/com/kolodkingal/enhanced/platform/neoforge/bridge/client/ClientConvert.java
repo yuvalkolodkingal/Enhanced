@@ -62,6 +62,11 @@ final class ClientConvert {
         Matrix4f modelView = new Matrix4f(n.getModelViewMatrix());
         Frustum frustum = new Frustum(modelView, projection);
         frustum.prepare(camera.position().x, camera.position().y, camera.position().z);
+        if (n instanceof AfterOpaqueBlocks) {
+            com.kolodkingal.enhanced.compat.SubmitBuffers.openAfterWater();
+        } else if (n instanceof AfterTranslucentBlocks) {
+            com.kolodkingal.enhanced.compat.SubmitBuffers.drawAfterWater();
+        }
         List<RenderLevelStageEvent> out = new ArrayList<>();
         for (RenderLevelStageEvent.Stage stage : stages(n)) {
             out.add(new RenderLevelStageEvent(stage, n.getLevelRenderer(), n.getPoseStack(), modelView, projection,

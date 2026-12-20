@@ -323,6 +323,11 @@ public enum Live {
     THOR_ALLFATHER,
     /** Magneto's Scrap Storm is on (Sneak + V): giant balls of scrap metal fly from him, one a second. */
     MAGNETO_SCRAP_STORM,
+    // ===== mister fantastic (3.27.2) =====
+    /** Mister Fantastic swings on his stretched arm (B), held on to a block. */
+    REED_SWINGING,
+    /** Mister Fantastic's stretched body is wrapped round a creature, binding it (N). */
+    REED_WRAPPING,
     // ===== doctor doom (3.29) =====
     /** Doctor Doom (or his witch) casts: his hand is raised, green lightning round it (the orbs, the runes, the drain). */
     DOOM_CASTING,

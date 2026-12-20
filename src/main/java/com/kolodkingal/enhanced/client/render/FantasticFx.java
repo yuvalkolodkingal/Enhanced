@@ -92,8 +92,12 @@ public final class FantasticFx {
                         return; // (3.26.1: he steers his own head here; the server only follows)
                     }
                     HEADS.put(p.entityId(), p.a());
+                    if (mc.level.getEntity(p.entityId()) instanceof Player reed) {
+                        ReedFx.headMoved(mc.level, reed, p.a(), now);
+                    }
                 } else {
                     HEADS.remove(p.entityId());
+                    ReedFx.headBack(p.entityId());
                 }
             }
             case FantasticFxPayload.PUSH -> {
@@ -143,6 +147,7 @@ public final class FantasticFx {
                             Math.cos(a) * speed, up, Math.sin(a) * speed);
                 }
             }
+            case FantasticFxPayload.SWING, FantasticFxPayload.WRAP, FantasticFxPayload.PULL -> ReedFx.onPayload(mc, p, now);
             case FantasticFxPayload.QUAKE -> MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), Vec3.ZERO, p.arg(), p.arg2(), now,
                     p.arg2() == 1 ? 16 : 8));
             default -> {
@@ -187,6 +192,7 @@ public final class FantasticFx {
             return;
         }
         carKeys(mc);
+        ReedFx.tick(mc);
         rocketCamera(mc);
         long now = mc.level.getGameTime();
         MOMENTS.removeIf(m -> now - m.start() > m.life());
@@ -232,6 +238,7 @@ public final class FantasticFx {
         Vec3 head = HEADS.get(mc.player.getId());
         if (head != null && Powers.get(mc.player).is(Live.REED_HEAD)) {
             head = steer(mc, head);
+            head = ReedFx.shownHead(mc.player, head, now, 1.0F);
             if (eye == null) {
                 eye = new ArmorStand(mc.level, head.x, head.y, head.z);
                 eye.setInvisible(true);
@@ -300,6 +307,7 @@ public final class FantasticFx {
             return head;
         }
         HEADS.put(mc.player.getId(), to);
+        ReedFx.headMoved(mc.level, mc.player, to, mc.level.getGameTime());
         com.kolodkingal.enhanced.platform.net.Net.sendToServer(new com.kolodkingal.enhanced.network.FantasticHeadPayload(to.x, to.y, to.z));
         return to;
     }
@@ -369,7 +377,7 @@ public final class FantasticFx {
 
     public static void render(Minecraft mc, ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, Vec3 camera,
                               float partialTick, float time) {
-        boolean any = !MOMENTS.isEmpty() || !HEADS.isEmpty() || !FIELDS.isEmpty() || !SHIELDS.isEmpty() || !GRABS.isEmpty() || !HURLS.isEmpty();
+        boolean any = ReedFx.any() || !MOMENTS.isEmpty() || !HEADS.isEmpty() || !FIELDS.isEmpty() || !SHIELDS.isEmpty() || !GRABS.isEmpty() || !HURLS.isEmpty();
         List<AbstractClientPlayer> balls = new ArrayList<>();
         List<AbstractClientPlayer> torches = new ArrayList<>();
         for (AbstractClientPlayer player : level.players()) {
@@ -388,6 +396,9 @@ public final class FantasticFx {
         // Reed: his arm (the arm itself, stretched: the model's own right arm is hidden meanwhile), his neck with his own head at its
         // end (the head on his shoulders is hidden), his ball with the 4 on it and his head on top
         List<Object[]> skinHeads = new ArrayList<>();
+        List<Object[]> stretched = new ArrayList<>();
+        List<Object[]> necks = new ArrayList<>();
+        List<Object[]> balled = new ArrayList<>();
         for (Moment m : MOMENTS) {
             if (m.kind() == FantasticFxPayload.STRETCH && level.getEntity(m.entityId()) instanceof AbstractClientPlayer reed) {
                 float k = (t - m.start()) / m.life();
@@ -398,45 +409,36 @@ public final class FantasticFx {
                 float scale = (float) reed.getScale();
                 Vec3 sa = shoulder.subtract(camera);
                 Vec3 fa = fist.subtract(camera);
-                // a rubber arm: the blue sleeve thinning as it stretches, a little sag in the middle, the glove and fist at its end
-                float thin = 0.14F * scale * (1.0F - 0.35F * out);
-                Vec3 mid = sa.add(fa).scale(0.5).add(0, -0.25 * out * Math.min(1.0, fist.distanceTo(shoulder) / 8.0), 0);
-                tube(pose, vc, sa, mid, thin, REED_BLUE, 1.0F);
-                tube(pose, vc, mid, fa, thin, REED_BLUE, 1.0F);
-                cube(pose, vc, fa, 0.17F * scale, 0x1C2A44, 1.0F);
+                // (3.27.2) his own arm, stretched: smooth, round, in his skin's own colours
+                stretched.add(new Object[]{reed, shoulder, fist, out});
             }
         }
         for (Map.Entry<Integer, Vec3> head : HEADS.entrySet()) {
             if (level.getEntity(head.getKey()) instanceof AbstractClientPlayer reed && reed.position().distanceToSqr(camera) < DRAW_DISTANCE * DRAW_DISTANCE) {
                 float scale = (float) reed.getScale();
-                Vec3 neck = reed.getPosition(partialTick).add(0, reed.getBbHeight() * 0.78, 0);
-                Vec3 at = head.getKey() == (mc.player == null ? -1 : mc.player.getId()) ? head.getValue() : head.getValue();
-                Vec3 chin = at.add(0, -0.25 * scale, 0);
-                // the neck: a skin-coloured rubber tube that curves up out of his collar and on to the head
-                Vec3 n0 = neck.subtract(camera);
-                Vec3 bend = neck.add(0, Math.min(2.0, neck.distanceTo(chin) * 0.25), 0).subtract(camera);
-                Vec3 n1 = chin.subtract(camera);
-                Vec3 prev = n0;
-                for (int i = 1; i <= 8; i++) {
-                    float u = i / 8.0F;
-                    Vec3 q = n0.scale((1 - u) * (1 - u)).add(bend.scale(2 * u * (1 - u))).add(n1.scale(u * u));
-                    tube(pose, vc, prev, q, 0.1F * scale, REED_SKIN, 1.0F);
-                    prev = q;
-                }
+                Vec3 at = ReedFx.shownHead(reed, head.getValue(), t, partialTick);
+                float yawH = reed.getYHeadRot() * Mth.DEG_TO_RAD;
+                float pitchH = reed.getXRot() * Mth.DEG_TO_RAD;
+                Vec3 hf = new Vec3(-Mth.sin(yawH) * Mth.cos(pitchH), -Mth.sin(pitchH), Mth.cos(yawH) * Mth.cos(pitchH));
+                Vec3 hr = new Vec3(-Mth.cos(yawH), 0, -Mth.sin(yawH));
+                // (3.27.2) one smooth neck of his own skin, round the corners his head went round, into the bottom of his head
+                necks.add(new Object[]{reed, at, hr.cross(hf).normalize()});
                 if (!(mc.getCameraEntity() == eye && reed == mc.player) || devOutsideView) {
                     skinHeads.add(new Object[]{reed, at, reed.getYHeadRot(), reed.getXRot(), scale});
                 }
             }
         }
         for (AbstractClientPlayer reed : balls) {
+            // (3.27.7, Yuval: his ball's view looks normal) in his own first person the ball round his eyes is not drawn
+            if (reed == mc.player && mc.getCameraEntity() == reed && mc.options.getCameraType().isFirstPerson()) {
+                continue;
+            }
             float scale = (float) reed.getScale();
             float r = BALL_RADIUS * scale;
             Vec3 world = reed.getPosition(partialTick).add(0, r, 0);
             double[] roll = rolled(reed, partialTick, r);
-            Vec3 at = world.subtract(camera);
-            Vec3 axis = new Vec3(roll[3], 0, roll[4]);
-            puffyBall(pose, vc, at, r, (float) roll[2], axis, t);
-            skinHeads.add(new Object[]{reed, world.add(0, r + 0.2 * scale, 0), reed.getYHeadRot(), 0.0F, scale});
+            balled.add(new Object[]{reed, world, r, (float) roll[2], new Vec3(roll[3], 0, roll[4])});
+            // (3.27.7, Yuval: no head on the ball) only the ball
         }
         // Sue: her fields of invisibility (only a shimmer at the edge), the grabs, the hurled fields
         for (double[] f : FIELDS.values()) {
@@ -498,6 +500,16 @@ public final class FantasticFx {
         }
         buffers.endBatch(EnhancedRenderTypes.ENERGY_VEIL);
         glow(level, buffers, pose, camera, partialTick, t);
+        for (Object[] a : stretched) {
+            ReedFx.punchArm(level, buffers, pose, camera, (AbstractClientPlayer) a[0], (Vec3) a[1], (Vec3) a[2], (float) a[3], partialTick);
+        }
+        for (Object[] n : necks) {
+            ReedFx.neck(level, buffers, pose, camera, (AbstractClientPlayer) n[0], (Vec3) n[1], (Vec3) n[2], partialTick);
+        }
+        for (Object[] b : balled) {
+            ReedFx.ball(level, buffers, pose, camera, (AbstractClientPlayer) b[0], (Vec3) b[1], (float) b[2], (float) b[3], (Vec3) b[4], t);
+        }
+        ReedFx.swings(mc, level, buffers, pose, camera, partialTick);
         for (Object[] h : skinHeads) {
             skinHead(level, buffers, pose, (AbstractClientPlayer) h[0], ((Vec3) h[1]).subtract(camera), (Vec3) h[1], (float) h[2],
                     (float) h[3], (float) h[4]);
@@ -793,7 +805,7 @@ public final class FantasticFx {
      */
     public static void hideParts(PlayerModel<?> model, Player player) {
         PowerData data = Powers.get(player);
-        boolean arm = data.is(Live.REED_STRETCHING);
+        boolean arm = data.is(Live.REED_STRETCHING) || data.is(Live.REED_SWINGING) || data.is(Live.REED_WRAPPING) || ReedFx.armOut(player);
         boolean head = data.is(Live.REED_HEAD);
         if (!arm && !head) {
             return;
@@ -981,6 +993,7 @@ public final class FantasticFx {
         BLAST_SINCE.clear();
         UNSEEN.clear();
         HID.clear();
+        ReedFx.clear();
         eye = null;
     }
 

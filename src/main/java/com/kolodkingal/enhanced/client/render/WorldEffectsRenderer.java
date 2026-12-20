@@ -172,6 +172,7 @@ public final class WorldEffectsRenderer {
         StormFx.render(mc, level, buffers, pose, camera, partialTick, time);
         // (3.21) Iceman: the Freeze Ray, the ice round what he froze, the Ice Eruption, his shield and dome.
         IcemanFx.render(mc, level, buffers, pose, camera, partialTick, time);
+        // (3.27.2) thermal vision: the bodies of heat of the warm creatures in sight
         // (3.26) the Fantastic Four: Reed's arm, neck and ball, Sue's force fields, the Supernova, the Thing's quakes.
         FantasticFx.render(mc, level, buffers, pose, camera, partialTick, time);
         // (3.29) Doctor Doom: his bolts, runes, dome, shield, blade slashes, portals and the rot.

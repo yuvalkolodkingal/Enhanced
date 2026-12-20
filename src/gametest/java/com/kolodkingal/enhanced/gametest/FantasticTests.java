@@ -82,8 +82,49 @@ public final class FantasticTests {
         helper.succeed();
     }
 
+    /** (3.27.3, Yuval) B: the stretch swing holds on a block only; Sneak + B grabs and drags; N binds and lets go. */
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 100)
+    public static void reedSwingsOnBlocksGrabsAndBinds(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer reed = hero(f, 3.5, 3.5, Power.MISTER_FANTASTIC);
+        // nothing but open air above and ahead: the arm finds nothing to hold (never the air)
+        TestKit.lookAt(reed, reed.getEyePosition().add(4, 8, 4));
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        check(ReedAbilities.anchorFor(reed, Vec3.ZERO) == null || ReedAbilities.anchorFor(reed, Vec3.ZERO).kind()
+                == com.kolodkingal.enhanced.ability.SwingAssist.Kind.BLOCK, "only ever a block");
+        // a tall pillar ahead: he swings on it while B is held
+        for (int y = 2; y <= 12; y++) {
+            for (int dx = 0; dx <= 1; dx++) {
+                helper.setBlock(new net.minecraft.core.BlockPos(11 + dx, y, 3), net.minecraft.world.level.block.Blocks.STONE);
+                helper.setBlock(new net.minecraft.core.BlockPos(11 + dx, y, 4), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        Vec3 top = Vec3.atCenterOf(helper.absolutePos(new net.minecraft.core.BlockPos(11, 11, 3)));
+        TestKit.lookAt(reed, top);
+        reed.setShiftKeyDown(false);
+        com.kolodkingal.enhanced.ability.AbilityHandler.onKey(reed, 4, true);
+        check(Powers.get(reed).is(Live.REED_SWINGING) && ReedAbilities.swingAnchor(reed) != null, "B: he holds on to the pillar");
+        Vec3 hold = ReedAbilities.swingAnchor(reed);
+        check(hold.y > reed.getY() + 2.0 && hold.x > reed.getX() + 5.0, "on the pillar, above him: " + hold);
+        com.kolodkingal.enhanced.ability.AbilityHandler.onKey(reed, 4, false);
+        check(!Powers.get(reed).is(Live.REED_SWINGING) && ReedAbilities.swingAnchor(reed) == null, "let go of B: he lets go");
+        // Sneak + B: the grab (after the swing's short cooldown)
+        Husk prey = husk(helper, 3.5, 14.5);
+        helper.runAfterDelay(10, () -> {
+        TestKit.lookAt(reed, prey);
+        WolverineTests.press(reed, 4, true);
+        check(prey.getHealth() <= 200.0F - 4.0F + 0.01F, "the grab strikes: " + prey.getHealth());
+        // N: the bind holds it fast, N again lets it go
+        WolverineTests.press(reed, 5, false);
+        check(Powers.get(reed).is(Live.REED_WRAPPING) && ReedAbilities.wrapped(reed) == prey.getId(), "N: bound");
+        WolverineTests.press(reed, 5, false);
+        check(!Powers.get(reed).is(Live.REED_WRAPPING) && ReedAbilities.wrapped(reed) == -1, "N again: let go");
+        helper.succeed();
+        });
+    }
+
     @EnhancedTest(template = ARENA, batch = BATCH)
-    public static void reedsRubberTakesBlowsAndHisBallSendsThemBack(GameTestHelper helper) {
+    public static void reedsRubberTakesBlowsAndHisBallIsKnockedAway(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer reed = hero(f, 5.5, 5.5, Power.MISTER_FANTASTIC);
         Husk husk = husk(helper, 7.5, 5.5);
@@ -92,8 +133,10 @@ public final class FantasticTests {
         check(Math.abs(ReedAbilities.rubber(reed.damageSources().mobAttack(husk), 10.0F) - 4.0F) < 0.01F, "a punch less than half");
         WolverineTests.press(reed, 2, false);
         check(ReedAbilities.balled(reed) && Powers.get(reed).is(Live.REED_BALL), "G: a ball");
-        check(ReedAbilities.bounce(reed, reed.damageSources().mobAttack(husk), 8.0F), "the blow bounces");
-        check(husk.getHealth() < 200.0F, "back to the husk: " + husk.getHealth());
+        // (3.27.7) the ball takes the blow and is knocked away (it does not hurt the one who hit it)
+        check(ReedAbilities.bounce(reed, reed.damageSources().mobAttack(husk), 8.0F), "the ball takes the blow");
+        check(husk.getHealth() >= 200.0F, "no harm back to the husk: " + husk.getHealth());
+        check(reed.getDeltaMovement().x < -0.1, "the ball flies off away from the husk: " + reed.getDeltaMovement());
         WolverineTests.press(reed, 2, false);
         check(!ReedAbilities.balled(reed), "G again: himself");
         helper.succeed();

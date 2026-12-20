@@ -121,6 +121,7 @@ public final class ClientEvents {
         SpeedsterMusic.tick(mc);
         PowerLoopSounds.tick(mc);
         SlowMotionEffect.tick(mc);
+        ThermalVision.tick(mc); // (3.27.2: thermal vision as a thermal camera sees)
         TheNoise.tick(mc);
         HeroClients.tick(mc);
         com.kolodkingal.enhanced.client.render.FantasticFx.tick(mc);

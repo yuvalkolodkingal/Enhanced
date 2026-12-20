@@ -20,6 +20,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
@@ -168,6 +170,185 @@ public final class MindTour {
         }, 2);
     }
 
+    /**
+     * (3.27.3) Yuval's Mister Fantastic and Human Torch: the arm and neck in the skin's own colours, smooth, the neck round a
+     * wall and into his head, the ball, the swing on a pillar, the grab and the bind; the Torch's body of fire; thermal vision.
+     */
+    private static void reed273() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            { net.minecraft.server.level.ServerLevel level = p.getServer().overworld(); level.setDayTime(6000); }
+            Powers.awaken(p, Power.MISTER_FANTASTIC, "first_steps", false);
+            surface(p, p.getX(), p.getZ());
+            p.setYRot(0.0F);
+            p.setXRot(0.0F);
+            // a wall ahead (the neck goes round it) and a tall pillar further on (to swing on)
+            net.minecraft.core.BlockPos base = p.blockPosition();
+            for (int y = 0; y < 4; y++) {
+                for (int x = -3; x <= 1; x++) {
+                    p.level().setBlockAndUpdate(base.offset(x, y, 4), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+                }
+            }
+            for (int y = 0; y < 14; y++) {
+                for (int x = 0; x < 2; x++) {
+                    for (int z = 0; z < 2; z++) {
+                        p.level().setBlockAndUpdate(base.offset(x - 8, y, 14 + z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                    }
+                }
+            }
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+        }, 40);
+        // the punch: his own arm, long, seen from beside him
+        sideCamera(5.0, 0.6, 3.0, 120.0F, 5.0F);
+        camera(CameraType.FIRST_PERSON);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, false), 3);
+        shot("a01_punch_side", 2);
+        sideCamera(1.6, 1.4, 1.2, 150.0F, 15.0F);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, false), 20);
+        shot("a02_punch_close", 2);
+        // the neck: out, up, round the end of the wall, into the bottom of his head
+        client(() -> com.kolodkingal.enhanced.client.render.FantasticFx.devOutsideView = true, 1);
+        server(p -> {
+            p.setXRot(-5.0F);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false);
+        }, 25);
+        sideCamera(6.0, 2.0, 2.0, 110.0F, 15.0F);
+        shot("a03_neck_out_side", 5);
+        client(() -> Minecraft.getInstance().options.keyRight.setDown(true), 12);
+        client(() -> Minecraft.getInstance().options.keyRight.setDown(false), 2);
+        client(() -> Minecraft.getInstance().options.keyDown.setDown(true), 3);
+        client(() -> Minecraft.getInstance().options.keyDown.setDown(false), 2);
+        sideCamera(4.0, 6.0, -3.0, 30.0F, 45.0F);
+        shot("a04_neck_round_wall_above", 5);
+        sideCamera(-5.0, 1.6, 5.0, -135.0F, 5.0F);
+        shot("a05_neck_round_wall_side", 5);
+        client(() -> com.kolodkingal.enhanced.client.render.FantasticFx.devOutsideView = false, 2);
+        ownCamera();
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 10);
+        // the neck close, short, up: where it goes into his head
+        client(() -> com.kolodkingal.enhanced.client.render.FantasticFx.devOutsideView = true, 1);
+        server(p -> {
+            p.setXRot(-80.0F);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false);
+        }, 2);
+        client(() -> Minecraft.getInstance().options.keyDown.setDown(true), 22);
+        client(() -> Minecraft.getInstance().options.keyDown.setDown(false), 2);
+        server(p -> p.setXRot(0.0F), 10);
+        sideCamera(2.5, 3.0, 2.5, 135.0F, 20.0F);
+        shot("a06_neck_into_head", 5);
+        client(() -> com.kolodkingal.enhanced.client.render.FantasticFx.devOutsideView = false, 2);
+        ownCamera();
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 10);
+        // the ball
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false), 10);
+        sideCamera(3.5, 1.0, 1.0, 100.0F, 12.0F);
+        shot("a07_ball_side", 5);
+        sideCamera(0.5, 1.4, 3.5, 175.0F, 15.0F);
+        shot("a08_ball_front", 5);
+        ownCamera();
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false), 10);
+        // the swing: on the pillar, from beside and behind
+        server(p -> {
+            Vec3 top = Vec3.atCenterOf(p.blockPosition().offset(-8, 12, 14));
+            Vec3 d = top.subtract(p.getEyePosition());
+            p.setYRot((float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90.0F);
+            p.setXRot((float) -(Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG));
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, false);
+        }, 6);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("a09_swing_back", 4);
+        shot("a10_swing_back_later", 8);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, false, false), 30);
+        camera(CameraType.FIRST_PERSON);
+        // the grab and the bind, on a pig
+        server(p -> {
+            surface(p, p.getX() + 30, p.getZ());
+            p.setYRot(0.0F);
+            p.setXRot(10.0F);
+            net.minecraft.world.entity.Mob pig = net.minecraft.world.entity.EntityType.PIG.create(p.level());
+            int pigY = p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(p.getX()), (int) Math.floor(p.getZ() + 7));
+            pig.moveTo(p.getX(), pigY, p.getZ() + 7, 0, 0);
+            Vec3 at = new Vec3(p.getX(), pigY + 0.5, p.getZ() + 7).subtract(p.getEyePosition());
+            p.setXRot((float) -(Mth.atan2(at.y, Math.sqrt(at.x * at.x + at.z * at.z)) * Mth.RAD_TO_DEG));
+            pig.setNoAi(true);
+            p.level().addFreshEntity(pig);
+        }, 20);
+        ownCamera();
+        camera(CameraType.THIRD_PERSON_BACK);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, true), 2);
+        shot("a11_grab", 2);
+        shot("a12_grab_drag", 6);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, true, false), 8);
+        shot("a13_bind", 5);
+        sideCamera(3.0, 1.2, 5.0, 150.0F, 15.0F);
+        shot("a14_bind_close", 5);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, true, false), 10);
+        ownCamera();
+        // the Torch: his body of fire
+        server(p -> {
+            Powers.awaken(p, Power.HUMAN_TORCH, "first_steps", false);
+            p.teleportTo(p.getX(), p.getY() + 3.0, p.getZ());
+            p.getAbilities().mayfly = true;
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.setXRot(0.0F);
+        }, 30);
+        sideCamera(0.0, 0.8, 2.6, 180.0F, 5.0F);
+        shot("t01_fire_body_front", 10);
+        sideCamera(2.4, 0.8, 0.0, 90.0F, 5.0F);
+        shot("t02_fire_body_side", 5);
+        ownCamera();
+        // thermal vision, among animals, a villager, a fire and lava
+        server(p -> {
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            surface(p, p.getX() + 30, p.getZ());
+            p.setYRot(0.0F);
+            p.setXRot(8.0F);
+            // a flat clearing for the picture (no hill between him and the animals)
+            net.minecraft.core.BlockPos base = p.blockPosition();
+            for (int x = -8; x <= 8; x++) {
+                for (int z = -3; z <= 14; z++) {
+                    p.level().setBlockAndUpdate(base.offset(x, -1, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+                    for (int y = 0; y <= 6; y++) {
+                        p.level().setBlockAndUpdate(base.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    }
+                }
+            }
+            net.minecraft.world.entity.EntityType<?>[] types = {net.minecraft.world.entity.EntityType.COW, net.minecraft.world.entity.EntityType.VILLAGER,
+                    net.minecraft.world.entity.EntityType.PIG, net.minecraft.world.entity.EntityType.ZOMBIE, net.minecraft.world.entity.EntityType.SHEEP};
+            for (int i = 0; i < types.length; i++) {
+                net.minecraft.world.entity.Entity e = types[i].create(p.level());
+                e.moveTo(p.getX() - 4 + i * 2, p.getY(), p.getZ() + 7 + (i % 2) * 2, 180, 0);
+                if (e instanceof net.minecraft.world.entity.Mob m) {
+                    m.setNoAi(true);
+                }
+                p.level().addFreshEntity(e);
+            }
+            // an invisible villager: thermal vision sees it by its heat
+            net.minecraft.world.entity.Entity ghost = net.minecraft.world.entity.EntityType.VILLAGER.create(p.level());
+            ghost.moveTo(p.getX() + 5, p.getY(), p.getZ() + 9, 180, 0);
+            if (ghost instanceof net.minecraft.world.entity.Mob gm) {
+                gm.setNoAi(true);
+                gm.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY, 6000));
+            }
+            p.level().addFreshEntity(ghost);
+            net.minecraft.core.BlockPos fire = p.blockPosition().offset(3, 0, 5);
+            p.level().setBlockAndUpdate(fire.below(), net.minecraft.world.level.block.Blocks.NETHERRACK.defaultBlockState());
+            p.level().setBlockAndUpdate(fire, net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState());
+            p.level().setBlockAndUpdate(p.blockPosition().offset(-3, -1, 5), net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState());
+        }, 30);
+        shot("t03_normal_view", 10);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 10);
+        shot("t04_thermal", 10);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("t05_thermal_back", 10);
+        camera(CameraType.FIRST_PERSON);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 10);
+    }
+
     /** (3.26.1) Yuval's fixes to the Fantastic Four: Reed's arm, head and ball, the Torch's blast, body and nova, Sue's field. */
     /** (3.26.3) Sue's six-wave push and her shield; H.E.R.B.I.E. at home, heating a meal. */
     private static void check2613() {
@@ -247,6 +428,276 @@ public final class MindTour {
         shot("u10_herbie_brings", 40);
         server(p -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2613 cooked beef {}",
                 p.getInventory().countItem(net.minecraft.world.item.Items.COOKED_BEEF)), 2);
+    }
+
+    private static final net.minecraft.world.phys.Vec3[] RING_AT = new net.minecraft.world.phys.Vec3[2];
+
+    /** (3.27.5) Opens Billy's or Wanda's own Multiverse screen (Sneak + V looking down). */
+    private static void chaosScreen(String name) {
+        server(p -> {
+            p.setXRot(90.0F);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, true);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, false, true);
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2705 {} pending {} in {}", name,
+                    com.kolodkingal.enhanced.multiverse.UniverseTravel.pendingMode(p), p.level().dimension().location());
+        }, 20);
+        shot(name, 40);
+    }
+
+    /** (3.27.5) Picks universe {@code index} on the open screen, then walks him through the near portal. */
+    private static void chaosGo(int index, String name) {
+        server(p -> {
+            p.connection.teleport(p.getX(), p.getY(), p.getZ(), 0.0F, 10.0F);
+            p.setYRot(0.0F);
+            p.setXRot(10.0F);
+            com.kolodkingal.enhanced.multiverse.UniverseTravel.choose(p, index);
+        }, 2);
+        client(() -> Minecraft.getInstance().setScreen(null), 2);
+        shot(name + "_portal", 30);
+        client(() -> { }, 80);
+        server(p -> {
+            var rings = p.level().getEntitiesOfClass(com.kolodkingal.enhanced.strange.SlingPortalEntity.class, p.getBoundingBox().inflate(8));
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2705 {} rings near {}", name, rings.size());
+            if (!rings.isEmpty()) {
+                var r = rings.get(0);
+                RING_AT[0] = r.center();
+                RING_AT[1] = r.normal();
+                net.minecraft.world.phys.Vec3 a = r.center().add(r.normal().scale(1.2));
+                p.teleportTo(a.x, a.y - 0.9, a.z);
+            }
+        }, 2);
+        server(p -> {
+            if (RING_AT[0] != null && p.position().distanceTo(RING_AT[0]) < 4.0) {
+                net.minecraft.world.phys.Vec3 b = RING_AT[0].subtract(RING_AT[1].scale(0.4));
+                p.teleportTo(b.x, b.y - 0.9, b.z);
+            }
+            RING_AT[0] = null;
+        }, 3);
+        server(p -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2705 {} now in {} at {}", name,
+                p.level().dimension().location(), p.blockPosition()), 80);
+        shot(name + "_arrived", 40);
+    }
+
+    /**
+     * (3.27.5) -Denhanced.mindtour.mode=check2705: Billy's own Multiverse screen, his portal to the X-Men universe and
+     * through it, then to Earth-828 and the screen from there; Ultimate Wanda's red screen and the Scarlet Witch's own.
+     */
+    private static void check2705() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            p.getAbilities().mayfly = true;
+            com.kolodkingal.enhanced.power.Powers.setPower(p, com.kolodkingal.enhanced.power.Power.BILLY);
+        }, 20);
+        chaosScreen("b01_billy_screen");
+        chaosGo(1, "b02_billy_xmen");
+        chaosScreen("b03_billy_screen_in_xmen");
+        chaosGo(3, "b04_billy_828");
+        chaosScreen("b05_billy_screen_in_828");
+        chaosGo(0, "b06_billy_616");
+        server(p -> {
+            com.kolodkingal.enhanced.power.Powers.setPower(p, com.kolodkingal.enhanced.power.Power.SCARLET_WITCH);
+            com.kolodkingal.enhanced.ultimate.Ultimate.grant(p, true);
+        }, 20);
+        chaosScreen("w01_wanda_screen");
+        client(() -> Minecraft.getInstance().setScreen(null), 2);
+        server(p -> {
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, false, true);
+        }, 20);
+        server(p -> {
+            var data = com.kolodkingal.enhanced.power.Powers.get(p);
+            for (int i = 0; i < 3 && !com.kolodkingal.enhanced.ability.UltimateWanda.multiverseMenu(data); i++) {
+                com.kolodkingal.enhanced.ability.UltimateWanda.onLookKey(p, data, 1);
+            }
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2705 ultimate {} multiverse menu {}",
+                    com.kolodkingal.enhanced.ability.UltimateWanda.is(data), com.kolodkingal.enhanced.ability.UltimateWanda.multiverseMenu(data));
+        }, 40);
+        client(com.kolodkingal.enhanced.client.strange.SlingRingScreen::openWanda, 20);
+        shot("w02_ultimate_wanda_red_screen", 30);
+        client(() -> Minecraft.getInstance().setScreen(null), 2);
+        client(() -> Minecraft.getInstance().stop(), 40);
+    }
+
+    /** (3.28.1) The signs the signs2801 tour found round the X-Men universe's school, in the order it shows them. */
+    private static final java.util.List<BlockPos> SIGNS = new java.util.ArrayList<>();
+
+    /**
+     * (3.28.1) -Denhanced.mindtour.mode=signs2801: the X-Men universe's school once its lower lab is built, and every
+     * sign round it from the front (they used to show their translation's raw JSON); then one lab sign is broken the
+     * way an older world has it, and shown again once {@link com.kolodkingal.enhanced.world.SignRepair} mended it.
+     */
+    private static void signs2801() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            net.minecraft.server.level.ServerLevel x = p.getServer().getLevel(com.kolodkingal.enhanced.multiverse.Multiverse.XMEN_KEY);
+            if (x == null) {
+                return;
+            }
+            var holder = x.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                    .getHolderOrThrow(com.kolodkingal.enhanced.world.SchoolRepair.SCHOOL);
+            var found = x.getChunkSource().getGenerator().findNearestMapStructure(x, net.minecraft.core.HolderSet.direct(holder),
+                    BlockPos.ZERO, 100, false);
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("SIGNS2801 school found {}", found == null ? null : found.getFirst());
+            if (found != null) {
+                BlockPos at = found.getFirst();
+                SCHOOL_AT[0] = at;
+                p.teleportTo(x, at.getX() + 0.5, 200, at.getZ() + 0.5, 0.0F, 60.0F);
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+            }
+        }, 200);
+        for (int i = 0; i < 14; i++) {
+            int n = i;
+            server(p -> {
+                StringBuilder b = new StringBuilder();
+                for (var lab : com.kolodkingal.enhanced.school.SchoolLabs.get(p.serverLevel()).all()) {
+                    b.append(lab.state()).append('/').append(lab.step()).append("; ");
+                    STUDY[0] = lab.site();
+                    if (lab.state() == com.kolodkingal.enhanced.school.SchoolLabs.State.DONE) {
+                        // close to the lab, so its chunks stay loaded while it is shown
+                        BlockPos c = lab.site().box().getCenter();
+                        p.teleportTo(p.serverLevel(), c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 0.0F, 0.0F);
+                    }
+                }
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("SIGNS2801 t{} labs {}", n, b);
+            }, 100);
+        }
+        server(p -> {
+            SIGNS.clear();
+            var level = p.serverLevel();
+            BlockPos c = STUDY[0] != null ? STUDY[0].box().getCenter() : p.blockPosition();
+            for (int cx = (c.getX() >> 4) - 6; cx <= (c.getX() >> 4) + 6; cx++) {
+                for (int cz = (c.getZ() >> 4) - 6; cz <= (c.getZ() >> 4) + 6; cz++) {
+                    var chunk = level.getChunkSource().getChunkNow(cx, cz);
+                    if (chunk == null) {
+                        continue;
+                    }
+                    for (var e : chunk.getBlockEntities().values()) {
+                        if (e instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign) {
+                            SIGNS.add(sign.getBlockPos());
+                            StringBuilder t = new StringBuilder();
+                            for (var line : com.kolodkingal.enhanced.compat.SignLines.read(sign, true)) {
+                                t.append('[').append(line.getString()).append(']');
+                            }
+                            com.kolodkingal.enhanced.Enhanced.LOGGER.info("SIGNS2801 sign {} {}", sign.getBlockPos(), t);
+                        }
+                    }
+                }
+            }
+            SIGNS.sort(java.util.Comparator.comparingInt(BlockPos::getY));
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("SIGNS2801 signs {}", SIGNS.size());
+        }, 20);
+        for (int i = 0; i < 9; i++) {
+            int n = i;
+            server(p -> faceSign(p, n), 10);
+            shot("s" + (n + 1) + "_sign", 40);
+        }
+        // a sign as an older world saved it: its lines the raw JSON text
+        server(p -> {
+            if (SIGNS.isEmpty() || !(p.serverLevel().getBlockEntity(SIGNS.get(0))
+                    instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign)) {
+                return;
+            }
+            net.minecraft.network.chat.Component[] lines = com.kolodkingal.enhanced.compat.SignLines.read(sign, true);
+            for (int i = 0; i < lines.length; i++) {
+                String key = lines[i].getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr ? tr.getKey() : null;
+                lines[i] = net.minecraft.network.chat.Component.literal(key == null ? "\"\"" : "{\"translate\":\"" + key + "\"}");
+            }
+            com.kolodkingal.enhanced.compat.SignLines.write(sign, true, lines);
+            sign.setChanged();
+            p.serverLevel().sendBlockUpdated(sign.getBlockPos(), sign.getBlockState(), sign.getBlockState(), 3);
+            faceSign(p, 0);
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("SIGNS2801 broke {}", sign.getBlockPos());
+        }, 10);
+        shot("t1_old_world_sign_broken", 100);
+        shot("t2_old_world_sign_mended", 20);
+        server(p -> {
+            if (!SIGNS.isEmpty() && p.serverLevel().getBlockEntity(SIGNS.get(0))
+                    instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign) {
+                StringBuilder t = new StringBuilder();
+                for (var line : com.kolodkingal.enhanced.compat.SignLines.read(sign, true)) {
+                    t.append('[').append(line.getString()).append(']');
+                }
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("SIGNS2801 mended {} {}", sign.getBlockPos(), t);
+            }
+        }, 5);
+        client(() -> Minecraft.getInstance().stop(), 20);
+    }
+
+    /** Puts the player before the n-th sign found, facing its text. */
+    private static void faceSign(ServerPlayer p, int n) {
+        if (n >= SIGNS.size()) {
+            return;
+        }
+        BlockPos at = SIGNS.get(n);
+        var state = p.serverLevel().getBlockState(at);
+        net.minecraft.core.Direction facing = state.hasProperty(net.minecraft.world.level.block.WallSignBlock.FACING)
+                ? state.getValue(net.minecraft.world.level.block.WallSignBlock.FACING) : net.minecraft.core.Direction.SOUTH;
+        double x = at.getX() + 0.5 + facing.getStepX() * 1.8;
+        double z = at.getZ() + 0.5 + facing.getStepZ() * 1.8;
+        p.teleportTo(p.serverLevel(), x, at.getY() - 1.1, z, facing.getOpposite().toYRot(), 0.0F);
+    }
+
+    /**
+     * (3.27.3) -Denhanced.mindtour.mode=water2703: ability effects next to water (they were drawn before the water, which
+     * was blended over them): Jean Grey on a pillar in a pool, with her telekinesis on a pig in the water and her psionic
+     * force field.
+     */
+    private static void water2703() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            Powers.awaken(p, Power.PHOENIX, "brand_new_day", false);
+            int x = (int) Math.floor(p.getX());
+            int z = (int) Math.floor(p.getZ());
+            int h = p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 6;
+            for (int dx = -10; dx <= 10; dx++) {
+                for (int dz = -10; dz <= 10; dz++) {
+                    for (int dy = -12; dy <= 6; dy++) {
+                        BlockPos at = new BlockPos(x + dx, h + dy, z + dz);
+                        boolean wall = Math.abs(dx) == 10 || Math.abs(dz) == 10 || dy == -12;
+                        p.level().setBlock(at, dy >= 0 ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()
+                                : wall ? net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+                                : net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
+                    }
+                }
+            }
+            p.level().setBlock(new BlockPos(x, h - 1, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+            p.teleportTo(x + 0.5, h, z + 0.5);
+            p.setYRot(0.0F);
+            p.setXRot(-25.0F);
+        }, 60);
+        server(p -> {
+            net.minecraft.world.entity.Mob pig = net.minecraft.world.entity.EntityType.PIG.create(p.level());
+            if (pig != null) {
+                pig.moveTo(p.getX() + 3.0, p.getY() - 1.0, p.getZ() + 3.0, 180.0F, 0.0F);
+                pig.setNoAi(true);
+                p.level().addFreshEntity(pig);
+            }
+        }, 40);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("v01_pool_front", 40);
+        server(p -> p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                p.position().add(3.0, -0.5, 3.0)), 10);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 10);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, false, false), 30);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("v02_tk_back", 10);
+        server(p -> com.kolodkingal.enhanced.ability.Telekinesis.release(p, true), 10);
+        server(p -> {
+            p.setYRot(0.0F);
+            p.setXRot(-25.0F);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, false, true);
+        }, 10);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("v04_shield_front", 25);
+        server(p -> p.setXRot(35.0F), 5);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("v05_shield_back", 15);
+        camera(CameraType.FIRST_PERSON);
     }
 
     /**
@@ -981,12 +1432,28 @@ public final class MindTour {
             check2613();
             return;
         }
+        if ("water2703".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            water2703();
+            return;
+        }
         if ("check2701".equals(System.getProperty("enhanced.mindtour.mode"))) {
             check2701();
             return;
         }
+        if ("check2705".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            check2705();
+            return;
+        }
+        if ("signs2801".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            signs2801();
+            return;
+        }
         if ("check2612".equals(System.getProperty("enhanced.mindtour.mode"))) {
             check2612();
+            return;
+        }
+        if ("reed273".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            reed273();
             return;
         }
         if ("ff261".equals(System.getProperty("enhanced.mindtour.mode"))) {

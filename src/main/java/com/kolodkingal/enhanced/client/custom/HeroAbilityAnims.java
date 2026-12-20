@@ -124,6 +124,8 @@ public final class HeroAbilityAnims {
         row(HeroAbility.REED_BALL);
         row(HeroAbility.REED_HEAD);
         row(HeroAbility.REED_RUBBER);
+        row(HeroAbility.REED_SWING); // (3.27.3)
+        row(HeroAbility.REED_WRAP);
         row(HeroAbility.SUE_INVISIBILITY);
         row(HeroAbility.SUE_PUSH);
         row(HeroAbility.SUE_GRAB);

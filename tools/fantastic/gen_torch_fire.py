@@ -1,33 +1,40 @@
 #!/usr/bin/env python3
-"""The Human Torch's body of fire (3.26.1): a 64x64 skin-sized sheet of flame (yellow-white heart, orange, red edges,
-tongues rising up each part) laid over his whole body while he burns. Run from the repository root."""
+"""The Human Torch's body of fire (3.26.1; 3.27.2, Yuval: like Johnny Storm in the film; 3.27.7, Yuval: half as strong, no
+blocky look, see-through): a 64x64 skin-sized sheet laid over his whole body while he burns. Soft rising tongues of flame,
+orange to yellow, brightest down the middle of each part, see-through everywhere (more at the edges and between the tongues),
+smooth blends only: no plates, cracks or hard pixel steps. Run from the repository root."""
 import math
-import os
 import random
 
 from PIL import Image
 
 OUT = "src/main/resources/assets/enhanced/textures/entity/torch/fire_body.png"
-random.seed(4)
+random.seed(277)
 W = H = 64
+
+# the parts of the skin (x, y, w, h): head, hat, body, jacket, arms, sleeves, legs, pants (all faces, both layers)
+PARTS = [(0, 0, 32, 16), (32, 0, 32, 16), (16, 16, 24, 16), (16, 32, 24, 16), (40, 16, 16, 16), (40, 32, 16, 16),
+         (32, 48, 16, 16), (48, 48, 16, 16), (0, 16, 16, 16), (0, 32, 16, 16), (16, 48, 16, 16), (0, 48, 16, 16)]
+
+PALETTE = [(0.0, (235, 70, 10)), (0.45, (255, 130, 25)), (0.75, (255, 190, 60)), (1.0, (255, 240, 170))]
+
 # smooth value noise
-grid = [[random.random() for _ in range(17)] for _ in range(17)]
+GRID = {}
+
+
+def lattice(ix, iy):
+    if (ix, iy) not in GRID:
+        GRID[(ix, iy)] = random.random()
+    return GRID[(ix, iy)]
 
 
 def noise(x, y):
-    x0, y0 = int(x) % 16, int(y) % 16
-    fx, fy = x - int(x), y - int(y)
+    ix, iy = math.floor(x), math.floor(y)
+    fx, fy = x - ix, y - iy
     sx, sy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
-    a = grid[y0][x0] * (1 - sx) + grid[y0][x0 + 1] * sx
-    b = grid[y0 + 1][x0] * (1 - sx) + grid[y0 + 1][x0 + 1] * sx
-    return a * (1 - sy) + b * sy
-
-
-def fbm(x, y):
-    return sum(noise(x * f, y * f) / f for f in (1, 2, 4, 8)) / 1.875
-
-
-PALETTE = [(0.0, (150, 20, 4)), (0.35, (230, 70, 10)), (0.6, (255, 140, 25)), (0.8, (255, 210, 70)), (1.0, (255, 250, 200))]
+    a = lattice(ix, iy) + (lattice(ix + 1, iy) - lattice(ix, iy)) * sx
+    b = lattice(ix, iy + 1) + (lattice(ix + 1, iy + 1) - lattice(ix, iy + 1)) * sx
+    return a + (b - a) * sy
 
 
 def colour(v):
@@ -38,14 +45,31 @@ def colour(v):
     return PALETTE[-1][1]
 
 
-img = Image.new("RGBA", (W, H))
-for y in range(H):
-    for x in range(W):
-        # tongues: noise stretched upward, brighter where each 8-pixel tile's lower half sits (fire rising up the parts)
-        v = fbm(x / 2.2, y / 7.0)
-        rise = 0.5 + 0.5 * math.sin((y % 8) / 8.0 * math.pi)
-        v = max(0.0, min(1.0, (v - 0.35) * 1.8 + 0.25 * rise))
-        img.putpixel((x, y), colour(v) + (240,))
-os.makedirs(os.path.dirname(OUT), exist_ok=True)
-img.save(OUT)
-print("wrote", OUT)
+def main():
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    px = img.load()
+    for (x0, y0, w, h) in PARTS:
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                # tongues: stretched up (y squashed), two octaves
+                n = 0.65 * noise(x * 0.35, y * 0.12) + 0.35 * noise(x * 0.8 + 40, y * 0.3 + 40)
+                # brighter down the middle of each face (every 8 or 4 pixels a face of a part)
+                face = 8 if h == 16 and w >= 24 else 4
+                mid = 1.0 - abs(((x - x0) % face) + 0.5 - face / 2) / (face / 2)
+                v = max(0.0, min(1.0, 0.25 + 0.55 * n + 0.3 * mid))
+                alpha = int(255 * max(0.25, min(0.75, 0.2 + 0.6 * n + 0.15 * mid)))
+                r, g, b = colour(v)
+                px[x, y] = (r, g, b, alpha)
+    # two soft bright eyes on the face (front of the head: 8..16, 8..16)
+    for ex in (10, 13):
+        for dx in range(-1, 2):
+            for dy in range(0, 2):
+                x, y = ex + dx, 12 + dy
+                k = 1.0 if dx == 0 else 0.6
+                r, g, b, a = px[x, y]
+                px[x, y] = (255, int(g + (240 - g) * k), int(b + (190 - b) * k), max(a, int(220 * k)))
+    img.save(OUT)
+
+
+if __name__ == "__main__":
+    main()
