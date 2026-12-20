@@ -601,6 +601,8 @@ public final class MindTour {
         camera(CameraType.THIRD_PERSON_BACK);
         shot("v05_shield_back", 15);
         camera(CameraType.FIRST_PERSON);
+    }
+
     private static final net.minecraft.world.phys.Vec3[] RING_AT = new net.minecraft.world.phys.Vec3[2];
 
     /** (3.27.5) Opens Billy's or Wanda's own Multiverse screen (Sneak + V looking down). */
