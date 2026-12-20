@@ -80,7 +80,17 @@ public class SlingRingScreen extends Screen {
         return wanda ? BOTTOM + 72 : cosmic ? BOTTOM + 24 : BOTTOM;
     }
 
-    private int accent() {
+    /** (3.27.5) A universe's name as the Multiverse screen writes it under its window: "Earth-10005", "Gamma Bomb". */
+    private static Component shortName(int universe) {
+        return switch (universe) {
+            case com.kolodkingal.enhanced.multiverse.Multiverse.GAMMA -> Component.translatable("screen.enhanced.multiverse.gamma");
+            case com.kolodkingal.enhanced.multiverse.Multiverse.HYDRA -> Component.translatable("screen.enhanced.multiverse.hydra");
+            case com.kolodkingal.enhanced.multiverse.Multiverse.ULTRON -> Component.translatable("screen.enhanced.multiverse.ultron");
+            default -> Component.translatable("screen.enhanced.multiverse.earth", universe);
+        };
+    }
+
+        private int accent() {
         return wanda ? com.kolodkingal.enhanced.nexus.WandaPortals.TINT
                 : cosmic ? com.kolodkingal.enhanced.ability.CosmicSpider.AURA : StrangeAbilities.ORANGE;
     }
@@ -169,10 +179,12 @@ public class SlingRingScreen extends Screen {
             for (int i = 0; i < com.kolodkingal.enhanced.nexus.WandaPortals.BUTTONS; i++) {
                 int index = i;
                 Component name;
+                Component full = null;
                 boolean active;
                 if (i < com.kolodkingal.enhanced.nexus.WandaPortals.UNIVERSES.size()) {
                     int universe = com.kolodkingal.enhanced.nexus.WandaPortals.UNIVERSES.get(i);
-                    name = com.kolodkingal.enhanced.multiverse.Multiverse.name(universe);
+                    name = shortName(universe); // (3.27.5: short enough for the button; the full name in its tooltip)
+                    full = com.kolodkingal.enhanced.multiverse.Multiverse.name(universe);
                     active = inNexus || universe != here;
                 } else if (i == com.kolodkingal.enhanced.nexus.WandaPortals.WHAT_IF) {
                     name = Component.translatable("screen.enhanced.wanda_portals.what_if");
@@ -181,12 +193,13 @@ public class SlingRingScreen extends Screen {
                     name = Component.translatable("dimension.enhanced.nexus");
                     active = !inNexus;
                 }
+                Component tip = full != null ? full : name;
                 Button button = Button.builder(name.copy().withStyle(s -> s.withColor(accent())), b -> {
                             send(SlingRingActionPayload.WORLD, index, "");
                             onClose();
                         })
                         .bounds(left + (i % perRow) * (w + 4), height - 146 + (i / perRow) * 24, w, 20)
-                        .tooltip(Tooltip.create(Component.translatable("screen.enhanced.wanda_portals.world", name)))
+                        .tooltip(Tooltip.create(Component.translatable("screen.enhanced.wanda_portals.world", tip)))
                         .build();
                 button.active = active;
                 addRenderableWidget(button);
