@@ -124,7 +124,7 @@ public final class FantasticTests {
     }
 
     @EnhancedTest(template = ARENA, batch = BATCH)
-    public static void reedsRubberTakesBlowsAndHisBallSendsThemBack(GameTestHelper helper) {
+    public static void reedsRubberTakesBlowsAndHisBallIsKnockedAway(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer reed = hero(f, 5.5, 5.5, Power.MISTER_FANTASTIC);
         Husk husk = husk(helper, 7.5, 5.5);
@@ -133,8 +133,10 @@ public final class FantasticTests {
         check(Math.abs(ReedAbilities.rubber(reed.damageSources().mobAttack(husk), 10.0F) - 4.0F) < 0.01F, "a punch less than half");
         WolverineTests.press(reed, 2, false);
         check(ReedAbilities.balled(reed) && Powers.get(reed).is(Live.REED_BALL), "G: a ball");
-        check(ReedAbilities.bounce(reed, reed.damageSources().mobAttack(husk), 8.0F), "the blow bounces");
-        check(husk.getHealth() < 200.0F, "back to the husk: " + husk.getHealth());
+        // (3.27.7) the ball takes the blow and is knocked away (it does not hurt the one who hit it)
+        check(ReedAbilities.bounce(reed, reed.damageSources().mobAttack(husk), 8.0F), "the ball takes the blow");
+        check(husk.getHealth() >= 200.0F, "no harm back to the husk: " + husk.getHealth());
+        check(reed.getDeltaMovement().x < -0.1, "the ball flies off away from the husk: " + reed.getDeltaMovement());
         WolverineTests.press(reed, 2, false);
         check(!ReedAbilities.balled(reed), "G again: himself");
         helper.succeed();

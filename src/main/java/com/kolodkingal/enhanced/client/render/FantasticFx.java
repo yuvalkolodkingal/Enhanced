@@ -429,13 +429,16 @@ public final class FantasticFx {
             }
         }
         for (AbstractClientPlayer reed : balls) {
+            // (3.27.7, Yuval: his ball's view looks normal) in his own first person the ball round his eyes is not drawn
+            if (reed == mc.player && mc.getCameraEntity() == reed && mc.options.getCameraType().isFirstPerson()) {
+                continue;
+            }
             float scale = (float) reed.getScale();
             float r = BALL_RADIUS * scale;
             Vec3 world = reed.getPosition(partialTick).add(0, r, 0);
             double[] roll = rolled(reed, partialTick, r);
             balled.add(new Object[]{reed, world, r, (float) roll[2], new Vec3(roll[3], 0, roll[4])});
-            // (3.27.2) his head sunk into the top of the ball, one piece with it
-            skinHeads.add(new Object[]{reed, world.add(0, r + 0.02 * scale, 0), reed.getYHeadRot(), 0.0F, scale});
+            // (3.27.7, Yuval: no head on the ball) only the ball
         }
         // Sue: her fields of invisibility (only a shimmer at the edge), the grabs, the hurled fields
         for (double[] f : FIELDS.values()) {
