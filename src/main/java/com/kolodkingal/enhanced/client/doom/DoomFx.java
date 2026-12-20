@@ -124,6 +124,7 @@ public final class DoomFx {
             clear();
             return;
         }
+        DoomLayer.tick(level);
         long now = level.getGameTime();
         MOMENTS.removeIf(m -> now - m.start() > m.life() + 2);
         ROT.values().removeIf(until -> until < now);
@@ -244,6 +245,7 @@ public final class DoomFx {
         CASTS.clear();
         TRAILS.clear();
         SWINGING.clear();
+        DoomLayer.clear();
     }
 
     /** The tint of a player's magic. */

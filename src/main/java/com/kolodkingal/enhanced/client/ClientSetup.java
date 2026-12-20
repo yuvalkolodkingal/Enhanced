@@ -349,6 +349,10 @@ public final class ClientSetup {
         registrar.entityRenderer(ModEntities.NANO_ULTRON, com.kolodkingal.enhanced.client.nano.NanoUltronRenderer::new);
         registrar.entityRenderer(ModEntities.NANO_INFECTED, com.kolodkingal.enhanced.client.nano.NanoInfectedRenderer::new);
         registrar.entityRenderer(ModEntities.MIND_NPC, com.kolodkingal.enhanced.client.mind.MindNpcRenderer::new);
+        // (3.29) Doctor Doom: his bolts and spells are drawn by DoomFx in the world pass; his witches have their own renderer.
+        registrar.entityRenderer(ModEntities.DOOM_BOLT, NoopRenderer::new);
+        registrar.entityRenderer(ModEntities.DOOM_SPELL, NoopRenderer::new);
+        registrar.entityRenderer(ModEntities.DOOM_WITCH, com.kolodkingal.enhanced.client.doom.DoomWitchRenderer::new);
         registrar.entityRenderer(ModEntities.ETERNITY,
                 com.kolodkingal.enhanced.client.eternity.EternityRenderer::new);
         registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.ETERNITY_ALTAR,
@@ -564,6 +568,8 @@ public final class ClientSetup {
                 // ===== love (3.8) =====
                 // ===== nightcrawler (3.24): the blue demon tail on every look, his eyes in the dark =====
                 renderer.addLayer(new com.kolodkingal.enhanced.client.render.NightcrawlerLayer(renderer));
+                // ===== doctor doom (3.29): his long green cape and the Magic Blade =====
+                renderer.addLayer(new com.kolodkingal.enhanced.client.doom.DoomLayer(renderer));
                 // ===== custom hero (3.4): the layers of his look =====
                 renderer.addLayer(new com.kolodkingal.enhanced.client.custom.CustomLooksLayer(renderer,
                         new PlayerModel<>(layers.context().bakeLayer(slim ? ENERGY_SLIM : ENERGY_WIDE), slim),

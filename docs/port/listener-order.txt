@@ -695,6 +695,7 @@ event net.neoforged.neoforge.client.event.RenderArmEvent -> com.kolodkingal.enha
     NORMAL - com.kolodkingal.enhanced.client.render.DeadpoolGearLayer#onRenderArm
     LOW rc com.kolodkingal.enhanced.client.ironman.nano.NanoGearLayer$Hooks#onRenderArm
     LOW - com.kolodkingal.enhanced.client.wolverine.ClawLayer$Hooks#onRenderArm
+    LOW - com.kolodkingal.enhanced.client.doom.DoomLayer$Hooks#onRenderArm
 event net.neoforged.neoforge.client.event.RenderFrameEvent$Pre -> com.kolodkingal.enhanced.platform.event.client.RenderFrameEvent$Pre
     NORMAL - com.kolodkingal.enhanced.client.ironman.suits.SuitRenderContext#onFrame
 event net.neoforged.neoforge.client.event.RenderGuiEvent$Post -> com.kolodkingal.enhanced.platform.event.client.RenderGuiEvent$Post
