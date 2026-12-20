@@ -109,6 +109,7 @@ public final class HeroAbilityAnims {
         row(HeroAbility.BEAST_POUNCE);
         row(HeroAbility.BEAST_SCENT);
         row(HeroAbility.BEAST_BODY);
+        row(HeroAbility.BEAST_DASH); // (3.28)
         // ===== rogue (3.23) =====
         row(HeroAbility.ROGUE_ABSORPTION);
         // ===== nightcrawler (3.24) =====

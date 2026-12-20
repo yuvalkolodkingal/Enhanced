@@ -234,13 +234,13 @@ public final class CustomV2Tests {
             for (int key = 1; key <= 5; key++) {
                 HeroAbility row = HeroAbility.at(p, key);
                 // (3.23.1, Yuval: a hero need not fill every key: Beast's B and N, and all of Rogue's, are empty)
-                boolean empty = p == Power.ROGUE || (p == Power.BEAST || p == Power.THING) && key >= 4
-                        ;
+                // (3.28: Beast's B is the Claw Dash; 3.27.5: Mister Fantastic's B and N)
+                boolean empty = p == Power.ROGUE || p == Power.BEAST && key == 5 || p == Power.THING && key >= 4;
                 check(empty ? row == null : (row != null) != (key == p.flightAbility()),
                         p + " key " + key + " is a row or the flight key, never both (or empty where it is meant to be)");
             }
         }
-        check(HeroAbility.values().length == 301,
+        check(HeroAbility.values().length == 302,
                 "71 keys + 9 bodies (L2: Vision's) + Build Magic, 3.5's 15 keys + 3 bodies, the creator lane's 33 "
                 + "variant rows + the Scarlet Witch's Build Magic, 3.6's 10 keys + 2 bodies + 9 variant rows, and "
                 + "3.7's 10 keys + 2 bodies + 10 variant rows (Wolverine, Deadpool), and 3.8's 22 keys + 5 bodies + 18"

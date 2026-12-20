@@ -536,8 +536,16 @@ public final class HeroAnimator {
         // ---- the speedster's run cycle (on a wall or a ceiling too, 3.3) ----
         SpeedSurfacePoses.advance(s, player, dt, snap);
         RunPoses.advance(s, dt, snap);
+        s.hangPitch = 0.0F;
+        s.hangRoll = 0.0F;
+        s.hangLift = 0.0F;
+        s.hangPivotW = 0.0F;
         if (s.power == Power.SPIDER_MAN || s.kitSources.contains(Power.SPIDER_MAN)) {
             SpiderPoses.advance(s, player, dt, snap);
+        }
+        HeroClient climber = HeroClients.of(s.power);
+        if (climber != null) {
+            climber.advance(s, player, dt, snap);
         }
         RunPoses.Style style = RunPoses.style(s);
         shiftPhases(s);
@@ -603,11 +611,14 @@ public final class HeroAnimator {
         float addDrop = s.addDrop + Stances.drop(s);
         s.addDrop = addDrop;
         float bifrost = s.stance(Stance.THOR_BIFROST);
-        s.renderPitch = (s.pitch.x + addPitch + s.surfacePitch) * (1.0F - bifrost);
-        s.renderRoll = (s.roll + s.addRoll + s.ceilingRoll) * (1.0F - bifrost);
+        s.renderPitch = (s.pitch.x + addPitch + s.surfacePitch + s.hangPitch) * (1.0F - bifrost);
+        s.renderRoll = (s.roll + s.addRoll + s.ceilingRoll + s.hangRoll) * (1.0F - bifrost);
         s.pivot = AnimMath.lerp(s.landWeight, AnimMath.lerp(s.wAir, 0.40F, 0.90F), 0.40F);
         // Hanging from a ceiling the body is flipped over about its middle.
         s.pivot = AnimMath.lerp(Math.min(1.0F, Math.abs(s.ceilingRoll) / 180.0F), s.pivot, 0.90F);
+        // (3.28) a climber's hold: about its own pivot (Beast's hands on the ceiling), lifted to it
+        s.pivot = AnimMath.lerp(Math.min(1.0F, s.hangPivotW), s.pivot, s.hangPivot);
+        s.bob += s.hangLift;
         // A speedster turned onto a wall or a ceiling: about the pivot that keeps his feet on it, lifted on a wall.
         if (s.surfacePitch != 0.0F) {
             s.pivot = AnimMath.lerp(Math.min(1.0F, Math.abs(s.surfacePitch) / 20.0F), s.pivot, s.surfacePivot);
