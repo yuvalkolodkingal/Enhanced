@@ -236,16 +236,17 @@ public final class CustomV2Tests {
                 // (3.23.1, Yuval: a hero need not fill every key: Beast's B and N, and all of Rogue's, are empty)
                 // (3.28: Beast's B is the Claw Dash)
                 boolean empty = p == Power.ROGUE || p == Power.BEAST && key == 5
-                        || (p == Power.MISTER_FANTASTIC || p == Power.THING) && key >= 4;
+                        || (p == Power.MISTER_FANTASTIC || p == Power.THING) && key >= 4
+                        || p == Power.DOOM_WITCH && key >= 4; // (3.29: the witch's B and N)
                 check(empty ? row == null : (row != null) != (key == p.flightAbility()),
                         p + " key " + key + " is a row or the flight key, never both (or empty where it is meant to be)");
             }
         }
-        check(HeroAbility.values().length == 299,
+        check(HeroAbility.values().length == 313,
                 "71 keys + 9 bodies (L2: Vision's) + Build Magic, 3.5's 15 keys + 3 bodies, the creator lane's 33 "
                 + "variant rows + the Scarlet Witch's Build Magic, 3.6's 10 keys + 2 bodies + 9 variant rows, and "
                 + "3.7's 10 keys + 2 bodies + 10 variant rows (Wolverine, Deadpool), and 3.8's 22 keys + 5 bodies + 18"
-                + " variant rows (Captain America, Red Hulk, Iron Man, Falcon, Love), 3.12's Mind Palace, 3.17's Jim Hammond (7 rows), 3.17's 16 passives, 3.18's Cosmic Spider-Man, 3.20's Storm (6 rows) 3.21's Iceman (9 rows), 3.22's Beast (4 rows since 3.23.1), 3.23's Rogue (1 row since 3.23.1) 3.24's Nightcrawler (10 rows) and 3.26's Fantastic Four (18 rows), 3.26.3's Sue shield (2 rows) and 3.27's Scrap Storm and Golden Charge (2 variant rows), 3.28's Claw Dash: " + HeroAbility.values().length);
+                + " variant rows (Captain America, Red Hulk, Iron Man, Falcon, Love), 3.12's Mind Palace, 3.17's Jim Hammond (7 rows), 3.17's 16 passives, 3.18's Cosmic Spider-Man, 3.20's Storm (6 rows) 3.21's Iceman (9 rows), 3.22's Beast (4 rows since 3.23.1), 3.23's Rogue (1 row since 3.23.1) 3.24's Nightcrawler (10 rows) and 3.26's Fantastic Four (18 rows), 3.26.3's Sue shield (2 rows) and 3.27's Scrap Storm and Golden Charge (2 variant rows), 3.28's Claw Dash, 3.29's Doctor Doom (10 rows) and his witch (4 rows): " + HeroAbility.values().length);
         check(Catalog.all().size()
                 == PowerModule.values().length + HeroAbility.values().length + StoneRow.values().length,
                 "the catalogue is the three lists (3.6: the stone rows)");

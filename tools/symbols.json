@@ -238,5 +238,16 @@
  "ability.enhanced.thing.2": "ff_pound",
  "ability.enhanced.thing.3": "ff_crush",
  "ability.enhanced.thing.4": "empty_key",
- "ability.enhanced.thing.5": "empty_key"
+ "ability.enhanced.thing.5": "empty_key",
+ "ability.enhanced.doctor_doom.1": "doom_orbs",
+ "ability.enhanced.doctor_doom.2": "flight",
+ "ability.enhanced.doctor_doom.3": "doom_throw",
+ "ability.enhanced.doctor_doom.4": "doom_shield",
+ "ability.enhanced.doctor_doom.5": "doom_witches",
+ "ability.enhanced.doctor_doom.6": "doom_absorb",
+ "ability.enhanced.doom_witch.1": "doom_orbs",
+ "ability.enhanced.doom_witch.2": "flight",
+ "ability.enhanced.doom_witch.3": "doom_shapeshift",
+ "ability.enhanced.doom_witch.4": "empty_key",
+ "ability.enhanced.doom_witch.5": "empty_key"
 }

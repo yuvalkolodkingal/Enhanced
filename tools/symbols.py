@@ -984,6 +984,82 @@ def m_ff_crush(p):
     p.star(75, 76, 10, 6, 0.4, p.accent)
 
 
+
+# ---- 3.29.0: Doctor Doom and his witches ----
+
+DOOM_BLACK = (8, 14, 10)
+
+
+def m_doom_orbs(p):
+    """Dark Magic Orbs: a spray of green orbs with black hearts flying from a hand, sparks crackling between them."""
+    p.hand(26, 68, 0.75, p.light)
+    for (x, y, r) in ((50, 48, 9), (66, 36, 8), (74, 56, 7), (58, 26, 6), (84, 40, 5), (82, 70, 5)):
+        p.disc(x, y, r + 3, p.accent)
+        p.disc(x, y, r, p.light)
+        p.disc(x, y, r * 0.45, DOOM_BLACK)
+    p.line([(50, 48), (58, 42), (66, 36)], 2, p.light)
+    p.line([(66, 36), (70, 48), (74, 56)], 2, p.light)
+
+
+def m_doom_throw(p):
+    """Magic Throw: a block lifted in a green grip, a ring of runes under it, the arc it will be hurled along."""
+    p.rect(36, 26, 64, 52, p.light)
+    p.rect(40, 30, 60, 48, p.accent)
+    p.ring(50, 39, 24, 3, p.accent)
+    p.d.ellipse([P(26, 66), P(74, 80)], outline=p.light, width=int(4 * S / 100))
+    for i in range(5):
+        x = 32 + i * 9
+        p.line([(x, 70), (x + 3, 76)], 2.5, DOOM_BLACK)
+    p.arrow(66, 30, 84, 18, 4, 9, p.light)
+
+
+def m_doom_shield(p):
+    """The Mystic Shield: a curved plate of green magic facing one way, a black rune in its heart."""
+    p.arc(62, 50, 34, 120, 240, 12, p.accent)
+    p.arc(62, 50, 34, 125, 235, 5, p.light)
+    p.arc(62, 50, 24, 135, 225, 3, p.light)
+    p.disc(34, 50, 8, DOOM_BLACK)
+    p.line([(31, 44), (37, 56)], 2.5, p.light)
+    p.line([(37, 44), (31, 56)], 2.5, p.light)
+    p.figure(74, 62, 0.6, p.light)
+
+
+def m_doom_witches(p):
+    """Summon the Witches: three hooded witches in masks with no eyes, rising from green smoke."""
+    for (x, y, r) in ((30, 76, 12), (50, 80, 14), (70, 76, 12)):
+        p.disc(x, y, r, p.accent)
+    for (x, y, s) in ((28, 52, 0.85), (72, 52, 0.85), (50, 44, 1.0)):
+        p.poly([(x, y - 22 * s), (x + 14 * s, y + 6 * s), (x + 12 * s, y + 26 * s), (x - 12 * s, y + 26 * s),
+                (x - 14 * s, y + 6 * s)], p.light)
+        p.d.ellipse([P(x - 7 * s, y - 8 * s), P(x + 7 * s, y + 8 * s)], fill=DOOM_BLACK)
+
+
+def m_doom_absorb(p):
+    """Power Absorption: a stolen power drawn in along a green spiral into a black core, rays of it bursting out."""
+    p.spiral(50, 50, 34, 1.6, 5, p.accent)
+    p.disc(50, 50, 12, p.light)
+    p.disc(50, 50, 7, DOOM_BLACK)
+    for a in range(0, 360, 60):
+        r = math.radians(a + 20)
+        p.line([(50 + math.cos(r) * 15, 50 + math.sin(r) * 15), (50 + math.cos(r) * 22, 50 + math.sin(r) * 22)], 3, p.light)
+    p.arrow(88, 22, 70, 34, 4, 8, p.light)
+
+
+def m_doom_shapeshift(p):
+    """Shapeshift: a witch's eyeless mask turning into a beast's head through a swirl of smoke."""
+    p.d.ellipse([P(16, 30), P(44, 66)], fill=p.light + (255,) if len(p.light) == 3 else p.light)
+    p.d.ellipse([P(24, 40), P(36, 52)], fill=DOOM_BLACK)
+    p.arc(50, 50, 10, 180, 360, 4, p.accent)
+    p.arc(50, 50, 10, 0, 180, 4, p.accent)
+    p.arrow(42, 70, 60, 70, 4, 8, p.accent)
+    p.disc(72, 50, 14, p.light)
+    p.poly([(62, 40), (64, 24), (72, 36)], p.light)
+    p.poly([(82, 40), (80, 24), (72, 36)], p.light)
+    p.disc(67, 48, 2.5, DOOM_BLACK)
+    p.disc(77, 48, 2.5, DOOM_BLACK)
+    p.disc(72, 57, 3, DOOM_BLACK)
+
+
 MOTIFS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("m_") and callable(fn)}
 
 
