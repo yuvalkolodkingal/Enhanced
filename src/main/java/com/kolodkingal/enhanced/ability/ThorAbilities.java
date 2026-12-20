@@ -865,7 +865,7 @@ public final class ThorAbilities {
         forgetBeamPace(player);
         data.set(Live.CALLING_LIGHTNING, false);
         data.setToggle(Toggle.GOD_OF_THUNDER, false);
-        data.set(Live.THOR_ALLFATHER, false);
+        ThorAllFather.forget(player, data);
         // A shattered Mjolnir comes together where he stands and falls. A weapon in flight finds no Thor to return to,
         // and drops by itself. A Bifrost already gathering still takes its traveller: it answers the weapon, not the
         // power.

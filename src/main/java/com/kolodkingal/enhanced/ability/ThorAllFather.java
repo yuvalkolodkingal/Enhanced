@@ -1,6 +1,8 @@
 package com.kolodkingal.enhanced.ability;
 
 import com.kolodkingal.enhanced.Enhanced;
+import com.kolodkingal.enhanced.asgard.AsgardProgress;
+import com.kolodkingal.enhanced.registry.ModAttachments;
 import com.kolodkingal.enhanced.item.GungnirItem;
 import com.kolodkingal.enhanced.particle.EnergyParticleOptions;
 import com.kolodkingal.enhanced.power.Live;
@@ -27,10 +29,12 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * (3.27, Eilon) Thor the All-Father: Thor who carries Gungnir, his father's spear, anywhere in his inventory. His lightning
- * turns from blue to gold, and everything he is grows three times as strong: his blows, his speed on foot and in the air,
- * his armour, his health and his lightning. As the All-Father he can also charge his axe and his hammer with golden energy
- * (Sneak + B): for {@link #CHARGE_TICKS} they shine gold and strike twice as hard again. Losing the spear ends it.
+ * (3.27, Eilon) Thor the All-Father: Thor who has once held Gungnir, his father's spear (anywhere in his inventory), takes up
+ * the Odin Force for good (3.27.2, Yuval: he need not keep carrying it; {@link AsgardProgress#ALLFATHER}, cleared when he is
+ * Thor no more). All his powers turn the Odin Force's gold (OdinAbilities.GOLD), and everything he is grows three times as
+ * strong: his blows, his speed on foot and in the air, his armour, his health and his lightning. As the All-Father he can
+ * also charge his axe and his hammer with golden energy (Sneak + B): for {@link #CHARGE_TICKS} they shine gold and strike
+ * twice as hard again.
  */
 public final class ThorAllFather {
     /** Everything three times as strong. */
@@ -44,9 +48,9 @@ public final class ThorAllFather {
     public static final int CHARGE_COOLDOWN = 100;
     /** The fastest the All-Father flies. */
     public static final float MAX_FLIGHT = 0.4F;
-    /** His golden lightning. */
-    public static final int GOLD = 0xFFC83A;
-    public static final int GOLD_GLOW = 0xFFF3B8;
+    /** His powers in the Odin Force's colours (3.27.2: Odin's own). */
+    public static final int GOLD = com.kolodkingal.enhanced.odin.OdinAbilities.GOLD;
+    public static final int GOLD_GLOW = com.kolodkingal.enhanced.odin.OdinAbilities.WHITE_GOLD;
 
     private static final ResourceLocation STRENGTH = Enhanced.id("thor_allfather_strength");
     private static final ResourceLocation SPEED = Enhanced.id("thor_allfather_speed");
@@ -83,16 +87,18 @@ public final class ThorAllFather {
         return GungnirItem.isGungnir(player.getOffhandItem());
     }
 
-    /** Every tick of Thor: he becomes the All-Father when Gungnir comes to him, and stops being it when it leaves him. */
+    /** Every tick of Thor: the first time Gungnir comes to him he takes up the Odin Force, and keeps it from then on. */
     public static void tick(ServerPlayer player, PowerData data) {
-        boolean now = data.power() == Power.THOR && !player.isSpectator() && carriesGungnir(player);
+        AsgardProgress progress = ModAttachments.ASGARD.get(player);
+        boolean thor = data.power() == Power.THOR;
+        if (thor && !progress.has(AsgardProgress.ALLFATHER) && !player.isSpectator() && carriesGungnir(player)) {
+            progress = progress.with(AsgardProgress.ALLFATHER);
+            ModAttachments.ASGARD.set(player, progress);
+            rise(player);
+        }
+        boolean now = thor && progress.has(AsgardProgress.ALLFATHER);
         if (now != data.is(Live.THOR_ALLFATHER)) {
             data.set(Live.THOR_ALLFATHER, now);
-            if (now) {
-                rise(player);
-            } else {
-                player.displayClientMessage(Component.translatable("message.enhanced.thor.allfather.off").withStyle(ChatFormatting.GRAY), true);
-            }
         }
         ServerLevel level = player.serverLevel();
         if (now && player.tickCount % 4 == 0) {
@@ -121,6 +127,15 @@ public final class ThorAllFather {
                 0.6, 1.2, 0.6, 0.3);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.8F, 0.8F);
         player.displayClientMessage(Component.translatable("message.enhanced.thor.allfather.on").withStyle(ChatFormatting.GOLD), true);
+    }
+
+    /** He is Thor no more: the Odin Force leaves him (held Gungnir again as Thor, he takes it up again). */
+    public static void forget(ServerPlayer player, PowerData data) {
+        data.set(Live.THOR_ALLFATHER, false);
+        AsgardProgress progress = ModAttachments.ASGARD.get(player);
+        if (progress.has(AsgardProgress.ALLFATHER)) {
+            ModAttachments.ASGARD.set(player, progress.without(AsgardProgress.ALLFATHER));
+        }
     }
 
     /** His body as the All-Father (with Thor's own body, ThorAbilities.applyBody, already on). */
