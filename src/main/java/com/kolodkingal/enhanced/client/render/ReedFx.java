@@ -280,6 +280,13 @@ public final class ReedFx {
         if (last != null && last[0].distanceToSqr(from) < 0.04 && last[1].distanceToSqr(to) < 0.04) {
             return last[2] == null ? List.of(from, to) : List.of(from, last[2], to);
         }
+        Vec3 best = detour(level, reed, from, to, shy);
+        ROUTES.put(key, new Vec3[]{from, to, best});
+        return best == null ? List.of(from, to) : List.of(from, best, to);
+    }
+
+    /** (3.28.6) The clear point round the blocks between {@code from} and {@code to} by the shortest way, or null. */
+    private static Vec3 detour(ClientLevel level, Entity reed, Vec3 from, Vec3 to, Vec3 shy) {
         Vec3 d = to.subtract(from);
         Vec3 side = d.cross(new Vec3(0, 1, 0));
         side = side.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : side.normalize();
@@ -304,8 +311,44 @@ public final class ReedFx {
                 }
             }
         }
-        ROUTES.put(key, new Vec3[]{from, to, best});
-        return best == null ? List.of(from, to) : List.of(from, best, to);
+        return best;
+    }
+
+    /**
+     * (3.28.6, Yuval: never through blocks) {@code points} with a way round every block between two of them (each stretch
+     * that is not clear gets the shortest clear point round, again for its halves, a few times at most).
+     */
+    static List<Vec3> clearWay(ClientLevel level, Entity reed, List<Vec3> points) {
+        List<Vec3> out = new ArrayList<>(points);
+        for (int pass = 0; pass < 3; pass++) {
+            boolean changed = false;
+            for (int i = 0; i + 1 < out.size() && out.size() < 24; i++) {
+                Vec3 a = out.get(i);
+                Vec3 b = out.get(i + 1);
+                if (!clear(level, reed, a, b)) {
+                    Vec3 c = detour(level, reed, a, b, b);
+                    if (c != null) {
+                        out.add(i + 1, c);
+                        changed = true;
+                        i++;
+                    }
+                }
+            }
+            if (!changed) {
+                break;
+            }
+        }
+        return out;
+    }
+
+    /** Whether every stretch of a drawn path is clear of blocks (a smoothed path can cut a corner). */
+    private static boolean allClear(ClientLevel level, Entity reed, List<Vec3> path) {
+        for (int i = 0; i + 1 < path.size(); i += 2) {
+            if (!clear(level, reed, path.get(i), path.get(Math.min(i + 2, path.size() - 1)))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     static void punchArm(ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, Vec3 camera,
@@ -320,7 +363,17 @@ public final class ReedFx {
     static void arm(ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, Vec3 camera, AbstractClientPlayer reed,
                     List<Vec3> points, float radius, boolean fist) {
         ResourceLocation texture = texture(reed);
-        List<Vec3> path = smooth(points, 0.25);
+        // (3.28.6) round every block on the way, never through one (the end may touch what it holds)
+        List<Vec3> way = new ArrayList<>(points);
+        Vec3 tip = way.get(way.size() - 1);
+        Vec3 last = way.get(way.size() - 2);
+        way.set(way.size() - 1, tip.subtract(tip.subtract(last).normalize().scale(Math.min(0.35, tip.distanceTo(last) * 0.5))));
+        way = clearWay(level, reed, way);
+        way.add(tip);
+        List<Vec3> path = smooth(way, 0.25);
+        if (!allClear(level, reed, path.subList(0, Math.max(2, path.size() - 2)))) {
+            path = smooth(densify(way, 0.5), 0.25);
+        }
         if (path.size() < 2) {
             return;
         }
@@ -330,7 +383,7 @@ public final class ReedFx {
         if (fist) {
             Vec3 end = path.get(path.size() - 1);
             Vec3 dir = end.subtract(path.get(path.size() - 2)).normalize();
-            fist(level, buffers, pose, camera, texture, end, dir, radius * 1.15F);
+            fist(level, buffers, pose, camera, texture, end, dir, Math.max(radius * 1.0F, 0.125F * (float) reed.getScale()));
         }
     }
 
@@ -340,7 +393,6 @@ public final class ReedFx {
         float scale = (float) reed.getScale();
         Vec3 base = neckBase(reed, partialTick);
         Vec3 into = head.subtract(headUp.scale(0.14 * scale));
-        Vec3 under = head.subtract(headUp.scale(0.25 * scale + Math.min(0.8, base.distanceTo(head) * 0.15)));
         List<Vec3> points = new ArrayList<>();
         points.add(base);
         double rise = Math.min(0.9, base.distanceTo(head) * 0.2);
@@ -348,9 +400,19 @@ public final class ReedFx {
         for (Vec3 c : CORNERS.getOrDefault(reed.getId(), List.of())) {
             points.add(c);
         }
+        // (3.28.6, Yuval: no kink by the head) it comes up to the bottom of his head from the way it was going, not from
+        // a hook below it
+        Vec3 before = points.get(points.size() - 1);
+        Vec3 coming = into.subtract(before);
+        Vec3 way = coming.lengthSqr() < 1.0E-4 ? headUp : coming.normalize();
+        Vec3 under = into.subtract(way.scale(0.3).add(headUp.scale(0.2)).normalize().scale(0.35 * scale));
         points.add(under);
         points.add(into);
+        points = clearWay(level, reed, points);
         List<Vec3> path = smooth(points, 0.2);
+        if (!allClear(level, reed, path)) {
+            path = smooth(densify(points, 0.5), 0.2);
+        }
         if (path.size() < 2) {
             return;
         }
@@ -438,47 +500,65 @@ public final class ReedFx {
      * his torso round it, the chest in front, so his suit and its 4 roll round as he rolls), a little puffed between the
      * seams, his head sunk into its top (drawn by {@link FantasticFx#skinHead}).
      */
+    /** (3.28.6) The ball's own skin (tools/fantastic/gen_reed_ball.py): blue, wrapped in his limbs, the 4, his hands. */
+    private static final ResourceLocation BALL = com.kolodkingal.enhanced.Enhanced.id("textures/entity/reed/ball.png");
+    /** Where his face lies flat in the ball (its own frame: front +z), as in the sheet: longitude -8, latitude -34. */
+    private static final float FACE_LON = -8.0F * Mth.DEG_TO_RAD;
+    private static final float FACE_LAT = -34.0F * Mth.DEG_TO_RAD;
+
     static void ball(ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, Vec3 camera, AbstractClientPlayer reed,
                      Vec3 centre, float radius, float angle, Vec3 axis, float t) {
-        ResourceLocation texture = texture(reed);
-        RenderType type = RenderType.entityCutoutNoCull(texture);
+        RenderType type = RenderType.entityCutoutNoCull(BALL);
         VertexConsumer vc = buffers.getBuffer(type);
         int light = LevelRenderer.getLightColor(level, BlockPos.containing(centre.add(0, radius * 0.5, 0)));
         Vec3 c = centre.subtract(camera);
         Vec3 ax = axis.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : axis.normalize();
         float breathe = 1.0F + 0.025F * Mth.sin(t * 0.25F);
-        int rings = 16;
-        int segs = 24;
+        float rr = radius * breathe;
+        int rings = 20;
+        int segs = 32;
         for (int i = 0; i < rings; i++) {
             float la0 = Mth.PI * i / rings - Mth.HALF_PI;
             float la1 = Mth.PI * (i + 1) / rings - Mth.HALF_PI;
             for (int j = 0; j < segs; j++) {
                 float lo0 = Mth.TWO_PI * j / segs;
                 float lo1 = Mth.TWO_PI * (j + 1) / segs;
-                // (one column of the torso's 24 a piece: the chest's middle, u 24, in front; the seam at the side, between two pieces)
-                int col = (j + 8) % segs;
-                float uA = 16 + col;
-                float uB = 16 + col + 1;
-                ballVertex(pose, vc, c, radius * breathe, la0, lo0, uA, i / (float) rings, angle, ax, light);
-                ballVertex(pose, vc, c, radius * breathe, la1, lo0, uA, (i + 1) / (float) rings, angle, ax, light);
-                ballVertex(pose, vc, c, radius * breathe, la1, lo1, uB, (i + 1) / (float) rings, angle, ax, light);
-                ballVertex(pose, vc, c, radius * breathe, la0, lo1, uB, i / (float) rings, angle, ax, light);
+                ballVertex(pose, vc, c, rr, la0, lo0, angle, ax, light);
+                ballVertex(pose, vc, c, rr, la1, lo0, angle, ax, light);
+                ballVertex(pose, vc, c, rr, la1, lo1, angle, ax, light);
+                ballVertex(pose, vc, c, rr, la0, lo1, angle, ax, light);
             }
         }
         buffers.endBatch(type);
+        // his face, flat in the opening low on its front (his own skin's face, and its hat layer over it)
+        float cl = Mth.cos(FACE_LAT);
+        Vec3 n = new Vec3(cl * Mth.sin(FACE_LON), Mth.sin(FACE_LAT), cl * Mth.cos(FACE_LON));
+        Vec3 east = new Vec3(Mth.cos(FACE_LON), 0, -Mth.sin(FACE_LON));
+        Vec3 north = n.cross(east).scale(-1).normalize();
+        n = rotate(n, ax, angle);
+        east = rotate(east, ax, angle);
+        north = rotate(north, ax, angle);
+        double half = rr * 0.24;
+        ResourceLocation skin = texture(reed);
+        for (int layer = 0; layer < 2; layer++) {
+            RenderType ft = layer == 0 ? RenderType.entityCutoutNoCull(skin) : RenderType.entityTranslucent(skin);
+            VertexConsumer fv = buffers.getBuffer(ft);
+            Vec3 m = c.add(n.scale(rr * (1.004 + layer * 0.008)));
+            // (the face's left is the ball's east seen from outside: u runs from its left to its right)
+            quad(pose, fv, m, east.scale(-half), north.scale(half), n, new float[]{8 + layer * 32, 8, 8, 8}, light);
+            buffers.endBatch(ft);
+        }
     }
 
-    private static void ballVertex(Matrix4f pose, VertexConsumer vc, Vec3 c, float radius, float lat, float lon, float uPx, float sv,
+    private static void ballVertex(Matrix4f pose, VertexConsumer vc, Vec3 c, float radius, float lat, float lon,
                                    float angle, Vec3 axis, int light) {
         float cl = Mth.cos(lat);
-        // (the ball's own frame: its "front", the chest, faces +z; it is then turned about the axis of its roll)
+        // (the ball's own frame: its front faces +z; it is then turned about the axis of its roll)
         Vec3 n = new Vec3(cl * Mth.sin(lon), Mth.sin(lat), cl * Mth.cos(lon));
-        float puff = 1.0F + 0.03F * Mth.sin(lon * 4.0F) * Mth.cos(lat * 2.0F);
         n = rotate(n, axis, angle);
-        // the torso's four sides round it (front 20-28, its left 28-32, back 32-40, its right 16-20), its top and bottom rows at the poles
-        float u = uPx * PX;
-        float v = (31.5F - 11.0F * sv) * PX;
-        Vec3 p = c.add(n.scale(radius * puff));
+        float u = lon / Mth.TWO_PI;
+        float v = (Mth.HALF_PI - lat) / Mth.PI;
+        Vec3 p = c.add(n.scale(radius));
         vc.addVertex(pose, (float) p.x, (float) p.y, (float) p.z).setColor(0xFFFFFFFF).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light).setNormal((float) n.x, (float) n.y, (float) n.z);
     }
@@ -493,6 +573,21 @@ public final class ReedFx {
     // ---- the limb itself ----
 
     /** A smooth curve through {@code points} (Catmull-Rom), at about {@code step} blocks between its points. */
+    /** Points every {@code step} along the straight stretches between {@code points} (smoothing them then keeps to them). */
+    static List<Vec3> densify(List<Vec3> points, double step) {
+        List<Vec3> out = new ArrayList<>();
+        for (int i = 0; i + 1 < points.size(); i++) {
+            Vec3 a = points.get(i);
+            Vec3 b = points.get(i + 1);
+            int n = Math.max(1, (int) Math.ceil(a.distanceTo(b) / step));
+            for (int k = 0; k < n; k++) {
+                out.add(a.lerp(b, k / (double) n));
+            }
+        }
+        out.add(points.get(points.size() - 1));
+        return out;
+    }
+
     static List<Vec3> smooth(List<Vec3> points, double step) {
         List<Vec3> out = new ArrayList<>();
         if (points.size() < 2) {
@@ -627,25 +722,40 @@ public final class ReedFx {
     }
 
     /** The fist at the end of a stretched arm: a block of the skin's hand, turned along the arm. */
+    /**
+     * (3.28.6, Yuval: "like an actual Minecraft hand") The hand at the end of a stretched arm: the end of a Minecraft arm, a
+     * square block 4 pixels across and 6 long, its sides the last 6 rows of the arm's own skin (the sleeve's layer over
+     * it), its tip the bottom of the arm.
+     */
     private static void fist(ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, Vec3 camera, ResourceLocation texture,
                              Vec3 end, Vec3 dir, float half) {
-        RenderType type = RenderType.entityCutoutNoCull(texture);
-        VertexConsumer vc = buffers.getBuffer(type);
         int light = LevelRenderer.getLightColor(level, BlockPos.containing(end));
-        Vec3 f = dir;
+        Vec3 f = dir.normalize();
         Vec3 r = f.cross(Math.abs(f.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
         Vec3 u = r.cross(f).normalize();
-        Vec3 c = end.subtract(camera);
-        // its sides: the bottom rows of the arm's four faces; its tip: the arm's bottom face
-        box(pose, vc, c, f.scale(half), r.scale(half), u.scale(half), light, new float[][]{
-                {48, 16, 4, 4}, {44, 16, 4, 4}, {40, 28, 4, 4}, {48, 28, 4, 4}, {44, 28, 4, 4}, {52, 28, 4, 4}});
-        buffers.endBatch(type);
+        double w = half;              // half of its 4 pixels across (as wide as the arm)
+        double l = half * 1.5;        // half of its 6 pixels long
+        Vec3 c = end.subtract(f.scale(l * 0.6)).subtract(camera);
+        for (int layer = 0; layer < 2; layer++) {
+            RenderType type = layer == 0 ? RenderType.entityCutoutNoCull(texture) : RenderType.entityTranslucent(texture);
+            VertexConsumer vc = buffers.getBuffer(type);
+            double k = layer == 0 ? 1.0 : 1.12;
+            int dv = layer * 16;
+            Vec3 F = f.scale(l * k);
+            Vec3 R = r.scale(w * k);
+            Vec3 U = u.scale(w * k);
+            // the tip (the arm's bottom face) and the end toward the arm (its top face)
+            quad(pose, vc, c.add(F), R, U, f, new float[]{48, 16 + dv, 4, 4}, light);
+            quad(pose, vc, c.subtract(F), R.scale(-1), U, f.scale(-1), new float[]{44, 16 + dv, 4, 4}, light);
+            // the four sides, their rows running along the arm (the shoulder's way up the texture)
+            quad(pose, vc, c.add(U), R, F.scale(-1), u, new float[]{44, 26 + dv, 4, 6}, light);
+            quad(pose, vc, c.add(R), U.scale(-1), F.scale(-1), r, new float[]{40, 26 + dv, 4, 6}, light);
+            quad(pose, vc, c.subtract(U), R.scale(-1), F.scale(-1), u.scale(-1), new float[]{52, 26 + dv, 4, 6}, light);
+            quad(pose, vc, c.subtract(R), U, F.scale(-1), r.scale(-1), new float[]{48, 26 + dv, 4, 6}, light);
+            buffers.endBatch(type);
+        }
     }
 
-    /**
-     * A box round {@code c} with half-axes {@code f}, {@code r}, {@code u}; its faces' squares of the skin (pixels: u, v, w,
-     * h) in the order +f, -f, +r, -r, +u, -u.
-     */
     private static void box(Matrix4f pose, VertexConsumer vc, Vec3 c, Vec3 f, Vec3 r, Vec3 u, int light, float[][] uv) {
         quad(pose, vc, c.add(f), r, u, f.normalize(), uv[0], light);
         quad(pose, vc, c.subtract(f), r.scale(-1), u, f.normalize().scale(-1), uv[1], light);
