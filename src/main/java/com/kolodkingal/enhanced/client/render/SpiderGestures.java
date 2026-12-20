@@ -30,10 +30,10 @@ public final class SpiderGestures {
     // ---- the stances' arms, as the gestures that hand over to them end ----
 
     /** Clinging to a wall: both hands reach up the wall (the sway of the crawl is added to the x of these). */
-    public static final float[] CLING_WALL_M = {-160, -10, 24};
-    public static final float[] CLING_WALL_O = {-160, 10, -24};
+    public static final float[] CLING_WALL_M = {-8, 0, 140};
+    public static final float[] CLING_WALL_O = {-8, 0, -140};
     /** The knees, out and up (the right leg and the left leg: x), and the head. */
-    public static final float CLING_WALL_LEGS = -58;
+    public static final float CLING_WALL_LEGS = 2;
     public static final float CLING_WALL_HEAD = -10;
 
     /** The spider-sense tingles: both forearms up in front of him. */
