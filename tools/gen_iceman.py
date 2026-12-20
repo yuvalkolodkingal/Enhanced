@@ -329,7 +329,7 @@ def film_ice(pmc):
 
 
 def main():
-    pmc = Image.open(os.path.join(HERE, 'redrawn', 'iceman_97.png')).convert('RGBA')
+    pmc = Image.open(os.path.join(HERE, 'iceman_pmc.png')).convert('RGBA')
     looks = {'iceman_film': film(), 'iceman_film_ice': film_ice(pmc), 'iceman_animated': animated(pmc),
              'iceman_animated_ice': animated_ice(pmc)}
     for name, im in looks.items():

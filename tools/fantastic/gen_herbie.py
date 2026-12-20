@@ -7,7 +7,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "../../src/main/resources/assets/enhanced/textures/entity/fantastic/herbie.png")
 
-im = Image.open(os.path.join(HERE, "..", "redrawn", "herbie.png")).convert("RGBA")
+im = Image.open(os.path.join(HERE, "herbie_src.png")).convert("RGBA")
 px = im.load()
 for y in range(im.height):
     for x in range(im.width):

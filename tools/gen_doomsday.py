@@ -12,7 +12,7 @@ import sys
 from PIL import Image, ImageDraw
 
 OUT = "src/main/resources/assets/enhanced/textures/entity/suit"
-SRC = "tools/redrawn/doomsday"
+SRC = "tools/doomsday"
 
 # name: (source, slim, suit file)
 LOOKS = [
@@ -119,6 +119,23 @@ def flat(skin, scale, slim, back=False):
     return v
 
 
+# (3.27.3, Yuval) the Doomsday mask gets the white lenses in the black frame of Spider-Man's other suits: face rows 10-13
+SPIDER_EYES = ["BBBRRBBB",
+               "BWWBBWWB",
+               "BWLBBLWB",
+               "RBBRRBBR"]
+
+
+def spider_eyes(im):
+    px = im.load()
+    for dy, row in enumerate(SPIDER_EYES):
+        for dx, ch in enumerate(row):
+            x, y = 8 + dx, 10 + dy
+            if ch in "BWL":
+                px[x, y] = {"B": (12, 11, 14, 255), "W": (243, 245, 248, 255), "L": (200, 206, 215, 255)}[ch]
+            px[x + 32, y] = (0, 0, 0, 0)  # nothing of the hat layer over the eyes
+
+
 def preview(rows, path):
     s = 8
     w = 16 * s
@@ -139,6 +156,8 @@ def main():
     for label, name, slim, suit in LOOKS:
         src = Image.open(os.path.join(SRC, name + ".png")).convert("RGBA")
         out = make(name, src)
+        if name == "spider":
+            spider_eyes(out)
         if name == "magneto":
             # (3.27.3, Yuval) his head is old Magneto's (both layers), and he wears his own helmet item over it again
             out.paste(Image.open(os.path.join(OUT, "magneto.png")).convert("RGBA").crop((0, 0, 64, 16)), (0, 0))

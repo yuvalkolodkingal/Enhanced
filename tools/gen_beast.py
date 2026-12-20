@@ -9,7 +9,7 @@ Run from the repository root: python3 tools/gen_beast.py
 import random
 from PIL import Image
 
-SRC = 'tools/redrawn/beast_97.png'
+SRC = 'tools/beast_97.png'
 OUT = 'src/main/resources/assets/enhanced/textures/entity/suit/'
 
 # ---- the faces of a wide (Steve) skin, base layer and overlay ----

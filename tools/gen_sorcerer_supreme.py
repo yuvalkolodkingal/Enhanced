@@ -57,17 +57,13 @@ P = {
     "EG": rgb("4fc46e"), "ED": rgb("2c7a46"),
 }
 
-# (3.27.2: the colours of our redraw of the skin, tools/gen_redraws.py)
 # The ginger shades of the normal skin's hair, and the darker reds that shade it (on the head and down the back).
-GINGER = {rgb(c) for c in ("6c2f12", "6f291f", "702a20", "854710", "88312c", "89312d", "8a381d", "903f1e", "99481e",
-                           "9e4040", "9f4142", "a8412b", "aa521c", "ab541d", "af492c", "b97b2c", "bb542d", "bd8531",
-                           "c29037", "c35343", "cb5b45", "d05f2c", "d0612d", "d96748", "e28f40", "e79a45", "eda74c",
-                           "f1734a", "f2764b", "ffa35e")}
-HAIR_SHADE = {rgb(c) for c in ("34120f", "431615", "44160d", "521d21", "571a15", "6a1e1e", "6b1e20", "7d2e34")}
+GINGER = {rgb(c) for c in ("863332", "cf6d3b", "a44333", "df8f4a", "b75435", "c95532", "a64231", "df8e4a", "d46c3c",
+                           "d77f43", "e8a355", "7b2a23", "d46d3c", "d77e43")}
+HAIR_SHADE = {rgb(c) for c in ("682224", "77232c", "45201d", "502025", "572424")}
 # The skin of the normal skin's face, and the red it is tinted toward (the comic's red gradient on her skin, from the
 # hairline down to under her eyes), row by row from her brow (y 10) to her chin (y 15).
-FACE_SKIN = {rgb(c) for c in ("a08e73", "cdb397", "ceb398", "dd9d91", "f3c2aa", "fbd7bc", "fbd8bd", "ffb9b1",
-                              "ffdcc7")}
+FACE_SKIN = {rgb(c) for c in ("db8e86", "e6a89a", "eebfab", "c29694", "f4cbb0", "fbe5ce", "f6d4bd")}
 FACE_PINK = (232, 78, 92)
 FACE_PINK_BY_ROW = (0.66, 0.6, 0.48, 0.34, 0.2, 0.08)
 # The comic's hair: dark brown, auburn where the light catches it.
