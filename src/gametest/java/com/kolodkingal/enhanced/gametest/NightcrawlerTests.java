@@ -257,6 +257,29 @@ public final class NightcrawlerTests {
         helper.succeed();
     }
 
+    /** 3.28 (Yuval): he clings to a ceiling too, flat to it, and scuttles along it faster than Beast swings. */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void heCrawlsAlongTheCeiling(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer kurt = kurt(f, 5.5, 5.5);
+        int roof = (int) Math.floor(FLOOR) + 4;
+        for (int x = 3; x <= 8; x++) {
+            for (int z = 3; z <= 8; z++) {
+                helper.setBlock(new BlockPos(x, roof, z), Blocks.STONE);
+            }
+        }
+        kurt.setPos(helper.absoluteVec(new Vec3(5.5, roof - 1.85, 5.5)));
+        kurt.setOnGround(false);
+        check(BeastAbilities.onCeiling(kurt, data(kurt)), "he clings to the ceiling");
+        kurt.zza = 1.0F;
+        check(BeastAbilities.climb(kurt), "and holds on");
+        double speed = kurt.getDeltaMovement().horizontalDistance();
+        check(speed > BeastAbilities.CEILING_SPEED + 0.01, "scuttling faster than Beast swings: " + speed);
+        WolverineTests.press(kurt, 2, false);
+        check(!BeastAbilities.onCeiling(kurt, data(kurt)), "G: the climb off, he lets go");
+        helper.succeed();
+    }
+
     @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 100)
     public static void heSeesInTheDarkAndHidesInIt(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);

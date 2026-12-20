@@ -462,7 +462,7 @@ public enum HeroAbility implements CatalogEntry {
     // ===== beast (3.22) =====
     // (Eilon's list: more strength, a little faster, three hearts more, quicker healing; 1 wall climbing, 2 the pounce
     // with the claws and the throw, 3 the nose that sees creatures and animals through walls, as Wolverine's. 3.23.1,
-    // Yuval: the bound and the roar nobody asked for are gone, B and N stay empty; the pounce is Wolverine's leap and
+    // Yuval: the bound and the roar nobody asked for are gone, B and N stay empty (3.28: B the Claw Dash, appended); the pounce is Wolverine's leap and
     // Sneak + V tracks a scent as Wolverine does.)
     BEAST_CLIMB(Power.BEAST, 1, "wall_climb", toggle().cost(1).group(Group.MOVE).icon("minecraft:ladder")
             .on(d -> d.is(Live.BEAST_CLIMB))),
@@ -781,7 +781,11 @@ public enum HeroAbility implements CatalogEntry {
     MAGNETO_SCRAP_STORM(MAGNETO_DISARM, "scrap_storm", variant(MAGNETO_DISARM).icon("minecraft:anvil")
             .on(d -> d.is(Live.MAGNETO_SCRAP_STORM))),
     /** Sneak + B, as the All-Father (Gungnir in his inventory): his axe and hammer charged with golden energy. */
-    THOR_GOLD_CHARGE(THOR_THUNDER, "gold_charge", variant(THOR_THUNDER).icon("minecraft:gold_block"));
+    THOR_GOLD_CHARGE(THOR_THUNDER, "gold_charge", variant(THOR_THUNDER).icon("minecraft:gold_block")),
+
+    // ===== beast (3.28, Yuval): appended =====
+    /** B: the Claw Dash: he dashes at what he looks at and tears it with his claws (two and a half hearts). */
+    BEAST_DASH(Power.BEAST, 4, "claw_dash", press().cost(2).group(Group.BODY).icon("minecraft:iron_sword"));
 
     /** The table's short names of how a Sneak variant acts (the generic modules' kinds). */
     private static final class Act {

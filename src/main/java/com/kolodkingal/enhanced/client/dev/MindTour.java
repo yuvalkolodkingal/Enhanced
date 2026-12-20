@@ -249,6 +249,127 @@ public final class MindTour {
                 p.getInventory().countItem(net.minecraft.world.item.Items.COOKED_BEEF)), 2);
     }
 
+    /** (3.28.1) The signs the signs2801 tour found round the X-Men universe's school, in the order it shows them. */
+    private static final java.util.List<BlockPos> SIGNS = new java.util.ArrayList<>();
+
+    /**
+     * (3.28.1) -Denhanced.mindtour.mode=signs2801: the X-Men universe's school once its lower lab is built, and every
+     * sign round it from the front (they used to show their translation's raw JSON); then one lab sign is broken the
+     * way an older world has it, and shown again once {@link com.kolodkingal.enhanced.world.SignRepair} mended it.
+     */
+    private static void signs2801() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            net.minecraft.server.level.ServerLevel x = p.getServer().getLevel(com.kolodkingal.enhanced.multiverse.Multiverse.XMEN_KEY);
+            if (x == null) {
+                return;
+            }
+            var holder = x.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                    .getHolderOrThrow(com.kolodkingal.enhanced.world.SchoolRepair.SCHOOL);
+            var found = x.getChunkSource().getGenerator().findNearestMapStructure(x, net.minecraft.core.HolderSet.direct(holder),
+                    BlockPos.ZERO, 100, false);
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("SIGNS2801 school found {}", found == null ? null : found.getFirst());
+            if (found != null) {
+                BlockPos at = found.getFirst();
+                SCHOOL_AT[0] = at;
+                p.teleportTo(x, at.getX() + 0.5, 200, at.getZ() + 0.5, 0.0F, 60.0F);
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+            }
+        }, 200);
+        for (int i = 0; i < 14; i++) {
+            int n = i;
+            server(p -> {
+                StringBuilder b = new StringBuilder();
+                for (var lab : com.kolodkingal.enhanced.school.SchoolLabs.get(p.serverLevel()).all()) {
+                    b.append(lab.state()).append('/').append(lab.step()).append("; ");
+                    STUDY[0] = lab.site();
+                    if (lab.state() == com.kolodkingal.enhanced.school.SchoolLabs.State.DONE) {
+                        // close to the lab, so its chunks stay loaded while it is shown
+                        BlockPos c = lab.site().box().getCenter();
+                        p.teleportTo(p.serverLevel(), c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 0.0F, 0.0F);
+                    }
+                }
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("SIGNS2801 t{} labs {}", n, b);
+            }, 100);
+        }
+        server(p -> {
+            SIGNS.clear();
+            var level = p.serverLevel();
+            BlockPos c = STUDY[0] != null ? STUDY[0].box().getCenter() : p.blockPosition();
+            for (int cx = (c.getX() >> 4) - 6; cx <= (c.getX() >> 4) + 6; cx++) {
+                for (int cz = (c.getZ() >> 4) - 6; cz <= (c.getZ() >> 4) + 6; cz++) {
+                    var chunk = level.getChunkSource().getChunkNow(cx, cz);
+                    if (chunk == null) {
+                        continue;
+                    }
+                    for (var e : chunk.getBlockEntities().values()) {
+                        if (e instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign) {
+                            SIGNS.add(sign.getBlockPos());
+                            StringBuilder t = new StringBuilder();
+                            for (var line : com.kolodkingal.enhanced.compat.SignLines.read(sign, true)) {
+                                t.append('[').append(line.getString()).append(']');
+                            }
+                            com.kolodkingal.enhanced.Enhanced.LOGGER.info("SIGNS2801 sign {} {}", sign.getBlockPos(), t);
+                        }
+                    }
+                }
+            }
+            SIGNS.sort(java.util.Comparator.comparingInt(BlockPos::getY));
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("SIGNS2801 signs {}", SIGNS.size());
+        }, 20);
+        for (int i = 0; i < 9; i++) {
+            int n = i;
+            server(p -> faceSign(p, n), 10);
+            shot("s" + (n + 1) + "_sign", 40);
+        }
+        // a sign as an older world saved it: its lines the raw JSON text
+        server(p -> {
+            if (SIGNS.isEmpty() || !(p.serverLevel().getBlockEntity(SIGNS.get(0))
+                    instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign)) {
+                return;
+            }
+            net.minecraft.network.chat.Component[] lines = com.kolodkingal.enhanced.compat.SignLines.read(sign, true);
+            for (int i = 0; i < lines.length; i++) {
+                String key = lines[i].getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tr ? tr.getKey() : null;
+                lines[i] = net.minecraft.network.chat.Component.literal(key == null ? "\"\"" : "{\"translate\":\"" + key + "\"}");
+            }
+            com.kolodkingal.enhanced.compat.SignLines.write(sign, true, lines);
+            sign.setChanged();
+            p.serverLevel().sendBlockUpdated(sign.getBlockPos(), sign.getBlockState(), sign.getBlockState(), 3);
+            faceSign(p, 0);
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("SIGNS2801 broke {}", sign.getBlockPos());
+        }, 10);
+        shot("t1_old_world_sign_broken", 100);
+        shot("t2_old_world_sign_mended", 20);
+        server(p -> {
+            if (!SIGNS.isEmpty() && p.serverLevel().getBlockEntity(SIGNS.get(0))
+                    instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign) {
+                StringBuilder t = new StringBuilder();
+                for (var line : com.kolodkingal.enhanced.compat.SignLines.read(sign, true)) {
+                    t.append('[').append(line.getString()).append(']');
+                }
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("SIGNS2801 mended {} {}", sign.getBlockPos(), t);
+            }
+        }, 5);
+        client(() -> Minecraft.getInstance().stop(), 20);
+    }
+
+    /** Puts the player before the n-th sign found, facing its text. */
+    private static void faceSign(ServerPlayer p, int n) {
+        if (n >= SIGNS.size()) {
+            return;
+        }
+        BlockPos at = SIGNS.get(n);
+        var state = p.serverLevel().getBlockState(at);
+        net.minecraft.core.Direction facing = state.hasProperty(net.minecraft.world.level.block.WallSignBlock.FACING)
+                ? state.getValue(net.minecraft.world.level.block.WallSignBlock.FACING) : net.minecraft.core.Direction.SOUTH;
+        double x = at.getX() + 0.5 + facing.getStepX() * 1.8;
+        double z = at.getZ() + 0.5 + facing.getStepZ() * 1.8;
+        p.teleportTo(p.serverLevel(), x, at.getY() - 1.1, z, facing.getOpposite().toYRot(), 0.0F);
+    }
+
     /**
      * (3.27.1) -Denhanced.mindtour.mode=check2701: the X-Men universe's own school (its lab, secret shelves and the old
      * Professor), Earth-828's rocket (walked onto) and a car to fly (got into by a right-click, driven by the keys),
@@ -983,6 +1104,10 @@ public final class MindTour {
         }
         if ("check2701".equals(System.getProperty("enhanced.mindtour.mode"))) {
             check2701();
+            return;
+        }
+        if ("signs2801".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            signs2801();
             return;
         }
         if ("check2612".equals(System.getProperty("enhanced.mindtour.mode"))) {

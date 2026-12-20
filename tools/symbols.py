@@ -790,6 +790,16 @@ def m_rogue_punch(p):
     p.star(78, 30, 12, 8, 0.45, p.accent)
 
 
+def m_claw_dash(p):
+    """(3.28) The Claw Dash: speed lines behind three claw slashes."""
+    for i, y in enumerate((34, 50, 66)):
+        p.line([(14, y), (38 - i * 4, y)], 4, p.light)
+    for i in range(3):
+        x = 50 + i * 11
+        p.line([(x, 24), (x + 14, 76)], 6, p.accent)
+        p.line([(x + 1, 26), (x + 13, 72)], 2, p.light)
+
+
 def m_empty_key(p):
     """(3.23.1) A key with nothing on it: a faint dashed ring."""
     for i in range(8):
