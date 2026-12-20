@@ -202,8 +202,9 @@ public final class DoomAbilities {
         data.set(Live.DOOM_BLADE, on);
         ServerLevel level = player.serverLevel();
         Vec3 hand = DoomMagic.hand(player);
-        level.sendParticles(new EnergyParticleOptions(DoomMagic.DOOM_GREEN, 1.3F), hand.x, hand.y, hand.z, 24, 0.15, 0.15, 0.15, 0.08);
-        level.sendParticles(ParticleTypes.SQUID_INK, hand.x, hand.y, hand.z, 6, 0.1, 0.1, 0.1, 0.02);
+        // a quick spark of green where the blade leaves his fist (small: in his own first person the fist is right before his eyes)
+        level.sendParticles(new EnergyParticleOptions(DoomMagic.DOOM_GREEN, 0.6F), hand.x, hand.y, hand.z, 10, 0.12, 0.12, 0.12, 0.06);
+        level.sendParticles(ParticleTypes.SMOKE, hand.x, hand.y, hand.z, 3, 0.08, 0.08, 0.08, 0.01);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), on ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE,
                 SoundSource.PLAYERS, 0.8F, on ? 1.6F : 1.2F);
         player.displayClientMessage(Component.translatable(on ? "message.enhanced.doom.blade.on" : "message.enhanced.doom.blade.off")

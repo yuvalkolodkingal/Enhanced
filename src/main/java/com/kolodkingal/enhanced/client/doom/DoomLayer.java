@@ -141,6 +141,9 @@ public class DoomLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         poseStack.translate(slim ? -0.5F : -1.0F, 0.0F, 0.0F);
         Matrix4f pose = poseStack.last().pose();
         boolean calm = EnhancedClientConfig.reducedMotion();
+        // a solid green body under the light (blended, not added), so the blade reads in full daylight and over snow too
+        blade(pose, buffers.getBuffer(EnhancedRenderTypes.ENERGY_VEIL), LENGTH * out, 1.15F,
+                DoomDraw.argb(DoomFx.GREEN, 0.55F * out), DoomDraw.argb(DoomFx.DEEP, 0.35F * out));
         light(pose, buffers.getBuffer(EnhancedRenderTypes.ENERGY_BEAM), out, time, seed, slim, calm);
         dark(pose, buffers.getBuffer(EnhancedRenderTypes.ENERGY_VEIL), out, time, slim);
         poseStack.popPose();

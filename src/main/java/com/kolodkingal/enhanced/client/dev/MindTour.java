@@ -578,7 +578,7 @@ public final class MindTour {
             p.onUpdateAbilities();
         }, 5);
         shot("d01_gate_view", 120);
-        latveria(0.5, 96, -96.5, 0.0F, -14.0F);
+        latveria(0.5, 82, -44.5, 0.0F, -38.0F);
         shot("d02_castle_from_north", 200);
         latveria(-30.5, 100, -70.5, -40.0F, 30.0F);
         shot("d03_market_from_above", 200);
@@ -628,9 +628,10 @@ public final class MindTour {
         shot("e07_barrage_b", 10);
         doomKey(1, true, false, 1);
         client(() -> {}, 80);
-        sideCamera(4.0, 1.2, 2.5, 120.0F, 8.0F);
+        sideCamera(4.5, 1.0, 1.2, 90.0F, 4.0F);
         doomKey(2, true, true, 2);
-        shot("e08_blade", 25);
+        shot("e08_blade", 45);
+        shot("e08b_blade_later", 80);
         doomKey(2, true, false, 1);
         doomKey(4, false, true, 2);
         shot("e09_shield", 20);
@@ -660,7 +661,7 @@ public final class MindTour {
         camera(CameraType.FIRST_PERSON);
         client(() -> Minecraft.getInstance().options.hideGui = false, 1);
         doomKey(2, true, true, 2);
-        shot("e16_blade_first_person", 25);
+        shot("e16_blade_first_person", 45);
         doomKey(2, true, false, 1);
         // ---- his witch ----
         server(p -> Powers.awaken(p, Power.DOOM_WITCH, "purple"), 20);
