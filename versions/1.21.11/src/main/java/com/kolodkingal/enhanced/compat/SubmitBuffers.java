@@ -74,13 +74,51 @@ public final class SubmitBuffers implements MultiBufferSource {
             Recorder copy = r.copy();
             RenderType type = e.getKey();
             boolean lines = type.format().contains(VertexFormatElement.LINE_WIDTH);
-            collector.submitCustomGeometry(IDENTITY, type, (pose, vc) -> copy.replay(vc, lines, 0));
+            if (afterWater && com.kolodkingal.enhanced.client.render.AfterWater.applies(type)) {
+                AFTER_WATER.add(new Deferred(type, copy, lines));
+            } else {
+                collector.submitCustomGeometry(IDENTITY, type, (pose, vc) -> copy.replay(vc, lines, 0));
+            }
             if (outlineColor != 0 && type.outline().isPresent()) {
                 int outline = outlineColor;
                 collector.submitCustomGeometry(IDENTITY, type.outline().get(), (pose, vc) -> copy.replay(vc, false, outline));
             }
         }
         recorders.clear();
+    }
+
+    // ---- ability effects over water (3.27.2, client.render.AfterWater) ----
+
+    /** A glow drawn into the level's entities, kept to be drawn after the translucent terrain. */
+    private record Deferred(RenderType type, Recorder vertices, boolean lines) {
+    }
+
+    private static final java.util.List<Deferred> AFTER_WATER = new java.util.ArrayList<>();
+    /** Whether the level's entities are being submitted (from its opaque blocks to its translucent ones). */
+    private static boolean afterWater;
+
+    /**
+     * The level's opaque blocks are drawn: what its entities submit from now on in a render type that blends and writes
+     * no depth (AfterWater) is kept, not submitted: the custom geometry is drawn with the entities, before the water, and
+     * the water was blended over it.
+     */
+    public static void openAfterWater() {
+        AFTER_WATER.clear();
+        afterWater = true;
+    }
+
+    /** The level's translucent blocks (the water) are drawn: draws what was kept, over them. */
+    public static void drawAfterWater() {
+        afterWater = false;
+        if (AFTER_WATER.isEmpty()) {
+            return;
+        }
+        MultiBufferSource.BufferSource buffers = net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource();
+        for (Deferred d : AFTER_WATER) {
+            d.vertices().replay(buffers.getBuffer(d.type()), d.lines(), 0);
+        }
+        AFTER_WATER.clear();
+        buffers.endBatch();
     }
 
     /** The vertices drawn into one render type: x y z, then colour, uv, overlay, light, normal, line width. */

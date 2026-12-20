@@ -72,6 +72,11 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.27.6
+
+* **Ability effects next to water look right.** Beams, lightning, energy fields, shields, glows and the other see-through effects of every hero were drawn before the water, and the water was painted over them, so next to a lake, the sea or lava they looked as if they were under it. They are drawn after the water now, as the game draws its own see-through particles (on 1.21.1, 1.21.4, 1.21.11 and 26.3, with Fast or Fancy graphics; Fabulous and 26.3's improved transparency already sorted them). Like the game's particles, an effect that is entirely under the water's surface is not seen from above it.
+* The server and every player need 3.27.6 (network protocol 37).
+
 ## What's new in 3.27.4
 
 * **The cars to fly are smooth.** Your own game flies the car the moment you press a key (no waiting for the server), and you sit in it exactly as it moves; the server and the other players follow where you flew it. It also answers the keys quicker, so it is easier to steer.

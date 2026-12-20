@@ -1,4 +1,12 @@
 {
   "mixins": [],
-  "client": ["client.ClientInputAccessor"]
+  "client": [
+    "client.ClientInputAccessor",
+    "client.CompositePipelineAccessor"
+  ],
+  "remove": [
+    "client.CompositeRenderTypeAccessor",
+    "client.CompositeStateAccessor",
+    "client.WriteMaskStateShardAccessor"
+  ]
 }

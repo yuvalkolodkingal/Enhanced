@@ -323,6 +323,11 @@ public enum Live {
     THOR_ALLFATHER,
     /** Magneto's Scrap Storm is on (Sneak + V): giant balls of scrap metal fly from him, one a second. */
     MAGNETO_SCRAP_STORM,
+    // ===== mister fantastic (3.27.2) =====
+    /** Mister Fantastic swings on his stretched arm (B), held on to a block. */
+    REED_SWINGING,
+    /** Mister Fantastic's stretched body is wrapped round a creature, binding it (N). */
+    REED_WRAPPING,
     ;
 
     /** The states that fit in one word of {@link PowerData}: the first word holds ordinals 0-63, the second 64-127. */
