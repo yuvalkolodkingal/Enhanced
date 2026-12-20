@@ -92,7 +92,7 @@ public final class ThermalVision {
                 return 1.0F;
             }
             if (data.power() == com.kolodkingal.enhanced.power.Power.ICEMAN) {
-                return 0.06F;
+                return 0.0F;
             }
             return 0.74F;
         }
@@ -164,7 +164,9 @@ public final class ThermalVision {
         // order, never shows through its heat
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.75F, 0.0F);
-        poseStack.scale(1.06F, 1.04F, 1.06F);
+        // (3.28.12) a body on fire shows a little bigger, its heat round it as well
+        float grow = heat >= 0.99F ? 1.14F : 1.06F;
+        poseStack.scale(grow, 1.04F + (grow - 1.06F) * 0.5F, grow);
         poseStack.translate(0.0F, -0.75F, 0.0F);
         model.renderToBuffer(poseStack, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucentEmissive(WHITE)),
                 net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, color);

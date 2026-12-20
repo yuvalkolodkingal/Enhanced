@@ -105,7 +105,8 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         float target = flames(data) && !player.isInvisible() ? 1.0F : 0.0F;
         level[0] = target > level[0] ? Math.min(target, level[0] + dt * 0.12F) : Math.max(target, level[0] - dt * 0.09F);
         float k = level[0];
-        if (k <= 0.01F) {
+        // (3.28.12) under thermal vision the burning body is one white-hot shape (ThermalVision), not flames over it
+        if (k <= 0.01F || com.kolodkingal.enhanced.client.ThermalVision.on(net.minecraft.client.Minecraft.getInstance())) {
             return;
         }
         // 1. his own skin stays as it is (white stays white, red stays red); only a faint warm light lies over it
