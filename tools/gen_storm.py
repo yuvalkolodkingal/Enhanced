@@ -578,7 +578,7 @@ def cape(body, edge, edge_rows=1, fold=None):
 def main():
     looks = {'storm_classic': classic(), 'storm_animated': animated(), 'storm_film': film(), 'storm_apocalypse': apocalypse()}
     # Yuval's chosen face (tools/storm_face.png, 3.20.0): its whole head, both layers, goes on every look
-    head = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'storm_face.png')).convert('RGBA').crop((0, 0, 64, 16))
+    head = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'redrawn', 'storm_face.png')).convert('RGBA').crop((0, 0, 64, 16))
     to_face = {}
     for pal in (SKIN_DARK, SKIN_LIGHT):
         for i, c in enumerate(pal):

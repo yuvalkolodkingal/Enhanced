@@ -12,7 +12,7 @@ import sys
 from PIL import Image, ImageDraw
 
 OUT = "src/main/resources/assets/enhanced/textures/entity/suit"
-SRC = "tools/rogue_97.png"
+SRC = "tools/redrawn/rogue_97.png"
 
 BROWNS = {0x4f2123, 0x4f2122, 0x7a432f, 0x64312a, 0x64302a, 0x8d5436, 0x8d5437}
 SKIN = 0xF7CDB8

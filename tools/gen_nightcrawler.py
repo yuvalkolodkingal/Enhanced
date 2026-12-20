@@ -22,7 +22,7 @@ from PIL import Image, ImageDraw
 OUT = "src/main/resources/assets/enhanced/textures/entity/suit"
 EYES_OUT = "src/main/resources/assets/enhanced/textures/entity/nightcrawler_eyes.png"
 TAIL_OUT = "src/main/resources/assets/enhanced/textures/entity/nightcrawler_tail.png"
-SRC = "tools/nightcrawler_src.png"
+SRC = "tools/redrawn/nightcrawler.png"
 
 # his blue (the face of the skin)
 BLUE = [0x093951, 0x00465E, 0x005670, 0x0A6584]

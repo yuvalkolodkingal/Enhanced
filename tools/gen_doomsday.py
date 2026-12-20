@@ -12,7 +12,7 @@ import sys
 from PIL import Image, ImageDraw
 
 OUT = "src/main/resources/assets/enhanced/textures/entity/suit"
-SRC = "tools/doomsday"
+SRC = "tools/redrawn/doomsday"
 
 # name: (source, slim, suit file)
 LOOKS = [
