@@ -127,11 +127,11 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
             glow.leftPants.visible = true;
             glow.rightPants.visible = true;
             // (3.27.7, Yuval: half as strong, see-through) his own body shows through the fire
-            int alpha = Math.round(0x68 * k); // (3.28.8, Yuval: all of it see-through, nothing solid)
+            int alpha = Math.round(0xC0 * k);
             glow.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityTranslucentEmissive(TORCH_BODY)), FULL_BRIGHT,
                     OverlayTexture.NO_OVERLAY, alpha << 24 | 0xFFFFFF);
             float heat = (0.22F + 0.1F * pulse) * k;
-            int heatColor = 0xFF000000 | Math.round(0xFF * heat) << 16 | Math.round(0xA0 * heat) << 8 | Math.round(0x30 * heat);
+            int heatColor = 0xFF000000 | Math.round(0xFF * heat) << 16 | Math.round(0x70 * heat) << 8 | Math.round(0x20 * heat);
             glow.renderToBuffer(poseStack, buffer.getBuffer(RenderType.energySwirl(TORCH_BODY, (t * 0.004F) % 1.0F, (t * 0.03F) % 1.0F)),
                     FULL_BRIGHT, OverlayTexture.NO_OVERLAY, heatColor);
         }
@@ -144,12 +144,16 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         }
         flow.normalize();
         java.util.List<float[]> sheets = new java.util.ArrayList<>();
-        part(poseStack, body.head, 0, -4, 0, 0.36F, 0.95F, flow, sheets);
-        part(poseStack, body.body, 0, 6, 0, 0.40F, 0.85F, flow, sheets);
-        part(poseStack, body.rightArm, -1, 4, 0, 0.22F, 0.7F, flow, sheets);
-        part(poseStack, body.leftArm, 1, 4, 0, 0.22F, 0.7F, flow, sheets);
-        part(poseStack, body.rightLeg, 0, 6, 0, 0.22F, 0.6F, flow, sheets);
-        part(poseStack, body.leftLeg, 0, 6, 0, 0.22F, 0.6F, flow, sheets);
+        // (3.28.8, Yuval: the Human Torch really burning) his flames taller and wider than Jim's, licking well above him
+        boolean torch = data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH;
+        float w = torch ? 1.3F : 1.0F;
+        float h = torch ? 1.7F : 1.0F;
+        part(poseStack, body.head, 0, -4, 0, 0.36F * w, 0.95F * h, flow, sheets);
+        part(poseStack, body.body, 0, 6, 0, 0.40F * w, 0.85F * h, flow, sheets);
+        part(poseStack, body.rightArm, -1, 4, 0, 0.22F * w, 0.7F * h, flow, sheets);
+        part(poseStack, body.leftArm, 1, 4, 0, 0.22F * w, 0.7F * h, flow, sheets);
+        part(poseStack, body.rightLeg, 0, 6, 0, 0.22F * w, 0.6F * h, flow, sheets);
+        part(poseStack, body.leftLeg, 0, 6, 0, 0.22F * w, 0.6F * h, flow, sheets);
         Matrix4f m = poseStack.last().pose();
         Matrix4f inverse = new Matrix4f(m).invert();
         Vector3f base = new Vector3f();
@@ -169,7 +173,7 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
             for (float[] sheet : sheets) {
                 FireSheet.frame(inverse, new Vector3f(sheet[0], sheet[1], sheet[2]), new Vector3f(sheet[3], sheet[4], sheet[5]), sheet[6],
                         base, right, up);
-                FireSheet.draw(pass, m, vc, base, right, up, t, sheet[7], sheet[8], sheet[9] * k);
+                FireSheet.draw(pass, m, vc, base, right, up, t, sheet[7], sheet[8], sheet[9] * k * (torch ? 1.25F : 1.0F));
             }
         }
     }
