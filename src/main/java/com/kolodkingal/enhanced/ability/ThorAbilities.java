@@ -164,6 +164,11 @@ public final class ThorAbilities {
                 }
             }
             case 4 -> {
+                if (alt) {
+                    // (3.27) Sneak + B: the All-Father charges his axe and hammer with golden energy
+                    ThorAllFather.charge(player, data);
+                    return;
+                }
                 boolean on = !data.toggle(Toggle.GOD_OF_THUNDER);
                 if (on && starving(player)) {
                     player.displayClientMessage(Component.translatable("message.enhanced.thor.too_hungry"), true);
@@ -345,6 +350,8 @@ public final class ThorAbilities {
 
     /** Thor's tick, or (3.4) a custom hero's with any of his abilities: each part only for the ability it belongs to. */
     public static void tick(ServerPlayer player, PowerData data) {
+        // (3.27) Gungnir makes him the All-Father
+        ThorAllFather.tick(player, data);
         // The weapon in flight (or the fragments of the shattered one) may have been caught, dropped or unloaded.
         if (data.has(HeroAbility.THOR_HAMMER) && data.hammerEntityId() != -1 && !(player.serverLevel().getEntity(data.hammerEntityId()) instanceof ThrownWeaponEntity)
                 && !(player.serverLevel().getEntity(data.hammerEntityId()) instanceof MjolnirFragmentEntity)) {
@@ -582,7 +589,9 @@ public final class ThorAbilities {
      * it (see {@link #beamTick}); V up: it stops. {@link Live#CALLING_LIGHTNING} is what every client draws it from.
      */
     private static void lightningBeam(ServerPlayer player, PowerData data, boolean down) {
-        lightningBeamFor(player, data, down, Power.THOR.color, Power.THOR.glow);
+        // (3.27) the All-Father's lightning is golden
+        boolean gold = ThorAllFather.is(data);
+        lightningBeamFor(player, data, down, gold ? ThorAllFather.GOLD : Power.THOR.color, gold ? ThorAllFather.GOLD_GLOW : Power.THOR.glow);
     }
 
     /**
@@ -641,7 +650,7 @@ public final class ThorAbilities {
         ItemStack weapon = heldWeapon(thor);
         boolean thunder = data.toggle(Toggle.GOD_OF_THUNDER);
         thor.causeFoodExhaustion(EnhancedConfig.THOR_BEAM_EXHAUSTION.get().floatValue());
-        HitResult hit = Raycasts.any(thor, beamRange(weapon), beamTargets(thor), 1.0F);
+        HitResult hit = Raycasts.any(thor, beamRange(weapon) * (ThorAllFather.is(data) ? 1.5 : 1.0), beamTargets(thor), 1.0F);
         Vec3 end = hit.getLocation();
         long now = level.getGameTime();
         // A complete Chaos Shield in the way stops the beam at its surface, and pays for it with its strength.
@@ -649,7 +658,7 @@ public final class ThorAbilities {
         if (shield != null) {
             if (now >= beam.nextHit) {
                 beam.nextHit = now + EnhancedConfig.THOR_BEAM_INTERVAL.get();
-                beamShielded(level, thor, shield, beamDamage(weapon, thunder));
+                beamShielded(level, thor, shield, beamDamage(weapon, thunder) * allFatherBeam(thor, weapon, now));
             }
             return;
         }
@@ -690,12 +699,18 @@ public final class ThorAbilities {
         if (!weapon.isEmpty() && living != null && !(living instanceof Player) && beam.struck.add(living.getId())) {
             thunderStruck(level, thor, living);
         }
-        target.hurt(ModDamageTypes.source(level, ModDamageTypes.LIGHTNING_BEAM, thor, thor), beamDamage(weapon, thunder));
+        target.hurt(ModDamageTypes.source(level, ModDamageTypes.LIGHTNING_BEAM, thor, thor),
+                beamDamage(weapon, thunder) * allFatherBeam(thor, weapon, level.getGameTime()));
         Vec3 at = hit.getLocation();
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 6, 0.15, 0.15, 0.15, 0.3);
         if (thunder) {
             arc(level, thor, at, living != null ? living : target, false);
         }
+    }
+
+    /** (3.27) How much stronger the beam is: three times for the All-Father, twice again through a golden weapon. */
+    private static float allFatherBeam(ServerPlayer thor, ItemStack weapon, long now) {
+        return (float) (ThorAllFather.factor(thor) * ThorAllFather.chargeFactor(weapon, now));
     }
 
     /**
@@ -774,7 +789,7 @@ public final class ThorAbilities {
             struck.add(current);
             points.add(current.position().add(0, current.getBbHeight() * 0.6, 0));
             if (jump > 0 || hurtFirst) {
-                current.hurt(ModDamageTypes.source(level, DamageTypes.LIGHTNING_BOLT, thor, thor), ARC_DAMAGE);
+                current.hurt(ModDamageTypes.source(level, DamageTypes.LIGHTNING_BOLT, thor, thor), ARC_DAMAGE * (float) ThorAllFather.factor(thor));
             }
             Entity from2 = current;
             // (3.3: it does not leap across the wall of a Hex that keeps him out, nor through Billy's barrier from the front.)
@@ -850,6 +865,7 @@ public final class ThorAbilities {
         forgetBeamPace(player);
         data.set(Live.CALLING_LIGHTNING, false);
         data.setToggle(Toggle.GOD_OF_THUNDER, false);
+        ThorAllFather.forget(player, data);
         // A shattered Mjolnir comes together where he stands and falls. A weapon in flight finds no Thor to return to,
         // and drops by itself. A Bifrost already gathering still takes its traveller: it answers the weapon, not the
         // power.

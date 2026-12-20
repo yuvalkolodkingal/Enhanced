@@ -54,6 +54,11 @@ public final class ThorEffects {
     /** 3.5: the colour a custom hero's pick chose for what is being drawn now, or -1 (Thor's blues and white). */
     private static int tint = -1;
 
+    /** (3.27) The All-Father's powers are the Odin Force's gold (unless a colour was chosen for them): lightning, Bifrost, shards. */
+    private static int gold(Entity thor, int chosen) {
+        return chosen < 0 && com.kolodkingal.enhanced.ability.ThorAllFather.is(thor) ? com.kolodkingal.enhanced.ability.ThorAllFather.GOLD : chosen;
+    }
+
     /** One of Thor's colours, or it recoloured to the colour chosen for what is being drawn. */
     private static int col(int rgb) {
         return tint < 0 ? rgb : AbilityColors.recolor(rgb, tint);
@@ -146,8 +151,8 @@ public final class ThorEffects {
             switch (e.kind()) {
                 case ThorFxPayload.ARC -> {
                     Entity thor = level.getEntity(e.entityId());
-                    tint = AbilityColors.chosen(thor, AbilityColors.first(thor, HeroAbility.THOR_THUNDER,
-                            HeroAbility.THOR_LIGHTNING));
+                    tint = gold(thor, AbilityColors.chosen(thor, AbilityColors.first(thor, HeroAbility.THOR_THUNDER,
+                            HeroAbility.THOR_LIGHTNING)));
                     float fade = 1.0F - age / ARC_TICKS;
                     long seed = e.start() * 104729L;
                     for (int i = 0; i + 1 < e.points().size(); i++) {
@@ -159,8 +164,8 @@ public final class ThorEffects {
                 case ThorFxPayload.BIFROST_ARRIVAL -> {
                     Entity traveller = level.getEntity(e.entityId());
                     // (3.16) a custom hero's colour: Love's Bifrost too
-                    tint = AbilityColors.chosen(traveller, AbilityColors.first(traveller, HeroAbility.THOR_BIFROST,
-                            HeroAbility.LOVE_BIFROST, HeroAbility.HEIMDALL_BIFROST));
+                    tint = gold(traveller, AbilityColors.chosen(traveller, AbilityColors.first(traveller, HeroAbility.THOR_BIFROST,
+                            HeroAbility.LOVE_BIFROST, HeroAbility.HEIMDALL_BIFROST)));
                     float fade = 1.0F - age / ARRIVAL_TICKS;
                     rainbowBeam(pose, vc, e.points().get(0).subtract(camera), 1.6F + 0.8F * fade, time, fade);
                 }
@@ -173,8 +178,8 @@ public final class ThorEffects {
             tint = -1;
             if (data.is(Live.BIFROST)) {
                 // (3.16) a custom hero's colour: Love's Bifrost too
-                tint = AbilityColors.chosen(player, AbilityColors.first(player, HeroAbility.THOR_BIFROST,
-                        HeroAbility.LOVE_BIFROST, HeroAbility.HEIMDALL_BIFROST));
+                tint = gold(player, AbilityColors.chosen(player, AbilityColors.first(player, HeroAbility.THOR_BIFROST,
+                        HeroAbility.LOVE_BIFROST, HeroAbility.HEIMDALL_BIFROST)));
                 Vec3 feet = player.getPosition(partialTick).subtract(camera);
                 float pulse = 0.85F + 0.15F * Mth.sin(time * 0.9F);
                 rainbowBeam(pose, vc, feet, 1.3F * pulse, time, 1.0F);
@@ -191,10 +196,10 @@ public final class ThorEffects {
                 continue;
             }
             if (data.has(HeroAbility.THOR_THUNDER) && data.toggle(Toggle.GOD_OF_THUNDER) && !player.isInvisible()) {
-                tint = AbilityColors.chosen(player, HeroAbility.THOR_THUNDER);
+                tint = gold(player, AbilityColors.chosen(player, HeroAbility.THOR_THUNDER));
                 crackle(pose, vc, player, camera, partialTick, time);
             }
-            tint = AbilityColors.chosen(player, HeroAbility.THOR_LIGHTNING);
+            tint = gold(player, AbilityColors.chosen(player, HeroAbility.THOR_LIGHTNING));
             // The beam is drawn even for an invisible Thor: it hurts all the same.
             // (3.6: his own seen from behind him is drawn over his body, after the batch: OwnBeams.)
             if (data.has(HeroAbility.THOR_LIGHTNING) && data.is(Live.CALLING_LIGHTNING) && !OwnBeams.behind(mc, player)) {
@@ -203,7 +208,7 @@ public final class ThorEffects {
         }
         for (Entity entity : level.entitiesForRendering()) {
             if (entity instanceof MjolnirFragmentEntity fragment) {
-                tint = AbilityColors.chosen(fragment.getOwner(), HeroAbility.THOR_SHATTER);
+                tint = gold(fragment.getOwner(), AbilityColors.chosen(fragment.getOwner(), HeroAbility.THOR_SHATTER));
                 fragmentGlow(fragment, pose, vc, camera, partialTick, time);
             }
         }
@@ -218,7 +223,7 @@ public final class ThorEffects {
                 // (3.16) a custom hero's colour
                 tint = love ? AbilityColors.color(self, HeroAbility.LOVE_LIGHTNING,
                         com.kolodkingal.enhanced.love.LoveAbilities.LIGHTNING)
-                        : AbilityColors.chosen(self, HeroAbility.THOR_LIGHTNING);
+                        : gold(self, AbilityColors.chosen(self, HeroAbility.THOR_LIGHTNING));
                 beam(mc, self, ThorAbilities.holdsWeapon(self), data.toggle(Toggle.GOD_OF_THUNDER), pose, over, camera,
                         partialTick, time);
                 tint = -1;

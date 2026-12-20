@@ -55,10 +55,12 @@ public final class SueAbilities {
     public static final double PUSH_RANGE = 30.0;
     /** The cosine of half the push's cone (110 degrees wide). */
     static final double PUSH_CONE = Math.cos(Math.toRadians(55));
+    /** 3.27.1 (Eilon): the push takes three hearts from each creature it strikes, once a push (not once a wave). */
     static final float PUSH_DAMAGE = 6.0F;
     public static final int PUSH_WAVES = 6;
     public static final int PUSH_GAP = 10;
-    static final int PUSH_COOLDOWN = PUSH_WAVES * PUSH_GAP + 40;
+    /** 3.27.1 (Eilon): 20 seconds from one push to the next. */
+    static final int PUSH_COOLDOWN = 400;
     static final int PUSH_BLOCKS = 24;
     static final float PUSH_HARDNESS = 3.0F;
     public static final double GRAB_RANGE = 32.0;
@@ -122,6 +124,8 @@ public final class SueAbilities {
     private static final List<Hurl> HURLS = new ArrayList<>();
     /** The waves of a push still to come: her id, how many are left, the tick of the next. */
     private static final Map<UUID, long[]> WAVES = new HashMap<>();
+    /** (3.27.1) Who the waves of her current push have hurt already: each is hurt by one wave only. */
+    private static final Map<UUID, java.util.Set<UUID>> PUSH_HURT = new HashMap<>();
     private static int nextHurl;
 
     private SueAbilities() {
@@ -234,6 +238,7 @@ public final class SueAbilities {
             return false;
         }
         data.startCooldown(HeroAbility.SUE_PUSH, now, PUSH_COOLDOWN);
+        PUSH_HURT.put(player.getUUID(), new java.util.HashSet<>());
         wave(player);
         WAVES.put(player.getUUID(), new long[] {PUSH_WAVES - 1, now + PUSH_GAP});
         return true;
@@ -256,7 +261,9 @@ public final class SueAbilities {
                 if (!FantasticFour.mayHurt(player, living)) {
                     continue;
                 }
-                FantasticFour.hurt(player, living, PUSH_DAMAGE);
+                if (PUSH_HURT.computeIfAbsent(player.getUUID(), k -> new java.util.HashSet<>()).add(living.getUUID())) {
+                    FantasticFour.hurt(player, living, PUSH_DAMAGE);
+                }
                 FantasticFour.push(living, eye, strength, 0.45, player);
             } else if (!(e instanceof Player)) {
                 e.setDeltaMovement(e.getDeltaMovement().add(to.normalize().scale(strength)).add(0, 0.3, 0));
@@ -542,6 +549,7 @@ public final class SueAbilities {
         letGo(player, data);
         HURLS.removeIf(h -> h.owner.equals(player.getUUID()));
         WAVES.remove(player.getUUID());
+        PUSH_HURT.remove(player.getUUID());
         SueShield.end(player);
     }
 
@@ -551,11 +559,13 @@ public final class SueAbilities {
         letGo(player, data);
         HURLS.removeIf(h -> h.owner.equals(player.getUUID()));
         WAVES.remove(player.getUUID());
+        PUSH_HURT.remove(player.getUUID());
         SueShield.end(player);
     }
 
     static void clear() {
         WAVES.clear();
+        PUSH_HURT.clear();
         SueShield.clear();
         FIELDS.clear();
         GRABS.clear();

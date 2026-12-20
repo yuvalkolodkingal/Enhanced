@@ -72,7 +72,7 @@ public class CyclopsVisorLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             return GLASSES;
         }
         return switch (Variants.drawn(data).id()) {
-            case "apocalypse" -> VISOR_APOCALYPSE;
+            case "apocalypse", "doomsday" -> VISOR_APOCALYPSE;
             case "classic" -> VISOR_CLASSIC;
             default -> GLASSES;
         };

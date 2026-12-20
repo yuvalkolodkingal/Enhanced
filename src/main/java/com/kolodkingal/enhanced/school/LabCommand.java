@@ -40,7 +40,7 @@ public final class LabCommand {
     /** The nearest school's record (made if it is new), or empty with the answer sent. */
     private static Optional<SchoolLabs.Lab> nearest(CommandSourceStack source, int radius) {
         ServerLevel level = source.getLevel();
-        if (level.dimension() != Level.OVERWORLD) {
+        if (!SchoolLabs.schoolLevel(level.dimension())) {
             source.sendFailure(Component.translatable(KEY + "none", radius));
             return Optional.empty();
         }

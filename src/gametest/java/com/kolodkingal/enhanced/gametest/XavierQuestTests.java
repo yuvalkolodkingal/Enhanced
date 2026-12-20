@@ -46,7 +46,7 @@ public final class XavierQuestTests {
         check(!XavierQuest.strongest("water") && !XavierQuest.strongest("awkward") && !XavierQuest.strongest("mundane")
                 && !XavierQuest.strongest("thick"), "no effect, no potion");
         check(Role.values()[15] == Role.XAVIER && Role.XAVIER.seatedInChair() && Role.XAVIER.hero() == null, "the role is appended");
-        check(AsgardProgress.XAVIER_JOINED == 1 << 11 && AsgardProgress.FLAG_COUNT == 12, "the quest's flags fit");
+        check(AsgardProgress.XAVIER_JOINED == 1 << 11 && AsgardProgress.FLAG_COUNT == 13, "the quest's flags fit");
         helper.succeed();
     }
 

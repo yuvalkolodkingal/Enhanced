@@ -84,7 +84,10 @@ public final class MagnetoAbilities {
             }
             case 2 -> data.setShrapnelActive(down && !player.isSpectator());
             case 3 -> {
-                if (down) {
+                if (down && alt) {
+                    // (3.27) Sneak + V: the Scrap Storm
+                    ScrapStorm.start(player, data);
+                } else if (down) {
                     disarm(player, data);
                 }
             }
@@ -109,6 +112,7 @@ public final class MagnetoAbilities {
      */
     static void tick(ServerPlayer player, PowerData data) {
         MagnetPull.tick(player);
+        ScrapStorm.tick(player, data);
         if (data.shrapnelActive() && data.has(HeroAbility.MAGNETO_SHRAPNEL)) {
             shrapnelTick(player, data);
         }
@@ -120,6 +124,7 @@ public final class MagnetoAbilities {
     /** He is about to lose the power of Magneto: his Magnetic Pull ends (what it took stays his). */
     static void endAll(ServerPlayer player, PowerData data) {
         MagnetPull.cancel(player);
+        ScrapStorm.stop(player, data);
     }
 
     // ---- the helmet (works for whoever wears it) ----

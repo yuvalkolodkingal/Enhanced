@@ -148,7 +148,7 @@ public final class MutantSkeletonTests {
             check(looks.get(looks.size() - 1).id().equals("own"), hero + "'s last look is the player's own");
         }
         check(Variants.of(Power.WOLVERINE).stream().map(Variant::id).toList()
-                .equals(List.of("classic", "x_men_2000", "own")), "Wolverine's three looks");
+                .equals(List.of("classic", "x_men_2000", "mcu", "own")), "Wolverine's four looks (3.27: the MCU suit)");
         check(Variants.of(Power.DEADPOOL).stream().map(Variant::id).toList()
                 .equals(List.of("classic", "trainee", "kidpool", "own")), "Deadpool's four looks");
         check(Traits.of(Power.WOLVERINE).equals(Set.of(Trait.HEALING_FACTOR, Trait.METAL_BODY)),

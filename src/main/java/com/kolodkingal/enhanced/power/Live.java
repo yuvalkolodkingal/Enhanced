@@ -318,6 +318,11 @@ public enum Live {
     THING_POUNDING,
     /** (3.26.3) The Invisible Woman's force shield stands (N). */
     SUE_SHIELD,
+    // ===== thor and magneto (3.27) =====
+    /** Thor carries Gungnir: he is the All-Father, his lightning golden and all his powers three times as strong. */
+    THOR_ALLFATHER,
+    /** Magneto's Scrap Storm is on (Sneak + V): giant balls of scrap metal fly from him, one a second. */
+    MAGNETO_SCRAP_STORM,
     ;
 
     /** The states that fit in one word of {@link PowerData}: the first word holds ordinals 0-63, the second 64-127. */

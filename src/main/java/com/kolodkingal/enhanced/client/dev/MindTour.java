@@ -249,6 +249,170 @@ public final class MindTour {
                 p.getInventory().countItem(net.minecraft.world.item.Items.COOKED_BEEF)), 2);
     }
 
+    /**
+     * (3.27.1) -Denhanced.mindtour.mode=check2701: the X-Men universe's own school (its lab, secret shelves and the old
+     * Professor), Earth-828's rocket (walked onto) and a car to fly (got into by a right-click, driven by the keys),
+     * and Magneto in the Doomsday suit with his helmet on.
+     */
+    private static void check2701() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        // ---- the X-Men universe's school ----
+        server(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            net.minecraft.server.level.ServerLevel x = p.getServer().getLevel(com.kolodkingal.enhanced.multiverse.Multiverse.XMEN_KEY);
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 xmen level {}", x);
+            if (x == null) {
+                return;
+            }
+            var holder = x.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                    .getHolderOrThrow(com.kolodkingal.enhanced.world.SchoolRepair.SCHOOL);
+            var found = x.getChunkSource().getGenerator().findNearestMapStructure(x, net.minecraft.core.HolderSet.direct(holder),
+                    BlockPos.ZERO, 100, false);
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 school found {}", found == null ? null : found.getFirst());
+            if (found != null) {
+                BlockPos at = found.getFirst();
+                SCHOOL_AT[0] = at;
+                p.teleportTo(x, at.getX() + 0.5, 200, at.getZ() + 0.5, 0.0F, 60.0F);
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+            }
+        }, 200);
+        for (int i = 0; i < 12; i++) {
+            int n = i;
+            server(p -> {
+                var level = p.serverLevel();
+                var labs = com.kolodkingal.enhanced.school.SchoolLabs.get(level).all();
+                StringBuilder b = new StringBuilder();
+                for (var lab : labs) {
+                    b.append(lab.state()).append('/').append(lab.step()).append('/').append(lab.reason()).append(' ')
+                            .append(com.kolodkingal.enhanced.school.XavierQuest.professor(level, lab.site()) != null ? "prof" : "noprof").append("; ");
+                    STUDY[0] = lab.site();
+                }
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 school t{} dim {} labs {}", n, level.dimension().location(), b);
+            }, 100);
+        }
+        server(p -> {
+            if (STUDY[0] != null) {
+                var level = p.serverLevel();
+                int secret = 0;
+                for (BlockPos sp : com.kolodkingal.enhanced.world.SchoolLabPlan.STUDY_SHELVES) {
+                    if (level.getBlockState(STUDY[0].school(sp)).is(com.kolodkingal.enhanced.registry.ModBlocks.SECRET_BOOKSHELF.get())) {
+                        secret++;
+                    }
+                }
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 secret shelves {} of {}", secret,
+                        com.kolodkingal.enhanced.world.SchoolLabPlan.STUDY_SHELVES.size());
+                inStudy(p, -3.0, 0.0, -90.0F, 12.0F);
+            }
+        }, 20);
+        shot("k01_study_professor", 60);
+        server(p -> {
+            if (STUDY[0] != null) {
+                BlockPos shelf = STUDY[0].school(com.kolodkingal.enhanced.world.SchoolLabPlan.STUDY_SHELVES.get(0));
+                p.teleportTo(p.serverLevel(), shelf.getX() + 2.5, shelf.getY(), shelf.getZ() + 0.5, 90.0F, 10.0F);
+            }
+        }, 10);
+        shot("k02_secret_shelves", 40);
+        // ---- Earth-828: the rocket ----
+        server(p -> {
+            net.minecraft.server.level.ServerLevel f4 = p.getServer().getLevel(com.kolodkingal.enhanced.multiverse.Multiverse.FANTASTIC_KEY);
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            p.setGameMode(GameType.SURVIVAL);
+            p.teleportTo(f4, com.kolodkingal.enhanced.fantastic.world.Baxter.PAD_X + 0.5, com.kolodkingal.enhanced.fantastic.world.Baxter.GROUND + 1,
+                    com.kolodkingal.enhanced.fantastic.world.Baxter.PAD_Z + 6.5, 180.0F, 0.0F);
+        }, 200);
+        server(p -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 rockets {}",
+                p.serverLevel().getEntitiesOfClass(com.kolodkingal.enhanced.fantastic.world.RocketEntity.class,
+                        p.getBoundingBox().inflate(40)).size()), 300);
+        shot("k03_rocket_pad", 5);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(true), 25);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 5);
+        for (int i = 0; i < 5; i++) {
+            int n = i;
+            server(p -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 rocket t{} at {} vehicle {}", n, p.position(), p.getVehicle()), 60);
+            client(() -> {
+                var mc = Minecraft.getInstance();
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 rocket client {} vehicle {} screen {}", mc.player.position(),
+                        mc.player.getVehicle(), mc.screen);
+            }, 1);
+        }
+        shot("k04_rocket_flight", 5);
+        for (int i = 0; i < 3; i++) {
+            int n = i;
+            client(() -> {
+                var mc = Minecraft.getInstance();
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 rocket late t{} client {} vehicle {} screen {}", n, mc.player.position(),
+                        mc.player.getVehicle(), mc.screen);
+            }, 60);
+        }
+        shot("k05_rocket_space", 5);
+        client(() -> Minecraft.getInstance().setScreen(null), 5);
+        // ---- a car to fly: a right-click, then the keys ----
+        server(p -> {
+            p.stopRiding();
+            p.setGameMode(GameType.CREATIVE);
+            com.kolodkingal.enhanced.fantastic.world.CosmicRays.forget(p);
+            net.minecraft.server.level.ServerLevel f4 = p.getServer().getLevel(com.kolodkingal.enhanced.multiverse.Multiverse.FANTASTIC_KEY);
+            p.teleportTo(f4, 44.5, com.kolodkingal.enhanced.fantastic.world.Baxter.GROUND + 1, 22.5, 90.0F, 20.0F);
+            com.kolodkingal.enhanced.fantastic.world.FantasticWorld.placeParkedCars(f4);
+        }, 60);
+        client(() -> {
+            var mc = Minecraft.getInstance();
+            var cars = mc.level.getEntitiesOfClass(com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity.class,
+                    mc.player.getBoundingBox().inflate(30), com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity::parked);
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 client parked cars {}", cars.size());
+            cars.stream().min(java.util.Comparator.comparingDouble(c -> c.distanceToSqr(mc.player))).ifPresent(car -> {
+                double dx = car.getX() - mc.player.getX();
+                double dz = car.getZ() - mc.player.getZ();
+                double dy = car.getY() + 0.6 - mc.player.getEyeY();
+                mc.player.setYRot((float) (Math.atan2(-dx, dz) * 180.0 / Math.PI));
+                mc.player.setXRot((float) (-Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * 180.0 / Math.PI));
+            });
+        }, 5);
+        client(() -> {
+            var mc = Minecraft.getInstance();
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 aim {}", mc.hitResult == null ? null : mc.hitResult.getType());
+            net.minecraft.client.KeyMapping.click(mc.options.keyUse.getDefaultKey());
+        }, 10);
+        server(p -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 car rider {} at {}", p.getVehicle(), p.position()), 5);
+        client(() -> {
+            Minecraft.getInstance().player.setXRot(-20.0F);
+            Minecraft.getInstance().options.keyUp.setDown(true);
+        }, 2);
+        for (int i = 0; i < 4; i++) {
+            int n = i;
+            server(p -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 driving t{} server car {}", n,
+                    p.getVehicle() == null ? null : p.getVehicle().position()), 1);
+            client(() -> {
+                var mc = Minecraft.getInstance();
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("CHECK2701 driving client car {}", mc.player.getVehicle() == null ? null
+                        : mc.player.getVehicle().position());
+            }, 15);
+        }
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 2);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("k06_car_flying", 10);
+        camera(CameraType.FIRST_PERSON);
+        server(p -> p.stopRiding(), 10);
+        // ---- Magneto, the Doomsday suit, his helmet on ----
+        server(p -> {
+            com.kolodkingal.enhanced.power.Powers.awaken(p, com.kolodkingal.enhanced.power.Power.MAGNETO, "doomsday");
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                    new net.minecraft.world.item.ItemStack(com.kolodkingal.enhanced.registry.ModItems.MAGNETO_HELMET.get()));
+            p.teleportTo(p.getX(), com.kolodkingal.enhanced.fantastic.world.Baxter.GROUND + 1, p.getZ());
+            p.setYRot(0.0F);
+            p.setXRot(0.0F);
+        }, 20);
+        sideCamera(0.0, -0.4, 2.6, 180.0F, 0.0F);
+        shot("k07_magneto_doomsday_helmet", 30);
+        server(p -> com.kolodkingal.enhanced.power.Powers.awaken(p, com.kolodkingal.enhanced.power.Power.MAGNETO, "suit"), 10);
+        shot("k08_magneto_suit_helmet", 30);
+        ownCamera();
+    }
+
+    private static final BlockPos[] SCHOOL_AT = new BlockPos[1];
+
     /** (3.26.2) Does the rocket stand on its pad in Earth-828, and does the old Professor sit in a real school's study? */
     private static void check2612() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
@@ -804,6 +968,10 @@ public final class MindTour {
         }
         if ("check2613".equals(System.getProperty("enhanced.mindtour.mode"))) {
             check2613();
+            return;
+        }
+        if ("check2701".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            check2701();
             return;
         }
         if ("check2612".equals(System.getProperty("enhanced.mindtour.mode"))) {

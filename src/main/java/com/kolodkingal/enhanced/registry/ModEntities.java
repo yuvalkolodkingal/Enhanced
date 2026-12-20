@@ -287,7 +287,8 @@ public final class ModEntities {
                     .clientTrackingRange(12)
                     .updateInterval(10)
                     .fireImmune()
-                    .noSave()
+                    // (3.27.1) not noSave(): the game lets nobody ride a type it cannot save (EntityType.canSerialize),
+                    // so no one could get in; shouldBeSaved() keeps it out of the save instead
                     .noSummon()
                     .build("flying_car"));
     public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.fantastic.world.RocketEntity>> FANTASTIC_ROCKET = ENTITIES.register("fantastic_rocket",
@@ -296,7 +297,8 @@ public final class ModEntities {
                     .clientTrackingRange(16)
                     .updateInterval(1)
                     .fireImmune()
-                    .noSave()
+                    // (3.27.1) not noSave(): the game lets nobody ride a type it cannot save (EntityType.canSerialize),
+                    // so no one could get in; shouldBeSaved() keeps it out of the save instead
                     .noSummon()
                     .build("fantastic_rocket"));
     // ===== heimdall (3.5) =====
@@ -430,6 +432,18 @@ public final class ModEntities {
                     .updateInterval(1)
                     .noSummon()
                     .build("hulk_boulder"));
+    // ===== magneto (3.27) =====
+    /** A giant ball of scrap metal of Magneto's Scrap Storm (Sneak + V). */
+    public static final RegEntry<EntityType<?>,
+            EntityType<com.kolodkingal.enhanced.entity.ScrapBallEntity>> SCRAP_BALL =
+            ENTITIES.register("scrap_ball",
+                    () -> EntityType.Builder.<com.kolodkingal.enhanced.entity.ScrapBallEntity>of(
+                            com.kolodkingal.enhanced.entity.ScrapBallEntity::new, MobCategory.MISC)
+                    .sized(2.6F, 2.6F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .noSummon()
+                    .build("scrap_ball"));
     // ===== hydra (3.6) =====
     /** A Hydra soldier: a rifleman, an enforcer or a sniper (lane L8). A monster; saved. */
     public static final RegEntry<EntityType<?>,

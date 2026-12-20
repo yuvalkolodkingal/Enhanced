@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * Every hero's looks, in the order the Change Look key cycles through them. The first one is the default. Heroes
- * without a list (Magneto, Quicksilver) keep their single suit, which they put on with their helmet or goggles. The
+ * without a list (Quicksilver) keep their single suit, which they put on with his goggles (3.27: Magneto chooses his, worn with his helmet). The
  * Scarlet Witch puts hers on with her crown too, and chooses which: her own suit or the Sorceress Supreme's.
  */
 public final class Variants {
@@ -28,6 +28,13 @@ public final class Variants {
         // with her ginger hair or the comic's dark hair. The Sorceress Supreme has no cape of the game's: the Cloak of
         // Levitation at her waist is a cloth of its own (render.SorcererCloakLayer), and her tiara is light
         // (render.SorcererGlowLayer). All of them are worn only with her crown on (SuitSkins).
+        // ===== magneto (3.27) =====
+        // His own suit (the id a hero without looks has, HeroLooks.SUIT, so saved heroes still find it) and Eilon's Avengers:
+        // Doomsday skin, changed a little (tools/gen_doomsday.py). Like the Scarlet Witch's, worn only with his helmet on.
+        add(Power.MAGNETO,
+                new Variant("suit", Power.MAGNETO, Variant.suit("magneto"), Variant.suit("magneto_cape"), false, Power.MAGNETO.color, Power.MAGNETO.glow),
+                new Variant("doomsday", Power.MAGNETO, Variant.suit("magneto_doomsday"), null, true, Power.MAGNETO.color, Power.MAGNETO.glow));
+
         add(Power.SCARLET_WITCH,
                 new Variant("suit", Power.SCARLET_WITCH, Variant.suit("scarlet_witch"), Variant.suit("scarlet_witch_cape"), true, Power.SCARLET_WITCH.color, Power.SCARLET_WITCH.glow),
                 new Variant("sorcerer_supreme", Power.SCARLET_WITCH, Variant.suit("scarlet_witch_sorcerer_supreme"), null, true, Power.SCARLET_WITCH.color, Power.SCARLET_WITCH.glow),
@@ -58,6 +65,8 @@ public final class Variants {
                 new Variant("love_and_thunder", Power.THOR, Variant.suit("thor_love_and_thunder"), Variant.suit("thor_love_and_thunder_cape"), false, Power.THOR.color, Power.THOR.glow),
                 new Variant("love_and_thunder_helmet", Power.THOR, Variant.suit("thor_love_and_thunder_helmet"), Variant.suit("thor_love_and_thunder_cape"), false, Power.THOR.color, Power.THOR.glow),
                 new Variant("mighty_thor", Power.THOR, Variant.suit("thor_mighty"), Variant.suit("thor_mighty_cape"), true, Power.THOR.color, Power.THOR.glow),
+                // (3.27) Eilon's Avengers: Doomsday skin, changed a little (tools/gen_doomsday.py)
+                new Variant("doomsday", Power.THOR, Variant.suit("thor_doomsday"), null, false, Power.THOR.color, Power.THOR.glow),
                 own(Power.THOR));
 
         // The heroes of 3.0. Their skins are flat placeholders until the art of each lane lands (see DESIGN section 13
@@ -71,6 +80,8 @@ public final class Variants {
                 new Variant("homemade", Power.SPIDER_MAN, Variant.suit("spider_homemade"), null, true, 0xC9232D, 0xB9CDE8),
                 new Variant("iron_spider", Power.SPIDER_MAN, Variant.suit("spider_iron"), null, true, 0xC9A66B, 0xE7D8A8),
                 new Variant("brand_new_day", Power.SPIDER_MAN, Variant.suit("spider_bnd"), null, true, 0xD9381E, 0x5BB6D6),
+                // (3.27) Eilon's Avengers: Doomsday skin, changed a little (tools/gen_doomsday.py)
+                new Variant("doomsday", Power.SPIDER_MAN, Variant.suit("spider_doomsday"), null, true, 0xD62A2A, 0x3A5BD6),
                 own(Power.SPIDER_MAN));
 
         add(Power.THANOS,
@@ -99,6 +110,8 @@ public final class Variants {
         add(Power.CYCLOPS,
                 new Variant("apocalypse", Power.CYCLOPS, Variant.suit("cyclops_apocalypse"), null, false, 0xE8323A, 0xFFB3A8),
                 new Variant("classic", Power.CYCLOPS, Variant.suit("cyclops_classic"), null, false, 0xF0303A, 0xFFD27A),
+                // (3.27) Eilon's Avengers: Doomsday skin, changed a little (tools/gen_doomsday.py)
+                new Variant("doomsday", Power.CYCLOPS, Variant.suit("cyclops_doomsday"), null, true, 0xF0303A, 0xF2C230),
                 own(Power.CYCLOPS));
         // The hero of 3.3 (lane XAVIER): Charles Xavier young (First Class, Days of Future Past: he walks, thanks to
         // Hank's serum) and old (the professor in his wheelchair); he chooses one when he awakens.
@@ -168,6 +181,8 @@ public final class Variants {
                         0xD9DEE3),
                 new Variant("x_men_2000", Power.WOLVERINE, Variant.suit("wolverine_x_men_2000"), null, false, 0xE8A33A,
                         0xD9DEE3),
+                // (3.27) Eilon's MCU skin, changed a little (tools/gen_doomsday.py)
+                new Variant("mcu", Power.WOLVERINE, Variant.suit("wolverine_mcu"), null, false, 0xF2C230, 0xD9DEE3),
                 own(Power.WOLVERINE));
         // ===== deadpool (3.7) =====
         // The red-and-black suit, the X-Men trainee's yellow-and-black with his red mask, and Kidpool (smaller, a short

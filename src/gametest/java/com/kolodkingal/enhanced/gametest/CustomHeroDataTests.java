@@ -287,9 +287,11 @@ public final class CustomHeroDataTests {
                 }
             }
         }
-        for (Power power : List.of(Power.MAGNETO, Power.QUICKSILVER)) {
-            check(HeroLooks.of(power).size() == 1 && HeroLooks.of(power).get(0).id().equals(HeroLooks.SUIT), power + "'s single suit");
-        }
+        check(HeroLooks.of(Power.QUICKSILVER).size() == 1 && HeroLooks.of(Power.QUICKSILVER).get(0).id().equals(HeroLooks.SUIT),
+                "Quicksilver's single suit");
+        // (3.27: Magneto has his suit first, then the Doomsday one)
+        check(HeroLooks.of(Power.MAGNETO).size() == 2 && HeroLooks.of(Power.MAGNETO).get(0).id().equals(HeroLooks.SUIT)
+                && HeroLooks.byRef("magneto/doomsday") != null, "Magneto's suit, then the Doomsday look");
         // (3.19: the Scarlet Witch has her suit first, then the Sorceress Supreme's two looks)
         check(!HeroLooks.of(Power.SCARLET_WITCH).isEmpty() && HeroLooks.of(Power.SCARLET_WITCH).get(0).id().equals(HeroLooks.SUIT),
                 "the Scarlet Witch's suit first");

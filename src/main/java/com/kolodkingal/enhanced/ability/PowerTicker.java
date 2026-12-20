@@ -78,6 +78,7 @@ public final class PowerTicker {
                 : power == Power.ROGUE ? com.kolodkingal.enhanced.rogue.RogueAbilities.flightSpeed(data)
                 : Demiurge.is(data) ? Math.max(Demiurge.flightSpeed(), power.flightSpeed()) // (3.18.1)
                 : UltimateWanda.is(data) ? UltimateWanda.flightSpeed(power) // (3.19)
+                : power == Power.THOR && ThorAllFather.is(data) ? ThorAllFather.flightSpeed(power.flightSpeed() * lookFlight(data)) // (3.27)
                 : power.flightSpeed() * lookFlight(data);
         if (survivalLike && canFly) {
             // (3.18.1) in another's slowed time a hero flies as slowly as everything round him (Slowness never slows flight)
@@ -107,6 +108,7 @@ public final class PowerTicker {
         TommyAbilities.applySpeed(player, data);
         LokiAbilities.applyForm(player, data);
         ThorAbilities.applyBody(player, data);
+        ThorAllFather.applyBody(player, data); // (3.27)
         HeroServers.applyBody(player, data);
         Demiurge.applyBody(player, data); // (3.18.1: Billy the Demiurge's body, and gone from whoever is not)
         UltimateWanda.applyBody(player, data); // (3.19: Ultimate Wanda's)
