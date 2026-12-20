@@ -77,7 +77,7 @@ public class SlingRingScreen extends Screen {
 
     /** The space under the list: the cosmic screen has its row of worlds there too. */
     private int bottom() {
-        return wanda ? BOTTOM + 72 : cosmic ? BOTTOM + 24 : BOTTOM;
+        return wanda ? BOTTOM + 24 * wandaRows() : cosmic ? BOTTOM + 24 : BOTTOM;
     }
 
     private int accent() {
@@ -160,7 +160,7 @@ public class SlingRingScreen extends Screen {
             }
         }
         if (wanda) {
-            // (3.19.2) the universes, a new What If and the Nexus (3.27.2: Earth-828 too), in three rows of three
+            // (3.19.2) the universes, a new What If and the Nexus (3.27.2: Earth-828 too), in rows of three (3.29: Latveria makes four)
             LocalPlayer player = Minecraft.getInstance().player;
             int perRow = 3;
             int w = (WIDTH - 4 * (perRow - 1)) / perRow;
@@ -185,7 +185,7 @@ public class SlingRingScreen extends Screen {
                             send(SlingRingActionPayload.WORLD, index, "");
                             onClose();
                         })
-                        .bounds(left + (i % perRow) * (w + 4), height - 146 + (i / perRow) * 24, w, 20)
+                        .bounds(left + (i % perRow) * (w + 4), height - 74 - 24 * wandaRows() + (i / perRow) * 24, w, 20)
                         .tooltip(Tooltip.create(Component.translatable("screen.enhanced.wanda_portals.world", name)))
                         .build();
                 button.active = active;
@@ -205,6 +205,11 @@ public class SlingRingScreen extends Screen {
                 .build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                 .bounds(left, height - 26, WIDTH, 20).build());
+    }
+
+    /** Rows of three of Ultimate Wanda's buttons (the universes, a new What If, the Nexus). */
+    private static int wandaRows() {
+        return (com.kolodkingal.enhanced.nexus.WandaPortals.BUTTONS + 2) / 3;
     }
 
     /** The place's name, then (in grey) how far away it is, or which world it is in. */

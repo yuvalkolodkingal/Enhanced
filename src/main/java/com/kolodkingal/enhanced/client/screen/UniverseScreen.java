@@ -290,8 +290,8 @@ public class UniverseScreen extends Screen {
                 g.fill(x, base, x + w, y + h, 0xFFD8DEE4);
             }
             case Multiverse.LATVERIA -> {
-                // (3.29) Latveria: a grey snowy sky, white mountains, steep roofs of a little town under snow and the dark
-                // keep over them, its arched windows glowing, snow falling.
+                // (3.29) Latveria: a grey snowy sky, white mountains, steep roofs of a little town under snow and Castle
+                // Doom over them: a black monolith, its top slanting, a green slit down it and the glowing mask, snow falling.
                 g.fillGradient(x, y, x + w, y + h, 0xFF6F7A86, 0xFFC4CCD4);
                 int base = y + h * 84 / 100;
                 for (int m = 0; m < 5; m++) {
@@ -303,26 +303,30 @@ public class UniverseScreen extends Screen {
                     }
                 }
                 int cx = x + w / 2;
-                int tw = Math.max(5, w / 8);
-                int top = y + h / 5;
-                // the keep, its two turrets with green roofs, the spire between them
-                g.fill(cx - tw, top + h / 8, cx + tw, base, 0xFF1B1D24);
-                g.fill(cx - tw - 2, top, cx - tw + 3, base, 0xFF24262E);
-                g.fill(cx + tw - 3, top, cx + tw + 2, base, 0xFF24262E);
-                for (int r = 0; r < 5; r++) {
-                    g.fill(cx - tw - 2 + r / 2, top - r - 1, cx - tw + 3 - r / 2, top - r, 0xFF2F6B5A);
-                    g.fill(cx + tw - 3 + r / 2, top - r - 1, cx + tw + 2 - r / 2, top - r, 0xFF2F6B5A);
-                }
-                for (int r = 0; r < h / 6; r++) {
-                    int half = Math.max(1, (h / 6 - r) * tw / (h / 3));
-                    g.fill(cx - half, top + h / 8 - r - 1, cx + half, top + h / 8 - r, 0xFF2F6B5A);
+                int tw = Math.max(5, w / 9);
+                int top = y + h / 8;
+                // the monolith: its top slants down outwards from the slit, each half a little lower to the east
+                for (int c = -tw; c <= tw; c++) {
+                    int drop = Math.abs(c) * h / (tw * 14) + (c > 0 ? 1 : 0);
+                    g.fill(cx + c, top + drop, cx + c + 1, base, Math.abs(c) == tw ? 0xFF2A2C34 : 0xFF15161C);
                 }
                 float glow = 0.75F + 0.25F * (float) Math.sin(time * 0.08F);
-                int green = 0xFF000000 | (int) (150 * glow) << 16 | (int) (255 * glow) << 8 | (int) (90 * glow);
-                for (int wn = -1; wn <= 1; wn++) {
-                    int wx = cx + wn * tw / 2;
-                    g.fill(wx - 1, top + h / 4, wx + 1, top + h / 4 + h / 7, green);
-                    g.fill(wx, top + h / 4 - 1, wx + 1, top + h / 4, green);
+                int green = 0xFF000000 | (int) (110 * glow) << 16 | (int) (255 * glow) << 8 | (int) (110 * glow);
+                // the green slit from the top down to the door, the round emblem across it
+                g.fill(cx, top + 1, cx + 1, base - h / 14, green);
+                int ey = top + (base - top) / 3;
+                int er = Math.max(2, tw * 2 / 3);
+                disc(g, cx, ey, er, green);
+                disc(g, cx, ey, Math.max(1, er - 1), 0xFF0C0D10);
+                g.fill(cx - er / 2, ey - 1, cx + er / 2 + 1, ey, green);
+                g.fill(cx, ey, cx + 1, ey + er / 2 + 1, green);
+                g.fill(cx - 1, base - h / 14, cx + 2, base, green);
+                // the four statues on the stepped plaza
+                for (int st = -2; st <= 2; st++) {
+                    if (st != 0) {
+                        int sx = cx + st * (tw + 3) / 2 + (st > 0 ? tw / 2 : -tw / 2);
+                        g.fill(sx - 1, base - h / 9, sx + 1, base, 0xFF3A3D46);
+                    }
                 }
                 for (int b = 0; b < 7; b++) {
                     int bx = x + w * (b * 14 + 3) / 100;

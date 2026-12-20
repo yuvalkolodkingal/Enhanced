@@ -12,8 +12,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A wicker basket of a Latveria market stall (3.29), heaped with what the stall sells: red apples, green pears, loaves
- * of bread, cabbages, wheels of cheese. Only to look at (the stall's keeper sells the real thing); a use with an empty
- * hand turns to the next goods, so a builder can heap it as he likes.
+ * of bread, cabbages, wheels of cheese. Only to look at: the stall's keeper sells the real thing.
  */
 public class BasketBlock extends Block {
     public static final MapCodec<BasketBlock> CODEC = simpleCodec(BasketBlock::new);
