@@ -47,7 +47,10 @@ public enum Role {
     BEN(80, 16, 9, 1.4F, 0xE08A3A, Voice.LOW, false, false, 1, false),
     FUTURE_CITIZEN(20, 0, 1, 1.0F, 0xB9E4F2, Voice.MID, false, false, 8, false),
     // 3.26.3 (Eilon): H.E.R.B.I.E., the Fantastic Four's robot, in their home: he heats a meal and brings it. Appended.
-    HERBIE(30, 4, 1, 0.9F, 0x5FC8FF, Voice.HIGH, false, false, 1, false);
+    HERBIE(30, 4, 1, 0.9F, 0x5FC8FF, Voice.HIGH, false, false, 1, false),
+    // 3.29: Doctor Doom on his throne in Latveria (latveria.court): the entity enhanced:doctor_doom_boss, not an
+    // Asgardian; the role is his name, his colour and his words on the talk screen. Appended.
+    DOCTOR_DOOM(500, 20, 10, 1.0F, 0x2BD957, Voice.LOW, false, false, 1, false);
 
     /** The pitch of a role's murmur ({@code npc_talk_low|mid|high}). */
     public enum Voice { LOW, MID, HIGH }

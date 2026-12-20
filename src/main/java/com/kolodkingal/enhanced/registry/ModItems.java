@@ -120,6 +120,14 @@ public final class ModItems {
     public static final ItemEntry<DarkholdItem> DARKHOLD = ITEMS.register("darkhold",
             () -> new DarkholdItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
 
+    // ===== the throne's court (3.29) =====
+    /** The Book of Doom: the dark book Doctor Doom gives whoever joins his court, the sign of the deal (never crafted). */
+    public static final ItemEntry<com.kolodkingal.enhanced.latveria.court.DarkBookItem> DARK_BOOK = ITEMS.register("dark_book",
+            () -> new com.kolodkingal.enhanced.latveria.court.DarkBookItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
+    /** Doom's Mask: what Doctor Doom leaves when he is beaten; whoever puts it on becomes Doom. */
+    public static final ItemEntry<com.kolodkingal.enhanced.latveria.court.DoomMaskItem> DOOM_MASK = ITEMS.register("doom_mask",
+            () -> new com.kolodkingal.enhanced.latveria.court.DoomMaskItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
+
     // The items of 3.0, in one region per hero (the // ===== lines). All stack to one, are fire-resistant and epic,
     // except the spider, which stacks to sixteen.
 

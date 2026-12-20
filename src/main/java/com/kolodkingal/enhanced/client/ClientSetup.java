@@ -264,6 +264,8 @@ public final class ClientSetup {
                 com.kolodkingal.enhanced.client.render.BladeSpikeRenderer::new);
         // ===== asgardians (3.5) =====
         registrar.entityRenderer(ModEntities.ASGARDIAN, com.kolodkingal.enhanced.client.asgard.AsgardianRenderer::new);
+        // ===== the throne's court (3.29) =====
+        registrar.entityRenderer(ModEntities.DOCTOR_DOOM_BOSS, com.kolodkingal.enhanced.client.latveria.court.DoomBossRenderer::new);
         // The renderers (and block entity renderers) of 3.6, one region per lane: the skeleton draws its entities with
         // nothing (or a stand-in) until their lanes give them renderers; the blocks are plain models until then.
         // ===== stones (3.6) =====

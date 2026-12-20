@@ -116,6 +116,9 @@ public final class ModCreativeTab {
                         output.accept(ModItems.TECH_CASE.get());
                         output.accept(ModItems.ETERNITY_ALTAR.get());
                         output.accept(ModItems.ETERNITY_MIRROR.get());
+                        // 3.29: the throne's court
+                        output.accept(ModItems.DARK_BOOK.get());
+                        output.accept(ModItems.DOOM_MASK.get());
                     })
                     .build());
 
