@@ -42,7 +42,7 @@ public class UniverseScreen extends Screen {
     private String typed = "";
 
     private UniverseScreen(int mode, List<UniverseScreenPayload.UniverseOption> realms) {
-        super(Component.translatable("screen.enhanced.multiverse.title." + (mode == 0 ? "dream" : mode == 1 ? "ring" : "bridge")));
+        super(Component.translatable("screen.enhanced.multiverse.title." + (mode == 0 ? "dream" : mode == 1 ? "ring" : mode == 3 ? "chaos" : "bridge")));
         this.realms = realms;
     }
 

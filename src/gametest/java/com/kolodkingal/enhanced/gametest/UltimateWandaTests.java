@@ -389,6 +389,34 @@ public final class UltimateWandaTests {
         helper.succeed();
     }
 
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void wandaAndBillyReachEveryUniverseWithTheirOwnMagic(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        java.util.List<Integer> red = com.kolodkingal.enhanced.nexus.WandaPortals.UNIVERSES;
+        check(red.contains(com.kolodkingal.enhanced.multiverse.Multiverse.FANTASTIC) && red.contains(com.kolodkingal.enhanced.multiverse.Multiverse.XMEN),
+                "Ultimate Wanda's red portals reach Earth-828 and the X-Men's universe");
+        check(red.equals(com.kolodkingal.enhanced.multiverse.Multiverse.DESTINATIONS), "her row is every universe the ways reach");
+        ServerPlayer witch = wanda(f, 3.5, 3.5, false);
+        ServerPlayer billy = f.player(6.5, FLOOR, 3.5, Power.BILLY);
+        ServerPlayer other = f.player(9.5, FLOOR, 3.5, Power.THOR);
+        ServerPlayer queen = ultimate(f, 12.5, 3.5);
+        for (ServerPlayer p : new ServerPlayer[]{witch, billy, queen}) {
+            check(com.kolodkingal.enhanced.multiverse.UniverseTravel.chaosWitch(p), "Wanda and Billy open portals of their own");
+        }
+        check(!com.kolodkingal.enhanced.multiverse.UniverseTravel.chaosWitch(other), "Thor does not");
+        check(com.kolodkingal.enhanced.multiverse.UniverseTravel.chaosColor(queen) == com.kolodkingal.enhanced.nexus.WandaPortals.TINT,
+                "Ultimate Wanda's are her red");
+        // Sneak + V looking straight down (nothing in their grip): the screen of their portals.
+        for (ServerPlayer p : new ServerPlayer[]{witch, billy}) {
+            check(com.kolodkingal.enhanced.multiverse.UniverseTravel.pendingMode(p) == -1, "no screen yet");
+            p.setXRot(90.0F);
+            press(p, 3, true);
+            check(com.kolodkingal.enhanced.multiverse.UniverseTravel.pendingMode(p) == com.kolodkingal.enhanced.multiverse.UniverseTravel.CHAOS,
+                    "Sneak + V looking down opens the Multiverse screen of their own magic");
+        }
+        helper.succeed();
+    }
+
     private static final class WandaAbilitiesAccess {
         static int windUp() {
             return com.kolodkingal.enhanced.ability.WandaAbilities.windUpTicks();

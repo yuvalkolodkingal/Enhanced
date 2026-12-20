@@ -118,7 +118,13 @@ public final class BillyAbilities {
         switch (ability) {
             case 1 -> hexBolt(player, data);
             case 2 -> PowerTicker.toggleFlight(player);
-            case 3 -> Telekinesis.press(player, Telekinesis.Mode.BILLY);
+            case 3 -> {
+                // (3.27.2) Sneak + V looking straight down, nothing in his grip: his portals to the other universes
+                if (alt && com.kolodkingal.enhanced.multiverse.UniverseTravel.chaosKey(player)) {
+                    return;
+                }
+                Telekinesis.press(player, Telekinesis.Mode.BILLY);
+            }
             case 4 -> freeze(player, data);
             case 5 -> theNoise(player, data);
             default -> {
