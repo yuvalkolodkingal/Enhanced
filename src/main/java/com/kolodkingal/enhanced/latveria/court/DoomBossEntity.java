@@ -10,6 +10,7 @@ import com.kolodkingal.enhanced.registry.ModItems;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -870,7 +871,7 @@ public class DoomBossEntity extends Monster implements BossHooks {
         }
         if (t == MASK_CRACK_TICKS) {
             Vec3 face = getEyePosition();
-            level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, new ItemStack(ModItems.DOOM_MASK.get())),
+            level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(ModItems.DOOM_MASK.get())),
                     face.x, face.y, face.z, 24, 0.15, 0.15, 0.15, 0.12);
             level.playSound(null, face.x, face.y, face.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.6F, 1.6F);
             level.playSound(null, face.x, face.y, face.z, SoundEvents.ITEM_BREAK, SoundSource.HOSTILE, 1.2F, 0.6F);
