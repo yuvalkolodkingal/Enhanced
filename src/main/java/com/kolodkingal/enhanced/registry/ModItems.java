@@ -449,9 +449,29 @@ public final class ModItems {
             () -> new HeroCreatorItem(new Item.Properties().durability(HeroCreatorItem.USES).fireResistant().rarity(Rarity.EPIC)));
 
     // ===== iceman (3.21) =====
-    /** Iceman's ice weapons (N): as strong as netherite, made from his ice. */
+    /**
+     * Iceman's ice weapons (N), made from his ice. (3.28.10, Yuval) Each works exactly like its netherite counterpart: the
+     * same damage and speed, durability (2031), repair with a netherite ingot, enchantments (the sword's tags and table
+     * value; the bow's), and fire and lava do not burn them. The dagger and hammer, which have none, are netherite swords
+     * with their own weight. Their one extra is the chill of a blow ({@code IcemanEvents}).
+     */
     public static final ItemEntry<IceWeaponItem> ICE_SWORD = iceWeapon("ice_sword", IceWeaponItem.sword());
+    //#if >=1.21.11
+    //$$ /**
+    //$$  * (3.28.10, Yuval: "exactly like the netherite counterparts") From 1.21.11 there are netherite spears, so the ice spear
+    //$$  * is one in everything: its jab, its charge (the damage of a charge by speed), Lunge, its reach and its durability.
+    //$$  * The numbers are vanilla's netherite spear's ({@code Items.NETHERITE_SPEAR}), which 26.3 changed in one place.
+    //$$  */
+    //$$ public static final ItemEntry<Item> ICE_SPEAR = ITEMS.register("ice_spear",
+    //$$         () -> new Item(iceProperties().spear(net.minecraft.world.item.ToolMaterial.NETHERITE,
+    //#if >=26.3
+    //$$                 1.15F, 1.2F, 0.4F, 2.5F, 9.0F, 5.5F, 5.1F, 8.75F, 4.6F)));
+    //#else
+    //$$                 1.15F, 1.2F, 0.4F, 2.5F, 7.0F, 5.5F, 5.1F, 8.75F, 4.6F)));
+    //#endif
+    //#else
     public static final ItemEntry<IceWeaponItem> ICE_SPEAR = iceWeapon("ice_spear", IceWeaponItem.spear());
+    //#endif
     /** The ice axe is an axe: it chops, strips and knocks shields down like a netherite axe. */
     public static final ItemEntry<IceAxeItem> ICE_AXE = ITEMS.register("ice_axe",
             () -> new IceAxeItem(iceProperties().attributes(IceAxeItem.createAttributes())));
@@ -459,7 +479,11 @@ public final class ModItems {
     public static final ItemEntry<IceWeaponItem> ICE_HAMMER = iceWeapon("ice_hammer", IceWeaponItem.hammer());
     /** The ice bow: Iceman's arrows from it are ice ({@code IcemanArrows}). */
     public static final ItemEntry<BowItem> ICE_BOW = ITEMS.register("ice_bow",
-            () -> new BowItem(new Item.Properties().stacksTo(1).durability(2031).rarity(Rarity.RARE)));
+            () -> new BowItem(new Item.Properties().stacksTo(1).durability(2031).fireResistant().rarity(Rarity.RARE)
+                    //#if >=1.21.4
+                    //$$ .enchantable(1) // (a bow's, as on 1.21.1, where BowItem gives it)
+                    //#endif
+            ));
     /** Ice arrows: Iceman makes them (N, 64 at a time); from his bow they are ice, harder hitting, and freeze. */
     public static final ItemEntry<ArrowItem> ICE_ARROW = ITEMS.register("ice_arrow",
             () -> new ArrowItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
@@ -473,7 +497,8 @@ public final class ModItems {
     }
 
     private static Item.Properties iceProperties() {
-        return new Item.Properties().stacksTo(1).durability(2031).rarity(Rarity.RARE);
+        // 3.28.10: like netherite in everything, lava and fire included (a netherite tool floats in lava, unburnt)
+        return new Item.Properties().stacksTo(1).durability(2031).fireResistant().rarity(Rarity.RARE);
     }
 
     public static final ItemEntry<Item> IRON_SHRAPNEL = ITEMS.registerSimpleItem("iron_shrapnel");
