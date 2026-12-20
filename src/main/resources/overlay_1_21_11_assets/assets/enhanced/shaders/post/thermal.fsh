@@ -16,7 +16,7 @@ out vec4 fragColor;
 // every pixel's heat shown in the ironbow palette (cold black and deep blue, purple, magenta, orange, yellow, white-hot).
 // The world is cold (its heat from how bright it is, kept in the lower, blue-purple part of the palette); fire, lava and
 // torches are hot; warm bodies are drawn by ThermalVision in a key colour (magenta, its green the heat) and come out
-// orange to white-hot, glowing a little into the cold round them; a camera's grain and vignette over all of it.
+// orange to white-hot (3.27.7, Yuval: just the shapes, no strange effects: no grain, glow or vignette).
 
 float heatOf(vec3 c) {
     if (c.r > 0.82 && c.b > 0.82 && c.g < 0.66) {
@@ -47,21 +47,23 @@ vec3 ironbow(float t) {
 }
 
 vec3 thermal(vec2 uv, vec2 texel, vec2 size) {
-    float h = heatOf(texture(SAMPLER, uv).rgb);
-    float glow = 0.0;
-    for (int i = 0; i < 8; i++) {
-        float a = float(i) * 0.785398;
-        vec2 o = vec2(cos(a), sin(a)) * texel * 3.0;
-        glow = max(glow, heatOf(texture(SAMPLER, uv + o).rgb));
+    vec3 c = texture(SAMPLER, uv).rgb;
+    if (c.r < 0.15 && c.g > 0.85 && c.b > 0.85) {
+        // (3.27.7) the cold key: a spirit out of its body shows as an icy shape
+        return vec3(0.42, 0.82, 1.0);
     }
-    if (glow > 0.6 && glow > h) {
-        h = mix(h, glow, 0.6);
+    float h = heatOf(c);
+    if (h >= 0.6) {
+        // a warm body: hottest in its middle, a little cooler at its edge (as a body is on a real thermal camera)
+        float sum = 0.0;
+        for (int i = 0; i < 8; i++) {
+            float a = float(i) * 0.785398;
+            vec2 o = vec2(cos(a), sin(a)) * texel * 2.5;
+            sum += heatOf(texture(SAMPLER, uv + o).rgb);
+        }
+        h = mix(h, sum / 8.0, 0.5);
     }
-    float n = fract(sin(dot(floor(uv * size), vec2(12.9898, 78.233))) * 43758.5453);
-    h += (n - 0.5) * 0.03;
-    vec2 d = uv - 0.5;
-    float vignette = 1.0 - dot(d, d) * 0.7;
-    return ironbow(clamp(h, 0.0, 1.0)) * vignette;
+    return ironbow(clamp(h, 0.0, 1.0));
 }
 
 void main() {

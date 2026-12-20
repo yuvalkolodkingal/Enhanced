@@ -788,14 +788,9 @@ public final class IcemanFx {
 
     /** Whether the local player's thermal vision shows this creature through the walls. */
     public static boolean thermalReveals(Entity entity) {
-        Minecraft mc = Minecraft.getInstance();
-        Player me = mc.player;
-        if (me == null || entity == me || !(entity instanceof LivingEntity) || !entity.isAlive()
-                || !Powers.get(me).is(Live.ICEMAN_THERMAL)) {
-            return false;
-        }
-        double range = EnhancedConfig.SPEC.isLoaded() ? IcemanConfig.THERMAL_RANGE.get() : 48;
-        return entity.distanceToSqr(me) <= range * range;
+        // (3.27.7, Yuval: thermal vision that makes sense) a thermal camera sees no heat through walls: no outlines
+        // through them; the creatures in sight show as their own warm shapes (ThermalVision.shape)
+        return false;
     }
 
     /**
@@ -803,7 +798,6 @@ public final class IcemanFx {
      * to yellow, like its body of heat); the cold ones (the undead, the creatures of snow) are a cold blue.
      */
     public static int thermalColor(Entity entity) {
-        return com.kolodkingal.enhanced.client.ThermalVision.warm(entity) ? com.kolodkingal.enhanced.client.ThermalVision.outlineColor()
-                : 0x3050A0;
+        return 0x3050A0;
     }
 }
