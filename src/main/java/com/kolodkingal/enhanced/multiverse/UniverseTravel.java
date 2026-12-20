@@ -52,6 +52,12 @@ public final class UniverseTravel {
     public static final int DREAM = 0;
     public static final int RING = 1;
     public static final int BRIDGE = 2;
+    /**
+     * (3.27.2) Wanda's and Billy's own magic (the Scarlet Witch, Ultimate Wanda in her witch's menu, Billy, Billy the
+     * Demiurge): Sneak + V looking straight down, with nothing in their grip. A pair of portals in their colour, as the
+     * cosmic Sling Ring's, with no ring.
+     */
+    public static final int CHAOS = 3;
 
     /** Looking down at least this far (degrees) turns the Darkhold's and the ring's Sneak + use to the multiverse. */
     public static final float LOOK_DOWN = 80.0F;
@@ -94,8 +100,8 @@ public final class UniverseTravel {
                 whatIf = Multiverse.fold(player.getRandom().nextInt(Multiverse.CELLS) + 1L);
             } while (whatIf == here);
         }
-        List<Integer> universes = List.of(Multiverse.MAIN, Multiverse.XMEN, Multiverse.ZOMBIES, Multiverse.FANTASTIC,
-                Multiverse.GAMMA, Multiverse.HYDRA, Multiverse.ULTRON, whatIf);
+        List<Integer> universes = new ArrayList<>(Multiverse.DESTINATIONS);
+        universes.add(whatIf);
         List<UniverseScreenPayload.UniverseOption> options = new ArrayList<>();
         for (int universe : universes) {
             String reason = reasonAgainst(player, universe);
@@ -161,6 +167,7 @@ public final class UniverseTravel {
         switch (pending.mode()) {
             case DREAM -> dreamWalk(player, universe);
             case RING -> ring(player, universe);
+            case CHAOS -> chaos(player, universe);
             case BRIDGE -> {
                 if (pending.bridge() != null) {
                     MultiverseBridge.start(player, pending.bridge(), universe);
@@ -333,6 +340,53 @@ public final class UniverseTravel {
         if (!cosmic(player)) {
             return;
         }
+        portals(player, universe, Demiurge.is(player) ? Demiurge.BLUE : BRIDGE_BLUE);
+    }
+
+    /** Whether the player is Wanda or Billy (any form of them), whose own magic opens portals to other universes. */
+    public static boolean chaosWitch(Player player) {
+        com.kolodkingal.enhanced.power.PowerData data = com.kolodkingal.enhanced.power.Powers.get(player);
+        return data.power() == com.kolodkingal.enhanced.power.Power.SCARLET_WITCH
+                || data.power() == com.kolodkingal.enhanced.power.Power.BILLY;
+    }
+
+    /** The colour of a witch's own portals: Ultimate Wanda's red, the Scarlet Witch's, the Demiurge's blue, Billy's. */
+    public static int chaosColor(Player player) {
+        com.kolodkingal.enhanced.power.PowerData data = com.kolodkingal.enhanced.power.Powers.get(player);
+        if (com.kolodkingal.enhanced.ability.UltimateWanda.is(player)) {
+            return com.kolodkingal.enhanced.nexus.WandaPortals.TINT;
+        }
+        if (Demiurge.is(player)) {
+            return Demiurge.BLUE;
+        }
+        return data.power() == com.kolodkingal.enhanced.power.Power.BILLY
+                ? com.kolodkingal.enhanced.power.Power.BILLY.color
+                : com.kolodkingal.enhanced.power.Power.SCARLET_WITCH.color;
+    }
+
+    /**
+     * (3.27.2) Sneak + V looking down, for Wanda or Billy with nothing in their grip: the Multiverse screen of their own
+     * magic. Returns whether it opened (else the key is their telekinesis, as ever).
+     */
+    public static boolean chaosKey(ServerPlayer player) {
+        if (!chaosWitch(player) || !looksDown(player) || player.isSpectator()
+                || com.kolodkingal.enhanced.ability.Telekinesis.isHolding(player)) {
+            return false;
+        }
+        open(player, CHAOS, null);
+        return true;
+    }
+
+    /** Wanda's and Billy's own portals to the universe. */
+    static void chaos(ServerPlayer player, int universe) {
+        if (!chaosWitch(player)) {
+            return;
+        }
+        portals(player, universe, chaosColor(player));
+    }
+
+    /** A pair of portals, the near one before the player and the far one in the other universe, in {@code color}. */
+    static void portals(ServerPlayer player, int universe, int color) {
         ServerLevel here = player.serverLevel();
         Vec3 near = SlingPortals.nearFeet(player);
         if (!SlingPortals.roomFor(here, near)) {
@@ -349,8 +403,7 @@ public final class UniverseTravel {
         if (!SlingPortals.roomFor(arrival.level(), far)) {
             far = arrival.spot();
         }
-        SlingPortals.open(player, here, near, player.getYRot(), arrival.level(), far, arrival.yaw() + 180.0F,
-                Demiurge.is(player) ? Demiurge.BLUE : BRIDGE_BLUE);
+        SlingPortals.open(player, here, near, player.getYRot(), arrival.level(), far, arrival.yaw() + 180.0F, color);
         player.displayClientMessage(Component.translatable("message.enhanced.multiverse.ring_open", Multiverse.name(universe))
                 .withStyle(ChatFormatting.AQUA), true);
     }
@@ -372,6 +425,12 @@ public final class UniverseTravel {
         if (pending != null && player.level().getGameTime() > pending.until()) {
             PENDING.remove(player.getUUID());
         }
+    }
+
+    /** The way of the player's open screen ({@link #DREAM}, {@link #RING}, {@link #BRIDGE}, {@link #CHAOS}), or -1. */
+    public static int pendingMode(Player player) {
+        Pending pending = PENDING.get(player.getUUID());
+        return pending == null ? -1 : pending.mode();
     }
 
     static void forget(Player player) {
