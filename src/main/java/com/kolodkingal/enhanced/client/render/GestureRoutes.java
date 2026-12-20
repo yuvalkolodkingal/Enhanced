@@ -733,6 +733,8 @@ public final class GestureRoutes {
             // ===== thor and magneto (3.27) =====
             case THOR_ALLFATHER -> "drawn, not acted: his lightning turns gold (ThorEffects) and gold sparks fly round him";
             case MAGNETO_SCRAP_STORM -> "drawn, not acted: the scrap balls are entities of their own (ScrapBallRenderer)";
+            case REED_SWINGING -> "drawn, not acted: his arm stretched to the block he swings from (ReedFx)";
+            case REED_WRAPPING -> "drawn, not acted: his arm coiled round what he binds (ReedFx)";
         };
     }
 

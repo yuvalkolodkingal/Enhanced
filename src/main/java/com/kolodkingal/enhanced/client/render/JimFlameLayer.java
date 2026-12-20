@@ -126,7 +126,7 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
             glow.rightSleeve.visible = true;
             glow.leftPants.visible = true;
             glow.rightPants.visible = true;
-            int alpha = Math.round(0xF0 * k);
+            int alpha = Math.round(0xFF * k); // (3.27.2: a body of fire, the film's, not a man with fire over him)
             glow.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityTranslucentEmissive(TORCH_BODY)), FULL_BRIGHT,
                     OverlayTexture.NO_OVERLAY, alpha << 24 | 0xFFFFFF);
             float heat = (0.45F + 0.2F * pulse) * k;
