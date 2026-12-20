@@ -41,6 +41,11 @@ public final class NightcrawlerClient implements HeroClient {
     }
 
     @Override
+    public void advance(HeroAnimState s, AbstractClientPlayer p, float dt, boolean snap) {
+        NightcrawlerActing.advance(s, p, dt, snap);
+    }
+
+    @Override
     public void firstPerson(HeroAnimState s, LocalPlayer player, FirstPersonArms.Offset main, FirstPersonArms.Offset off) {
         NightcrawlerActing.firstPerson(s, player, main, off);
     }

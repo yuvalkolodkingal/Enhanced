@@ -1,12 +1,12 @@
 package com.kolodkingal.enhanced.client.render;
 
-import com.kolodkingal.enhanced.beast.BeastAbilities;
 import com.kolodkingal.enhanced.power.PowerData;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 
 /**
+ * (3.28: his climb and his hold on a ceiling are {@link ClimbPoses}'; his Claw Dash is drawn here.)
  * How Beast acts his climb (3.23.1, Yuval: "a nice animation for the wall climb"): on a wall he climbs hand over hand, an
  * arm reaching high while the other pulls, his knees drawn up in turn and his head up to the top, leaning into the wall;
  * the pace follows how fast he goes up, and hanging still (Sneak) he only shifts his grip. Here, not in {@link
@@ -17,44 +17,50 @@ final class BeastActing {
     }
 
     static void stanceTargets(HeroAnimState s, AbstractClientPlayer p, PowerData data, boolean[] on) {
-        on[Stance.WOLVERINE_CLIMBING.ordinal()] = !s.onGround && BeastAbilities.climbs(p, data) && BeastAbilities.wall(p) != null;
+        // (3.28: the climb and the ceiling are ClimbPoses', in his own style)
+        ClimbPoses.stanceTargets(s, p, data, on);
+        on[Stance.BEAST_DASH.ordinal()] = dashing(p);
     }
 
-    /** How fast his climbing stroke goes: quick going up, a slow shift of the grip hanging still. */
-    private static float pace(double up) {
-        return up > 0.02 ? 0.55F : 0.12F;
+    /** (3.28) His Claw Dash, seen by any client: he races along the ground faster than anyone runs. */
+    static boolean dashing(AbstractClientPlayer p) {
+        return Math.hypot(p.getX() - p.xOld, p.getZ() - p.zOld) > DASH_SEEN && !p.isPassenger() && !p.isFallFlying();
+    }
+
+    /** Blocks a tick: his dash goes 1.25, his sprint not half of that. */
+    static final double DASH_SEEN = 0.7;
+
+    static void advance(HeroAnimState s, AbstractClientPlayer p, float dt, boolean snap) {
+        ClimbPoses.advance(s, p, dt, snap, ClimbPoses.Style.BEAST);
     }
 
     static void aimed(PoseContext c) {
-        float w = c.st.stance(Stance.WOLVERINE_CLIMBING);
-        if (w <= 0.001F) {
-            return;
+        ClimbPoses.aimed(c, ClimbPoses.Style.BEAST);
+        float w = c.st.stance(Stance.BEAST_DASH);
+        if (w > 0.001F) {
+            // Low and forward, the arms swept back with the claws out, the legs in a long stride, the head up at the prey.
+            float stride = Mth.sin(c.age * 1.1F);
+            c.arm(true, 55.0F, 0, 28.0F, w);
+            c.arm(false, 55.0F, 0, -28.0F, w);
+            c.leg(true, -35.0F * stride, 4, w);
+            c.leg(false, 35.0F * stride, -4, w);
+            c.head(-30.0F, 0, 0, w);
+            c.occupy(true, w);
+            c.occupy(false, w);
         }
-        double up = c.player == null ? 0.0 : c.player.getY() - c.player.yo;
-        float k = Mth.sin(c.age * pace(up));
-        // (the arm reaching up stretches high and a little out; the one pulling comes down to the shoulder)
-        c.arm(true, -150.0F - 35.0F * k, 0, 14.0F + 6.0F * k, w);
-        c.arm(false, -150.0F + 35.0F * k, 0, -14.0F + 6.0F * k, w);
-        // (the knee on the side of the lower hand comes up to push)
-        c.leg(true, -40.0F + 30.0F * k, 6, w);
-        c.leg(false, -40.0F - 30.0F * k, -6, w);
-        c.head(-25.0F, 0, 0, w);
-        c.occupy(true, w);
-        c.occupy(false, w);
     }
 
-    /** Close to the wall: a little forward. */
+    /** Close to the wall; low in the dash. */
     static float lean(HeroAnimState st) {
-        return 12.0F * st.stance(Stance.WOLVERINE_CLIMBING);
+        return ClimbPoses.lean(st, ClimbPoses.Style.BEAST) + 32.0F * st.stance(Stance.BEAST_DASH);
+    }
+
+    static float drop(HeroAnimState st) {
+        return 0.12F * st.stance(Stance.BEAST_DASH);
     }
 
     static void firstPerson(HeroAnimState s, LocalPlayer player, FirstPersonArms.Offset main, FirstPersonArms.Offset off) {
-        float w = s.stance(Stance.WOLVERINE_CLIMBING);
-        if (w > 0.001F) {
-            float k = Mth.sin((float) s.time * pace(player.getY() - player.yo));
-            main.add(w, 0.0F, 0.45F + 0.18F * k, -0.05F, -65, 0, 0);
-            off.add(w, 0.0F, 0.45F - 0.18F * k, -0.05F, -65, 0, 0);
-        }
+        ClimbPoses.firstPerson(s, player, main, off);
     }
 
     /** His pounce is Wolverine's leap: the same dust at his feet. */

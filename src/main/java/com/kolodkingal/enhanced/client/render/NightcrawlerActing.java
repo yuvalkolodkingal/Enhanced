@@ -1,6 +1,5 @@
 package com.kolodkingal.enhanced.client.render;
 
-import com.kolodkingal.enhanced.beast.BeastAbilities;
 import com.kolodkingal.enhanced.client.EnhancedClientConfig;
 import com.kolodkingal.enhanced.network.NightcrawlerFxPayload;
 import com.kolodkingal.enhanced.power.PowerData;
@@ -194,52 +193,36 @@ public final class NightcrawlerActing {
         BAMF.clear();
     }
 
-    // ---- the climb: on all fours up the wall ----
+    // ---- the climb: on all fours on the wall, flat to the ceiling (3.28: ClimbPoses) ----
 
-    /** Whether he clings to a wall now (off the ground, the climb on, a wall beside him). */
+    /** Whether he clings to a wall now (off the ground, the climb on, a wall beside him, not under a ceiling). */
     static boolean climbing(Player p, PowerData data) {
-        return !p.onGround() && BeastAbilities.climbs(p, data) && BeastAbilities.wall(p) != null;
+        return ClimbPoses.onWall(p, data);
+    }
+
+    /** (3.28) Whether he lies flat against a ceiling now. */
+    static boolean onCeiling(Player p, PowerData data) {
+        return ClimbPoses.onCeiling(p, data);
     }
 
     static void stanceTargets(HeroAnimState s, AbstractClientPlayer p, PowerData data, boolean[] on) {
-        on[Stance.WOLVERINE_CLIMBING.ordinal()] = !s.onGround && climbing(p, data);
+        ClimbPoses.stanceTargets(s, p, data, on);
     }
 
-    private static float pace(double up) {
-        return up > 0.02 ? 0.6F : 0.1F;
+    static void advance(HeroAnimState s, AbstractClientPlayer p, float dt, boolean snap) {
+        ClimbPoses.advance(s, p, dt, snap, ClimbPoses.Style.NIGHTCRAWLER);
     }
 
-    /**
-     * The crawl: both arms reaching up and out like a spider's, one higher than the other in turn, the knees drawn up
-     * wide, the head tipped back to look up the wall.
-     */
     static void aimed(PoseContext c) {
-        float w = c.st.stance(Stance.WOLVERINE_CLIMBING);
-        if (w <= 0.001F) {
-            return;
-        }
-        double up = c.player == null ? 0.0 : c.player.getY() - c.player.yo;
-        float k = Mth.sin(c.age * pace(up));
-        c.arm(true, -160.0F - 28.0F * k, 0, 34.0F + 8.0F * k, w);
-        c.arm(false, -160.0F + 28.0F * k, 0, -34.0F + 8.0F * k, w);
-        c.leg(true, -62.0F + 26.0F * k, 22, w);
-        c.leg(false, -62.0F - 26.0F * k, -22, w);
-        c.head(-35.0F, 0, 0, w);
-        c.occupy(true, w);
-        c.occupy(false, w);
+        ClimbPoses.aimed(c, ClimbPoses.Style.NIGHTCRAWLER);
     }
 
     /** Pressed close to the wall. */
     static float lean(HeroAnimState st) {
-        return 16.0F * st.stance(Stance.WOLVERINE_CLIMBING);
+        return ClimbPoses.lean(st, ClimbPoses.Style.NIGHTCRAWLER);
     }
 
     static void firstPerson(HeroAnimState s, LocalPlayer player, FirstPersonArms.Offset main, FirstPersonArms.Offset off) {
-        float w = s.stance(Stance.WOLVERINE_CLIMBING);
-        if (w > 0.001F) {
-            float k = Mth.sin((float) s.time * pace(player.getY() - player.yo));
-            main.add(w, 0.1F, 0.5F + 0.2F * k, -0.05F, -70, 0, 10);
-            off.add(w, -0.1F, 0.5F - 0.2F * k, -0.05F, -70, 0, -10);
-        }
+        ClimbPoses.firstPerson(s, player, main, off);
     }
 }
