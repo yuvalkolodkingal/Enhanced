@@ -87,6 +87,7 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 ## What's new in 3.28.1
 
 * **The signs say their words again.** In 26.3 (and every version from 1.21.5) the signs of the X-Men school's lower lab (Weapon X, Cerebro, the lower levels...) showed the raw text of their translation, like `{"translate":"sign.enhanced.school_lab.cerebro"}`. They now read properly, in your language, both in new schools and in schools already built in your world (they mend themselves when you come near). The other structures' signs (the mansion, Avengers Tower, the Hydra outpost, Agatha's cottage, the Eternity shrine, Horton's manor, the mind) were checked and read properly.
+* **Billy's and Wanda's portals reach the X-Men universe** even where its wide oceans leave no land near the arrival point (a landing is laid on the sea), and Ultimate Wanda's red portal buttons show short names.
 * This is the all-in-one version: it holds 3.28.0 (the climbers and Beast's Claw Dash) and 3.27.6 (ability effects next to water, Mister Fantastic's swing, grab and bind, the Human Torch's fire, the smooth cars and rocket, Wanda's and Billy's portals).
 * The server and every player need 3.28.1 (network protocol 38).
 
