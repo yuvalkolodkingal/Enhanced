@@ -47,7 +47,13 @@ public enum Role {
     BEN(80, 16, 9, 1.4F, 0xE08A3A, Voice.LOW, false, false, 1, false),
     FUTURE_CITIZEN(20, 0, 1, 1.0F, 0xB9E4F2, Voice.MID, false, false, 8, false),
     // 3.26.3 (Eilon): H.E.R.B.I.E., the Fantastic Four's robot, in their home: he heats a meal and brings it. Appended.
-    HERBIE(30, 4, 1, 0.9F, 0x5FC8FF, Voice.HIGH, false, false, 1, false);
+    HERBIE(30, 4, 1, 0.9F, 0x5FC8FF, Voice.HIGH, false, false, 1, false),
+    // 3.29: the people of Latveria (latveria.LatveriaWorld): its townsfolk in their winter coats (each a person of his
+    // own, afraid of Doom and full of his praise), the keepers of its market's food stalls (they trade), and Doom's
+    // iron guards, the Doombots, who stand at their posts. Appended.
+    LATVERIAN(20, 0, 1, 1.0F, 0xC8D9C0, Voice.MID, false, false, 10, false),
+    LATVERIAN_VENDOR(20, 0, 1, 1.0F, 0xE6C98F, Voice.MID, false, true, 4, false),
+    DOOMBOT(80, 18, 8, 1.1F, 0x8FB89A, Voice.LOW, false, false, 1, false);
 
     /** The pitch of a role's murmur ({@code npc_talk_low|mid|high}). */
     public enum Voice { LOW, MID, HIGH }
@@ -188,9 +194,17 @@ public enum Role {
         return this == XAVIER;
     }
 
-    /** Whether the role lives in a What If universe (3.19.1: Hydra's citizens, the survivors; 3.26: Earth-828's people), not in Asgard. */
+    /**
+     * Whether the role lives in a What If universe (3.19.1: Hydra's citizens, the survivors; 3.26: Earth-828's people;
+     * 3.29: Latveria's townsfolk and stall keepers), not in Asgard: each skin is a person with a name of his own.
+     */
     public boolean whatIf() {
-        return this == HYDRA_CITIZEN || this == SURVIVOR || this == FUTURE_CITIZEN;
+        return this == HYDRA_CITIZEN || this == SURVIVOR || this == FUTURE_CITIZEN || this == LATVERIAN || this == LATVERIAN_VENDOR;
+    }
+
+    /** Whether the role keeps one place in Latveria (3.29): a stall's keeper behind his counter, a Doombot at his post. */
+    public boolean latverianPost() {
+        return this == LATVERIAN_VENDOR || this == DOOMBOT;
     }
 
     /** Whether the role is one of the Fantastic Four at home in the Baxter Building (3.26), who keep to their places. */

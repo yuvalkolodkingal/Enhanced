@@ -132,7 +132,7 @@ public class LatveriaGenerator extends ChunkGenerator {
         }
         if (rise == 0) {
             // the valley's floor outside the wall: the road north out of the gate, snowy meadow beside it
-            if (z < 0 && Math.abs(x) <= 3) {
+            if (z < 0 && Math.abs(x) <= (z > -LatveriaPlan.WALL - 20 ? 10 : 3)) {
                 put(chunk, i, GROUND, k, bits(h, 3, 5) == 0 ? SNOW_BLOCK : cobble(h));
             } else {
                 put(chunk, i, GROUND, k, GRASS);

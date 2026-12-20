@@ -126,11 +126,11 @@ final class LatveriaCastle {
         if (ax >= KEEP_X - 1 && az >= KEEP_Z - 1) {
             return BASALT;
         }
-        if (y % 8 == 0) {
+        if (y % 16 == 0) {
             return POLISHED;
         }
         int along = ax >= KEEP_X - 1 ? az : ax;
-        if (along % 5 == 3) {
+        if (along == 8 || along == 13) {
             return DEEP_TILES;
         }
         return bits(hash(x, y, z), 9, 14) == 0 ? RAW_BLACKSTONE : BLACKSTONE;

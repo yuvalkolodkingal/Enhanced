@@ -789,9 +789,6 @@ def lantern():
 
 
 if __name__ == '__main__':
-    statue()
-    relics()
-    tapestry()
-    banner()
+    # (The statue, the relics, the tapestry and the banner are Doom's now: tools/doom/gen_latveria_doom.py draws them.)
     lantern()
     print('ok')

@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
   "textures": {
     "t": "enhanced:block/latveria/banner",
     "particle": "enhanced:block/latveria/banner"

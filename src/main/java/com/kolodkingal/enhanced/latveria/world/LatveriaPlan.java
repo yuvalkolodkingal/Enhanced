@@ -63,9 +63,9 @@ public final class LatveriaPlan {
     public static final Post[] POSTS = {
             new Post(new BlockPos(-6, GROUND + 1, -121), 0.0F), new Post(new BlockPos(6, GROUND + 1, -121), 0.0F),
             new Post(new BlockPos(-6, GROUND + 1, -136), 180.0F), new Post(new BlockPos(6, GROUND + 1, -136), 180.0F),
-            new Post(new BlockPos(-7, GROUND + 1, -103), 0.0F), new Post(new BlockPos(7, GROUND + 1, -103), 0.0F),
+            new Post(new BlockPos(-3, GROUND + 1, -104), 0.0F), new Post(new BlockPos(3, GROUND + 1, -104), 0.0F),
             new Post(new BlockPos(-9, GROUND + 1, -70), 90.0F), new Post(new BlockPos(9, GROUND + 1, -70), -90.0F),
-            new Post(new BlockPos(-5, HALL_FLOOR + 1, -(KEEP_Z + 3)), 180.0F), new Post(new BlockPos(5, HALL_FLOOR + 1, -(KEEP_Z + 3)), 180.0F),
+            new Post(new BlockPos(-4, HALL_FLOOR + 1, -(KEEP_Z + 5)), 180.0F), new Post(new BlockPos(4, HALL_FLOOR + 1, -(KEEP_Z + 5)), 180.0F),
             new Post(new BlockPos(-4, HALL_FLOOR + 1, -10), 180.0F), new Post(new BlockPos(4, HALL_FLOOR + 1, -10), 180.0F)};
 
     /** Where the trophies stand in the hall (on their pedestals, one up from the floor), along its east and west walls. */
