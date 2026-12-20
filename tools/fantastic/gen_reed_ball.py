@@ -12,9 +12,9 @@ from PIL import Image
 OUT = "src/main/resources/assets/enhanced/textures/entity/reed/ball.png"
 W, H = 128, 64
 
-BLUE = (66, 92, 226)
-BAND = (58, 80, 210)
-SEAM = (24, 30, 120)
+BLUE = (96, 128, 250)
+BAND = (84, 114, 240)
+SEAM = (42, 56, 170)
 BLACK = (14, 14, 24)
 WHITE = (240, 240, 245)
 
@@ -87,8 +87,8 @@ def main():
             # the wrapping bands, on all but the clear front
             if angle(n, CLEAR) > math.radians(62):
                 a = math.degrees(math.asin(max(-1, min(1, sum(p * q for p, q in zip(n, AXIS))))))
-                k = (a % 9.0) / 9.0
-                colour = SEAM if k < 0.14 else (BAND if k < 0.55 else BLUE)
+                k = (a % 11.0) / 11.0
+                colour = SEAM if k < 0.09 else (BAND if k < 0.55 else BLUE)
             # the 4: a white disc in a dark ring
             da = math.degrees(angle(n, LOGO))
             if da < 15:
