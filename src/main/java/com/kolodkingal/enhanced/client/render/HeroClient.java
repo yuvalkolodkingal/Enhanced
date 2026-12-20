@@ -170,6 +170,13 @@ public interface HeroClient {
     default void gestureStarted(AbstractClientPlayer player, HeroAnimState state, GestureId id, float param) {
     }
 
+    /**
+     * (3.28) Once per frame, after the stances' weights: what the hero's stances add to the body's turn, lean and lift
+     * (the hang fields and {@code stanceYaw} of the state).
+     */
+    default void advance(HeroAnimState s, AbstractClientPlayer p, float dt, boolean snap) {
+    }
+
     // ---- first person and flight ----
 
     /**

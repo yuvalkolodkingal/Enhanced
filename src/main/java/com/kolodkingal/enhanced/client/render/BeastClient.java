@@ -45,6 +45,16 @@ public final class BeastClient implements HeroClient {
     }
 
     @Override
+    public float drop(HeroAnimState st) {
+        return BeastActing.drop(st);
+    }
+
+    @Override
+    public void advance(HeroAnimState s, AbstractClientPlayer p, float dt, boolean snap) {
+        BeastActing.advance(s, p, dt, snap);
+    }
+
+    @Override
     public void firstPerson(HeroAnimState s, LocalPlayer player, FirstPersonArms.Offset main, FirstPersonArms.Offset off) {
         BeastActing.firstPerson(s, player, main, off);
     }
