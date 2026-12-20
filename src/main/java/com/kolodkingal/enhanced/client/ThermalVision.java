@@ -47,7 +47,7 @@ public final class ThermalVision {
     }
 
     static void tick(Minecraft mc) {
-        boolean wanted = on(mc);
+        boolean wanted = on(mc) && !Boolean.getBoolean("enhanced.thermal.nopost"); // (dev: the key colours, unprocessed)
         //#if >=1.21.4
         //$$ ResourceLocation current = mc.gameRenderer.currentPostEffect();
         //$$ if (wanted && !active && current == null) {
@@ -101,6 +101,9 @@ public final class ThermalVision {
                 && com.kolodkingal.enhanced.strange.AstralProjection.isAstral(p);
         if (!on(mc) || !spirit && !warm(entity)) {
             return;
+        }
+        if (Boolean.getBoolean("enhanced.thermal.debug") && entity.tickCount % 100 == 0) {
+            Enhanced.LOGGER.info("thermal shape: {}", entity);
         }
         double range = EnhancedConfig.SPEC.isLoaded() ? IcemanConfig.THERMAL_RANGE.get() : 48;
         if (entity.distanceToSqr(mc.player) > range * range) {

@@ -19,8 +19,9 @@ out vec4 fragColor;
 // orange to white-hot (3.27.7, Yuval: just the shapes, no strange effects: no grain, glow or vignette).
 
 float heatOf(vec3 c) {
-    if (c.r > 0.82 && c.b > 0.82 && c.g < 0.66) {
-        return 0.60 + c.g * 0.6;
+    // the warm key (magenta, its green the heat), by its proportions: some versions draw it a little dimmer
+    if (c.r > 0.45 && c.b > 0.45 && abs(c.r - c.b) < 0.08 && c.g < c.r * 0.8) {
+        return 0.60 + (c.g / c.r) * 0.6;
     }
     float lum = dot(c, vec3(0.3, 0.59, 0.11));
     float h = 0.03 + lum * 0.28;
@@ -48,7 +49,7 @@ vec3 ironbow(float t) {
 
 vec3 thermal(vec2 uv, vec2 texel, vec2 size) {
     vec3 c = texture(SAMPLER, uv).rgb;
-    if (c.r < 0.15 && c.g > 0.85 && c.b > 0.85) {
+    if (c.r < 0.15 && c.g > 0.45 && abs(c.g - c.b) < 0.08) {
         // (3.27.7) the cold key: a spirit out of its body shows as an icy shape
         return vec3(0.42, 0.82, 1.0);
     }
