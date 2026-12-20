@@ -68,6 +68,8 @@ public final class ModCreativeTab {
                         output.accept(ModItems.GUNGNIR.get());
                         output.accept(ModItems.HELA_HEADDRESS.get());
                         ModItems.ASGARD_BLOCK_ITEMS.forEach(item -> output.accept(item.get()));
+                        // 3.29: Latveria
+                        ModItems.LATVERIA_BLOCK_ITEMS.forEach(item -> output.accept(item.get()));
                         // 3.6
                         output.accept(ModItems.SPACE_STONE.get());
                         output.accept(ModItems.MIND_STONE.get());

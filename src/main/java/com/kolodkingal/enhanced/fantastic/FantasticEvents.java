@@ -77,13 +77,16 @@ public final class FantasticEvents {
         TorchAbilities.serverTick(now);
         SueAbilities.serverTick(event.getServer());
         com.kolodkingal.enhanced.fantastic.world.FantasticWorld.serverTick(event.getServer());
+        // (3.29) Latveria's people live by the same tick (no listener of its own).
+        com.kolodkingal.enhanced.latveria.LatveriaWorld.serverTick(event.getServer());
     }
 
-    /** 3.26.1 (Yuval): no monsters in Earth-828's city (they came out in the dark of the towers). */
+    /** 3.26.1 (Yuval): no monsters in Earth-828's city (they came out in the dark of the towers). 3.29: nor in Latveria. */
     @Subscribe
     public static void onSpawnPlacement(com.kolodkingal.enhanced.platform.event.MobSpawnEvent.SpawnPlacementCheck event) {
         if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level
-                && level.dimension() == com.kolodkingal.enhanced.multiverse.Multiverse.FANTASTIC_KEY
+                && (level.dimension() == com.kolodkingal.enhanced.multiverse.Multiverse.FANTASTIC_KEY
+                || level.dimension() == com.kolodkingal.enhanced.latveria.Latveria.KEY)
                 && event.getEntityType().getCategory() == net.minecraft.world.entity.MobCategory.MONSTER) {
             event.setResult(com.kolodkingal.enhanced.platform.event.MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
         }

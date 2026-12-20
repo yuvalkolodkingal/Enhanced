@@ -29,6 +29,10 @@ public final class ModChunkGenerators {
     public static final RegEntry<MapCodec<? extends ChunkGenerator>, MapCodec<com.kolodkingal.enhanced.fantastic.world.FutureCityGenerator>> FUTURE_CITY =
             CHUNK_GENERATORS.register("future_city", () -> com.kolodkingal.enhanced.fantastic.world.FutureCityGenerator.CODEC);
 
+    /** (3.29) Latveria: Doom's snowy town round Castle Doom ({@code data/enhanced/dimension/latveria.json}). */
+    public static final RegEntry<MapCodec<? extends ChunkGenerator>, MapCodec<com.kolodkingal.enhanced.latveria.world.LatveriaGenerator>> LATVERIA =
+            CHUNK_GENERATORS.register("latveria", () -> com.kolodkingal.enhanced.latveria.world.LatveriaGenerator.CODEC);
+
     private ModChunkGenerators() {
     }
 }

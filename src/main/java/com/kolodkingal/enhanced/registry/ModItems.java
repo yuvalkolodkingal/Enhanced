@@ -179,6 +179,21 @@ public final class ModItems {
     public static final ItemEntry<MutantCureItem> MUTANT_CURE = ITEMS.register("mutant_cure",
             () -> new MutantCureItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
 
+    // ===== latveria (3.29) =====
+    /** (3.29) Latveria's blocks: the sovereign's statue, the trophy hall's relics, the tapestry, the banner, the green lantern. */
+    public static final List<ItemEntry<BlockItem>> LATVERIA_BLOCK_ITEMS = List.of(
+            ITEMS.registerSimpleBlockItem(ModBlocks.SOVEREIGN_STATUE),
+            ITEMS.registerSimpleBlockItem(ModBlocks.RELIC_CONQUEROR_HELM),
+            ITEMS.registerSimpleBlockItem(ModBlocks.RELIC_FALLEN_CROWN),
+            ITEMS.registerSimpleBlockItem(ModBlocks.RELIC_CAGED_STAR),
+            ITEMS.registerSimpleBlockItem(ModBlocks.RELIC_BROKEN_ENGINE),
+            ITEMS.registerSimpleBlockItem(ModBlocks.RELIC_SHATTERED_BLADE),
+            ITEMS.registerSimpleBlockItem(ModBlocks.RELIC_CHAINED_TOME),
+            ITEMS.registerSimpleBlockItem(ModBlocks.LATVERIA_TAPESTRY),
+            ITEMS.registerSimpleBlockItem(ModBlocks.LATVERIA_BANNER),
+            ITEMS.registerSimpleBlockItem(ModBlocks.LATVERIA_LANTERN),
+            ITEMS.registerSimpleBlockItem(ModBlocks.LATVERIA_BASKET));
+
     // ===== asgard (3.5) =====
     // (The skeleton registers the three items other lanes need by name; lane L1 adds the realm's block items here.)
     /** The block items of the realm's decorative blocks (Creative only: the city's own, no recipes), in tab order. */

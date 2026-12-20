@@ -70,6 +70,9 @@ public final class UniverseTransit implements LayeredDraw.Layer {
         if (universe == Multiverse.FANTASTIC) {
             return 0x2E6FD8;
         }
+        if (universe == Multiverse.LATVERIA) {
+            return 0x3FD66A;
+        }
         if (universe == Multiverse.ULTRON) {
             return 0xB83A3A;
         }

@@ -58,6 +58,8 @@ public final class AsgardTrades {
             }
             // (3.7: Agatha and Rio of the cottage, lane L6's.)
             case AGATHA, RIO -> offers.addAll(com.kolodkingal.enhanced.cottage.CottageTrades.offers(role));
+            // (3.29: the food stalls of Latveria's market.)
+            case LATVERIAN_VENDOR -> offers.addAll(com.kolodkingal.enhanced.latveria.LatveriaWorld.stallOffers());
             default -> {
             }
         }

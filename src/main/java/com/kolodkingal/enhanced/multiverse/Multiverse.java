@@ -41,6 +41,11 @@ public final class Multiverse {
     public static final int ZOMBIES = 2149;
     /** (3.26) Earth-828, the Fantastic Four's: a city of the future and the Baxter Building ({@code fantastic.world}). */
     public static final int FANTASTIC = 828;
+    /**
+     * (3.29) Latveria, a world of its own: the snowy town round the black castle ({@code latveria.Latveria}, whose
+     * dimension key is {@code Latveria.KEY}). A number no cell ever has, as the series' three.
+     */
+    public static final int LATVERIA = 8_000_004;
 
     public static final ResourceKey<Level> XMEN_KEY = ResourceKey.create(Registries.DIMENSION, Enhanced.id("universe_10005"));
     public static final ResourceKey<Level> ZOMBIES_KEY = ResourceKey.create(Registries.DIMENSION, Enhanced.id("universe_2149"));
@@ -70,7 +75,7 @@ public final class Multiverse {
      * the Darkhold, Reed's bridge, Ultimate Wanda's red portals, and Wanda's and Billy's own chaos portals. A new world goes
      * here, once, and every one of them reaches it.
      */
-    public static final List<Integer> DESTINATIONS = List.of(MAIN, XMEN, ZOMBIES, FANTASTIC, GAMMA, HYDRA, ULTRON);
+    public static final List<Integer> DESTINATIONS = List.of(MAIN, XMEN, ZOMBIES, FANTASTIC, LATVERIA, GAMMA, HYDRA, ULTRON);
 
     /** The width of one What If universe (blocks). */
     public static final int CELL = 100_000;
@@ -92,7 +97,8 @@ public final class Multiverse {
     /** Whether the dimension is one of the multiverse's own (10005, 2149, the random ones, the series' three). */
     public static boolean isUniverseDimension(ResourceKey<Level> dimension) {
         return dimension == XMEN_KEY || dimension == ZOMBIES_KEY || isRandomDimension(dimension) || dimension == GAMMA_KEY
-                || dimension == HYDRA_KEY || dimension == ULTRON_KEY || dimension == FANTASTIC_KEY;
+                || dimension == HYDRA_KEY || dimension == ULTRON_KEY || dimension == FANTASTIC_KEY
+                || dimension == com.kolodkingal.enhanced.latveria.Latveria.KEY;
     }
 
     /** Whether the dimension is one of the seven cut into the random universes' cells. */
@@ -122,6 +128,9 @@ public final class Multiverse {
         }
         if (dimension == FANTASTIC_KEY) {
             return FANTASTIC;
+        }
+        if (dimension == com.kolodkingal.enhanced.latveria.Latveria.KEY) {
+            return LATVERIA;
         }
         if (dimension == HYDRA_KEY) {
             return HYDRA;
@@ -166,7 +175,7 @@ public final class Multiverse {
 
     /** Whether the number is a random universe of the cells (not 616, 10005, 2149 or one of the series' What Ifs). */
     public static boolean isWhatIf(int universe) {
-        return universe != MAIN && universe != XMEN && universe != ZOMBIES && universe != FANTASTIC && !isThemed(universe);
+        return universe != MAIN && universe != XMEN && universe != ZOMBIES && universe != FANTASTIC && universe != LATVERIA && !isThemed(universe);
     }
 
     /**
@@ -177,6 +186,10 @@ public final class Multiverse {
         String text = words.trim().toLowerCase(Locale.ROOT);
         if (text.startsWith("earth-") || text.startsWith("earth ")) {
             text = text.substring(6).trim();
+        }
+        if (text.equals("latveria") || text.equals("לטבריה")) {
+            // (3.29) Latveria is named by its name.
+            return LATVERIA;
         }
         if (text.matches("\\d{1,9}")) {
             int n = Integer.parseInt(text);
@@ -218,6 +231,9 @@ public final class Multiverse {
         if (universe == FANTASTIC) {
             return server.getLevel(FANTASTIC_KEY);
         }
+        if (universe == LATVERIA) {
+            return server.getLevel(com.kolodkingal.enhanced.latveria.Latveria.KEY);
+        }
         if (universe == HYDRA) {
             return server.getLevel(HYDRA_KEY);
         }
@@ -234,6 +250,7 @@ public final class Multiverse {
             case XMEN -> Component.translatable("universe.enhanced.10005");
             case ZOMBIES -> Component.translatable("universe.enhanced.2149");
             case FANTASTIC -> Component.translatable("universe.enhanced.828");
+            case LATVERIA -> Component.translatable("universe.enhanced.latveria");
             case GAMMA -> Component.translatable("universe.enhanced.gamma");
             case HYDRA -> Component.translatable("universe.enhanced.hydra");
             case ULTRON -> Component.translatable("universe.enhanced.ultron");

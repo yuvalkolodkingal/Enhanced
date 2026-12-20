@@ -91,6 +91,8 @@ public final class HydraEvents {
                 // 3.25.0: what the old Professor X of the Mutant School's study says (the same talk table).
                 com.kolodkingal.enhanced.school.XavierQuest.register();
                 com.kolodkingal.enhanced.fantastic.world.FantasticTalk.register();
+                // 3.29: what the people of Latveria say.
+                com.kolodkingal.enhanced.latveria.LatveriaTalk.register();
             });
         }
 

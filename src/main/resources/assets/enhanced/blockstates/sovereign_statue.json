@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "part=0,facing=north": {
+      "model": "enhanced:block/latveria/sovereign_statue_low"
+    },
+    "part=1,facing=north": {
+      "model": "enhanced:block/latveria/sovereign_statue_room"
+    },
+    "part=2,facing=north": {
+      "model": "enhanced:block/latveria/sovereign_statue_high"
+    },
+    "part=3,facing=north": {
+      "model": "enhanced:block/latveria/sovereign_statue_room"
+    },
+    "part=0,facing=east": {
+      "model": "enhanced:block/latveria/sovereign_statue_low",
+      "y": 90
+    },
+    "part=1,facing=east": {
+      "model": "enhanced:block/latveria/sovereign_statue_room",
+      "y": 90
+    },
+    "part=2,facing=east": {
+      "model": "enhanced:block/latveria/sovereign_statue_high",
+      "y": 90
+    },
+    "part=3,facing=east": {
+      "model": "enhanced:block/latveria/sovereign_statue_room",
+      "y": 90
+    },
+    "part=0,facing=south": {
+      "model": "enhanced:block/latveria/sovereign_statue_low",
+      "y": 180
+    },
+    "part=1,facing=south": {
+      "model": "enhanced:block/latveria/sovereign_statue_room",
+      "y": 180
+    },
+    "part=2,facing=south": {
+      "model": "enhanced:block/latveria/sovereign_statue_high",
+      "y": 180
+    },
+    "part=3,facing=south": {
+      "model": "enhanced:block/latveria/sovereign_statue_room",
+      "y": 180
+    },
+    "part=0,facing=west": {
+      "model": "enhanced:block/latveria/sovereign_statue_low",
+      "y": 270
+    },
+    "part=1,facing=west": {
+      "model": "enhanced:block/latveria/sovereign_statue_room",
+      "y": 270
+    },
+    "part=2,facing=west": {
+      "model": "enhanced:block/latveria/sovereign_statue_high",
+      "y": 270
+    },
+    "part=3,facing=west": {
+      "model": "enhanced:block/latveria/sovereign_statue_room",
+      "y": 270
+    }
+  }
+}
