@@ -6362,12 +6362,13 @@
   "hero_module.enhanced.magneto.scrap_storm.desc": "Seven giant balls of scrap metal, one a second, each hurled at what you look at.",
   "hero_module.enhanced.thor.thunder.alt": "Golden Charge",
   "hero_module.enhanced.thor.gold_charge": "Golden Charge (Thor)",
-  "hero_module.enhanced.thor.gold_charge.desc": "As the All-Father (Gungnir with you): charge your axe and hammer with golden energy for a minute; they strike twice as hard.",
+  "hero_module.enhanced.thor.gold_charge.desc": "As the All-Father (once you have held Gungnir): charge your axe and hammer with golden energy for a minute; they strike twice as hard.",
   "entity.enhanced.scrap_ball": "Scrap Ball",
   "message.enhanced.magneto.scrap_storm": "The Scrap Storm: seven balls of scrap metal, at what you look at",
-  "message.enhanced.thor.allfather.on": "Gungnir is yours: you are Thor the All-Father! Golden lightning, three times the strength",
+  "message.enhanced.thor.allfather.on": "You took up Gungnir: you are Thor the All-Father for good! The Odin Force's gold, three times the strength",
   "message.enhanced.thor.allfather.off": "Without Gungnir you are Thor again",
   "message.enhanced.thor.gold_charge.on": "Your weapons shine with golden energy",
-  "message.enhanced.thor.gold_charge.needs_gungnir": "Only the All-Father can do that: carry Gungnir",
-  "message.enhanced.thor.gold_charge.no_weapon": "You have no Mjolnir or Stormbreaker to charge"
+  "message.enhanced.thor.gold_charge.needs_gungnir": "Only the All-Father can do that: hold Gungnir once",
+  "message.enhanced.thor.gold_charge.no_weapon": "You have no Mjolnir or Stormbreaker to charge",
+  "message.enhanced.rogue.refused": "%s's power can never be yours"
 }

@@ -164,6 +164,10 @@ public final class RogueAbilities {
                 say(rogue, Component.translatable("message.enhanced.rogue.cosmic", taken.displayName()), ChatFormatting.DARK_RED);
                 return 0;
             }
+            case REFUSED -> {
+                say(rogue, Component.translatable("message.enhanced.rogue.refused", taken.displayName()), ChatFormatting.GOLD);
+                return 0;
+            }
             case TAKE -> {
             }
         }
