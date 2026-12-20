@@ -139,6 +139,9 @@ def main():
     for label, name, slim, suit in LOOKS:
         src = Image.open(os.path.join(SRC, name + ".png")).convert("RGBA")
         out = make(name, src)
+        if name == "magneto":
+            # (3.27.3, Yuval) his head is old Magneto's (both layers), and he wears his own helmet item over it again
+            out.paste(Image.open(os.path.join(OUT, "magneto.png")).convert("RGBA").crop((0, 0, 64, 16)), (0, 0))
         out.save(os.path.join(OUT, suit + ".png"))
         rows.append((label, src, out, slim))
     # Spider-Man's Black Eyes on the Doomsday mask: its dark lenses (BlackEyesLayer)

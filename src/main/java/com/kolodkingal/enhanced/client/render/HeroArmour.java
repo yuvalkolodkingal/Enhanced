@@ -36,13 +36,7 @@ public final class HeroArmour {
                 && entity.getItemBySlot(slot).getItem() instanceof com.kolodkingal.enhanced.item.WandaCrownItem) {
             return true;
         }
-        // (3.27.1, Eilon) Magneto in the Doomsday suit: its skin has a helmet of its own, so the item's helmet made two.
-        if (slot == EquipmentSlot.HEAD && entity instanceof AbstractClientPlayer player
-                && Powers.is(player, Power.MAGNETO)
-                && entity.getItemBySlot(slot).getItem() instanceof com.kolodkingal.enhanced.item.MagnetoHelmetItem
-                && !Powers.get(player).ownSkin() && "doomsday".equals(Powers.variant(player).id())) {
-            return true;
-        }
+        // (3.27.3, Yuval) Magneto's Doomsday look has old Magneto's head, so his helmet item is drawn on it again.
         if (!EnhancedClientConfig.hideHeroArmour() || !isHero(entity)) {
             return false;
         }
