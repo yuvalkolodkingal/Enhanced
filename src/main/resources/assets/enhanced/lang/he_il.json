@@ -6215,7 +6215,7 @@
   "hero_module.enhanced.invisible_woman.invisibility_field": "שדה היעלמות",
   "hero_module.enhanced.invisible_woman.invisibility_field.desc": "שיפוף: מעגל בלתי נראה סביבך; כל מי שנכנס אליו נעלם גם הוא, עד שתכבי אותו.",
   "hero_module.enhanced.invisible_woman.force_push": "דחיפת שדה כוח",
-  "hero_module.enhanced.invisible_woman.force_push.desc": "שישה גלי כוח ענקיים, בהפרש של חצי שנייה, מעיפים אחורה את כל מה שרחוק לפנייך: אנשים, יצורים ובלוקים.",
+  "hero_module.enhanced.invisible_woman.force_push.desc": "שישה גלי כוח ענקיים, בהפרש של חצי שנייה, מעיפים אחורה את כל מה שרחוק לפנייך: אנשים, יצורים ובלוקים. שלושה לבבות נזק לכל אחד, פעם אחת בדחיפה; 20 שניות עד הבאה.",
   "hero_module.enhanced.invisible_woman.force_grab": "תפיסת שדה כוח",
   "hero_module.enhanced.invisible_woman.force_grab.desc": "שדה כוח נסגר סביב מה שאת מסתכלת עליו: הוא לא יכול לזוז ונמחץ לאט במשך 5 שניות.",
   "hero_module.enhanced.invisible_woman.force_hurl": "השלכת שדה כוח",

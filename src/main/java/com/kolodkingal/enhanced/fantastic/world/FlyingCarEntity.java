@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
  * moves the same on both sides from its synced speed, so it glides smoothly. Nothing hits it and it hits nothing. Never saved.
  *
  * <p>(3.26.2) A <em>parked</em> car is one to fly: it stands on the plaza ({@link FantasticWorld}), a right-click gets in
- * (2 seats), and the one in front drives it like a boat, on his own side: W/S along where he looks (look up to climb),
+ * (2 seats), and the one in front drives it (3.27.1: the server flies it from his keys): W/S along where he looks (look up to climb),
  * A/D to the sides, Space up, Ctrl down, Shift out. Left alone it sinks slowly to the ground. A parked car is saved.
  */
 public class FlyingCarEntity extends Entity {
@@ -37,6 +37,9 @@ public class FlyingCarEntity extends Entity {
      * a server.
      */
     public static final float[] CLIENT_INPUT = new float[3];
+    /** (3.27.1) The drivers' keys on the server, by driver. */
+    private static final java.util.Map<java.util.UUID, float[]> INPUTS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final float[] NO_KEYS = new float[3];
     /** How long a car flies before it is gone (ticks). */
     public static final int LIFE = 700;
     /** The cars' colours (their body; the renderer picks the concrete of it). */
@@ -95,20 +98,21 @@ public class FlyingCarEntity extends Entity {
         }
     }
 
-    /** A parked car's tick: its driver's side flies it; with nobody at the wheel it sinks slowly down. */
+    /**
+     * A parked car's tick (3.27.1: on the server alone, from the keys its driver's client sends, {@link #input}; the
+     * clients draw it where the server says, every tick): with nobody at the wheel it sinks slowly down.
+     */
     private void drive() {
-        LivingEntity driver = getControllingPassenger();
-        if (driver instanceof Player player) {
-            if (!level().isClientSide() || !player.isLocalPlayer()) {
-                return; // his own side flies it, and tells the server
-            }
-            setYRot(driver.getYRot());
-            Vec3 v = steer(getDeltaMovement(), driver.getYRot(), driver.getXRot(), CLIENT_INPUT[0], CLIENT_INPUT[1], CLIENT_INPUT[2]);
-            setDeltaMovement(v);
-            move(MoverType.SELF, v);
+        if (level().isClientSide()) {
             return;
         }
-        if (level().isClientSide()) {
+        if (getFirstPassenger() instanceof Player driver) {
+            float[] in = INPUTS.getOrDefault(driver.getUUID(), NO_KEYS);
+            setYRot(driver.getYRot());
+            Vec3 v = steer(getDeltaMovement(), driver.getYRot(), driver.getXRot(), in[0], in[1], in[2]);
+            setDeltaMovement(v);
+            move(MoverType.SELF, v);
+            hasImpulse = true;
             return;
         }
         Vec3 v = getDeltaMovement().scale(0.8);
@@ -116,7 +120,22 @@ public class FlyingCarEntity extends Entity {
         setDeltaMovement(v);
         if (v.lengthSqr() > 1.0E-6) {
             move(MoverType.SELF, v);
+            hasImpulse = true;
         }
+    }
+
+    /** (3.27.1) The keys a driver's client sent, kept for his car's ticks on the server. */
+    public static void input(net.minecraft.server.level.ServerPlayer player, int forward, int strafe, int up) {
+        if (!(player.getVehicle() instanceof FlyingCarEntity car) || car.getFirstPassenger() != player) {
+            INPUTS.remove(player.getUUID());
+            return;
+        }
+        INPUTS.put(player.getUUID(), new float[] {Mth.clamp(forward, -1, 1), Mth.clamp(strafe, -1, 1), Mth.clamp(up, -1, 1)});
+    }
+
+    /** The keys of a driver (the tests'). */
+    public static void forget(java.util.UUID driver) {
+        INPUTS.remove(driver);
     }
 
     /**
@@ -135,10 +154,20 @@ public class FlyingCarEntity extends Entity {
         return v.add(want.subtract(v).scale(GRIP));
     }
 
+    /**
+     * (3.27.1) Nobody "controls" it in the game's sense: the game then let the driver's client move it and send the
+     * server where it went, which never worked in the game (Yuval: the cars could not be used). The server flies it.
+     */
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
-        return parked() && getFirstPassenger() instanceof Player driver ? driver : null;
+        return null;
+    }
+
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        INPUTS.remove(passenger.getUUID());
     }
 
     @Override

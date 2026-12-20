@@ -66,7 +66,7 @@ public final class Lift {
     /** Where a ride from the pad at {@code pad} goes, or null (a pad of no lab). */
     @Nullable
     public static Ride rideFrom(ServerLevel level, BlockPos pad) {
-        if (level.dimension() != Level.OVERWORLD) {
+        if (!SchoolLabs.schoolLevel(level.dimension())) {
             return null;
         }
         for (SchoolLabs.Lab lab : SchoolLabs.get(level).all()) {

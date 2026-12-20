@@ -72,6 +72,14 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.27.1
+
+* **The Fantastic Four's rocket and the cars to fly work.** The game refused to let anyone ride them (it never lets a player ride something it does not save), so walking onto the pad or right-clicking a car did nothing. Now you get in. The cars are flown by the server from your keys: W/S along where you look, A/D to the sides, Space up, Ctrl down, Shift out.
+* **The Mutant School of the X-Men universe is the new one.** Its lower lab with Cerebro, the secret entrance behind the study's bookshelves and the old Professor X in his office were only ever made for schools in the Overworld, and since 3.19 the schools are built in the X-Men universe. They are made there now, in schools you already found too.
+* **Magneto in the Doomsday suit** no longer wears two helmets: the suit's skin has its own, so the item's helmet is not drawn.
+* **The Invisible Woman's force push** takes three hearts from each creature it strikes, once a push, and waits 20 seconds before the next.
+* The server and every player need 3.27.1 (network protocol 34).
+
 ## What's new in 3.26.3
 
 * **The Invisible Woman's force push** is giant: six waves of force, half a second apart, each reaching 30 blocks and far wider, throwing back people, creatures and blocks.

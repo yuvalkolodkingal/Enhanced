@@ -47,7 +47,7 @@ public final class LabEvents {
 
     @Subscribe
     public static void onLevelTick(LevelTickEvent.Post event) {
-        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
+        if (event.getLevel() instanceof ServerLevel level && SchoolLabs.schoolLevel(level.dimension())) {
             LabBuilder.tickLevel(level);
         }
     }
@@ -69,7 +69,7 @@ public final class LabEvents {
 
     /** Whether {@code pos} is inside the box of a built lab. */
     public static boolean insideLab(ServerLevel level, BlockPos pos) {
-        if (level.dimension() != Level.OVERWORLD) {
+        if (!SchoolLabs.schoolLevel(level.dimension())) {
             return false;
         }
         for (SchoolLabs.Lab lab : SchoolLabs.get(level).all()) {

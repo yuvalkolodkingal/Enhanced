@@ -161,9 +161,13 @@ public final class FantasticTests {
         check(200.0F - prey.getHealth() >= 6.0F, "the first wave hurts: " + (200.0F - prey.getHealth()));
         check(prey.getDeltaMovement().x > 0.5, "thrown away from her: " + prey.getDeltaMovement());
         check(com.kolodkingal.enhanced.fantastic.SueAbilities.PUSH_RANGE >= 30, "far: 30 blocks");
-        // 3.26.3 (Eilon): five more waves, half a second apart
+        // 3.26.3 (Eilon): five more waves, half a second apart; 3.27.1 (Eilon): three hearts a push, 20 seconds apart
+        float first = prey.getHealth();
         helper.runAfterDelay(com.kolodkingal.enhanced.fantastic.SueAbilities.PUSH_GAP * 2 + 3, () -> {
-            check(200.0F - prey.getHealth() >= 12.0F, "more waves came: " + (200.0F - prey.getHealth()));
+            check(prey.getHealth() == first,
+                    "the later waves push but hurt no more: three hearts a push: " + (200.0F - prey.getHealth()));
+            check(!Powers.get(sue).isReady(com.kolodkingal.enhanced.custom.HeroAbility.SUE_PUSH, sue.level().getGameTime() + 300),
+                    "20 seconds before the next push");
             helper.succeed();
         });
     }
@@ -303,7 +307,17 @@ public final class FantasticTests {
         check(f.level().addFreshEntity(car), "a car to fly");
         f.onClose(car::discard);
         check(car.isPickable() && car.shouldBeSaved(), "it can be clicked and is kept");
-        check(driver.startRiding(car) && car.getControllingPassenger() == driver, "the first one in drives");
+        // 3.27.1 (Yuval): nobody could get in, in the game: it refuses riders on a type it cannot save
+        check(com.kolodkingal.enhanced.registry.ModEntities.FLYING_CAR.get().canSerialize()
+                && com.kolodkingal.enhanced.registry.ModEntities.FANTASTIC_ROCKET.get().canSerialize(), "the car and the rocket take riders");
+        check(driver.startRiding(car) && driver.getVehicle() == car && car.getFirstPassenger() == driver, "the first one in drives");
+        // 3.27.1: the server flies it from the keys its driver's client sends
+        Vec3 start = car.position();
+        com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity.input(driver, 0, 0, 1);
+        for (int i = 0; i < 20; i++) {
+            car.tick();
+        }
+        check(car.getY() > start.y + 1.0, "Space lifts it, on the server: " + start + " -> " + car.position());
         Vec3 v = Vec3.ZERO;
         for (int i = 0; i < 60; i++) {
             v = com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity.steer(v, 0.0F, -30.0F, 1, 0, 0);

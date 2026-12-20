@@ -6215,7 +6215,7 @@
   "hero_module.enhanced.invisible_woman.invisibility_field": "Invisibility Field",
   "hero_module.enhanced.invisible_woman.invisibility_field.desc": "Sneak: an unseen circle round you; everyone who steps into it is invisible too, until you turn it off.",
   "hero_module.enhanced.invisible_woman.force_push": "Force Push",
-  "hero_module.enhanced.invisible_woman.force_push.desc": "Six giant waves of force, half a second apart, throw back everything far before you: people, creatures and blocks.",
+  "hero_module.enhanced.invisible_woman.force_push.desc": "Six giant waves of force, half a second apart, throw back everything far before you: people, creatures and blocks. Three hearts of damage to each, once a push; 20 seconds to the next.",
   "hero_module.enhanced.invisible_woman.force_grab": "Force Grab",
   "hero_module.enhanced.invisible_woman.force_grab.desc": "A force field closes round what you look at: it cannot move and is crushed bit by bit for 5 seconds.",
   "hero_module.enhanced.invisible_woman.force_hurl": "Hurl a Force Field",

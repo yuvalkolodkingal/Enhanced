@@ -278,7 +278,7 @@ public final class XavierQuest {
     /** Every {@link #PERIOD} ticks of a player in the Overworld: the Professors of the schools near him are seated. */
     public static void tick(ServerPlayer player) {
         if ((player.tickCount + player.getId()) % PERIOD != 0 || player.isSpectator()
-                || player.level().dimension() != Level.OVERWORLD) {
+                || !SchoolLabs.schoolLevel(player.level().dimension())) {
             return;
         }
         ServerLevel level = player.serverLevel();

@@ -24,7 +24,7 @@ public final class ModNetwork {
      * hero: one more message and a flag of the power data), and once for 3.19 (the multiverse: the Multiverse screen and
      * its choice).
      */
-    public static final String PROTOCOL_VERSION = "33"; // 3.27: the All-Father, the Scrap Storm; 3.26.3: Sue's shield, HERBIE; 3.26.2: the cars to fly
+    public static final String PROTOCOL_VERSION = "34"; // 3.27.1: the cars fly from the server; 3.27: the All-Father, the Scrap Storm; 3.26.3: Sue's shield, HERBIE; 3.26.2: the cars to fly
     /**
      * 3.5: the version of the world's music messages, which have a channel of their own: optional, so a client without them
      * (an older version of the mod) plays with the server all the same and simply hears the built-in music; the server only
@@ -169,6 +169,7 @@ public final class ModNetwork {
         registrar.serverbound(FantasticChoicePayload.TYPE, FantasticChoicePayload.STREAM_CODEC, FantasticChoicePayload::handle);
         // 3.26.1: Mister Fantastic steers his head (protocol 30).
         registrar.serverbound(FantasticHeadPayload.TYPE, FantasticHeadPayload.STREAM_CODEC, FantasticHeadPayload::handle);
+        registrar.serverbound(FlyingCarPayload.TYPE, FlyingCarPayload.STREAM_CODEC, FlyingCarPayload::handle); // 3.27.1
         registrar.serverbound(IcemanWeaponPayload.TYPE, IcemanWeaponPayload.STREAM_CODEC, IcemanWeaponPayload::handle);
         // 3.24 (Nightcrawler): protocol 27. His bamf, kicks and tail for everyone to see, his teleport screen and its choice.
         registrar.clientbound(NightcrawlerFxPayload.TYPE, NightcrawlerFxPayload.STREAM_CODEC, NightcrawlerFxPayload::handle);

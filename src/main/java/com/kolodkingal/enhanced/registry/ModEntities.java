@@ -287,7 +287,8 @@ public final class ModEntities {
                     .clientTrackingRange(12)
                     .updateInterval(10)
                     .fireImmune()
-                    .noSave()
+                    // (3.27.1) not noSave(): the game lets nobody ride a type it cannot save (EntityType.canSerialize),
+                    // so no one could get in; shouldBeSaved() keeps it out of the save instead
                     .noSummon()
                     .build("flying_car"));
     public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.fantastic.world.RocketEntity>> FANTASTIC_ROCKET = ENTITIES.register("fantastic_rocket",
@@ -296,7 +297,8 @@ public final class ModEntities {
                     .clientTrackingRange(16)
                     .updateInterval(1)
                     .fireImmune()
-                    .noSave()
+                    // (3.27.1) not noSave(): the game lets nobody ride a type it cannot save (EntityType.canSerialize),
+                    // so no one could get in; shouldBeSaved() keeps it out of the save instead
                     .noSummon()
                     .build("fantastic_rocket"));
     // ===== heimdall (3.5) =====

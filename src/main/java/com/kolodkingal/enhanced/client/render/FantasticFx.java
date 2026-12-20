@@ -312,7 +312,24 @@ public final class FantasticFx {
         in[0] = !driving ? 0 : (o.keyUp.isDown() ? 1 : 0) - (o.keyDown.isDown() ? 1 : 0);
         in[1] = !driving ? 0 : (o.keyLeft.isDown() ? 1 : 0) - (o.keyRight.isDown() ? 1 : 0);
         in[2] = !driving ? 0 : (o.keyJump.isDown() ? 1 : 0) - (o.keySprint.isDown() ? 1 : 0);
+        // (3.27.1) the server flies the car: it is told the keys when they change, and every few ticks besides
+        boolean atWheel = mc.player.getVehicle() instanceof com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity car
+                && car.parked() && car.getFirstPassenger() == mc.player;
+        if (atWheel) {
+            byte f = (byte) in[0];
+            byte s = (byte) in[1];
+            byte u = (byte) in[2];
+            int keys = (f + 1) * 9 + (s + 1) * 3 + (u + 1);
+            if (keys != sentCarKeys || mc.player.tickCount % 10 == 0) {
+                sentCarKeys = keys;
+                com.kolodkingal.enhanced.platform.net.Net.sendToServer(new com.kolodkingal.enhanced.network.FlyingCarPayload(f, s, u));
+            }
+        } else {
+            sentCarKeys = -1;
+        }
     }
+
+    private static int sentCarKeys = -1;
 
     private static void turnEye(Minecraft mc) {
         if (eye == null || mc.player == null) {
