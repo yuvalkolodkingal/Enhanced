@@ -174,6 +174,8 @@ public final class WorldEffectsRenderer {
         IcemanFx.render(mc, level, buffers, pose, camera, partialTick, time);
         // (3.26) the Fantastic Four: Reed's arm, neck and ball, Sue's force fields, the Supernova, the Thing's quakes.
         FantasticFx.render(mc, level, buffers, pose, camera, partialTick, time);
+        // (3.29) Doctor Doom: his bolts, runes, dome, shield, blade slashes, portals and the rot.
+        com.kolodkingal.enhanced.client.doom.DoomFx.render(mc, level, buffers, pose, camera, partialTick, time);
         // The Magnetic Pull: its pulse and lines of force, then the items flying to his hand (it ends its own batches).
         MagnetStreams.render(mc, level, buffers, camera, partialTick, level.getGameTime());
     }
@@ -644,7 +646,7 @@ public final class WorldEffectsRenderer {
     /** The heroes' telekinesis abilities (one at most per custom hero: {@code Resource.GRIP}). */
     private static final HeroAbility[] GRIPS = {HeroAbility.MAGNETO_METAL, HeroAbility.WANDA_TELEKINESIS,
             HeroAbility.BILLY_TELEKINESIS,
-            HeroAbility.PHOENIX_TELEKINESIS};
+            HeroAbility.PHOENIX_TELEKINESIS, HeroAbility.DOOM_THROW}; // (3.29: Doom's Magic Throw)
 
     /** Vision's Mind Stone, in the middle of his forehead (just above the screen centre in first person). */
     public static Vec3 foreheadPosition(Minecraft mc, AbstractClientPlayer player, float partialTick) {

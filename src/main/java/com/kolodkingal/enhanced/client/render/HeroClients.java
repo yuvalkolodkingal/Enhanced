@@ -61,6 +61,9 @@ public final class HeroClients {
         register(new FantasticClients.Sue());
         register(new FantasticClients.Torch());
         register(new FantasticClients.Thing());
+        // 3.29: Doctor Doom and his witch.
+        register(new DoomClients.Doom());
+        register(new DoomClients.Witch());
     }
 
     /**
