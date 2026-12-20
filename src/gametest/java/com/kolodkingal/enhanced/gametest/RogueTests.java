@@ -163,9 +163,10 @@ public final class RogueTests {
         ServerPlayer wanda = hero(f, 5.5, 3.5, Power.SCARLET_WITCH);
         ServerPlayer hulk = hero(f, 3.5, 5.5, Power.HULK);
         anna.setHealth(12.0F);
-        check(RogueAbilities.struck(anna, wanda) > 0, "the plain Scarlet Witch she can take");
-        check(anna.getHealth() <= 12.0F + RogueAbilities.DRAIN - RogueAbilities.CHAOS_PRICE + 0.01F, "at a price: " + anna.getHealth());
-        check(RogueRules.chaosFactor(data(anna).borrowed()) == 0.5F, "and her chaos is weaker");
+        // (3.27.2, Yuval: the Scarlet Witch, Billy and the All-Father refuse her)
+        check(RogueRules.verdict(wanda) == RogueRules.Verdict.REFUSED && RogueAbilities.struck(anna, wanda) == 0,
+                "the Scarlet Witch she can never take");
+        check(RogueState.held(data(anna)).isEmpty(), "nothing taken");
         anna.invulnerableTime = 0;
         float before = anna.getHealth();
         check(RogueAbilities.struck(anna, hulk) > 0, "the Hulk she can take");

@@ -6362,12 +6362,13 @@
   "hero_module.enhanced.magneto.scrap_storm.desc": "שבעה כדורי גרוטאות מתכת ענקיים, אחד בכל שנייה, כל אחד לכיוון שאתם מסתכלים.",
   "hero_module.enhanced.thor.thunder.alt": "טעינה זהובה",
   "hero_module.enhanced.thor.gold_charge": "טעינה זהובה (ת'ור)",
-  "hero_module.enhanced.thor.gold_charge.desc": "כאב-הכל (עם גונגניר): טוענים את הגרזן והפטיש באנרגיה זהובה לדקה, והם מכים פי שניים.",
+  "hero_module.enhanced.thor.gold_charge.desc": "כאב-הכל (אחרי שהחזקתם את גונגניר פעם אחת): טוענים את הגרזן והפטיש באנרגיה זהובה לדקה, והם מכים פי שניים.",
   "entity.enhanced.scrap_ball": "כדור גרוטאות",
   "message.enhanced.magneto.scrap_storm": "סערת גרוטאות: שבעה כדורי מתכת, לאן שאתם מסתכלים",
-  "message.enhanced.thor.allfather.on": "גונגניר שלכם: אתם ת'ור אב-הכל! ברקים זהובים, פי שלושה כוח",
+  "message.enhanced.thor.allfather.on": "לקחתם את גונגניר: אתם ת'ור אב-הכל לתמיד! הזהב של כוח אודין, פי שלושה כוח",
   "message.enhanced.thor.allfather.off": "בלי גונגניר אתם שוב ת'ור",
   "message.enhanced.thor.gold_charge.on": "הנשקים שלכם זוהרים באנרגיה זהובה",
-  "message.enhanced.thor.gold_charge.needs_gungnir": "רק אב-הכל יכול: החזיקו את גונגניר",
-  "message.enhanced.thor.gold_charge.no_weapon": "אין לכם מיולניר או סטורמברייקר לטעון"
+  "message.enhanced.thor.gold_charge.needs_gungnir": "רק אב-הכל יכול: החזיקו את גונגניר פעם אחת",
+  "message.enhanced.thor.gold_charge.no_weapon": "אין לכם מיולניר או סטורמברייקר לטעון",
+  "message.enhanced.rogue.refused": "את הכוח של %s לעולם לא תוכלי לקחת"
 }
