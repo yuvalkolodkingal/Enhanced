@@ -356,9 +356,17 @@ public final class MindTour {
         camera(CameraType.THIRD_PERSON_BACK);
         shot("t05_thermal_back", 10);
         // (3.28.9) the Torch flames on: the hottest thing in sight
-        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false), 20);
-        shot("t06_thermal_flame_on", 5);
-        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false), 10);
+        server(p -> {
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, false);
+        }, 2);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, false, false), 20);
+        shot("t06_thermal_flame_on", 2);
+        server(p -> {
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+        }, 10);
         camera(CameraType.FIRST_PERSON);
         server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 10);
     }
