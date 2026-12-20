@@ -296,6 +296,52 @@ public final class IcemanTests {
         helper.succeed();
     }
 
+    /**
+     * 3.28.10 (Yuval: "exactly like the netherite counterparts"): the ice sword and axe are netherite's in everything that
+     * is not their ice: the same hit, speed, durability and enchanting value, the same enchantments, repaired with a
+     * netherite ingot, and fire and lava do not burn them. The spear, dagger and hammer (no netherite one on 1.21.1) are
+     * netherite swords; the bow takes a bow's enchantments.
+     */
+    @EnhancedTest(template = ARENA)
+    public static void hisIceWeaponsAreNetheriteInEverything(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer player = f.player(8.5, FLOOR, 8.5);
+        net.minecraft.core.HolderLookup.RegistryLookup<net.minecraft.world.item.enchantment.Enchantment> enchantments =
+                helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        net.minecraft.world.item.Item[][] pairs = {{ModItems.ICE_SWORD.get(), Items.NETHERITE_SWORD}, {ModItems.ICE_AXE.get(), Items.NETHERITE_AXE},
+                {ModItems.ICE_SPEAR.get(), Items.NETHERITE_SWORD}, {ModItems.ICE_DAGGER.get(), Items.NETHERITE_SWORD},
+                {ModItems.ICE_HAMMER.get(), Items.NETHERITE_SWORD}, {ModItems.ICE_BOW.get(), Items.BOW}};
+        for (net.minecraft.world.item.Item[] pair : pairs) {
+            net.minecraft.world.item.ItemStack ice = new net.minecraft.world.item.ItemStack(pair[0]);
+            net.minecraft.world.item.ItemStack netherite = new net.minecraft.world.item.ItemStack(pair[1]);
+            String name = ice.getItem().toString();
+            check(ice.getMaxDamage() == 2031, name + ": netherite's durability, " + ice.getMaxDamage());
+            check(ice.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT), name + ": fire and lava do not burn it");
+            check(ice.getEnchantmentValue() == netherite.getEnchantmentValue(), name + ": enchants like " + pair[1] + ", "
+                    + ice.getEnchantmentValue() + " vs " + netherite.getEnchantmentValue());
+            for (var enchantment : enchantments.listElements().toList()) {
+                boolean on = enchantment.value().canEnchant(netherite), onIce = enchantment.value().canEnchant(ice);
+                check(on == onIce, name + ": " + enchantment.key().location() + " goes on it as on " + pair[1] + ": " + onIce);
+            }
+            if (pair[1] != Items.BOW) {
+                check(ice.getItem().isValidRepairItem(ice, new net.minecraft.world.item.ItemStack(Items.NETHERITE_INGOT)), name + ": mended with netherite");
+            }
+        }
+        for (int i = 0; i < 2; i++) {
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(pairs[i][1]));
+            player.doTick();
+            double damage = player.getAttributeValue(Attributes.ATTACK_DAMAGE), speed = player.getAttributeValue(Attributes.ATTACK_SPEED);
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(pairs[i][0]));
+            player.doTick();
+            check(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - damage) < 1.0E-6, pairs[i][0] + ": the same hit");
+            check(Math.abs(player.getAttributeValue(Attributes.ATTACK_SPEED) - speed) < 1.0E-6, pairs[i][0] + ": the same speed");
+        }
+        net.minecraft.world.item.ItemStack sword = new net.minecraft.world.item.ItemStack(ModItems.ICE_SWORD.get());
+        check(sword.getDestroySpeed(Blocks.COBWEB.defaultBlockState()) == Items.NETHERITE_SWORD.getDefaultInstance()
+                .getDestroySpeed(Blocks.COBWEB.defaultBlockState()), "it cuts cobweb like a netherite sword");
+        helper.succeed();
+    }
+
     /** 3.21.1: what he shoots from his ice bow is ice: it can't be picked up, hits twice as hard and freezes. */
     @EnhancedTest(template = ARENA)
     public static void hisIceBowShootsArrowsOfIce(GameTestHelper helper) {
