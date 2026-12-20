@@ -119,21 +119,41 @@ def flat(skin, scale, slim, back=False):
     return v
 
 
-# (3.27.3, Yuval) the Doomsday mask gets the white lenses in the black frame of Spider-Man's other suits: face rows 10-13
-SPIDER_EYES = ["BBBRRBBB",
-               "BWWBBWWB",
-               "BWLBBLWB",
-               "RBBRRBBR"]
+# (Yuval, 2026-12-20) Doomsday Magneto: old Magneto's face under the Doomsday helmet, with a see-through white beard.
+# Rows of the face (front, x 9..14, y 13..15) and the chin under it (bottom of the hat, its front rows y 7 and 6): (shade, alpha).
+BEARD_GREYS = {"w": (245, 245, 246), "l": (217, 219, 223), "g": (180, 184, 191)}
+BEARD_FRONT = {13: ". l . . l .", 14: "l w g g w l", 15: "w l w l w l"}
+BEARD_ALPHA = {13: 120, 14: 150, 15: 175}
+BEARD_CHIN = {7: "l w l w l w l w", 6: ". g . l . g . ."}
 
 
-def spider_eyes(im):
-    px = im.load()
-    for dy, row in enumerate(SPIDER_EYES):
-        for dx, ch in enumerate(row):
-            x, y = 8 + dx, 10 + dy
-            if ch in "BWL":
-                px[x, y] = {"B": (12, 11, 14, 255), "W": (243, 245, 248, 255), "L": (200, 206, 215, 255)}[ch]
-            px[x + 32, y] = (0, 0, 0, 0)  # nothing of the hat layer over the eyes
+def magneto_head(out):
+    """The base layer of the head is old Magneto's; the hat layer is the Doomsday helmet (the doomsday base and hat
+    layers in one) with its face open, so his face shows, and a half see-through beard over the chin."""
+    old = Image.open(os.path.join(OUT, "magneto.png")).convert("RGBA")
+    helmet = out.crop((0, 0, 32, 16))
+    helmet.alpha_composite(out.crop((32, 0, 64, 16)))
+    hp = helmet.load()
+    # the face opening: the front between the cheek guards, from the eyes' row down
+    for y in range(11, 16):
+        for x in range(9, 15):
+            hp[x, y] = (0, 0, 0, 0)
+    # under the head: the helmet's rim only (the doomsday chin and neck go)
+    for y in range(0, 8):
+        for x in range(16, 24):
+            r, g, b, a = hp[x, y]
+            if (r, g, b) in ((0xF5, 0xAB, 0x88), (0xBC, 0xB3, 0xC4)):
+                hp[x, y] = (0, 0, 0, 0)
+    for y, row in BEARD_FRONT.items():
+        for i, ch in enumerate(row.split()):
+            if ch != ".":
+                hp[9 + i, y] = BEARD_GREYS[ch] + (BEARD_ALPHA[y],)
+    for y, row in BEARD_CHIN.items():
+        for i, ch in enumerate(row.split()):
+            if ch != ".":
+                hp[16 + i, y] = BEARD_GREYS[ch] + (150,)
+    out.paste(old.crop((0, 0, 32, 16)), (0, 0))
+    out.paste(helmet, (32, 0))
 
 
 def preview(rows, path):
@@ -156,11 +176,8 @@ def main():
     for label, name, slim, suit in LOOKS:
         src = Image.open(os.path.join(SRC, name + ".png")).convert("RGBA")
         out = make(name, src)
-        if name == "spider":
-            spider_eyes(out)
         if name == "magneto":
-            # (3.27.3, Yuval) his head is old Magneto's (both layers), and he wears his own helmet item over it again
-            out.paste(Image.open(os.path.join(OUT, "magneto.png")).convert("RGBA").crop((0, 0, 64, 16)), (0, 0))
+            magneto_head(out)
         out.save(os.path.join(OUT, suit + ".png"))
         rows.append((label, src, out, slim))
     # Spider-Man's Black Eyes on the Doomsday mask: its dark lenses (BlackEyesLayer)
