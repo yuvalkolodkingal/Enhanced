@@ -20,6 +20,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
@@ -166,6 +168,163 @@ public final class MindTour {
             mc.setCameraEntity(mc.player);
             mc.options.hideGui = false;
         }, 2);
+    }
+
+    /**
+     * (3.27.3) Yuval's Mister Fantastic and Human Torch: the arm and neck in the skin's own colours, smooth, the neck round a
+     * wall and into his head, the ball, the swing on a pillar, the grab and the bind; the Torch's body of fire; thermal vision.
+     */
+    private static void reed273() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            { net.minecraft.server.level.ServerLevel level = p.getServer().overworld(); level.setDayTime(6000); }
+            Powers.awaken(p, Power.MISTER_FANTASTIC, "first_steps", false);
+            surface(p, p.getX(), p.getZ());
+            p.setYRot(0.0F);
+            p.setXRot(0.0F);
+            // a wall ahead (the neck goes round it) and a tall pillar further on (to swing on)
+            net.minecraft.core.BlockPos base = p.blockPosition();
+            for (int y = 0; y < 4; y++) {
+                for (int x = -3; x <= 1; x++) {
+                    p.level().setBlockAndUpdate(base.offset(x, y, 4), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+                }
+            }
+            for (int y = 0; y < 14; y++) {
+                for (int x = 0; x < 2; x++) {
+                    for (int z = 0; z < 2; z++) {
+                        p.level().setBlockAndUpdate(base.offset(x - 8, y, 14 + z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                    }
+                }
+            }
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+        }, 40);
+        // the punch: his own arm, long, seen from beside him
+        sideCamera(5.0, 0.6, 3.0, 120.0F, 5.0F);
+        camera(CameraType.FIRST_PERSON);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, false), 3);
+        shot("a01_punch_side", 2);
+        sideCamera(1.6, 1.4, 1.2, 150.0F, 15.0F);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, false), 20);
+        shot("a02_punch_close", 2);
+        // the neck: out, up, round the end of the wall, into the bottom of his head
+        client(() -> com.kolodkingal.enhanced.client.render.FantasticFx.devOutsideView = true, 1);
+        server(p -> {
+            p.setXRot(-5.0F);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false);
+        }, 25);
+        sideCamera(6.0, 2.0, 2.0, 110.0F, 15.0F);
+        shot("a03_neck_out_side", 5);
+        client(() -> Minecraft.getInstance().options.keyRight.setDown(true), 12);
+        client(() -> Minecraft.getInstance().options.keyRight.setDown(false), 2);
+        client(() -> Minecraft.getInstance().options.keyDown.setDown(true), 3);
+        client(() -> Minecraft.getInstance().options.keyDown.setDown(false), 2);
+        sideCamera(4.0, 6.0, -3.0, 30.0F, 45.0F);
+        shot("a04_neck_round_wall_above", 5);
+        sideCamera(-5.0, 1.6, 5.0, -135.0F, 5.0F);
+        shot("a05_neck_round_wall_side", 5);
+        client(() -> com.kolodkingal.enhanced.client.render.FantasticFx.devOutsideView = false, 2);
+        ownCamera();
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 10);
+        // the neck close, short, up: where it goes into his head
+        client(() -> com.kolodkingal.enhanced.client.render.FantasticFx.devOutsideView = true, 1);
+        server(p -> {
+            p.setXRot(-80.0F);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false);
+        }, 2);
+        client(() -> Minecraft.getInstance().options.keyDown.setDown(true), 22);
+        client(() -> Minecraft.getInstance().options.keyDown.setDown(false), 2);
+        server(p -> p.setXRot(0.0F), 10);
+        sideCamera(2.5, 3.0, 2.5, 135.0F, 20.0F);
+        shot("a06_neck_into_head", 5);
+        client(() -> com.kolodkingal.enhanced.client.render.FantasticFx.devOutsideView = false, 2);
+        ownCamera();
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 10);
+        // the ball
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false), 10);
+        sideCamera(3.5, 1.0, 1.0, 100.0F, 12.0F);
+        shot("a07_ball_side", 5);
+        sideCamera(0.5, 1.4, 3.5, 175.0F, 15.0F);
+        shot("a08_ball_front", 5);
+        ownCamera();
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false), 10);
+        // the swing: on the pillar, from beside and behind
+        server(p -> {
+            Vec3 top = Vec3.atCenterOf(p.blockPosition().offset(-8, 12, 14));
+            Vec3 d = top.subtract(p.getEyePosition());
+            p.setYRot((float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90.0F);
+            p.setXRot((float) -(Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG));
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, false);
+        }, 6);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("a09_swing_back", 4);
+        shot("a10_swing_back_later", 8);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, false, false), 30);
+        camera(CameraType.FIRST_PERSON);
+        // the grab and the bind, on a pig
+        server(p -> {
+            surface(p, p.getX() + 30, p.getZ());
+            p.setYRot(0.0F);
+            p.setXRot(10.0F);
+            net.minecraft.world.entity.Mob pig = net.minecraft.world.entity.EntityType.PIG.create(p.level());
+            pig.moveTo(p.getX(), p.getY(), p.getZ() + 9, 0, 0);
+            pig.setNoAi(true);
+            p.level().addFreshEntity(pig);
+        }, 20);
+        sideCamera(6.0, 1.0, 4.0, 120.0F, 5.0F);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, true), 2);
+        shot("a11_grab", 2);
+        shot("a12_grab_drag", 6);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, true, false), 8);
+        shot("a13_bind", 5);
+        sideCamera(1.0, 1.6, 1.5, 170.0F, 20.0F);
+        shot("a14_bind_close", 5);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, true, false), 10);
+        ownCamera();
+        // the Torch: his body of fire
+        server(p -> {
+            Powers.awaken(p, Power.HUMAN_TORCH, "first_steps", false);
+            p.teleportTo(p.getX(), p.getY() + 3.0, p.getZ());
+            p.getAbilities().mayfly = true;
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.setXRot(0.0F);
+        }, 30);
+        sideCamera(0.0, 0.8, 2.6, 180.0F, 5.0F);
+        shot("t01_fire_body_front", 10);
+        sideCamera(2.4, 0.8, 0.0, 90.0F, 5.0F);
+        shot("t02_fire_body_side", 5);
+        ownCamera();
+        // thermal vision, among animals, a villager, a fire and lava
+        server(p -> {
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            surface(p, p.getX() + 30, p.getZ());
+            p.setYRot(0.0F);
+            p.setXRot(8.0F);
+            net.minecraft.world.entity.EntityType<?>[] types = {net.minecraft.world.entity.EntityType.COW, net.minecraft.world.entity.EntityType.VILLAGER,
+                    net.minecraft.world.entity.EntityType.PIG, net.minecraft.world.entity.EntityType.ZOMBIE, net.minecraft.world.entity.EntityType.SHEEP};
+            for (int i = 0; i < types.length; i++) {
+                net.minecraft.world.entity.Entity e = types[i].create(p.level());
+                e.moveTo(p.getX() - 4 + i * 2, p.getY(), p.getZ() + 7 + (i % 2) * 2, 180, 0);
+                if (e instanceof net.minecraft.world.entity.Mob m) {
+                    m.setNoAi(true);
+                }
+                p.level().addFreshEntity(e);
+            }
+            net.minecraft.core.BlockPos fire = p.blockPosition().offset(3, 0, 5);
+            p.level().setBlockAndUpdate(fire.below(), net.minecraft.world.level.block.Blocks.NETHERRACK.defaultBlockState());
+            p.level().setBlockAndUpdate(fire, net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState());
+            p.level().setBlockAndUpdate(p.blockPosition().offset(-3, -1, 5), net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState());
+        }, 30);
+        shot("t03_normal_view", 10);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 10);
+        shot("t04_thermal", 10);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("t05_thermal_back", 10);
+        camera(CameraType.FIRST_PERSON);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 10);
     }
 
     /** (3.26.1) Yuval's fixes to the Fantastic Four: Reed's arm, head and ball, the Torch's blast, body and nova, Sue's field. */
@@ -976,6 +1135,10 @@ public final class MindTour {
         }
         if ("check2612".equals(System.getProperty("enhanced.mindtour.mode"))) {
             check2612();
+            return;
+        }
+        if ("reed273".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            reed273();
             return;
         }
         if ("ff261".equals(System.getProperty("enhanced.mindtour.mode"))) {
