@@ -81,7 +81,8 @@ public final class Telepathy {
 
     /** Whether this mind is shut to every telepath: Magneto's helmet, or a creature of the telepathy-immune tag. */
     public static boolean isShielded(Entity entity) {
-        return entity instanceof LivingEntity living && (MagnetoAbilities.wearsHelmet(living) || living.getType().is(ModTags.TELEPATHY_IMMUNE));
+        return entity instanceof LivingEntity living && (MagnetoAbilities.wearsHelmet(living) || living.getType().is(ModTags.TELEPATHY_IMMUNE)
+                || com.kolodkingal.enhanced.doom.DoomsMind.is(living)); // (3.29) Doom's mind is shut to every telepath
     }
 
     /**

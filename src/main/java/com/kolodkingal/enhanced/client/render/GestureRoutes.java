@@ -570,6 +570,13 @@ public final class GestureRoutes {
             case HUMAN_TORCH -> ability == 2 ? "flight" : "none: the Torch's fire is JimFlameLayer's and FantasticFx's, as Jim Hammond's";
             case THING -> ability == 3 ? "none: the crushing leap is the Hulk's Super Leap, acted as his"
                     : "none: the brick is its own entity and the pound's quakes are FantasticFx's";
+            // ===== doctor doom (3.29) =====
+            // (His casts are stances of DoomClients, told by his Live states; what flies and stands is its own entity.)
+            case DOCTOR_DOOM -> ability == 2 ? "flight"
+                    : "none: his casts are stances of DoomClients told by his Live states (DOOM_CASTING, DOOM_BARRAGE, DOOM_DOME,"
+                    + " DOOM_SUMMONING), and his magic is its own entities (DoomBoltRenderer, DoomSpellRenderer)";
+            case DOOM_WITCH -> ability == 2 ? "flight"
+                    : "none: her casts are stances of DoomClients told by her Live states, and her change of shape is drawn by Shapeshifts";
             default -> "none: no abilities";
         };
     }
@@ -733,6 +740,13 @@ public final class GestureRoutes {
             // ===== thor and magneto (3.27) =====
             case THOR_ALLFATHER -> "drawn, not acted: his lightning turns gold (ThorEffects) and gold sparks fly round him";
             case MAGNETO_SCRAP_STORM -> "drawn, not acted: the scrap balls are entities of their own (ScrapBallRenderer)";
+            // ===== doctor doom (3.29) =====
+            case DOOM_CASTING -> "a stance (BEAM_HAND) from DoomClients: the raised casting hand, crackling (DoomFx)";
+            case DOOM_BARRAGE -> "a stance (ULTRON_FIRE) from DoomClients: both palms forward, the torrent pouring from them";
+            case DOOM_DOME -> "a stance (APOC_SHIELD) from DoomClients while the dome rises; the dome is its own entity (DoomSpellRenderer)";
+            case DOOM_BLADE -> "drawn, not acted: the long blade of magic round his right hand (DoomFx)";
+            case DOOM_SUMMONING -> "a stance (APOC_STORM) from DoomClients: his arms flung wide as his witches arrive";
+            case DOOM_EMPOWERED -> "drawn, not acted: the green-black aura of the powers he took (DoomFx)";
         };
     }
 

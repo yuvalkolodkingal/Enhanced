@@ -343,11 +343,15 @@ public final class UniverseTravel {
         portals(player, universe, Demiurge.is(player) ? Demiurge.BLUE : BRIDGE_BLUE);
     }
 
-    /** Whether the player is Wanda or Billy (any form of them), whose own magic opens portals to other universes. */
+    /**
+     * Whether the player is Wanda or Billy (any form of them), whose own magic opens portals to other universes (3.29: or
+     * Doctor Doom, whose Sneak + V opens them in his green).
+     */
     public static boolean chaosWitch(Player player) {
         com.kolodkingal.enhanced.power.PowerData data = com.kolodkingal.enhanced.power.Powers.get(player);
         return data.power() == com.kolodkingal.enhanced.power.Power.SCARLET_WITCH
-                || data.power() == com.kolodkingal.enhanced.power.Power.BILLY;
+                || data.power() == com.kolodkingal.enhanced.power.Power.BILLY
+                || data.power() == com.kolodkingal.enhanced.power.Power.DOCTOR_DOOM;
     }
 
     /** The colour of a witch's own portals: Ultimate Wanda's red, the Scarlet Witch's, the Demiurge's blue, Billy's. */
@@ -358,6 +362,9 @@ public final class UniverseTravel {
         }
         if (Demiurge.is(player)) {
             return Demiurge.BLUE;
+        }
+        if (data.power() == com.kolodkingal.enhanced.power.Power.DOCTOR_DOOM) {
+            return com.kolodkingal.enhanced.doom.DoomMagic.DOOM_GREEN; // (3.29)
         }
         return data.power() == com.kolodkingal.enhanced.power.Power.BILLY
                 ? com.kolodkingal.enhanced.power.Power.BILLY.color

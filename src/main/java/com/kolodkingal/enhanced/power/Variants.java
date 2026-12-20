@@ -248,6 +248,26 @@ public final class Variants {
         nightcrawler();
         rogue();
         fantasticFour();
+        doctorDoom();
+    }
+
+    private static void doctorDoom() {
+        // ===== doctor doom (3.29) =====
+        // Doom of Avengers: Doomsday (2026) in the skin Yuval chose, as it is: the dark green hood and cape, the silver mask,
+        // the grey armour. His long green cape is a cloth of its own (client.doom.DoomCape), not the vanilla cape.
+        add(Power.DOCTOR_DOOM,
+                new Variant("doomsday", Power.DOCTOR_DOOM, Variant.suit("doctor_doom_doomsday"), null, false, 0x2BD957, 0xB8FFC8),
+                own(Power.DOCTOR_DOOM));
+        // The witches of his court (tools/doom/gen_witches.py): three dark sorceresses' suits, purple, green and orange,
+        // each with the smooth black mask that shows no eyes (Sneak + use on the Dark Book takes it off: "_bare").
+        add(Power.DOOM_WITCH,
+                new Variant("purple", Power.DOOM_WITCH, Variant.suit("doom_witch_purple"), null, true, 0x7A2FD0, 0xC4FFD6),
+                new Variant("green", Power.DOOM_WITCH, Variant.suit("doom_witch_green"), null, true, 0x2F9E4A, 0xC4FFD6),
+                new Variant("orange", Power.DOOM_WITCH, Variant.suit("doom_witch_orange"), null, true, 0xE0761F, 0xC4FFD6),
+                new Variant("purple_bare", Power.DOOM_WITCH, Variant.suit("doom_witch_purple_bare"), null, true, 0x7A2FD0, 0xC4FFD6),
+                new Variant("green_bare", Power.DOOM_WITCH, Variant.suit("doom_witch_green_bare"), null, true, 0x2F9E4A, 0xC4FFD6),
+                new Variant("orange_bare", Power.DOOM_WITCH, Variant.suit("doom_witch_orange_bare"), null, true, 0xE0761F, 0xC4FFD6),
+                own(Power.DOOM_WITCH));
     }
 
     private static void fantasticFour() {

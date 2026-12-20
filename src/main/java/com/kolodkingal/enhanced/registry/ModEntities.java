@@ -644,6 +644,32 @@ public final class ModEntities {
                     .fireImmune()
                     .noSummon()
                     .build("mind_npc"));
+    // ===== doctor doom (3.29) =====
+    /** An orb or a great bolt of Doom's dark magic (doom.DoomBoltEntity). Never saved. */
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.doom.DoomBoltEntity>> DOOM_BOLT = ENTITIES.register("doom_bolt",
+            () -> EntityType.Builder.<com.kolodkingal.enhanced.doom.DoomBoltEntity>of(com.kolodkingal.enhanced.doom.DoomBoltEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .noSave()
+                    .noSummon()
+                    .build("doom_bolt"));
+    /** A standing spell of Doom's: the rune circle, the dome, a Magic Throw's grip (doom.DoomSpellEntity). Never saved. */
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.doom.DoomSpellEntity>> DOOM_SPELL = ENTITIES.register("doom_spell",
+            () -> EntityType.Builder.<com.kolodkingal.enhanced.doom.DoomSpellEntity>of(com.kolodkingal.enhanced.doom.DoomSpellEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .noSave()
+                    .noSummon()
+                    .build("doom_spell"));
+    /** One of Doom's three witches (doom.DoomWitchEntity): the hero's summons and the court's. */
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.doom.DoomWitchEntity>> DOOM_WITCH = ENTITIES.register("doom_witch",
+            () -> EntityType.Builder.<com.kolodkingal.enhanced.doom.DoomWitchEntity>of(com.kolodkingal.enhanced.doom.DoomWitchEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(10)
+                    .fireImmune()
+                    .build("doom_witch"));
 
     /**
      * The attributes of the mod's living entities, given to the loader through {@link Registrars#entityAttributes} (it
@@ -680,6 +706,8 @@ public final class ModEntities {
         attributes(COTTAGE_RESIDENT, () -> AsgardianEntity.createAttributes().build());
         // 3.8
         attributes(REDWING, () -> com.kolodkingal.enhanced.falcon.RedwingEntity.createAttributes().build());
+        // ===== doctor doom (3.29) =====
+        attributes(DOOM_WITCH, () -> com.kolodkingal.enhanced.doom.DoomWitchEntity.createAttributes().build());
     }
 
     private static <E extends LivingEntity> void attributes(Supplier<EntityType<E>> type,

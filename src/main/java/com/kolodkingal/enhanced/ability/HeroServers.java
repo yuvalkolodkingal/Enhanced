@@ -59,6 +59,8 @@ public final class HeroServers {
         register(new com.kolodkingal.enhanced.rogue.RogueServer());
         // 3.26: the Fantastic Four.
         com.kolodkingal.enhanced.fantastic.FantasticServers.all().forEach(HeroServers::register);
+        // 3.29: Doctor Doom and his witch.
+        com.kolodkingal.enhanced.doom.DoomServers.all().forEach(HeroServers::register);
     }
 
     /**

@@ -165,6 +165,8 @@ public final class ModNetwork {
         registrar.clientbound(IcemanFxPayload.TYPE, IcemanFxPayload.STREAM_CODEC, IcemanFxPayload::handle);
         // 3.26 (the Fantastic Four): protocol 29. Their moments for everyone to see; Earth-828's elevator and cosmic rays.
         registrar.clientbound(FantasticFxPayload.TYPE, FantasticFxPayload.STREAM_CODEC, FantasticFxPayload::handle);
+        // 3.29 (Doctor Doom): his dark magic's moments, whoever casts it.
+        registrar.clientbound(DoomFxPayload.TYPE, DoomFxPayload.STREAM_CODEC, DoomFxPayload::handle);
         registrar.clientbound(FantasticScreenPayload.TYPE, FantasticScreenPayload.STREAM_CODEC, FantasticScreenPayload::handle);
         registrar.serverbound(FantasticChoicePayload.TYPE, FantasticChoicePayload.STREAM_CODEC, FantasticChoicePayload::handle);
         // 3.26.1: Mister Fantastic steers his head (protocol 30).

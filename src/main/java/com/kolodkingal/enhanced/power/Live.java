@@ -323,6 +323,19 @@ public enum Live {
     THOR_ALLFATHER,
     /** Magneto's Scrap Storm is on (Sneak + V): giant balls of scrap metal fly from him, one a second. */
     MAGNETO_SCRAP_STORM,
+    // ===== doctor doom (3.29) =====
+    /** Doctor Doom (or his witch) casts: his hand is raised, green lightning round it (the orbs, the runes, the drain). */
+    DOOM_CASTING,
+    /** The Mystic Energy Barrage pours from both his hands (Sneak + R; his witch's too). */
+    DOOM_BARRAGE,
+    /** Doctor Doom's giant dome of magic stands round him (Sneak + B). */
+    DOOM_DOME,
+    /** Doctor Doom's magic blade burns on his right hand (Sneak + G). */
+    DOOM_BLADE,
+    /** Doctor Doom calls his witches (N): both arms flung up. */
+    DOOM_SUMMONING,
+    /** Doctor Doom holds a power he absorbed (Y): his magic is stronger, a green-black aura round him. */
+    DOOM_EMPOWERED,
     ;
 
     /** The states that fit in one word of {@link PowerData}: the first word holds ordinals 0-63, the second 64-127. */

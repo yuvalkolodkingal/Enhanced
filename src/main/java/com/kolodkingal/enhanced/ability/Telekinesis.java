@@ -99,7 +99,9 @@ public final class Telekinesis {
         /** 3.3: a custom hero's Telekinesis ("creatures": anything loose, projectiles in flight, no blocks), in his colour. */
         CUSTOM(Power.CUSTOM, null),
         /** 3.3: a custom hero's Telekinesis "everything": blocks too, as Wanda's. */
-        CUSTOM_BLOCKS(Power.CUSTOM, null);
+        CUSTOM_BLOCKS(Power.CUSTOM, null),
+        /** 3.29: Doctor Doom's Magic Throw: blocks and creatures in his green-black magic. */
+        DOOM(Power.DOCTOR_DOOM, com.kolodkingal.enhanced.doom.DoomMagic.DOOM_GREEN, HeroAbility.DOOM_THROW);
 
         final Power power;
         /** The colour of the particles, the tether and the block it lifts. */
@@ -423,7 +425,7 @@ public final class Telekinesis {
         return switch (mode) {
             case MAGNETO -> Metal.isMagnetic(e);
             case WANDA -> isLoose(e);
-            case BILLY, JEAN, CUSTOM, CUSTOM_BLOCKS -> isLoose(e) || (e instanceof Projectile projectile && Metal.inFlight(projectile));
+            case BILLY, JEAN, CUSTOM, CUSTOM_BLOCKS, DOOM -> isLoose(e) || (e instanceof Projectile projectile && Metal.inFlight(projectile));
         };
     }
 

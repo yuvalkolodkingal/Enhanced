@@ -785,7 +785,51 @@ public enum HeroAbility implements CatalogEntry {
 
     // ===== beast (3.28, Yuval): appended =====
     /** B: the Claw Dash: he dashes at what he looks at and tears it with his claws (two and a half hearts). */
-    BEAST_DASH(Power.BEAST, 4, "claw_dash", press().cost(2).group(Group.BODY).icon("minecraft:iron_sword"));
+    BEAST_DASH(Power.BEAST, 4, "claw_dash", press().cost(2).group(Group.BODY).icon("minecraft:iron_sword")),
+
+    // ===== doctor doom (3.29) =====
+    // (Yuval's and Eilon's list, in their order: armour as strong as netherite, more strength, a mind no telepath reads or
+    // takes (the body); 1 ten orbs of dark magic (R), 2 the Mystic Energy Barrage whose blast rots (Sneak + R), the witches
+    // (N), the power absorption of a power used on him (Y), the one-way shield where he looks (B), the Magic Throw (V), the
+    // giant shield (Sneak + B), flight (G), the magic blade on his hand (Sneak + G: no row, as Iceman's thermal vision),
+    // portals between the universes (Sneak + V) and the dark rune trap (Sneak + N).)
+    /** R: ten orbs of dark magic, green with black hearts, in a fan from his raised hand at what he looks at. */
+    DOOM_ORBS(Power.DOCTOR_DOOM, 1, "dark_orbs", press().alt(Act.PRESS).cost(2).group(Group.ENERGY).icon("minecraft:ender_eye")
+            .on(d -> d.is(Live.DOOM_CASTING))),
+    /** V: the Magic Throw: he lifts the block or creature he looks at in green-black magic, and hurls it (V again). */
+    DOOM_THROW(Power.DOCTOR_DOOM, 3, "magic_throw", press().alt(Act.PRESS).cost(2).group(Group.MIND).icon("minecraft:lodestone")
+            .res(Resource.GRIP)),
+    /** B (held): a curved shield of green runes before him, toward where he looks; nothing from that side gets through. */
+    DOOM_SHIELD(Power.DOCTOR_DOOM, 4, "mystic_shield", hold().alt(Act.PRESS).cost(2).group(Group.ENERGY).icon("minecraft:shield")
+            .res(Resource.SHIELD).on(PowerData::chaosShieldActive)),
+    /** N: three witches of Latveria, in purple, green and orange, fight for him for a minute. */
+    DOOM_WITCHES(Power.DOCTOR_DOOM, 5, "summon_witches", press().alt(Act.PRESS).cost(3).group(Group.MIND)
+            .icon("minecraft:witch_spawn_egg").on(d -> d.is(Live.DOOM_SUMMONING))),
+    /** Y: he takes the power of a hero who used it on him in the last half minute: theirs is gone a while, his magic swells. */
+    DOOM_ABSORB(Power.DOCTOR_DOOM, 6, "power_absorption", press().cost(3).group(Group.MIND).icon("minecraft:nether_star")
+            .on(d -> d.is(Live.DOOM_EMPOWERED))),
+    /** His armour, as strong as netherite, more strength, and a mind that no telepath reads or takes (a freeze still holds). */
+    DOOM_ARMOR(Power.DOCTOR_DOOM, 0, "doom_armor", body().cost(3).group(Group.BODY).icon("minecraft:netherite_chestplate").fixed()),
+    /** Sneak + R: the Mystic Energy Barrage, a roaring torrent of green and black magic; what it strikes rots. */
+    DOOM_BARRAGE(DOOM_ORBS, "mystic_barrage", variant(DOOM_ORBS).icon("minecraft:wither_rose").on(d -> d.is(Live.DOOM_BARRAGE))),
+    /** Sneak + V: a portal of green fire to another universe. */
+    DOOM_PORTAL(DOOM_THROW, "multiverse_portal", variant(DOOM_THROW).icon("minecraft:ender_pearl")),
+    /** Sneak + B: a giant dome of green magic round him, black runes turning on it. */
+    DOOM_DOME(DOOM_SHIELD, "giant_shield", variant(DOOM_SHIELD).icon("minecraft:end_crystal").on(d -> d.is(Live.DOOM_DOME))),
+    /** Sneak + N: the Dark Rune Trap: a great green circle, black runes rising from it, binds and burns what stands in it. */
+    DOOM_RUNES(DOOM_WITCHES, "dark_runes", variant(DOOM_WITCHES).icon("minecraft:sculk_catalyst")),
+    // (The witch of his court, as his Dark Book makes her: R fewer orbs than his, Sneak + R the barrage, G flight, V the
+    // shape of the creature or player she looks at, or of an animal, Sneak + V herself again.)
+    /** R: orbs of dark magic, edged in the colour of her suit. */
+    WITCH_ORBS(Power.DOOM_WITCH, 1, "dark_orbs", press().alt(Act.PRESS).cost(2).group(Group.ENERGY).icon("minecraft:ender_eye")
+            .on(d -> d.is(Live.DOOM_CASTING))),
+    /** V: she takes the shape of what she looks at, or of an animal when she looks at nothing. */
+    WITCH_SHAPESHIFT(Power.DOOM_WITCH, 3, "shapeshift", press().alt(Act.PRESS).cost(2).group(Group.MIND).icon("minecraft:rabbit_hide")
+            .res(Resource.FORM)),
+    /** Sneak + R: the Mystic Energy Barrage, as her master's. */
+    WITCH_BARRAGE(WITCH_ORBS, "mystic_barrage", variant(WITCH_ORBS).icon("minecraft:wither_rose").on(d -> d.is(Live.DOOM_BARRAGE))),
+    /** Sneak + V: she is herself again. */
+    WITCH_TRUE_FORM(WITCH_SHAPESHIFT, "true_form", variant(WITCH_SHAPESHIFT).icon("minecraft:armor_stand"));
 
     /** The table's short names of how a Sneak variant acts (the generic modules' kinds). */
     private static final class Act {
