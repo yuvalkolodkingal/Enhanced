@@ -324,7 +324,7 @@ public final class IcemanTests {
                 check(on == onIce, name + ": " + enchantment.key().location() + " goes on it as on " + pair[1] + ": " + onIce);
             }
             if (pair[1] != Items.BOW) {
-                check(ice.isValidRepairItem(new net.minecraft.world.item.ItemStack(Items.NETHERITE_INGOT)), name + ": mended with netherite");
+                check(ice.getItem().isValidRepairItem(ice, new net.minecraft.world.item.ItemStack(Items.NETHERITE_INGOT)), name + ": mended with netherite");
             }
         }
         for (int i = 0; i < 2; i++) {
