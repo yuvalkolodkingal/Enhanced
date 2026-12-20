@@ -72,6 +72,12 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.27.4
+
+* **The cars to fly are smooth.** Your own game flies the car the moment you press a key (no waiting for the server), and you sit in it exactly as it moves; the server and the other players follow where you flew it. It also answers the keys quicker, so it is easier to steer.
+* **The rocket's flight is smooth.** Every game works out the climb tick by tick the same way, so the rocket rises without a stutter and its riders go up exactly with it. While you ride it the camera stands behind you, so you see the rocket and the sky instead of its grey inside. Standing near the pad tells you how to get in, and after you get out it does not pull you back in at once.
+* The server and every player need 3.27.4 (network protocol 35).
+
 ## What's new in 3.27.1
 
 * **The Fantastic Four's rocket and the cars to fly work.** The game refused to let anyone ride them (it never lets a player ride something it does not save), so walking onto the pad or right-clicking a car did nothing. Now you get in. The cars are flown by the server from your keys: W/S along where you look, A/D to the sides, Space up, Ctrl down, Shift out.

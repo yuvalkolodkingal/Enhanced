@@ -65,6 +65,13 @@ public final class Multiverse {
     public static final ResourceKey<Level> HYDRA_KEY = ResourceKey.create(Registries.DIMENSION, Enhanced.id("what_if_hydra"));
     public static final ResourceKey<Level> ULTRON_KEY = ResourceKey.create(Registries.DIMENSION, Enhanced.id("what_if_ultron"));
 
+    /**
+     * (3.27.2) The universes every way between them offers by name, in order (then a What If of one's own): the Sling Ring,
+     * the Darkhold, Reed's bridge, Ultimate Wanda's red portals, and Wanda's and Billy's own chaos portals. A new world goes
+     * here, once, and every one of them reaches it.
+     */
+    public static final List<Integer> DESTINATIONS = List.of(MAIN, XMEN, ZOMBIES, FANTASTIC, GAMMA, HYDRA, ULTRON);
+
     /** The width of one What If universe (blocks). */
     public static final int CELL = 100_000;
     /** Cells from the centre to the edge, each way: the world border (30 million) keeps a cell whole. */

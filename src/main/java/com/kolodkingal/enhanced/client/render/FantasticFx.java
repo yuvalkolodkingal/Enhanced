@@ -193,6 +193,7 @@ public final class FantasticFx {
         }
         carKeys(mc);
         ReedFx.tick(mc);
+        rocketCamera(mc);
         long now = mc.level.getGameTime();
         MOMENTS.removeIf(m -> now - m.start() > m.life());
         HURLS.values().removeIf(m -> now - m.start() > m.life());
@@ -312,6 +313,28 @@ public final class FantasticFx {
     }
 
     /** (3.26.2) The keys of the one driving a car to fly, for the car's own tick on this side. */
+    /** The camera he had before the rocket took it (null: the rocket has not). */
+    private static net.minecraft.client.CameraType beforeRocket;
+
+    /**
+     * (3.27.3, Yuval: easier) Inside the rocket the first-person view saw only its grey hull: while he rides it, the
+     * camera stands behind him (the rocket and the sky in view), and goes back to his own when he is out.
+     */
+    private static void rocketCamera(Minecraft mc) {
+        boolean riding = mc.player.getVehicle() instanceof com.kolodkingal.enhanced.fantastic.world.RocketEntity;
+        if (riding && beforeRocket == null) {
+            beforeRocket = mc.options.getCameraType();
+            if (beforeRocket.isFirstPerson()) {
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            }
+        } else if (!riding && beforeRocket != null) {
+            if (mc.options.getCameraType() == net.minecraft.client.CameraType.THIRD_PERSON_BACK) {
+                mc.options.setCameraType(beforeRocket);
+            }
+            beforeRocket = null;
+        }
+    }
+
     private static void carKeys(Minecraft mc) {
         float[] in = com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity.CLIENT_INPUT;
         boolean driving = mc.screen == null
@@ -320,24 +343,14 @@ public final class FantasticFx {
         in[0] = !driving ? 0 : (o.keyUp.isDown() ? 1 : 0) - (o.keyDown.isDown() ? 1 : 0);
         in[1] = !driving ? 0 : (o.keyLeft.isDown() ? 1 : 0) - (o.keyRight.isDown() ? 1 : 0);
         in[2] = !driving ? 0 : (o.keyJump.isDown() ? 1 : 0) - (o.keySprint.isDown() ? 1 : 0);
-        // (3.27.1) the server flies the car: it is told the keys when they change, and every few ticks besides
-        boolean atWheel = mc.player.getVehicle() instanceof com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity car
-                && car.parked() && car.getFirstPassenger() == mc.player;
-        if (atWheel) {
-            byte f = (byte) in[0];
-            byte s = (byte) in[1];
-            byte u = (byte) in[2];
-            int keys = (f + 1) * 9 + (s + 1) * 3 + (u + 1);
-            if (keys != sentCarKeys || mc.player.tickCount % 10 == 0) {
-                sentCarKeys = keys;
-                com.kolodkingal.enhanced.platform.net.Net.sendToServer(new com.kolodkingal.enhanced.network.FlyingCarPayload(f, s, u));
-            }
-        } else {
-            sentCarKeys = -1;
+        // (3.27.3) his own game flies the car (FlyingCarEntity#flyHere); the server is told the keys and where it is, each tick
+        double[] at = com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity.drivenHere(mc.player);
+        if (at != null) {
+            com.kolodkingal.enhanced.platform.net.Net.sendToServer(new com.kolodkingal.enhanced.network.FlyingCarPayload(
+                    com.kolodkingal.enhanced.network.FlyingCarPayload.pack((int) in[0], (int) in[1], (int) in[2]), at[0], at[1], at[2], (float) at[3]));
         }
     }
 
-    private static int sentCarKeys = -1;
 
     private static void turnEye(Minecraft mc) {
         if (eye == null || mc.player == null) {
