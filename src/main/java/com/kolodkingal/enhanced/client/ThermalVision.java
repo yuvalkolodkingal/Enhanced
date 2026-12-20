@@ -112,12 +112,29 @@ public final class ThermalVision {
                     || e.distanceToSqr(camera) > range * range) {
                 continue;
             }
+            if (!seen(level, e, camera, partialTick)) {
+                continue;
+            }
             body(pose, vc, (LivingEntity) e, camera, partialTick);
             any = true;
         }
         if (any) {
             buffers.endBatch(EnhancedRenderTypes.ENERGY_VEIL);
         }
+    }
+
+    /** A thermal camera sees no heat through a wall: the camera must see the creature's head or middle. */
+    private static boolean seen(ClientLevel level, Entity e, Vec3 camera, float partialTick) {
+        Vec3 foot = e.getPosition(partialTick);
+        for (double f : new double[]{0.85, 0.5}) {
+            Vec3 at = foot.add(0, e.getBbHeight() * f, 0);
+            net.minecraft.world.phys.BlockHitResult hit = level.clip(new net.minecraft.world.level.ClipContext(camera, at,
+                    net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, e));
+            if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void body(Matrix4f pose, VertexConsumer vc, LivingEntity e, Vec3 camera, float partialTick) {
@@ -150,7 +167,7 @@ public final class ThermalVision {
         }
         // the edges first, then the hot middles over them (a little nearer still)
         for (int layer = 0; layer < 2; layer++) {
-            double s = (d - pull - layer * 0.04) / d;
+            double s = (d - pull - layer * Math.min(0.8, d * 0.12)) / d;
             for (double[] p : parts) {
                 Vec3 c = foot.add(r.scale(p[0])).add(0, p[1], 0).add(f.scale(p[2]));
                 double k = layer == 0 ? 1.18 : 0.72;

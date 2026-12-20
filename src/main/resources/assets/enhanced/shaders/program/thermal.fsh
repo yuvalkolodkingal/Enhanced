@@ -20,7 +20,7 @@ float heatOf(vec3 c) {
         return 0.60 + c.g * 0.6;
     }
     float lum = dot(c, vec3(0.3, 0.59, 0.11));
-    float h = 0.05 + lum * 0.40;
+    float h = 0.03 + lum * 0.28;
     if (c.r > 0.85 && c.g > 0.42 && c.b < 0.42 && lum > 0.55) {
         h = max(h, 0.64 + (c.g - 0.42) * 0.6);
     }

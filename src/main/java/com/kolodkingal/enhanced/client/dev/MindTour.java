@@ -268,17 +268,21 @@ public final class MindTour {
             p.setYRot(0.0F);
             p.setXRot(10.0F);
             net.minecraft.world.entity.Mob pig = net.minecraft.world.entity.EntityType.PIG.create(p.level());
-            pig.moveTo(p.getX(), p.getY(), p.getZ() + 9, 0, 0);
+            int pigY = p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(p.getX()), (int) Math.floor(p.getZ() + 7));
+            pig.moveTo(p.getX(), pigY, p.getZ() + 7, 0, 0);
+            Vec3 at = new Vec3(p.getX(), pigY + 0.5, p.getZ() + 7).subtract(p.getEyePosition());
+            p.setXRot((float) -(Mth.atan2(at.y, Math.sqrt(at.x * at.x + at.z * at.z)) * Mth.RAD_TO_DEG));
             pig.setNoAi(true);
             p.level().addFreshEntity(pig);
         }, 20);
-        sideCamera(6.0, 1.0, 4.0, 120.0F, 5.0F);
+        ownCamera();
+        camera(CameraType.THIRD_PERSON_BACK);
         server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, true), 2);
         shot("a11_grab", 2);
         shot("a12_grab_drag", 6);
         server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, true, false), 8);
         shot("a13_bind", 5);
-        sideCamera(1.0, 1.6, 1.5, 170.0F, 20.0F);
+        sideCamera(3.0, 1.2, 5.0, 150.0F, 15.0F);
         shot("a14_bind_close", 5);
         server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, true, false), 10);
         ownCamera();
@@ -303,6 +307,16 @@ public final class MindTour {
             surface(p, p.getX() + 30, p.getZ());
             p.setYRot(0.0F);
             p.setXRot(8.0F);
+            // a flat clearing for the picture (no hill between him and the animals)
+            net.minecraft.core.BlockPos base = p.blockPosition();
+            for (int x = -8; x <= 8; x++) {
+                for (int z = -3; z <= 14; z++) {
+                    p.level().setBlockAndUpdate(base.offset(x, -1, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+                    for (int y = 0; y <= 6; y++) {
+                        p.level().setBlockAndUpdate(base.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    }
+                }
+            }
             net.minecraft.world.entity.EntityType<?>[] types = {net.minecraft.world.entity.EntityType.COW, net.minecraft.world.entity.EntityType.VILLAGER,
                     net.minecraft.world.entity.EntityType.PIG, net.minecraft.world.entity.EntityType.ZOMBIE, net.minecraft.world.entity.EntityType.SHEEP};
             for (int i = 0; i < types.length; i++) {

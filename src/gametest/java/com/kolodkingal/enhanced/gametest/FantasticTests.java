@@ -108,8 +108,9 @@ public final class FantasticTests {
         check(hold.y > reed.getY() + 2.0 && hold.x > reed.getX() + 5.0, "on the pillar, above him: " + hold);
         com.kolodkingal.enhanced.ability.AbilityHandler.onKey(reed, 4, false);
         check(!Powers.get(reed).is(Live.REED_SWINGING) && ReedAbilities.swingAnchor(reed) == null, "let go of B: he lets go");
-        // Sneak + B: the grab
+        // Sneak + B: the grab (after the swing's short cooldown)
         Husk prey = husk(helper, 3.5, 14.5);
+        helper.runAfterDelay(10, () -> {
         TestKit.lookAt(reed, prey);
         WolverineTests.press(reed, 4, true);
         check(prey.getHealth() <= 200.0F - 4.0F + 0.01F, "the grab strikes: " + prey.getHealth());
@@ -119,6 +120,7 @@ public final class FantasticTests {
         WolverineTests.press(reed, 5, false);
         check(!Powers.get(reed).is(Live.REED_WRAPPING) && ReedAbilities.wrapped(reed) == -1, "N again: let go");
         helper.succeed();
+        });
     }
 
     @EnhancedTest(template = ARENA, batch = BATCH)
