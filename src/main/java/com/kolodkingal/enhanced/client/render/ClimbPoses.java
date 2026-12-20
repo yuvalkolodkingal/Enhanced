@@ -27,8 +27,8 @@ import net.minecraft.world.phys.Vec3;
  */
 final class ClimbPoses {
     enum Style {
-        BEAST(1.5F, 0.10F, 6.0F, 7.0F),
-        NIGHTCRAWLER(1.0F, 0.12F, 10.0F, 5.0F);
+        BEAST(1.5F, 0.08F, 2.0F, 7.0F),
+        NIGHTCRAWLER(1.0F, 0.10F, 4.0F, 5.0F);
 
         /** Blocks for one stroke (both hands). */
         final float cycle;
@@ -53,7 +53,7 @@ final class ClimbPoses {
     static final float BEAST_HANG_DROP = 0.19F;
     /** Nightcrawler flat to the ceiling: the turn (belly up, head first) and the lift to it. */
     static final float NC_FLAT_PITCH = 90.0F;
-    static final float NC_FLAT_LIFT = 0.63F;
+    static final float NC_FLAT_LIFT = 0.70F;
 
     private ClimbPoses() {
     }
@@ -182,17 +182,17 @@ final class ClimbPoses {
             if (style == Style.BEAST) {
                 // Hand over hand like a great ape: one arm high over his head, the other pulled down to his shoulder;
                 // the opposite knee drives him up.
-                c.arm(true, -8.0F, 0, 130.0F + 35.0F * k + 3.0F * breath, wall);
-                c.arm(false, -8.0F, 0, -130.0F + 35.0F * k - 3.0F * breath, wall);
-                c.leg(true, -10.0F - 22.0F * kneeR, 18.0F + 24.0F * kneeR, wall);
-                c.leg(false, -10.0F - 22.0F * kneeL, -18.0F - 24.0F * kneeL, wall);
+                c.arm(true, -6.0F, 0, 130.0F + 35.0F * k + 3.0F * breath, wall);
+                c.arm(false, -6.0F, 0, -130.0F + 35.0F * k - 3.0F * breath, wall);
+                c.leg(true, -9.0F, 18.0F + 26.0F * kneeR, wall);
+                c.leg(false, -9.0F, -18.0F - 26.0F * kneeL, wall);
                 c.head(-28.0F + 6.0F * Mth.abs(k), 14.0F * Mth.sin(c.age * 0.03F) * rest, 0, wall);
             } else {
                 // A gecko: arms and legs splayed wide and flat on the wall, reaching in turn, the head up the wall.
-                c.arm(true, -8.0F, 0, 120.0F + 35.0F * k2 + 3.0F * breath, wall);
-                c.arm(false, -8.0F, 0, -120.0F + 35.0F * k2 - 3.0F * breath, wall);
-                c.leg(true, -18.0F, 40.0F - 18.0F * k, wall);
-                c.leg(false, -18.0F, -40.0F - 18.0F * k, wall);
+                c.arm(true, -2.0F, 0, 120.0F + 35.0F * k2 + 3.0F * breath, wall);
+                c.arm(false, -2.0F, 0, -120.0F + 35.0F * k2 - 3.0F * breath, wall);
+                c.leg(true, -9.0F, 40.0F - 18.0F * k, wall);
+                c.leg(false, -9.0F, -40.0F - 18.0F * k, wall);
                 c.head(-38.0F, 20.0F * Mth.sin(c.age * 0.04F) * rest, 0, wall);
             }
             c.occupy(true, wall);
@@ -212,10 +212,10 @@ final class ClimbPoses {
                 // Flat, belly up: the limbs splayed against the ceiling like a lizard's, sweeping forward and back
                 // along it (in the plane of his body), each hand with the opposite foot; the head tipped back to look
                 // ahead along it.
-                c.arm(true, -22.0F, 0, 110.0F + 30.0F * k, ceiling);
-                c.arm(false, -22.0F, 0, -110.0F + 30.0F * k, ceiling);
-                c.leg(true, -20.0F, 45.0F - 15.0F * k, ceiling);
-                c.leg(false, -20.0F, -45.0F - 15.0F * k, ceiling);
+                c.arm(true, -4.0F, 0, 110.0F + 30.0F * k, ceiling);
+                c.arm(false, -4.0F, 0, -110.0F + 30.0F * k, ceiling);
+                c.leg(true, -4.0F, 45.0F - 15.0F * k, ceiling);
+                c.leg(false, -4.0F, -45.0F - 15.0F * k, ceiling);
                 c.head(-45.0F, 0, 0, ceiling);
             }
             c.occupy(true, ceiling);

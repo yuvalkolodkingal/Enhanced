@@ -22,14 +22,14 @@ import net.minecraft.world.phys.Vec3;
  */
 final class SpiderPoses {
     /** How far toward the wall his body is moved, so the chest is against it and not in the middle of his box. */
-    static final float WALL_OFFSET = 0.22F;
+    static final float WALL_OFFSET = 0.13F;
     /**
      * (3.28, Yuval: "much better", each his own way on a ceiling) Spider-Man on a ceiling crouches upside down like a
      * spider: the body tipped this far from the flip, head first and low, hands and feet splayed up to the ceiling, lifted
      * this far so they reach it.
      */
     static final float CEILING_PITCH = 70.0F;
-    static final float CEILING_LIFT = 0.5F;
+    static final float CEILING_LIFT = 0.45F;
     /** How far his body rolls to the side of the hand that reaches, on a wall and on a ceiling (degrees). */
     static final float WALL_SWAY = 6.0F;
     static final float CEILING_SWAY = 5.0F;
@@ -164,10 +164,12 @@ final class SpiderPoses {
             float[] m = SpiderGestures.CLING_WALL_M;
             float[] o = SpiderGestures.CLING_WALL_O;
             float k = Mth.sin(p) * amp;
-            c.arm(true, m[0] + 24 * k, m[1], m[2] + 12 * Mth.sin(p + 0.6F) * amp, w);
-            c.arm(false, o[0] - 24 * k, o[1], o[2] + 12 * Mth.sin(p + 0.6F) * amp, w);
-            c.leg(true, SpiderGestures.CLING_WALL_LEGS - 22 * k, 22 + 10 * Mth.sin(p + Mth.PI + 0.6F) * amp, w);
-            c.leg(false, SpiderGestures.CLING_WALL_LEGS + 22 * k, -22 + 10 * Mth.sin(p + Mth.PI + 0.6F) * amp, w);
+            // (3.28.7, Yuval: "the hands are inside the block": the arms and legs move in the plane of the wall, out
+            // to the side and up over it, so the hands and feet rest on it)
+            c.arm(true, m[0], m[1], m[2] + 22 * k, w);
+            c.arm(false, o[0], o[1], o[2] + 22 * k, w);
+            c.leg(true, SpiderGestures.CLING_WALL_LEGS, 30 - 12 * k, w);
+            c.leg(false, SpiderGestures.CLING_WALL_LEGS, -30 - 12 * k, w);
             c.head(SpiderGestures.CLING_WALL_HEAD, 22 * Mth.sin(c.age * 0.035F) * (1.0F - amp), 0, w);
             Stances.drift(c, 1.5F, w * (1.0F - amp), true);
         }

@@ -72,6 +72,11 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.28.7
+
+* **Hands and feet on the wall, not inside it.** Spider-Man, Beast and Nightcrawler climbing a wall put their hands and feet on its face: the arms and legs now move in the plane of the wall (out to the side and up over the head), and the body sits against the wall instead of half inside it. On a ceiling Nightcrawler lies flat against it without his arms and legs sinking in, and Spider-Man's crouch hangs a little lower.
+* The server and every player need 3.28.7 (network protocol 45).
+
 ## What's new in 3.28.4
 
 * Everything of 3.28.2 and 3.28.3 together in one jar.
