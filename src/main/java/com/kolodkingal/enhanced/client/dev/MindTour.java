@@ -64,7 +64,7 @@ public final class MindTour {
         }
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
-            if (!asked && mc.screen instanceof TitleScreen) {
+            if (!asked && mc.screen instanceof TitleScreen && !"net2809".equals(System.getProperty("enhanced.mindtour.mode"))) {
                 asked = true;
                 mc.options.renderDistance().set(6);
                 mc.options.chatOpacity().set(0.0);
@@ -319,10 +319,11 @@ public final class MindTour {
                 }
             }
             net.minecraft.world.entity.EntityType<?>[] types = {net.minecraft.world.entity.EntityType.COW, net.minecraft.world.entity.EntityType.VILLAGER,
-                    net.minecraft.world.entity.EntityType.PIG, net.minecraft.world.entity.EntityType.ZOMBIE, net.minecraft.world.entity.EntityType.SHEEP};
+                    net.minecraft.world.entity.EntityType.PIG, net.minecraft.world.entity.EntityType.ZOMBIE, net.minecraft.world.entity.EntityType.SHEEP,
+                    net.minecraft.world.entity.EntityType.SNOW_GOLEM, net.minecraft.world.entity.EntityType.CREEPER, net.minecraft.world.entity.EntityType.STRAY};
             for (int i = 0; i < types.length; i++) {
                 net.minecraft.world.entity.Entity e = types[i].create(p.level());
-                e.moveTo(p.getX() - 4 + i * 2, p.getY(), p.getZ() + 7 + (i % 2) * 2, 180, 0);
+                e.moveTo(p.getX() - 5 + i * 1.5, p.getY(), p.getZ() + 7 + (i % 2) * 2, 180, 0);
                 if (e instanceof net.minecraft.world.entity.Mob m) {
                     m.setNoAi(true);
                 }
@@ -340,12 +341,24 @@ public final class MindTour {
             p.level().setBlockAndUpdate(fire.below(), net.minecraft.world.level.block.Blocks.NETHERRACK.defaultBlockState());
             p.level().setBlockAndUpdate(fire, net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState());
             p.level().setBlockAndUpdate(p.blockPosition().offset(-3, -1, 5), net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState());
+            // (3.28.9) cold things: snow, ice and a pool of water
+            for (int x = -7; x <= -5; x++) {
+                p.level().setBlockAndUpdate(p.blockPosition().offset(x, 0, 4), net.minecraft.world.level.block.Blocks.SNOW_BLOCK.defaultBlockState());
+                p.level().setBlockAndUpdate(p.blockPosition().offset(x + 11, 0, 4), net.minecraft.world.level.block.Blocks.PACKED_ICE.defaultBlockState());
+                for (int z = 2; z <= 3; z++) {
+                    p.level().setBlockAndUpdate(p.blockPosition().offset(x + 5, -1, z), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+                }
+            }
         }, 30);
         shot("t03_normal_view", 10);
         server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 10);
         shot("t04_thermal", 10);
         camera(CameraType.THIRD_PERSON_BACK);
         shot("t05_thermal_back", 10);
+        // (3.28.9) the Torch flames on: the hottest thing in sight
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false), 20);
+        shot("t06_thermal_flame_on", 5);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false), 10);
         camera(CameraType.FIRST_PERSON);
         server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 10);
     }
@@ -1014,6 +1027,79 @@ public final class MindTour {
         ownCamera();
     }
 
+    /**
+     * (3.28.9) -Denhanced.mindtour.mode=net2809, on a server (the game started with --quickPlayMultiplayer, through a
+     * proxy that holds each packet back a while): the rocket walked into and flown, then a car driven, counting how often
+     * the server's late packets pulled them back on this side (the glitches Yuval saw).
+     */
+    private static void net2809() {
+        client(() -> {
+            var mc = Minecraft.getInstance();
+            mc.player.connection.sendCommand("gamemode survival");
+            mc.player.connection.sendCommand("execute in enhanced:universe_828 run tp @s 16.5 65 51.5 180 0");
+        }, 300);
+        client(() -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("NET2809 at {} dim {}", Minecraft.getInstance().player.position(),
+                Minecraft.getInstance().level.dimension().location()), 200);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(true), 30);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 5);
+        client(() -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("NET2809 boarded {}", Minecraft.getInstance().player.getVehicle()), 230);
+        for (int i = 0; i < 12; i++) {
+            int n = i;
+            client(() -> {
+                var mc = Minecraft.getInstance();
+                var r = mc.player.getVehicle();
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("NET2809 rocket t{} y {} pulledBack {} ignored {}", n, r == null ? null : r.getY(),
+                        com.kolodkingal.enhanced.fantastic.world.RocketEntity.pulledBack,
+                        com.kolodkingal.enhanced.fantastic.world.RocketEntity.packetsIgnored);
+            }, 10);
+        }
+        shot("n01_rocket_server", 5);
+        client(() -> Minecraft.getInstance().setScreen(null), 60);
+        client(() -> {
+            var mc = Minecraft.getInstance();
+            mc.player.connection.sendCommand("gamemode creative");
+            mc.player.connection.sendCommand("execute in enhanced:universe_828 run tp @s 44.5 65 22.5 90 20");
+        }, 200);
+        client(() -> {
+            var mc = Minecraft.getInstance();
+            var cars = mc.level.getEntitiesOfClass(com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity.class,
+                    mc.player.getBoundingBox().inflate(30), com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity::parked);
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("NET2809 parked cars {}", cars.size());
+            cars.stream().min(java.util.Comparator.comparingDouble(c -> c.distanceToSqr(mc.player))).ifPresent(car -> {
+                double dx = car.getX() - mc.player.getX();
+                double dz = car.getZ() - mc.player.getZ();
+                double dy = car.getY() + 0.6 - mc.player.getEyeY();
+                mc.player.setYRot((float) (Math.atan2(-dx, dz) * 180.0 / Math.PI));
+                mc.player.setXRot((float) (-Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * 180.0 / Math.PI));
+            });
+        }, 10);
+        client(() -> net.minecraft.client.KeyMapping.click(Minecraft.getInstance().options.keyUse.getDefaultKey()), 20);
+        client(() -> {
+            var mc = Minecraft.getInstance();
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("NET2809 car {}", mc.player.getVehicle());
+            mc.player.setYRot(0.0F);
+            mc.player.setXRot(-15.0F);
+            mc.options.keyUp.setDown(true);
+        }, 2);
+        for (int i = 0; i < 10; i++) {
+            int n = i;
+            client(() -> {
+                var mc = Minecraft.getInstance();
+                mc.player.setYRot(mc.player.getYRot() + 9.0F);
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("NET2809 drive t{} car {} pulledBack {} ignored {}", n,
+                        mc.player.getVehicle() == null ? null : mc.player.getVehicle().position(),
+                        com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity.pulledBack,
+                        com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity.packetsIgnored);
+            }, 10);
+        }
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 2);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("n02_car_server", 10);
+        client(() -> com.kolodkingal.enhanced.Enhanced.LOGGER.info("NET2809 done rocket {} car {}",
+                com.kolodkingal.enhanced.fantastic.world.RocketEntity.pulledBack,
+                com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity.pulledBack), 20);
+    }
+
     private static final BlockPos[] SCHOOL_AT = new BlockPos[1];
 
     /** (3.26.2) Does the rocket stand on its pad in Earth-828, and does the old Professor sit in a real school's study? */
@@ -1579,6 +1665,10 @@ public final class MindTour {
         }
         if ("water2703".equals(System.getProperty("enhanced.mindtour.mode"))) {
             water2703();
+            return;
+        }
+        if ("net2809".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            net2809();
             return;
         }
         if ("check2701".equals(System.getProperty("enhanced.mindtour.mode"))) {

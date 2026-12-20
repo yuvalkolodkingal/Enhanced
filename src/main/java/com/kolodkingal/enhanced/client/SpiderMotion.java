@@ -1007,9 +1007,8 @@ public final class SpiderMotion {
     }
 
     private static SwingAssist.OpenLand openLand() {
-        // (3.27.2, Yuval: webs hold on blocks only, never on the air: no sky anchor, no boost into nothing, whatever the
-        // config's webAssistOpenLand says)
-        return SwingAssist.OpenLand.NONE;
+        // (3.28.8, Yuval: always a block first; only where there is none, the air, as the config's webAssistOpenLand says)
+        return SwingAssist.OpenLand.of(EnhancedConfig.SPEC.isLoaded() ? SpiderConfig.WEB_ASSIST_OPEN_LAND.get() : "sky");
     }
 
     /** Whether Web Assist may send a web now (the same asking as the server's). */
