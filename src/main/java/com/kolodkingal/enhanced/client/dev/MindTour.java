@@ -157,6 +157,7 @@ public final class MindTour {
         client(() -> {
             Minecraft mc = Minecraft.getInstance();
             mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON); // (3.29) through the stand's eyes, not from behind it
             mc.level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, mc.player.getBoundingBox().inflate(30))
                     .stream().findFirst().ifPresent(mc::setCameraEntity);
         }, 4);
@@ -552,7 +553,9 @@ public final class MindTour {
             p.onUpdateAbilities();
             ServerLevel level = p.serverLevel();
             level.setDayTime(4000);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 20 * 600, 0, false, false));
         }, 10);
+        client(() -> Minecraft.getInstance().options.hideGui = true, 1);
         latveria(0.5, 81, -126.5, 0.0F, -8.0F);
         client(() -> {}, 300);
         server(p -> {
@@ -562,7 +565,7 @@ public final class MindTour {
             p.onUpdateAbilities();
         }, 5);
         shot("d01_gate_view", 120);
-        latveria(0.5, 112, -150.5, 0.0F, 8.0F);
+        latveria(0.5, 96, -96.5, 0.0F, -14.0F);
         shot("d02_castle_from_north", 200);
         latveria(-30.5, 100, -70.5, -40.0F, 30.0F);
         shot("d03_market_from_above", 200);
@@ -572,11 +575,11 @@ public final class MindTour {
         shot("d05_throne_hall", 200);
         latveria(0.5, 88, 1.5, 0.0F, 5.0F);
         shot("d06_doom_on_throne", 60);
-        latveria(-4.5, 85, -2.5, 270.0F, -18.0F);
+        latveria(-4.5, 85.5, -1.5, 90.0F, -4.0F);
         shot("d07_tapestry", 80);
-        latveria(6.5, 85, -2.5, 90.0F, 0.0F);
+        latveria(3.5, 85.5, -4.0, 270.0F, 6.0F);
         shot("d08_trophies_east", 60);
-        latveria(-6.5, 85, -2.5, 90.0F, 0.0F);
+        latveria(-3.5, 85.5, -4.0, 90.0F, 6.0F);
         shot("d08b_trophies_look_west", 10);
         // ---- Doctor Doom himself ----
         server(p -> {
@@ -612,6 +615,7 @@ public final class MindTour {
         shot("e07_barrage_b", 10);
         doomKey(1, true, false, 1);
         client(() -> {}, 80);
+        sideCamera(4.0, 1.2, 2.5, 120.0F, 8.0F);
         doomKey(2, true, true, 2);
         shot("e08_blade", 25);
         doomKey(2, true, false, 1);
@@ -621,7 +625,7 @@ public final class MindTour {
         doomKey(4, true, true, 2);
         shot("e10_dome", 30);
         doomKey(4, true, false, 2);
-        sideCamera(7.0, 3.0, -4.0, 120.0F, 20.0F);
+        sideCamera(0.0, 7.0, -7.0, 0.0F, 42.0F);
         doomKey(5, true, true, 2);
         shot("e11_runes", 30);
         doomKey(5, true, false, 2);
@@ -638,7 +642,10 @@ public final class MindTour {
         server(p -> p.setDeltaMovement(0.0, 0.6, 0.0), 2);
         shot("e15_flight", 30);
         ownCamera();
+        server(p -> p.level().getEntitiesOfClass(com.kolodkingal.enhanced.doom.DoomWitchEntity.class, p.getBoundingBox().inflate(40))
+                .forEach(net.minecraft.world.entity.Entity::discard), 2);
         camera(CameraType.FIRST_PERSON);
+        client(() -> Minecraft.getInstance().options.hideGui = false, 1);
         doomKey(2, true, true, 2);
         shot("e16_blade_first_person", 25);
         doomKey(2, true, false, 1);

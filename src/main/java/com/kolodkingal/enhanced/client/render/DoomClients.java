@@ -47,10 +47,18 @@ public final class DoomClients {
             on[Stance.AGATHA_SHIELD.ordinal()] = shield && !barrage;
             on[Stance.APOC_STORM.ordinal()] = summoning && !barrage && !shield;
             on[Stance.BEAM_HAND.ordinal()] = data.is(Live.DOOM_CASTING) && !barrage && !shield && !summoning;
+            // the Magic Blade: his right arm up and forward, the blade held out before him like a sword (not into the ground)
+            on[Stance.NANO_BLADES.ordinal()] = data.is(Live.DOOM_BLADE) && !barrage && !shield && !summoning
+                    && !data.is(Live.DOOM_CASTING);
         }
 
         @Override
         public void aimed(PoseContext c) {
+            float w = c.st.stance(Stance.NANO_BLADES);
+            if (w > 0.001F) {
+                float sway = 2.5F * net.minecraft.util.Mth.sin(c.age * 0.1F);
+                c.arm(true, -78.0F + sway, -14.0F, 8.0F, w);
+            }
             UltronHeroPoses.aimed(c);
             ApocalypseActing.aimed(c);
             AgathaActing.aimed(c);
