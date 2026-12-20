@@ -783,7 +783,17 @@ public enum HeroAbility implements CatalogEntry {
     /** Sneak + B, as the All-Father (Gungnir in his inventory): his axe and hammer charged with golden energy. */
     THOR_GOLD_CHARGE(THOR_THUNDER, "gold_charge", variant(THOR_THUNDER).icon("minecraft:gold_block")),
 
-    // ===== beast (3.28, Yuval): appended =====
+    // ===== mister fantastic (3.27.2, Yuval: more of his MCU powers): appended =====
+    /** B (hold): the stretch swing: his arm shoots out to the best block ahead (Web Assist's choice) and he swings on it. */
+    REED_SWING(Power.MISTER_FANTASTIC, 4, "stretch_swing", hold().alt(Act.PRESS).cost(2).group(Group.MOVE)
+            .icon("minecraft:lead").on(d -> d.is(Live.REED_SWINGING))),
+    /** Sneak + B: the stretch grab: his arm catches the nearest creature ahead and drags it to him. */
+    REED_PULL(REED_SWING, "stretch_grab", variant(REED_SWING).icon("minecraft:fishing_rod")),
+    /** N: the rubber bind: his body wraps round the creature he looks at and holds it fast, squeezing. */
+    REED_WRAP(Power.MISTER_FANTASTIC, 5, "rubber_bind", press().cost(3).group(Group.BODY)
+            .icon("minecraft:string").on(d -> d.is(Live.REED_WRAPPING))),
+
+    // ===== beast (3.28, Yuval): appended (after 3.27.5's Mister Fantastic rows) =====
     /** B: the Claw Dash: he dashes at what he looks at and tears it with his claws (two and a half hearts). */
     BEAST_DASH(Power.BEAST, 4, "claw_dash", press().cost(2).group(Group.BODY).icon("minecraft:iron_sword"));
 

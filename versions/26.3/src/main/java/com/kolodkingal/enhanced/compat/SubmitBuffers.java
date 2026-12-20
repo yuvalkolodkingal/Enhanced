@@ -104,13 +104,45 @@ public final class SubmitBuffers implements MultiBufferSource.BufferSource {
             Recorder copy = r.copy();
             RenderType type = e.getKey();
             boolean lines = type.format().contains("LineWidth");
-            collector.submitCustomGeometry(IDENTITY, type, (pose, vc) -> copy.replay(vc, lines, 0));
+            submit(type, (pose, vc) -> copy.replay(vc, lines, 0));
             if (outlineColor != 0 && type.outline().isPresent()) {
                 int outline = outlineColor;
                 collector.submitCustomGeometry(IDENTITY, type.outline().get(), (pose, vc) -> copy.replay(vc, false, outline));
             }
         }
         recorders.clear();
+    }
+
+    /**
+     * Submits one render type's geometry. A glow that blends and writes no depth (energy, lightning, fields, ghosts:
+     * almost every ability effect) goes into the phase drawn after the translucent terrain, as the particles' own does:
+     * in the translucent phase it was drawn before the water, and the water, which it does not hide, was blended over
+     * it, so next to water or lava the effect looked as if it were under the fluid. (With improved transparency both
+     * phases are the same order-independent one, which was right already.)
+     */
+    private void submit(RenderType type, net.minecraft.client.renderer.SubmitNodeCollector.CustomGeometryRenderer geometry) {
+        if (afterTerrain(type)) {
+            net.minecraft.client.renderer.SubmitNodeCollection orders = collector instanceof net.minecraft.client.renderer.SubmitNodeCollection c
+                    ? c : collector instanceof net.minecraft.client.renderer.SubmitNodeStorage s ? s.order(0) : null;
+            if (orders != null) {
+                orders.afterTerrain.submit(new net.minecraft.client.renderer.feature.CustomFeatureRenderer.Submit(
+                        IDENTITY.last().copy(), type, geometry));
+                return;
+            }
+        }
+        collector.submitCustomGeometry(IDENTITY, type, geometry);
+    }
+
+    /** (A development switch, -Denhanced.afterwater.off=true: draws them as before 3.27.3, to compare.) */
+    private static final boolean BEFORE_WATER = Boolean.getBoolean("enhanced.afterwater.off");
+
+    /** Whether {@code type} is drawn after the translucent terrain: it blends and writes no depth (see {@link #submit}). */
+    public static boolean afterTerrain(RenderType type) {
+        if (BEFORE_WATER || type.isOutline() || !type.hasBlending()) {
+            return false;
+        }
+        com.mojang.renderpearl.api.pipeline.DepthStencilState depth = type.pipeline().getDepthStencilState();
+        return depth == null || !depth.writeDepth();
     }
 
     /** The vertices drawn into one render type: x y z, then colour, uv, overlay, light, normal, line width. */
