@@ -72,6 +72,11 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.27.3
+
+* **Ability effects next to water look right.** Beams, lightning, energy fields, shields, glows and the other see-through effects of every hero were drawn before the water, and the water was painted over them, so next to a lake, the sea or lava they looked as if they were under it. They are drawn after the water now, as the game draws its own see-through particles (on 1.21.1, 1.21.4, 1.21.11 and 26.3, with Fast or Fancy graphics; Fabulous and 26.3's improved transparency already sorted them). Like the game's particles, an effect that is entirely under the water's surface is not seen from above it.
+* Only how the game draws changed: network protocol 34, as 3.27.1.
+
 ## What's new in 3.27.1
 
 * **The Fantastic Four's rocket and the cars to fly work.** The game refused to let anyone ride them (it never lets a player ride something it does not save), so walking onto the pad or right-clicking a car did nothing. Now you get in. The cars are flown by the server from your keys: W/S along where you look, A/D to the sides, Space up, Ctrl down, Shift out.

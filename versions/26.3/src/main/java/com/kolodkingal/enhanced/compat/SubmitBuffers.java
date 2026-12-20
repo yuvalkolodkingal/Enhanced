@@ -133,9 +133,12 @@ public final class SubmitBuffers implements MultiBufferSource.BufferSource {
         collector.submitCustomGeometry(IDENTITY, type, geometry);
     }
 
+    /** (A development switch, -Denhanced.afterwater.off=true: draws them as before 3.27.3, to compare.) */
+    private static final boolean BEFORE_WATER = Boolean.getBoolean("enhanced.afterwater.off");
+
     /** Whether {@code type} is drawn after the translucent terrain: it blends and writes no depth (see {@link #submit}). */
     public static boolean afterTerrain(RenderType type) {
-        if (type.isOutline() || !type.hasBlending()) {
+        if (BEFORE_WATER || type.isOutline() || !type.hasBlending()) {
             return false;
         }
         com.mojang.renderpearl.api.pipeline.DepthStencilState depth = type.pipeline().getDepthStencilState();

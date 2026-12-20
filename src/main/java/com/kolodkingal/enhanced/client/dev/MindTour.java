@@ -250,6 +250,66 @@ public final class MindTour {
     }
 
     /**
+     * (3.27.3) -Denhanced.mindtour.mode=water2703: ability effects next to water (they were drawn before the water, which
+     * was blended over them): Jean Grey on a pillar in a pool, with her telekinesis on a pig in the water and her psionic
+     * force field.
+     */
+    private static void water2703() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            Powers.awaken(p, Power.PHOENIX, "brand_new_day", false);
+            int x = (int) Math.floor(p.getX());
+            int z = (int) Math.floor(p.getZ());
+            int h = p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 6;
+            for (int dx = -10; dx <= 10; dx++) {
+                for (int dz = -10; dz <= 10; dz++) {
+                    for (int dy = -12; dy <= 6; dy++) {
+                        BlockPos at = new BlockPos(x + dx, h + dy, z + dz);
+                        boolean wall = Math.abs(dx) == 10 || Math.abs(dz) == 10 || dy == -12;
+                        p.level().setBlock(at, dy >= 0 ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()
+                                : wall ? net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+                                : net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
+                    }
+                }
+            }
+            p.level().setBlock(new BlockPos(x, h - 1, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+            p.teleportTo(x + 0.5, h, z + 0.5);
+            p.setYRot(0.0F);
+            p.setXRot(-25.0F);
+        }, 60);
+        server(p -> {
+            net.minecraft.world.entity.Mob pig = net.minecraft.world.entity.EntityType.PIG.create(p.level());
+            if (pig != null) {
+                pig.moveTo(p.getX() + 3.0, p.getY() - 1.0, p.getZ() + 3.0, 180.0F, 0.0F);
+                pig.setNoAi(true);
+                p.level().addFreshEntity(pig);
+            }
+        }, 40);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("v01_pool_front", 40);
+        server(p -> p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                p.position().add(3.0, -0.5, 3.0)), 10);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 10);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, false, false), 30);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("v02_tk_back", 10);
+        server(p -> com.kolodkingal.enhanced.ability.Telekinesis.release(p, true), 10);
+        server(p -> {
+            p.setYRot(0.0F);
+            p.setXRot(-25.0F);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, false, true);
+        }, 10);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("v04_shield_front", 25);
+        server(p -> p.setXRot(35.0F), 5);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("v05_shield_back", 15);
+        camera(CameraType.FIRST_PERSON);
+    }
+
+    /**
      * (3.27.1) -Denhanced.mindtour.mode=check2701: the X-Men universe's own school (its lab, secret shelves and the old
      * Professor), Earth-828's rocket (walked onto) and a car to fly (got into by a right-click, driven by the keys),
      * and Magneto in the Doomsday suit with his helmet on.
@@ -968,6 +1028,10 @@ public final class MindTour {
         }
         if ("check2613".equals(System.getProperty("enhanced.mindtour.mode"))) {
             check2613();
+            return;
+        }
+        if ("water2703".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            water2703();
             return;
         }
         if ("check2701".equals(System.getProperty("enhanced.mindtour.mode"))) {
