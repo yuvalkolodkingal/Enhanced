@@ -6168,8 +6168,8 @@
   "ability.enhanced.mister_fantastic.1": "אגרוף מתמתח",
   "ability.enhanced.mister_fantastic.2": "צורת כדור (הפעלה/כיבוי)",
   "ability.enhanced.mister_fantastic.3": "מתיחת צוואר (הפעלה/כיבוי)",
-  "ability.enhanced.mister_fantastic.4": "—",
-  "ability.enhanced.mister_fantastic.5": "—",
+  "ability.enhanced.mister_fantastic.4": "נדנוד מתיחה (להחזיק; Sneak: תפיסת מתיחה)",
+  "ability.enhanced.mister_fantastic.5": "כבילת גומי",
   "variant.enhanced.mister_fantastic.first_steps": "החליפה מהסרט צעדים ראשונים (2025)",
   "variant.enhanced.mister_fantastic.own": "הסקין שלך",
   "power.enhanced.invisible_woman": "האישה הבלתי נראית",
@@ -6369,5 +6369,15 @@
   "message.enhanced.thor.allfather.off": "בלי גונגניר אתם שוב ת'ור",
   "message.enhanced.thor.gold_charge.on": "הנשקים שלכם זוהרים באנרגיה זהובה",
   "message.enhanced.thor.gold_charge.needs_gungnir": "רק אב-הכל יכול: החזיקו את גונגניר",
-  "message.enhanced.thor.gold_charge.no_weapon": "אין לכם מיולניר או סטורמברייקר לטעון"
+  "message.enhanced.thor.gold_charge.no_weapon": "אין לכם מיולניר או סטורמברייקר לטעון",
+  "hero_module.enhanced.mister_fantastic.stretch_swing": "נדנוד מתיחה",
+  "hero_module.enhanced.mister_fantastic.stretch_swing.desc": "להחזיק: היד שלך נמתחת לבלוק הכי טוב לפניך (ה-Web Assist בוחר, רק בלוקים) ואתה מתנדנד עליה כמו ספיידרמן; ממשיכים להחזיק כדי לעבור מאחיזה לאחיזה, משחררים כדי לעוף הלאה.",
+  "hero_module.enhanced.mister_fantastic.stretch_grab": "תפיסת מתיחה",
+  "hero_module.enhanced.mister_fantastic.stretch_grab.desc": "Sneak: היד שלך תופסת את היצור הקרוב ביותר לפניך (עד 24 בלוקים) וגוררת אותו אליך.",
+  "hero_module.enhanced.mister_fantastic.rubber_bind": "כבילת גומי",
+  "hero_module.enhanced.mister_fantastic.rubber_bind.desc": "הגוף הנמתח שלך נכרך סביב היצור שאתה מסתכל עליו (עד 16 בלוקים): הוא לא יכול לזוז 5 שניות ונמחץ. N שוב משחרר.",
+  "message.enhanced.reed.swing.none": "אין במה להיאחז: כוון לבלוק",
+  "message.enhanced.reed.pull.none": "אין אף אחד בטווח לתפוס",
+  "message.enhanced.reed.wrap.none": "אין אף אחד בטווח לכבול",
+  "message.enhanced.reed.wrap.on": "נכבל: %s"
 }

@@ -209,7 +209,9 @@ def post_effect(obj):
             targets[t["name"]] = {k: v for k, v in t.items() if k != "name"}
     passes = []
     for p in obj["passes"]:
-        out = {"program": "minecraft:post/" + p["name"],
+        # (3.27.2: a pass of the mod's own, "enhanced:thermal", is its program enhanced:post/thermal)
+        ns, _, pname = p["name"].rpartition(":")
+        out = {"program": (ns or "minecraft") + ":post/" + pname,
                "inputs": [{"sampler_name": "In", "target": p["intarget"]}],
                "output": p["outtarget"]}
         if p.get("uniforms"):
@@ -391,6 +393,9 @@ def post_effect_11(name, obj):
                 {"name": "Saturation", "type": "float", "value": values.get("Saturation", [1.8])[0]},
                 {"name": "ColorScale", "type": "vec3", "value": values.get("ColorScale", [1.0, 1.0, 1.0])},
             ]}
+        elif p["name"].startswith(NS + ":"):
+            # (3.27.2) a pass of the mod's own (the thermal vision): its own fragment shader, no uniforms
+            out["fragment_shader"] = NS + ":post/" + p["name"].split(":", 1)[1]
         elif p["name"] == "blit":
             out["fragment_shader"] = "minecraft:post/blit"
             out["uniforms"] = {"BlitConfig": [{"name": "ColorModulate", "type": "vec4",
@@ -399,6 +404,35 @@ def post_effect_11(name, obj):
             raise SystemExit(f"{name}: no 1.21.11 shader for the pass {p['name']}")
         passes.append(out)
     return {"targets": targets, "passes": passes}
+
+
+def own_post_programs():
+    """The mod's own post programs of 1.21.1 (assets/enhanced/shaders/program/<name>.fsh): name to source."""
+    folder = os.path.join(RES, "assets", NS, "shaders", "program")
+    out = {}
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if name.endswith(".fsh"):
+            out[name[:-4]] = open(os.path.join(folder, name), encoding="utf-8").read()
+    return out
+
+
+def post_fsh_4(text):
+    """A 1.21.1 post program as 1.21.4's (InSampler; no oneTexel from its vertex stage)."""
+    body = text.split("#define SAMPLER DiffuseSampler", 1)[1]
+    body = body.replace("thermal(texCoord, oneTexel, InSize)", "thermal(texCoord, 1.0 / InSize, InSize)")
+    head = ("#version 150\n\nuniform sampler2D InSampler;\nuniform vec2 InSize;\n\nin vec2 texCoord;\n\nout vec4 fragColor;\n\n"
+            "#define SAMPLER InSampler")
+    return head + body
+
+
+def post_fsh_11(text):
+    """A 1.21.1 post program (DiffuseSampler, InSize, oneTexel from the vertex stage) as 1.21.6's (InSampler, SamplerInfo):
+    the part after its "#define SAMPLER" line is kept, the head and main written anew."""
+    body = text.split("#define SAMPLER DiffuseSampler", 1)[1]
+    body = body.replace("thermal(texCoord, oneTexel, InSize)", "thermal(texCoord, 1.0 / InSize, InSize)")
+    head = ("#version 330\n\nuniform sampler2D InSampler;\n\nin vec2 texCoord;\n\nlayout(std140) uniform SamplerInfo {\n"
+            "    vec2 OutSize;\n    vec2 InSize;\n};\n\nout vec4 fragColor;\n\n#define SAMPLER InSampler")
+    return head + body
 
 
 # 1.21.1's post/color_convolve (with its saturation and colour scale), for 1.21.6's post pipeline
@@ -500,6 +534,10 @@ def main_11():
     os.makedirs(os.path.join(assets, "shaders", "post"), exist_ok=True)
     with open(os.path.join(assets, "shaders", "post", "slow_motion.fsh"), "w", encoding="utf-8") as f:
         f.write(SLOW_MOTION_FSH)
+    # (3.27.2) the mod's own post programs (shaders/program/*.fsh) in 1.21.6's form
+    for name, text in own_post_programs().items():
+        with open(os.path.join(assets, "shaders", "post", name + ".fsh"), "w", encoding="utf-8") as f:
+            f.write(post_fsh_11(text))
 
 
 def block_states_26(obj):
@@ -741,6 +779,17 @@ def main():
     for name in sorted(os.listdir(post)) if os.path.isdir(post) else []:
         obj = json.load(open(os.path.join(post, name), encoding="utf-8"))
         write(os.path.join(assets, "post_effect", name), post_effect(obj))
+    # (3.27.2) the mod's own post programs in 1.21.4's form: a program definition and its fragment shader
+    for name, text in own_post_programs().items():
+        write(os.path.join(assets, "shaders", "post", name + ".json"), {
+            "vertex": "minecraft:post/blit", "fragment": NS + ":post/" + name, "samplers": [{"name": "InSampler"}],
+            "uniforms": [
+                {"name": "ProjMat", "type": "matrix4x4", "count": 16,
+                 "values": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]},
+                {"name": "InSize", "type": "float", "count": 2, "values": [1.0, 1.0]},
+                {"name": "OutSize", "type": "float", "count": 2, "values": [1.0, 1.0]}]})
+        with open(os.path.join(assets, "shaders", "post", name + ".fsh"), "w", encoding="utf-8") as f:
+            f.write(post_fsh_4(text))
 
     main_11()
     main_26()

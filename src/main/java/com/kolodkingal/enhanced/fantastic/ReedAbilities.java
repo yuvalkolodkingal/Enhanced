@@ -2,6 +2,7 @@ package com.kolodkingal.enhanced.fantastic;
 
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.ability.Raycasts;
+import com.kolodkingal.enhanced.ability.SwingAssist;
 import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.network.FantasticFxPayload;
 import com.kolodkingal.enhanced.power.Live;
@@ -74,11 +75,48 @@ public final class ReedAbilities {
     private static final Map<UUID, Head> HEADS = new HashMap<>();
     private static final Map<UUID, Long> ARM_BACK = new HashMap<>();
 
+    // ---- 3.27.2 (Yuval: more of his MCU powers) ----
+    /** B: how far his arm reaches for a block to swing on; the pull of the swing; its top speed; its longest. */
+    public static final double SWING_RANGE = 32.0;
+    public static final double SWING_GRAVITY = 0.07;
+    public static final double SWING_MAX_SPEED = 1.9;
+    public static final int SWING_MAX_TICKS = 160;
+    static final int SWING_COOLDOWN = 6;
+    /** Sneak + B: how far the grab reaches, its blow, how long the drag lasts at most, its cooldown. */
+    public static final double PULL_RANGE = 24.0;
+    static final float PULL_DAMAGE = 4.0F;
+    public static final int PULL_TICKS = 14;
+    static final int PULL_COOLDOWN = 30;
+    /** N: how far the bind reaches, how long it holds, its squeeze (each second), its cooldown after. */
+    public static final double WRAP_RANGE = 16.0;
+    public static final int WRAP_TICKS = 100;
+    static final float WRAP_SQUEEZE = 2.0F;
+    static final int WRAP_COOLDOWN = 200;
+
+    /** A swing: where his hand holds, the point he swings about, since when, and his last place (for his speed). */
+    record Swing(Vec3 anchor, Vec3 pivot, long since, Vec3 last) {
+    }
+
+    /** A creature dragged to him: by whom, until when. */
+    record Pull(UUID reed, long until) {
+    }
+
+    /** A creature bound: which, where it is held, until when. */
+    record Wrap(int target, Vec3 hold, long until) {
+    }
+
+    private static final Map<UUID, Swing> SWINGS = new HashMap<>();
+    private static final Map<Integer, Pull> PULLS = new HashMap<>();
+    private static final Map<UUID, Wrap> WRAPS = new HashMap<>();
+
     private ReedAbilities() {
     }
 
     static void onKey(ServerPlayer player, PowerData data, int ability, boolean down, boolean alt) {
         if (!down) {
+            if (ability == 4 && data.is(Live.REED_SWINGING)) {
+                endSwing(player, data);
+            }
             return;
         }
         long now = player.level().getGameTime();
@@ -86,6 +124,14 @@ public final class ReedAbilities {
             case 1 -> punch(player, data, now);
             case 2 -> ball(player, data);
             case 3 -> head(player, data);
+            case 4 -> {
+                if (alt) {
+                    pull(player, data, now);
+                } else {
+                    swing(player, data, now);
+                }
+            }
+            case 5 -> wrap(player, data, now);
             default -> {
             }
         }
@@ -249,6 +295,259 @@ public final class ReedAbilities {
         FantasticFour.setModifier(player, Attributes.JUMP_STRENGTH, HEAD_JUMP, -1.0, on, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     }
 
+    // ---- B: the stretch swing (3.27.2) ----
+
+    /** The swing's numbers for Web Assist. */
+    public static SwingAssist.Params swingParams() {
+        return new SwingAssist.Params(SWING_RANGE, SWING_GRAVITY, SWING_MAX_SPEED);
+    }
+
+    /**
+     * Where his arm takes hold (Yuval: like Spider-Man's web, Web Assist finding the best thing near, and only ever a
+     * block, never the air): the assist's choice with no open-land fallback, or null.
+     */
+    @org.jetbrains.annotations.Nullable
+    public static SwingAssist.Anchor anchorFor(Player player, Vec3 velocity) {
+        Vec3 look = player.getLookAngle();
+        if (player.onGround()) {
+            velocity = SwingAssist.hop(velocity, player.position(), player.position().add(look.scale(10.0)), look, 0.35, 0.3);
+        }
+        SwingAssist.Anchor anchor = SwingAssist.choose(player.level(), player, player.position(), look, velocity, swingParams(),
+                SwingAssist.OpenLand.NONE, null);
+        if (anchor != null && anchor.kind() == SwingAssist.Kind.BLOCK) {
+            return anchor;
+        }
+        // (nothing the assist likes: the block he aims at, if it is in reach and above his feet)
+        Vec3 eye = player.getEyePosition();
+        BlockHitResult hit = player.level().clip(new ClipContext(eye, eye.add(look.scale(SWING_RANGE)), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, player));
+        if (hit.getType() == HitResult.Type.BLOCK && hit.getLocation().y > player.getY() + 2.0) {
+            Vec3 point = hit.getLocation();
+            Vec3 centre = player.position().add(0, SwingAssist.CENTRE, 0);
+            return new SwingAssist.Anchor(point, hit.getDirection(), SwingAssist.Kind.BLOCK, point,
+                    Math.max(SwingAssist.MIN_ROPE, centre.distanceTo(point)), 0.0);
+        }
+        return null;
+    }
+
+    public static boolean swing(ServerPlayer player, PowerData data, long now) {
+        if (!data.has(HeroAbility.REED_SWING) || !data.isReady(HeroAbility.REED_SWING, now)) {
+            return false;
+        }
+        if (data.is(Live.REED_BALL)) {
+            ball(player, data);
+        }
+        if (data.is(Live.REED_HEAD)) {
+            endHead(player, data);
+        }
+        Vec3 velocity = player.position().subtract(player.xo, player.yo, player.zo);
+        SwingAssist.Anchor anchor = anchorFor(player, velocity);
+        if (anchor == null) {
+            player.displayClientMessage(Component.translatable("message.enhanced.reed.swing.none").withStyle(ChatFormatting.AQUA), true);
+            return false;
+        }
+        data.startCooldown(HeroAbility.REED_SWING, now, SWING_COOLDOWN);
+        hold(player, anchor, now);
+        data.set(Live.REED_SWINGING, true);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_JUMP, SoundSource.PLAYERS, 1.0F, 1.3F);
+        return true;
+    }
+
+    private static void hold(ServerPlayer player, SwingAssist.Anchor anchor, long now) {
+        SWINGS.put(player.getUUID(), new Swing(anchor.point(), anchor.pivot(), now, player.position()));
+        FantasticFour.fx(player, FantasticFxPayload.SWING, anchor.point(), anchor.pivot(), 1, 0);
+        player.serverLevel().playSound(null, anchor.point().x, anchor.point().y, anchor.point().z, SoundEvents.SLIME_BLOCK_PLACE,
+                SoundSource.PLAYERS, 0.8F, 0.9F);
+    }
+
+    static void endSwing(ServerPlayer player, PowerData data) {
+        SWINGS.remove(player.getUUID());
+        data.set(Live.REED_SWINGING, false);
+        player.fallDistance = 0.0F;
+        FantasticFour.fx(player, FantasticFxPayload.SWING, player.position(), Vec3.ZERO, 0, 0);
+    }
+
+    /** Where his hand holds while he swings (the tests'), or null. */
+    public static Vec3 swingAnchor(Player player) {
+        Swing swing = SWINGS.get(player.getUUID());
+        return swing == null ? null : swing.anchor();
+    }
+
+    private static void swingTick(ServerPlayer player, PowerData data, long now) {
+        Swing swing = SWINGS.get(player.getUUID());
+        if (swing == null) {
+            data.set(Live.REED_SWINGING, false);
+            return;
+        }
+        player.fallDistance = 0.0F;
+        Vec3 velocity = player.position().subtract(swing.last());
+        int age = (int) (now - swing.since());
+        Vec3 centre = player.position().add(0, SwingAssist.CENTRE, 0);
+        net.minecraft.core.BlockPos behind = net.minecraft.core.BlockPos.containing(swing.anchor());
+        boolean lost = player.level().getBlockState(behind).isAir() && player.level().getBlockState(
+                net.minecraft.core.BlockPos.containing(swing.anchor().add(player.getLookAngle().scale(0.05)))).isAir();
+        if (age > SWING_MAX_TICKS || centre.distanceTo(swing.anchor()) > SWING_RANGE * 1.5 + 4.0 || (player.onGround() && age > 12)) {
+            endSwing(player, data);
+            return;
+        }
+        // (Web Assist again: past the bottom and rising, still holding B, the other arm takes the next hold and on he swings)
+        if (age >= 8 && SwingAssist.releaseNow(swing.pivot(), centre, velocity, age)) {
+            SwingAssist.Anchor next = anchorFor(player, velocity);
+            if (next != null && next.point().distanceToSqr(swing.anchor()) > 4.0) {
+                hold(player, next, now);
+                return;
+            }
+        }
+        SWINGS.put(player.getUUID(), new Swing(swing.anchor(), swing.pivot(), swing.since(), player.position()));
+        if (lost && age > 2) {
+            endSwing(player, data);
+        }
+    }
+
+    // ---- Sneak + B: the stretch grab (3.27.2) ----
+
+    /** The creature his stretching arm goes for: the one he aims at, or the nearest one ahead (the assist's way). */
+    @org.jetbrains.annotations.Nullable
+    static LivingEntity reachFor(ServerPlayer player, double range) {
+        EntityHitResult hit = Raycasts.entity(player, range, 1.0,
+                e -> e instanceof LivingEntity l && l.isAlive() && FantasticFour.mayHurt(player, l), 1.0F);
+        if (hit != null) {
+            return (LivingEntity) hit.getEntity();
+        }
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        LivingEntity best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range),
+                e -> e != player && e.isAlive() && FantasticFour.mayHurt(player, e))) {
+            Vec3 to = e.position().add(0, e.getBbHeight() * 0.5, 0).subtract(eye);
+            double d = to.length();
+            if (d > range || d < 0.5) {
+                continue;
+            }
+            double dot = to.scale(1.0 / d).dot(look);
+            if (dot < 0.8 || !player.hasLineOfSight(e)) {
+                continue;
+            }
+            double score = d * (2.0 - dot);
+            if (score < bestScore) {
+                bestScore = score;
+                best = e;
+            }
+        }
+        return best;
+    }
+
+    public static boolean pull(ServerPlayer player, PowerData data, long now) {
+        if (!data.has(HeroAbility.REED_SWING) || !data.isReady(HeroAbility.REED_PULL, now)) {
+            return false;
+        }
+        LivingEntity target = reachFor(player, PULL_RANGE);
+        if (target == null) {
+            player.displayClientMessage(Component.translatable("message.enhanced.reed.pull.none").withStyle(ChatFormatting.AQUA), true);
+            return false;
+        }
+        data.startCooldown(HeroAbility.REED_PULL, now, PULL_COOLDOWN);
+        FantasticFour.hurt(player, target, DamageTypes.PLAYER_ATTACK, PULL_DAMAGE, null);
+        PULLS.put(target.getId(), new Pull(player.getUUID(), now + PULL_TICKS));
+        FantasticFour.fx(player, FantasticFxPayload.PULL, target.position(), Vec3.ZERO, target.getId(), PULL_TICKS);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_JUMP, SoundSource.PLAYERS, 1.0F, 0.7F);
+        return true;
+    }
+
+    private static void pullTick(ServerLevel level, long now) {
+        java.util.Iterator<Map.Entry<Integer, Pull>> it = PULLS.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<Integer, Pull> e = it.next();
+            Entity target = level.getEntity(e.getKey());
+            Player reed = level.getPlayerByUUID(e.getValue().reed());
+            if (target == null) {
+                if (now > e.getValue().until() + 40) {
+                    it.remove();
+                }
+                continue;
+            }
+            if (reed == null || !target.isAlive() || now > e.getValue().until() || target.distanceTo(reed) < 2.2) {
+                target.setDeltaMovement(target.getDeltaMovement().scale(0.2));
+                target.hurtMarked = true;
+                it.remove();
+                continue;
+            }
+            Vec3 to = reed.position().add(reed.getLookAngle().scale(1.2)).subtract(target.position());
+            Vec3 v = to.normalize().scale(Math.min(1.4, to.length() * 0.35 + 0.4));
+            target.setDeltaMovement(v.x, v.y + 0.08, v.z);
+            target.hurtMarked = true;
+            target.fallDistance = 0.0F;
+        }
+    }
+
+    // ---- N: the rubber bind (3.27.2) ----
+
+    public static boolean wrap(ServerPlayer player, PowerData data, long now) {
+        if (!data.has(HeroAbility.REED_WRAP)) {
+            return false;
+        }
+        if (data.is(Live.REED_WRAPPING)) {
+            endWrap(player, data, now);
+            return true;
+        }
+        if (!data.isReady(HeroAbility.REED_WRAP, now)) {
+            return false;
+        }
+        LivingEntity target = reachFor(player, WRAP_RANGE);
+        if (target == null) {
+            player.displayClientMessage(Component.translatable("message.enhanced.reed.wrap.none").withStyle(ChatFormatting.AQUA), true);
+            return false;
+        }
+        WRAPS.put(player.getUUID(), new Wrap(target.getId(), target.position(), now + WRAP_TICKS));
+        data.set(Live.REED_WRAPPING, true);
+        FantasticFour.fx(player, FantasticFxPayload.WRAP, target.position(), Vec3.ZERO, target.getId(), 1);
+        player.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 1.2F, 0.6F);
+        player.displayClientMessage(Component.translatable("message.enhanced.reed.wrap.on", target.getDisplayName())
+                .withStyle(ChatFormatting.AQUA), true);
+        return true;
+    }
+
+    static void endWrap(ServerPlayer player, PowerData data, long now) {
+        Wrap wrap = WRAPS.remove(player.getUUID());
+        data.set(Live.REED_WRAPPING, false);
+        data.startCooldown(HeroAbility.REED_WRAP, now, WRAP_COOLDOWN);
+        FantasticFour.fx(player, FantasticFxPayload.WRAP, wrap == null ? player.position() : wrap.hold(), Vec3.ZERO,
+                wrap == null ? -1 : wrap.target(), 0);
+    }
+
+    /** The creature he holds bound (the tests'), or -1. */
+    public static int wrapped(Player player) {
+        Wrap wrap = WRAPS.get(player.getUUID());
+        return wrap == null ? -1 : wrap.target();
+    }
+
+    private static void wrapTick(ServerPlayer player, PowerData data, long now) {
+        Wrap wrap = WRAPS.get(player.getUUID());
+        Entity e = wrap == null ? null : player.level().getEntity(wrap.target());
+        if (!(e instanceof LivingEntity target) || !target.isAlive() || now >= wrap.until() || target.distanceTo(player) > WRAP_RANGE + 8) {
+            endWrap(player, data, now);
+            return;
+        }
+        // held fast where it was caught: no step, no jump, no flight
+        if (target.position().distanceToSqr(wrap.hold()) > 0.04) {
+            target.teleportTo(wrap.hold().x, Math.min(target.getY(), wrap.hold().y), wrap.hold().z);
+        }
+        target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
+        target.hurtMarked = true;
+        if (target instanceof net.minecraft.world.entity.Mob mob) {
+            mob.getNavigation().stop();
+        }
+        if ((now - (wrap.until() - WRAP_TICKS)) % 20 == 19) {
+            FantasticFour.hurt(player, target, DamageTypes.PLAYER_ATTACK, WRAP_SQUEEZE, null);
+            player.serverLevel().sendParticles(ParticleTypes.ITEM_SLIME, target.getX(), target.getY() + target.getBbHeight() * 0.5,
+                    target.getZ(), 6, 0.3, 0.3, 0.3, 0.05);
+        }
+        if (player.tickCount % 40 == 0) {
+            FantasticFour.fx(player, FantasticFxPayload.WRAP, wrap.hold(), Vec3.ZERO, wrap.target(), 1);
+        }
+    }
+
     // ---- his body ----
 
     static void applyBody(ServerPlayer player, PowerData data) {
@@ -291,6 +590,15 @@ public final class ReedAbilities {
         if (ball) {
             player.fallDistance = 0.0F;
         }
+        if (data.is(Live.REED_SWINGING)) {
+            swingTick(player, data, now);
+        }
+        if (data.is(Live.REED_WRAPPING)) {
+            wrapTick(player, data, now);
+        }
+        if (!PULLS.isEmpty()) {
+            pullTick(player.serverLevel(), now);
+        }
         if (data.is(Live.REED_HEAD)) {
             Head head = HEADS.get(player.getUUID());
             if (head == null || head.at().distanceToSqr(player.getEyePosition()) > (HEAD_RANGE + 4) * (HEAD_RANGE + 4)) {
@@ -307,6 +615,12 @@ public final class ReedAbilities {
             endHead(player, data);
         }
         hold(player, false);
+        if (data.is(Live.REED_SWINGING)) {
+            endSwing(player, data);
+        }
+        if (data.is(Live.REED_WRAPPING)) {
+            endWrap(player, data, player.level().getGameTime());
+        }
         data.set(Live.REED_BALL, false);
         data.set(Live.REED_STRETCHING, false);
         FantasticFour.setModifier(player, Attributes.MOVEMENT_SPEED, BALL_SPEED, 0, false);
@@ -318,11 +632,17 @@ public final class ReedAbilities {
     static void forget(UUID player) {
         HEADS.remove(player);
         ARM_BACK.remove(player);
+        SWINGS.remove(player);
+        WRAPS.remove(player);
+        PULLS.values().removeIf(p -> p.reed().equals(player));
     }
 
     static void clear() {
         HEADS.clear();
         ARM_BACK.clear();
+        SWINGS.clear();
+        WRAPS.clear();
+        PULLS.clear();
     }
 
     /** Whether a power is Mister Fantastic's. */

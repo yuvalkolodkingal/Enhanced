@@ -798,16 +798,12 @@ public final class IcemanFx {
         return entity.distanceToSqr(me) <= range * range;
     }
 
-    /** Warm creatures glow orange and red; the cold ones (the undead, the creatures of snow) blue. */
+    /**
+     * (3.27.2) Seen through walls, a warm creature's outline is in the thermal camera's key colour (it comes out hot, orange
+     * to yellow, like its body of heat); the cold ones (the undead, the creatures of snow) are a cold blue.
+     */
     public static int thermalColor(Entity entity) {
-        if (entity instanceof LivingEntity && (entity.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD)
-                || entity.getType() == net.minecraft.world.entity.EntityType.SNOW_GOLEM
-                || entity.getType() == net.minecraft.world.entity.EntityType.STRAY)) {
-            return 0x4FA8FF;
-        }
-        if (entity instanceof Player) {
-            return 0xFF4A1A;
-        }
-        return entity instanceof net.minecraft.world.entity.monster.Enemy ? 0xFF7A1E : 0xFFC23A;
+        return com.kolodkingal.enhanced.client.ThermalVision.warm(entity) ? com.kolodkingal.enhanced.client.ThermalVision.outlineColor()
+                : 0x3050A0;
     }
 }
