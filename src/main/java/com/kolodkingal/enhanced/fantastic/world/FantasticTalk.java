@@ -43,7 +43,9 @@ public final class FantasticTalk {
         AsgardDialogue.node(role, "hello").when(ctx -> true).priority(1).option(bridge).option(rocket).option(lab).option(latveria)
                 .option(bye).register();
         AsgardDialogue.node(role, "latveria").option(Option.to("reed_next", "latveria2")).register();
-        AsgardDialogue.node(role, "latveria2").option(Option.close("reed_careful")).register();
+        AsgardDialogue.node(role, "latveria2").option(Option.to("reed_next", "latveria3")).register();
+        AsgardDialogue.node(role, "latveria3").option(Option.to("reed_next", "latveria4")).register();
+        AsgardDialogue.node(role, "latveria4").option(Option.close("reed_careful")).register();
         AsgardDialogue.node(role, "bridge").option(Option.to("reed_next", "bridge2")).register();
         AsgardDialogue.node(role, "bridge2").option(Option.to("reed_next", "bridge3")).register();
         AsgardDialogue.node(role, "bridge3").option(rocket).option(Option.close("reed_thanks")).register();
