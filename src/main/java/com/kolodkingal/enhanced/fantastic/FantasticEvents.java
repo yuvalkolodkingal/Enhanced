@@ -75,6 +75,7 @@ public final class FantasticEvents {
     public static void onServerTick(ServerTickEvent.Post event) {
         long now = event.getServer().overworld().getGameTime();
         TorchAbilities.serverTick(now);
+        ReedAbilities.serverTick();
         SueAbilities.serverTick(event.getServer());
         com.kolodkingal.enhanced.fantastic.world.FantasticWorld.serverTick(event.getServer());
         // (3.29) Latveria's people live by the same tick (no listener of its own).

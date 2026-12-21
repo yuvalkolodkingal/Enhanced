@@ -153,7 +153,7 @@ public final class ReedAbilities {
     private static final Map<UUID, Long> WINDS = new HashMap<>();
 
     /** A blow on its way: the fist lands at {@code at} on tick {@code when}; {@code target} (or -1, a block) takes it. */
-    record Blow(UUID reed, int target, Vec3 at, long when, float amount, double push, float charge) {
+    record Blow(UUID reed, ServerLevel level, int target, Vec3 at, long when, float amount, double push, float charge) {
     }
 
     private static final java.util.List<Blow> BLOWS = new java.util.ArrayList<>();
@@ -218,7 +218,7 @@ public final class ReedAbilities {
         // (the fist flies about ten blocks a tick: a near blow lands at once, a far one a moment later)
         int travel = travel(eye.distanceTo(fist));
         float amount = (PUNCH_DAMAGE + (float) Math.max(0.0, player.getAttributeValue(Attributes.ATTACK_DAMAGE) - 1.0)) * (1.0F + CHARGE_DAMAGE * charge);
-        Blow blow = new Blow(player.getUUID(), target, fist, now + travel, amount, 1.6 + CHARGE_PUSH * charge, charge);
+        Blow blow = new Blow(player.getUUID(), player.serverLevel(), target, fist, now + travel, amount, 1.6 + CHARGE_PUSH * charge, charge);
         if (travel == 0) {
             land(level, blow);
         } else {
@@ -264,19 +264,25 @@ public final class ReedAbilities {
         }
     }
 
-    private static void blowsTick(ServerPlayer player, long now) {
-        ServerLevel level = player.serverLevel();
-        java.util.Iterator<Blow> it = BLOWS.iterator();
+    /**
+     * (3.30) The flying fists that reach their mark now, every level's (run by the server's tick, so a blow lands even when
+     * the one who threw it is not ticked as a player).
+     */
+    public static void serverTick() {
+        if (BLOWS.isEmpty()) {
+            return;
+        }
         java.util.List<Blow> due = new java.util.ArrayList<>();
+        java.util.Iterator<Blow> it = BLOWS.iterator();
         while (it.hasNext()) {
             Blow b = it.next();
-            if (b.reed().equals(player.getUUID()) && now >= b.when()) {
+            if (b.level().getGameTime() >= b.when()) {
                 it.remove();
                 due.add(b);
             }
         }
         for (Blow b : due) {
-            land(level, b);
+            land(b.level(), b);
         }
     }
 
@@ -824,9 +830,6 @@ public final class ReedAbilities {
 
     static void tick(ServerPlayer player, PowerData data) {
         long now = player.level().getGameTime();
-        if (!BLOWS.isEmpty()) {
-            blowsTick(player, now);
-        }
         Long wind = WINDS.get(player.getUUID());
         if (wind != null && now - wind > CHARGE_HOLD_MAX) {
             release(player, data, now);

@@ -86,9 +86,6 @@ public final class FantasticFx {
         long now = mc.level.getGameTime();
         switch (p.kind()) {
             case FantasticFxPayload.STRETCH -> {
-                if (Boolean.getBoolean("enhanced.mindtour")) {
-                    com.kolodkingal.enhanced.Enhanced.LOGGER.info("reed punch fx: at {} life {} travel {} now {}", p.a(), p.arg(), p.arg2(), now);
-                }
                 MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), p.b(), p.arg(), p.arg2(), now, Math.max(2, p.arg())));
             }
             case FantasticFxPayload.HEAD -> {
@@ -201,9 +198,6 @@ public final class FantasticFx {
         ReedFx.tick(mc);
         rocketCamera(mc);
         long now = mc.level.getGameTime();
-        if (Boolean.getBoolean("enhanced.mindtour") && !MOMENTS.isEmpty()) {
-            com.kolodkingal.enhanced.Enhanced.LOGGER.info("fx tick: {} moments, now {}, first start {}", MOMENTS.size(), now, MOMENTS.get(0).start());
-        }
         MOMENTS.removeIf(m -> now - m.start() > m.life());
         HURLS.values().removeIf(m -> now - m.start() > m.life());
         // Sue's fields go with her (3.26.1)
@@ -386,9 +380,6 @@ public final class FantasticFx {
 
     public static void render(Minecraft mc, ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, Vec3 camera,
                               float partialTick, float time) {
-        if (Boolean.getBoolean("enhanced.mindtour") && !MOMENTS.isEmpty()) {
-            com.kolodkingal.enhanced.Enhanced.LOGGER.info("fx render entry: {} moments, t {}", MOMENTS.size(), time);
-        }
         boolean any = ReedFx.any() || !MOMENTS.isEmpty() || !HEADS.isEmpty() || !FIELDS.isEmpty() || !SHIELDS.isEmpty() || !GRABS.isEmpty() || !HURLS.isEmpty();
         List<AbstractClientPlayer> balls = new ArrayList<>();
         List<AbstractClientPlayer> torches = new ArrayList<>();
@@ -404,12 +395,6 @@ public final class FantasticFx {
         turnEye(mc);
         long now = level.getGameTime();
         float t = now + partialTick;
-        if (Boolean.getBoolean("enhanced.mindtour") && !MOMENTS.isEmpty() && mc.player != null && mc.player.tickCount % 3 == 0) {
-            for (Moment m : MOMENTS) {
-                com.kolodkingal.enhanced.Enhanced.LOGGER.info("fx moment kind {} entity {} -> {} start {} t {}", m.kind(), m.entityId(),
-                        level.getEntity(m.entityId()), m.start(), t);
-            }
-        }
         VertexConsumer vc = buffers.getBuffer(EnhancedRenderTypes.ENERGY_VEIL);
         // Reed: his arm (the arm itself, stretched: the model's own right arm is hidden meanwhile), his neck with his own head at its
         // end (the head on his shoulders is hidden), his ball with the 4 on it and his head on top
@@ -429,9 +414,6 @@ public final class FantasticFx {
                 Vec3 fa = fist.subtract(camera);
                 // (3.27.2) his own arm, stretched: smooth, round, in his skin's own colours
                 stretched.add(new Object[]{reed, shoulder, fist, out});
-                if (Boolean.getBoolean("enhanced.mindtour") && reed.tickCount % 2 == 0) {
-                    com.kolodkingal.enhanced.Enhanced.LOGGER.info("reed punch arm: out {} fist {} shoulder {}", out, fist, shoulder);
-                }
             }
         }
         for (Map.Entry<Integer, Vec3> head : HEADS.entrySet()) {

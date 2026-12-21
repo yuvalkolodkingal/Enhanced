@@ -392,11 +392,18 @@ public final class MindTour {
         // the bind and the throw
         server(p -> {
             p.teleportTo(base[0].getX() + 0.5, base[0].getY(), base[0].getZ() + 0.5);
-            if (p.level().getEntity(zombie[0]) instanceof net.minecraft.world.entity.Mob z) {
-                z.teleportTo(base[0].getX() + 0.5, base[0].getY(), base[0].getZ() + 8.5);
-                z.setNoAi(false); // (a creature with no will of its own cannot be thrown: it does not move at all)
-                aim(p, z.position().add(0, 1.0, 0));
+            if (p.level().getEntity(zombie[0]) instanceof net.minecraft.world.entity.Entity old) {
+                old.discard();
             }
+            // a fresh one (a creature with no will of its own cannot be thrown: it does not move at all)
+            net.minecraft.world.entity.monster.Husk z = net.minecraft.world.entity.EntityType.HUSK.create(p.level());
+            z.moveTo(base[0].getX() + 0.5, base[0].getY(), base[0].getZ() + 8.5, 180, 0);
+            z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
+            z.setHealth(500);
+            z.setPersistenceRequired();
+            p.level().addFreshEntity(z);
+            zombie[0] = z.getId();
+            aim(p, z.position().add(0, 1.0, 0));
         }, 20);
         server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, true, false), 10);
         sideCamera(9.0, 3.0, 4.0, 90.0F, 10.0F);

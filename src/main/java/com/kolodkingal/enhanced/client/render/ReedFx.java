@@ -89,6 +89,8 @@ public final class ReedFx {
     private static boolean myGlide;
     private static double myFallSpeed;
     private static boolean myStood = true;
+    /** (3.30) The tick of his last bounce (one bounce a landing, however often the body is moved in a tick). */
+    private static int myBounceTick = -1;
     private static Vec3 myRoll = Vec3.ZERO;
 
     // ---- this client's own swing ----
@@ -408,14 +410,12 @@ public final class ReedFx {
         boolean wet = player.isInWater() || player.isInLava();
         boolean stood = player.onGround();
         // the bounce: the speed he fell with comes back up (less each time), unless he sneaks
-        if (stood && !myStood && !wet && myPivot == null) {
+        if (stood && !myStood && !wet && myPivot == null && player.tickCount != myBounceTick) {
+            myBounceTick = player.tickCount;
             double fell = myFallSpeed;
             double keep = ball ? 0.78 : 0.6;
             if (fell < -0.45 && (!player.isShiftKeyDown() || ball)) {
                 double up = Math.min(1.5, -fell * keep);
-                if (Boolean.getBoolean("enhanced.mindtour")) {
-                    com.kolodkingal.enhanced.Enhanced.LOGGER.info("reed bounce: fell {} up {}", fell, up);
-                }
                 if (up > 0.25) {
                     player.setDeltaMovement(v.x * 1.05, up, v.z * 1.05);
                     v = player.getDeltaMovement();
@@ -514,9 +514,11 @@ public final class ReedFx {
                 Vec3 side = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
                 // drawn back behind him, further and trembling the longer he winds it
                 float tremble = k >= 1.0F ? 0.04F * Mth.sin(t * 2.7F) : 0.015F * k * Mth.sin(t * 1.9F);
-                Vec3 fist = shoulder.add(ahead.scale(-(0.35 + 0.9 * k) * scale)).add(side.scale((0.15 + 0.25 * k) * scale))
-                        .add(0, (-0.15 + 0.1 * k) * scale + tremble, 0);
-                Vec3 elbow = shoulder.lerp(fist, 0.5).add(side.scale(0.25 * k * scale)).add(0, -0.1 * scale, 0);
+                // (3.30) a slingshot: the rubber arm pulled far back behind him and out to his side, bowed outward, so it
+                // shows from in front, the side and behind
+                Vec3 fist = shoulder.add(ahead.scale(-(0.4 + 2.1 * k) * scale)).add(side.scale((0.2 + 0.7 * k) * scale))
+                        .add(0, (-0.1 + 0.35 * k) * scale + tremble, 0);
+                Vec3 elbow = shoulder.lerp(fist, 0.5).add(side.scale((0.1 + 0.45 * k) * scale)).add(0, -0.05 * scale, 0);
                 arm(level, buffers, pose, camera, reed, List.of(shoulder, elbow, fist), ARM * scale, true);
             }
         }
@@ -545,9 +547,10 @@ public final class ReedFx {
     record Wear(float u0, float u1, float vStart, float vTile0, float vTile1, float vEnd, boolean repeat) {
         /** A stretched right arm (the skin's right arm; {@code dv} 16 for the outer sleeve). */
         static Wear arm(float dv) {
-            // (3.30) the shoulder's first row, then the sleeve's middle rows again and again (not the cuff: it made stripes),
-            // then the cuff and the hand at its end
-            return new Wear(40, 56, 20 + dv, 21 + dv, 25 + dv, 32 + dv, true);
+            // (3.30) the shoulder's first row, then the sleeve's two plain upper rows again and again (lower rows hold the
+            // suit's dark marks and cuff: repeated down a long arm they made a saw-tooth of dark ticks), then the rest of the
+            // sleeve, the cuff and the hand once at its end, as on a real arm
+            return new Wear(40, 56, 20 + dv, 21 + dv, 23 + dv, 32 + dv, true);
         }
 
         /** The neck: the skin of his face under his eyes, all along it. */

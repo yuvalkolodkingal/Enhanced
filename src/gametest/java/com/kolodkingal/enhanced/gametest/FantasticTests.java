@@ -76,10 +76,40 @@ public final class FantasticTests {
         Husk prey = husk(helper, 14.5, 10.5);
         TestKit.lookAt(reed, prey);
         WolverineTests.press(reed, 1, false);
-        float lost = 200.0F - prey.getHealth();
-        check(lost >= 10.0F, "a punch 12 blocks away: " + lost);
         check(Powers.get(reed).is(Live.REED_STRETCHING), "the arm is out");
-        helper.succeed();
+        // (3.30) the fist flies there: a far blow lands a tick or so later
+        helper.runAfterDelay(5, () -> {
+            float lost = 200.0F - prey.getHealth();
+            check(lost >= 10.0F, "a punch 12 blocks away: " + lost);
+            helper.succeed();
+        });
+    }
+
+    /** (3.30, Yuval: "interactive, the feeling") R held winds the punch up: let go after a second and it hits harder. */
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 100)
+    public static void reedsWoundUpPunchHitsHarder(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer reed = hero(f, 2.5, 3.5, Power.MISTER_FANTASTIC);
+        Husk quick = husk(helper, 5.5, 3.5);
+        TestKit.lookAt(reed, quick);
+        WolverineTests.press(reed, 1, false);
+        helper.runAfterDelay(30, () -> {
+            float plain = 200.0F - quick.getHealth();
+            check(plain > 0.0F, "a quick punch hits: " + plain);
+            quick.discard();
+            Husk wound = husk(helper, 5.5, 3.5);
+            TestKit.lookAt(reed, wound);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(reed, 1, true);
+            helper.runAfterDelay(22, () -> {
+                check(200.0F - wound.getHealth() == 0.0F, "held: nothing thrown yet");
+                com.kolodkingal.enhanced.ability.AbilityHandler.onKey(reed, 1, false);
+                helper.runAfterDelay(4, () -> {
+                    float charged = 200.0F - wound.getHealth();
+                    check(charged > plain * 1.3F, "wound up " + charged + " vs quick " + plain);
+                    helper.succeed();
+                });
+            });
+        });
     }
 
     /** (3.27.3, Yuval) B: the stretch swing holds on a block only; Sneak + B grabs and drags; N binds and lets go. */
