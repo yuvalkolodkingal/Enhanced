@@ -970,8 +970,13 @@ public final class ThorTests {
         press(thor, 4);
         check(Powers.get(thor).toggle(Toggle.GOD_OF_THUNDER), "the God of Thunder is unleashed");
         Zombie enemy = bareZombie(helper, 5.5, 10.5);
-        // Not an enemy, so no fragment is sent for it, but near enough for the lightning to leap to it.
+        // Behind a wall, where Thor does not see it, so no fragment is sent for it, but near enough for the lightning to leap to it.
         Pig pig = TestKit.spawnWithNoFreeWill(helper, EntityType.PIG, new Vec3(5.5, FLOOR, 13.5));
+        for (int y = 2; y <= 5; y++) {
+            for (int z = 12; z <= 14; z++) {
+                helper.setBlock(new BlockPos(7, y, z), Blocks.STONE);
+            }
+        }
         sneakPress(thor, 1);
         check(fragments(helper).size() == 1, "one fragment, for the zombie");
         f.everyTick(60, t -> {
