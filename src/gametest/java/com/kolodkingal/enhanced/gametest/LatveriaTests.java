@@ -123,7 +123,7 @@ public final class LatveriaTests {
         }
         check(LatveriaWorld.spot(level, 0, Latveria.DZ - 110), "the avenue is a street one can stand on");
         check(Multiverse.levelOf(helper.getLevel().getServer(), Multiverse.LATVERIA) == level, "Latveria is a universe of the multiverse");
-        check(Multiverse.DESTINATIONS.contains(Multiverse.LATVERIA), "and one of its destinations");
+        check(!Multiverse.DESTINATIONS.contains(Multiverse.LATVERIA), "but no destination of its own (3.29.5): it is in Earth-828");
         // (3.29.3) only one Latveria: in Earth-828, where the city ends in snow
         level.getChunk(0, Latveria.EDGE / 16 - 1);
         level.getChunk(0, Latveria.EDGE / 16 + 2);
@@ -212,6 +212,21 @@ public final class LatveriaTests {
             check(!role.whatIf() || own.equals(role.personaKey(1)), role + " goes by his own name: " + own);
             npc.discard();
         }
+        helper.succeed();
+    }
+
+    /** (3.29.5, Yuval: "I don't see the Latveria option") Reed offers the way to Latveria among the answers a talk can show. */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void reedOffersTheWayToLatveria(GameTestHelper helper) {
+        com.kolodkingal.enhanced.asgard.npc.AsgardDialogue.Node hello = com.kolodkingal.enhanced.asgard.npc.AsgardDialogue.find(Role.REED, "hello");
+        check(hello != null, "Reed greets");
+        java.util.List<com.kolodkingal.enhanced.asgard.npc.AsgardDialogue.Option> options =
+                com.kolodkingal.enhanced.asgard.npc.AsgardDialogue.allOptions(Role.REED, hello);
+        check(options.size() <= com.kolodkingal.enhanced.asgard.npc.AsgardDialogue.MAX_OPTIONS, "his greeting's answers all fit: " + options.size());
+        check(options.stream().anyMatch(o -> o.key().equals("reed_latveria")), "Where is Latveria? is one of them");
+        com.kolodkingal.enhanced.asgard.npc.AsgardDialogue.Node more = com.kolodkingal.enhanced.asgard.npc.AsgardDialogue.find(Role.REED, "more");
+        check(more != null && com.kolodkingal.enhanced.asgard.npc.AsgardDialogue.allOptions(Role.REED, more).stream()
+                .anyMatch(o -> o.key().equals("reed_rocket")), "the rocket one step further");
         helper.succeed();
     }
 }

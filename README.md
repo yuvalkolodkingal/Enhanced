@@ -75,6 +75,8 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 ## What's new in 3.29.5
 
 - Doctor Doom's portals to another universe (Sneak + V) are his own green tear in space and time, the same one that opens before him while he chooses, not a Sling Ring.
+- Mister Fantastic's greeting now shows "Where is Latveria?" first (a talk shows at most three answers, so it was cut); the rocket and the lab are under "What else do you work on?".
+- Latveria is no longer listed as a universe of its own in the Multiverse screens: it is only in Earth-828, south past the city's end.
 
 ## What's new in 3.29.4
 

@@ -562,19 +562,71 @@ public final class MindTour {
         }, delay);
     }
 
+    /** (3.29.5) -Denhanced.mindtour.mode=reed2905: Reed's greeting offers Latveria; the city's end; the Multiverse screen. */
+    private static void reed2905() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            ServerLevel f4 = p.getServer().getLevel(com.kolodkingal.enhanced.multiverse.Multiverse.FANTASTIC_KEY);
+            Vec3 reed = com.kolodkingal.enhanced.fantastic.world.Baxter.reedSpot();
+            p.teleportTo(f4, reed.x - 2.5, reed.y, reed.z, 270.0F, 10.0F);
+        }, 10);
+        client(() -> {}, 300);
+        server(p -> {
+            for (com.kolodkingal.enhanced.asgard.npc.AsgardianEntity npc : p.serverLevel().getEntitiesOfClass(
+                    com.kolodkingal.enhanced.asgard.npc.AsgardianEntity.class, p.getBoundingBox().inflate(30))) {
+                if (npc.role() == com.kolodkingal.enhanced.asgard.npc.Role.REED) {
+                    p.teleportTo(p.serverLevel(), npc.getX() - 2.0, npc.getY(), npc.getZ(), 270.0F, 10.0F);
+                    boolean opened = com.kolodkingal.enhanced.asgard.npc.AsgardTalk.begin(p, npc);
+                    com.kolodkingal.enhanced.Enhanced.LOGGER.info("Reed tour: talk {} at {} offers {}", opened,
+                            com.kolodkingal.enhanced.asgard.npc.AsgardTalk.currentNode(p), com.kolodkingal.enhanced.asgard.npc.AsgardTalk.offered(p));
+                    break;
+                }
+            }
+        }, 40);
+        shot("r01_reed_hello", 120);
+        server(p -> {
+            for (com.kolodkingal.enhanced.asgard.npc.AsgardianEntity npc : p.serverLevel().getEntitiesOfClass(
+                    com.kolodkingal.enhanced.asgard.npc.AsgardianEntity.class, p.getBoundingBox().inflate(30))) {
+                if (npc.role() == com.kolodkingal.enhanced.asgard.npc.Role.REED) {
+                    com.kolodkingal.enhanced.asgard.npc.AsgardTalk.tryChoose(p, npc.getId(), "reed_latveria");
+                }
+            }
+        }, 30);
+        shot("r02_reed_latveria", 140);
+        STEPS.add(new Step(10, () -> Minecraft.getInstance().setScreen(null)));
+        server(p -> com.kolodkingal.enhanced.asgard.npc.AsgardTalk.end(p), 5);
+        server(p -> {
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(p.serverLevel(), 0.5, 190, com.kolodkingal.enhanced.latveria.Latveria.EDGE - 160.5, 0.0F, 28.0F);
+        }, 10);
+        client(() -> {}, 400);
+        shot("r03_city_end_south", 60);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            Powers.awaken(p, Power.DOCTOR_DOOM);
+        }, 10);
+        server(p -> com.kolodkingal.enhanced.multiverse.UniverseTravel.open(p, com.kolodkingal.enhanced.multiverse.UniverseTravel.CHAOS, null), 20);
+        shot("r04_multiverse_screen", 20);
+        STEPS.add(new Step(10, () -> Minecraft.getInstance().setScreen(null)));
+    }
+
     /** (3.29.5) -Denhanced.mindtour.mode=tear2905: Doom's portals to another universe, his tear in space and time. */
     private static void tear2905() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
         server(p -> {
             p.setGameMode(GameType.SURVIVAL);
             Powers.awaken(p, Power.DOCTOR_DOOM);
-            p.serverLevel().setDayTime(4000);
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(4000);
         }, 10);
         client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = true; }, 1);
         latveria(DOOM_X, 81, DOOM_Z, 0.0F, 0.0F);
         client(() -> {}, 300);
         server(p -> {
-            p.serverLevel().setDayTime(4000);
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(4000);
             Vec3 near = new Vec3(p.getX(), p.getY(), p.getZ() + 3.0);
             Vec3 far = new Vec3(p.getX() + 8.0, p.getY(), p.getZ() + 3.0);
             com.kolodkingal.enhanced.strange.SlingPortals.open(p, p.serverLevel(), near, 0.0F, p.serverLevel(), far, 180.0F,
@@ -1714,6 +1766,10 @@ public final class MindTour {
         }
         if ("tear2905".equals(System.getProperty("enhanced.mindtour.mode"))) {
             tear2905();
+            return;
+        }
+        if ("reed2905".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            reed2905();
             return;
         }
         if ("doom".equals(System.getProperty("enhanced.mindtour.mode"))) {
