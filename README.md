@@ -72,6 +72,10 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.29.1
+
+* **Fix:** opening the Multiverse screen (universe portals, the Sling Ring, the dream, the Bridge, Wanda's and Billy's chaos portals) no longer disconnects you with "Failed to encode packet custom_payload". Latveria made nine universes on a screen that held eight; it now holds up to sixteen and shows nine in two rows of five.
+
 ## What's new in 3.29.0
 
 * **Doctor Doom (Avengers: Doomsday) is a hero.** His Doomsday suit and long green cape; armour-like defence and more strength; telepathy can't read or control him (Professor X can still freeze him). R: 10 dark magic orbs, Sneak+R: the Mystic Energy Barrage (its hits rot). G: flight, Sneak+G: a long magic blade round his right hand. V: Magic Throw, Sneak+V: portals and travel to other universes. B: a one-way shield, Sneak+B: a giant dome. N: summon his 3 witches, Sneak+N: a big green rune trap with black runes. Y: absorb a power that was used on him, for a timed boost.

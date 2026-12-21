@@ -71,13 +71,17 @@ public class UniverseScreen extends Screen {
     private static final int LABEL_SPACE = 16;
     private static final int ROW_GAP = 6;
     private static final int HINT_SPACE = 44;
-    private static final int COLUMNS = 4;
+    /** (3.29.1) Two rows: four windows a row up to eight, five for nine or ten (Latveria and the What If). */
+    private int columns() {
+        return Math.max(4, (count() + 1) / 2);
+    }
+
     private static final int GAP = 12;
 
     /** The windows' width: as wide as the screen allows, but low enough that both rows, names, box and hint fit. */
     private int windowWidth() {
         int byHeight = (height - TITLE_SPACE - HINT_SPACE - 2 * LABEL_SPACE - ROW_GAP - 8) / 2 * 5 / 3;
-        return Mth.clamp(Math.min((width - 24 - GAP * (COLUMNS - 1)) / COLUMNS, byHeight), 50, 130);
+        return Mth.clamp(Math.min((width - 24 - GAP * (columns() - 1)) / columns(), byHeight), 50, 130);
     }
 
     private int windowHeight() {
@@ -86,20 +90,20 @@ public class UniverseScreen extends Screen {
 
     private int left(int index) {
         int w = windowWidth();
-        int inRow = Math.min(COLUMNS, count() - (index / COLUMNS) * COLUMNS);
-        return (width - (inRow * w + (inRow - 1) * GAP)) / 2 + (index % COLUMNS) * (w + GAP);
+        int inRow = Math.min(columns(), count() - (index / columns()) * columns());
+        return (width - (inRow * w + (inRow - 1) * GAP)) / 2 + (index % columns()) * (w + GAP);
     }
 
     private int top(int index) {
         int row = windowHeight() + LABEL_SPACE + ROW_GAP;
         int block = TITLE_SPACE + 2 * row - ROW_GAP + HINT_SPACE;
-        return Math.max(0, (height - block) / 2) + TITLE_SPACE + (index / COLUMNS) * row;
+        return Math.max(0, (height - block) / 2) + TITLE_SPACE + (index / columns()) * row;
     }
 
     @Override
     protected void init() {
         int boxWidth = Math.min(220, width - 40);
-        int boxTop = top(COLUMNS) + windowHeight() + LABEL_SPACE + 2;
+        int boxTop = top(columns()) + windowHeight() + LABEL_SPACE + 2;
         nameBox = new EditBox(font, (width - boxWidth) / 2, Math.min(height - 34, boxTop), boxWidth, 18,
                 Component.translatable("screen.enhanced.multiverse.name"));
         nameBox.setMaxLength(UniverseNamePayload.MAX);

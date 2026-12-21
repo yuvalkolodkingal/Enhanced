@@ -124,6 +124,25 @@ public final class LatveriaTests {
         helper.succeed();
     }
 
+    /** (3.29.1) The Multiverse screen's packet holds every destination and the What If (with nine it failed to encode). */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void theMultiverseScreenHoldsEveryUniverse(GameTestHelper helper) {
+        java.util.List<com.kolodkingal.enhanced.network.UniverseScreenPayload.UniverseOption> options = new java.util.ArrayList<>();
+        for (int universe : Multiverse.DESTINATIONS) {
+            options.add(new com.kolodkingal.enhanced.network.UniverseScreenPayload.UniverseOption(universe, false, "message.enhanced.multiverse.here"));
+        }
+        options.add(new com.kolodkingal.enhanced.network.UniverseScreenPayload.UniverseOption(Multiverse.fold(1L), true, ""));
+        io.netty.buffer.ByteBuf buf = io.netty.buffer.Unpooled.buffer();
+        try {
+            com.kolodkingal.enhanced.network.UniverseScreenPayload.STREAM_CODEC.encode(buf, new com.kolodkingal.enhanced.network.UniverseScreenPayload(0, options));
+            com.kolodkingal.enhanced.network.UniverseScreenPayload back = com.kolodkingal.enhanced.network.UniverseScreenPayload.STREAM_CODEC.decode(buf);
+            check(back.universes().equals(options), "every universe and the What If cross to the client");
+        } finally {
+            buf.release();
+        }
+        helper.succeed();
+    }
+
     @EnhancedTest(template = ARENA, batch = BATCH)
     public static void theTownsfolkTalkAndTheStallsTrade(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
