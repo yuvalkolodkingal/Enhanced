@@ -65,8 +65,37 @@ public final class LatveriaTerrain {
         return town;
     }
 
+    /**
+     * (3.29.3) Where, in the plan's z, Earth-828's city ends (Latveria lies in Earth-828 now): north of it there is no
+     * Latveria, and from it the land climbs from the city's ground to the valley's in {@link #LIFT} blocks while the
+     * mountains grow out of a snowy plain.
+     */
+    public static final int EDGE = com.kolodkingal.enhanced.latveria.Latveria.EDGE - com.kolodkingal.enhanced.latveria.Latveria.DZ;
+    static final int LIFT = 48;
+    /** The city's ground in Earth-828 (where the snow begins). */
+    static final int CITY_GROUND = 64;
+
+    /** The ground of the valley at a plan's z: the valley's own, or lower near the city's end (rising to it). */
+    public static int base(int z) {
+        if (z >= EDGE + LIFT) {
+            return LatveriaPlan.GROUND;
+        }
+        double t = Mth.clamp((z - EDGE) / (double) LIFT, 0.0, 1.0);
+        return CITY_GROUND + (int) Math.round((LatveriaPlan.GROUND - CITY_GROUND) * t);
+    }
+
+    /** How much of the mountains' height stands at a plan's z (none at the city's end, all two hundred blocks on). */
+    static double fade(int z) {
+        double t = Mth.clamp((z - EDGE - 16) / 200.0, 0.0, 1.0);
+        return t * t * (3 - 2 * t);
+    }
+
     /** How high the land rises over the valley's floor at a place (0 in the town and on the road). */
     public static int rise(int x, int z) {
+        double fade = fade(z);
+        if (fade <= 0.0) {
+            return 0;
+        }
         int e = beyond(x, z);
         if (e <= 0) {
             return 0;
@@ -77,12 +106,12 @@ public final class LatveriaTerrain {
         double peaks = 0.4 + 0.6 * ridge * ridge + 0.25 * noise(x, z, 56.0, 12);
         double hills = (noise(x, z, 22.0, 13) - 0.5) * 9.0 * Math.min(1.0, e / 20.0);
         double bank = Math.min(1.0, e / 6.0) * 2.0;
-        return Math.max(0, (int) Math.round(t * 112.0 * peaks + hills + bank));
+        return Math.max(0, (int) Math.round((t * 112.0 * peaks + hills + bank) * fade));
     }
 
     /** The top block of the land at a place. */
     public static int top(int x, int z) {
-        return LatveriaPlan.GROUND + rise(x, z);
+        return base(z) + rise(x, z);
     }
 
     /**

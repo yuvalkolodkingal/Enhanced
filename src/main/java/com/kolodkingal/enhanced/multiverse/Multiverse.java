@@ -232,7 +232,7 @@ public final class Multiverse {
             return server.getLevel(FANTASTIC_KEY);
         }
         if (universe == LATVERIA) {
-            return server.getLevel(com.kolodkingal.enhanced.latveria.Latveria.KEY);
+            return server.getLevel(com.kolodkingal.enhanced.latveria.Latveria.HOME); // (3.29.3: in Earth-828)
         }
         if (universe == HYDRA) {
             return server.getLevel(HYDRA_KEY);

@@ -180,7 +180,7 @@ public final class OdinView {
             }
             seen++;
             if (report && REPORTED.put(e.getId(), now + REPORT_TICKS) == null) {
-                String name = e instanceof Player p ? p.getGameProfile().getName() : e.getType().getDescription().getString();
+                String name = e instanceof Player p ? p.getGameProfile().getName() : com.kolodkingal.enhanced.asgard.npc.AsgardianEntity.kindOf(e).getString();
                 REPORT.merge(name, 1, Integer::sum);
             }
         }

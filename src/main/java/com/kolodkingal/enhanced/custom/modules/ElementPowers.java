@@ -563,16 +563,15 @@ public final class ElementPowers {
             if (p.tickCount % 20 != 0) {
                 return;
             }
-            List<LivingEntity> monsters = new ArrayList<>();
-            for (LivingEntity e : Shots.area(p, p.position(), c.v(ModuleStats.STORM_RADIUS))) {
-                if (e instanceof Enemy) {
-                    monsters.add(e);
-                }
-            }
-            if (monsters.isEmpty()) {
+            // The lightning strikes a monster if one is near, else any creature.
+            List<LivingEntity> near = Shots.area(p, p.position(), c.v(ModuleStats.STORM_RADIUS));
+            List<LivingEntity> monsters = new ArrayList<>(near);
+            monsters.removeIf(e -> !(e instanceof Enemy));
+            List<LivingEntity> targets = monsters.isEmpty() ? near : monsters;
+            if (targets.isEmpty()) {
                 return;
             }
-            LivingEntity struck = monsters.get(p.getRandom().nextInt(monsters.size()));
+            LivingEntity struck = targets.get(p.getRandom().nextInt(targets.size()));
             visualBolt(level, struck.position());
             Shots.hurt(p, struck, c.v(ModuleStats.STORM_DAMAGE));
             level.playSound(null, struck.getX(), struck.getY(), struck.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.WEATHER, 0.8F, 1.0F);

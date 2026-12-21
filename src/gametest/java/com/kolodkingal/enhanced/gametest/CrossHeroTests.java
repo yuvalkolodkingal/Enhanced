@@ -560,8 +560,8 @@ public final class CrossHeroTests {
     // 10. AreaTargets: every 3.0 area attack against a village
 
     /**
-     * A village round a spot: who must be spared (a villager, an Iron Golem, a cow, the caster's own wolf, a neighbour's wolf
-     * and the neighbour himself, PvP being off as on the GameTest server), and a Zombie that must not be.
+     * A village round a spot: who must be spared (the caster's own wolf, a neighbour's wolf and the neighbour himself, PvP
+     * being off as on the GameTest server), and who must not be (a Zombie, and since 3.29.7 a villager, an Iron Golem and a cow).
      */
     private record Village(Villager villager, IronGolem golem, Cow cow, Wolf othersPet, Wolf ownPet, ServerPlayer neighbour, Zombie zombie,
                            Map<LivingEntity, Float> health) {
@@ -585,10 +585,21 @@ public final class CrossHeroTests {
             return new Village(villager, golem, cow, othersPet, ownPet, neighbour, zombie, health);
         }
 
-        /** Nobody of the village was hurt or webbed by {@code what}. */
+        /** The villager, the golem and the cow were hurt or webbed by {@code what}. */
+        void reached(String what) {
+            for (LivingEntity creature : List.of(villager, golem, cow)) {
+                check(creature.getHealth() < health.get(creature) || creature.hasEffect(ModEffects.WEBBED),
+                        what + " reached the " + EntityType.getKey(creature.getType()).getPath());
+            }
+        }
+
+        /** Neither the pets nor the neighbour were hurt or webbed by {@code what}. */
         void spared(String what) {
             for (Map.Entry<LivingEntity, Float> e : health.entrySet()) {
                 LivingEntity creature = e.getKey();
+                if (creature == villager || creature == golem || creature == cow) {
+                    continue;
+                }
                 String name = EntityType.getKey(creature.getType()).getPath() + (creature == ownPet ? " (the caster's own pet)"
                         : creature == othersPet ? " (another player's pet)" : creature == neighbour ? " (the neighbour, PvP off)" : "");
                 check(creature.isAlive() && creature.getHealth() == e.getValue(), what + " spared the " + name + ": " + e.getValue() + " -> " + creature.getHealth());
@@ -601,9 +612,9 @@ public final class CrossHeroTests {
         }
     }
 
-    /** The Phoenix Burst spares the village (phoenix.md 4.5, {@code burstHurtsPassives} false) and burns the Zombie. */
+    /** The Phoenix Burst burns everyone of the village but the pets and the neighbour. */
     @EnhancedTest(template = ARENA, batch = "cross_area_burst", timeoutTicks = 80)
-    public static void thePhoenixBurstSparesAVillage(GameTestHelper helper) {
+    public static void thePhoenixBurstSparesOnlyFriendsAndPets(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         f.config(PhoenixConfig.BURST_CHARGE_TICKS, 10);
         f.config(PhoenixConfig.BURST_MIN_RADIUS, 4);
@@ -622,25 +633,27 @@ public final class CrossHeroTests {
             }
             check(village.zombieHurt(), "the Burst burned the Zombie");
             village.spared("the Phoenix Burst");
+            village.reached("the Phoenix Burst");
             return true;
         });
     }
 
-    /** The Web Burst webs the Zombie and no villager, golem, animal or pet (spider-man.md 4.3.1 and the area rule). */
+    /** The Web Burst webs everyone but the pets and the neighbour (the area rule). */
     @EnhancedTest(template = ARENA, batch = "cross_area_web_burst", timeoutTicks = 40)
-    public static void theWebBurstSparesAVillage(GameTestHelper helper) {
+    public static void theWebBurstSparesOnlyFriendsAndPets(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer spider = f.player(10.5, FLOOR, 10.5, Power.SPIDER_MAN);
         Village village = Village.round(f, spider, 10.5, 10.5);
         sneakPress(spider, 1);
         check(village.zombie().hasEffect(ModEffects.WEBBED), "the Web Burst webbed the Zombie");
         village.spared("the Web Burst");
+        village.reached("the Web Burst");
         helper.succeed();
     }
 
-    /** The Thanos hero's Titan Slam and the splash of his Power Blast spare the village and hurt the Zombie. */
+    /** The Thanos hero's Titan Slam and the splash of his Power Blast spare the pets and the neighbour and hurt the rest. */
     @EnhancedTest(template = ARENA, batch = "cross_area_thanos", timeoutTicks = 80)
-    public static void theTitansSlamAndBlastSpareAVillage(GameTestHelper helper) {
+    public static void theTitansSlamAndBlastSpareOnlyFriendsAndPets(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer thanos = tank(f.player(10.5, FLOOR, 10.5, Power.THANOS));
         PowerTicker.tick(thanos);
@@ -652,6 +665,7 @@ public final class CrossHeroTests {
             if (tick == 20) {
                 check(village.zombieHurt(), "the Titan Slam hurt the Zombie");
                 village.spared("the Titan Slam");
+                village.reached("the Titan Slam");
                 afterSlam[0] = village.zombie().getHealth();
                 Powers.get(thanos).startCooldown(1, helper.getLevel().getGameTime(), 0);
                 lookAt(thanos, village.zombie());
@@ -666,9 +680,9 @@ public final class CrossHeroTests {
         });
     }
 
-    /** The Ultron hero's Gravity Slam and the splash of his Overcharge spare the village and hurt the Zombie. */
+    /** The Ultron hero's Gravity Slam and the splash of his Overcharge spare the pets and the neighbour and hurt the rest. */
     @EnhancedTest(template = ARENA, batch = "cross_area_ultron", timeoutTicks = 100)
-    public static void ultronsSlamAndOverchargeSpareAVillage(GameTestHelper helper) {
+    public static void ultronsSlamAndOverchargeSpareOnlyFriendsAndPets(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer ultron = tank(f.player(10.5, FLOOR, 10.5, Power.ULTRON));
         PowerTicker.tick(ultron);
@@ -677,6 +691,7 @@ public final class CrossHeroTests {
         sneakPress(ultron, 3);
         check(village.zombieHurt(), "the Gravity Slam hurt the Zombie");
         village.spared("the Gravity Slam");
+        village.reached("the Gravity Slam");
         float afterSlam = village.zombie().getHealth();
         Powers.get(ultron).setIronCharge(UltronConfig.BOLT_POOL.get());
         lookAt(ultron, village.zombie());
@@ -693,9 +708,9 @@ public final class CrossHeroTests {
         });
     }
 
-    /** The Apocalypse hero's Sand Wave and Sandstorm spare the village and hurt the Zombie. */
+    /** The Apocalypse hero's Sand Wave and Sandstorm spare the pets and the neighbour and hurt the rest. */
     @EnhancedTest(template = ARENA, batch = "cross_area_apocalypse", timeoutTicks = 100)
-    public static void apocalypsesSandSparesAVillage(GameTestHelper helper) {
+    public static void apocalypsesSandSparesOnlyFriendsAndPets(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer apocalypse = tank(f.player(4.5, FLOOR, 10.5, Power.APOCALYPSE));
         PowerTicker.tick(apocalypse);
@@ -708,6 +723,8 @@ public final class CrossHeroTests {
             if (tick == 25) {
                 check(village.zombieHurt(), "the Sand Wave hurt the Zombie");
                 village.spared("the Sand Wave");
+                check(village.villager().getHealth() < village.health().get(village.villager())
+                        && village.cow().getHealth() < village.health().get(village.cow()), "and the villager and the cow in its path");
                 afterWave[0] = village.zombie().getHealth();
                 CrossHeroBossTests.put(helper, apocalypse, 10.5, FLOOR, 10.5);
                 sneakPress(apocalypse, 5);
@@ -715,6 +732,7 @@ public final class CrossHeroTests {
             if (tick == 60) {
                 check(village.zombie().getHealth() < afterWave[0], "the Sandstorm hurt the Zombie");
                 village.spared("the Sandstorm");
+                village.reached("the Sandstorm");
                 return true;
             }
             return false;

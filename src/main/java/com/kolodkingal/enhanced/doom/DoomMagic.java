@@ -179,7 +179,7 @@ public final class DoomMagic {
             return;
         }
         DoomSpellEntity.endOf(level, caster, DoomSpellEntity.DOME);
-        DoomSpellEntity dome = DoomSpellEntity.create(level, caster, DoomSpellEntity.DOME, caster.position(),
+        DoomSpellEntity dome = DoomSpellEntity.create(level, caster, DoomSpellEntity.DOME, caster.position().add(0, DoomSpellEntity.DOME_LIFT, 0),
                 (float) DoomSpellEntity.DOME_RADIUS, ticks, tintOf(caster));
         level.addFreshEntity(dome);
         level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), ModSounds.AGATHA_SHIELD_UP.get(), SoundSource.HOSTILE, 1.5F, 0.5F);

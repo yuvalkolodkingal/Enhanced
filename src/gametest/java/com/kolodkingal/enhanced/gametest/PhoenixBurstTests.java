@@ -398,7 +398,7 @@ public final class PhoenixBurstTests {
     }
 
     @EnhancedTest(template = ARENA, batch = "phoenix_burst_passives", timeoutTicks = 160)
-    public static void burstSparesVillagersAndAnimalsByDefault(GameTestHelper helper) {
+    public static void burstHurtsVillagersAndAnimalsUnlessTheServerSparesThem(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         smallBursts(f);
         f.config(PhoenixConfig.BURST_COOLDOWN, 0);
@@ -416,7 +416,9 @@ public final class PhoenixBurstTests {
         Zombie zombie = sturdy(helper, X + 2.0, Z + 3.0);
         Ghast ghast = TestKit.spawnWithNoFreeWill(helper, EntityType.GHAST, new Vec3(X + 6.0, FLOOR + 1.0, Z));
         Warden warden = TestKit.spawnWithNoFreeWill(helper, EntityType.WARDEN, new Vec3(X + 3.0, FLOOR, Z - 5.0));
-        List<LivingEntity> passive = List.of(villager, golem, cow, strangers);
+        List<LivingEntity> passive = List.of(villager, golem, cow);
+        check(PhoenixConfig.BURST_HURTS_PASSIVES.get(), "everything is hurt by default");
+        f.config(PhoenixConfig.BURST_HURTS_PASSIVES, false);
         List<LivingEntity> hostile = List.of(zombie, ghast, warden);
 
         int[] phase = {1};
@@ -436,7 +438,7 @@ public final class PhoenixBurstTests {
                 for (LivingEntity hurt : hostile) {
                     check(hurt.getHealth() < hurt.getMaxHealth(), hurt.getType().getDescription().getString() + " is hurt (a boss counts as hostile)");
                 }
-                // The option for the villages that were meant to burn.
+                // The default: everything burns.
                 f.config(PhoenixConfig.BURST_HURTS_PASSIVES, true);
                 rested(jean, 5);
                 AbilityHandler.onKey(jean, 5, true);
@@ -445,8 +447,9 @@ public final class PhoenixBurstTests {
                 return false;
             }
             for (LivingEntity burned : passive) {
-                check(burned.getHealth() < burned.getMaxHealth(), burned.getType().getDescription().getString() + " is hurt with burstHurtsPassives on");
+                check(burned.getHealth() < burned.getMaxHealth(), burned.getType().getDescription().getString() + " is hurt by default");
             }
+            check(strangers.getHealth() == strangers.getMaxHealth(), "a stranger's pet is not, with PvP off");
             return true;
         });
     }

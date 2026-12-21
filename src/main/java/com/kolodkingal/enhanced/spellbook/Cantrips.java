@@ -131,10 +131,8 @@ public final class Cantrips implements ModuleLogic {
         double radius = c.v(ModuleStats.CANTRIP_REPEL_RADIUS);
         float damage = c.v(ModuleStats.CANTRIP_REPEL_DAMAGE);
         for (LivingEntity e : Shots.area(p, p.position().add(0, 1.0, 0), radius)) {
-            if (e instanceof Enemy || e instanceof net.minecraft.world.entity.player.Player) {
-                Shots.push(e, p.position(), 1.1, 0.3);
-                Shots.hurt(p, e, damage, ModDamageTypes.HERO_MAGIC);
-            }
+            Shots.push(e, p.position(), 1.1, 0.3);
+            Shots.hurt(p, e, damage, ModDamageTypes.HERO_MAGIC);
         }
         Shots.ring(c.level(), p.position().add(0, 0.2, 0), radius, c.color());
         Shots.ring(c.level(), p.position().add(0, 0.9, 0), radius * 0.6, c.glow());

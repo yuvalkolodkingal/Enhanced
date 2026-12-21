@@ -5,6 +5,7 @@ import com.kolodkingal.enhanced.network.UniverseScreenPayload;
 import com.kolodkingal.enhanced.platform.net.Net;
 import com.kolodkingal.enhanced.hex.HexManager;
 import com.kolodkingal.enhanced.stones.SpaceRealms;
+import com.kolodkingal.enhanced.strange.SlingPortalEntity;
 import com.kolodkingal.enhanced.strange.SlingPortals;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -193,6 +194,14 @@ public final class UniverseTravel {
                 && player.level().dimension() != Level.NETHER
                 && player.level().dimension() != Level.END
                 && (player.level().dimension() == Level.OVERWORLD || Multiverse.isUniverseDimension(player.level().dimension()));
+        if (universe == Multiverse.LATVERIA) {
+            // (3.29) Latveria: one arrives under the arch of the city gate, looking down the avenue at the castle
+            // (3.29.3: in Earth-828, far south of the Baxter Building).
+            BlockPos arrival = com.kolodkingal.enhanced.latveria.Latveria.world(com.kolodkingal.enhanced.latveria.world.LatveriaPlan.ARRIVAL);
+            Vec3 gate = Vec3.atBottomCenterOf(arrival);
+            level.getChunk(arrival);
+            return new SpaceRealms.Arrival(level, gate, com.kolodkingal.enhanced.latveria.world.LatveriaPlan.ARRIVAL_YAW);
+        }
         BlockPos around;
         if (Multiverse.isWhatIf(universe)) {
             BlockPos centre = Multiverse.centreOf(universe);
@@ -207,11 +216,6 @@ public final class UniverseTravel {
                 around = CityChunkGenerator.ARRIVAL;
             } else if (universe == Multiverse.FANTASTIC) {
                 around = com.kolodkingal.enhanced.fantastic.world.Baxter.ARRIVAL;
-            } else if (universe == Multiverse.LATVERIA) {
-                // (3.29) Latveria: one arrives under the arch of the city gate, looking down the avenue at the castle.
-                Vec3 gate = Vec3.atBottomCenterOf(com.kolodkingal.enhanced.latveria.world.LatveriaPlan.ARRIVAL);
-                level.getChunk(com.kolodkingal.enhanced.latveria.world.LatveriaPlan.ARRIVAL);
-                return new SpaceRealms.Arrival(level, gate, com.kolodkingal.enhanced.latveria.world.LatveriaPlan.ARRIVAL_YAW);
             } else if (universe == Multiverse.MAIN) {
                 return SpaceRealms.overworld(player);
             } else {
@@ -415,7 +419,12 @@ public final class UniverseTravel {
         if (!chaosWitch(player)) {
             return;
         }
-        portals(player, universe, chaosColor(player));
+        int color = chaosColor(player);
+        if (com.kolodkingal.enhanced.power.Powers.get(player).power() == com.kolodkingal.enhanced.power.Power.DOCTOR_DOOM) {
+            // (3.29.5, Yuval) his portals are the tear that opened before him while he chose, not a Sling Ring
+            color |= SlingPortalEntity.TEAR;
+        }
+        portals(player, universe, color);
     }
 
     /** A pair of portals, the near one before the player and the far one in the other universe, in {@code color}. */

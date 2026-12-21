@@ -2123,6 +2123,8 @@
   "variant.enhanced.agatha.own": "הסקין שלכם",
   "effect.enhanced.drained": "נשאב",
   "message.enhanced.agatha.you_are_drained": "הכוח שלכם נשאב: אגתה מחזיקה בו לעת עתה",
+  "message.enhanced.drained.by": "הכוח שלכם נשאב: %s מחזיק בו לעת עתה",
+  "message.enhanced.drained.you": "הכוח שלכם נשאב לעת עתה",
   "message.enhanced.agatha.drained_you": "%s שאבה את הכוח שלכם!",
   "message.enhanced.agatha.drained": "שאבת את הכוח של %s ל-%s שניות",
   "message.enhanced.agatha.no_power": "ל-%s אין כוח לשאוב",
@@ -6453,8 +6455,8 @@
   "message.enhanced.doom.shield_broken": "המגן שלך נשבר: חכה שיתאחה",
   "message.enhanced.doom.witches": "המכשפות שלך עונות לקריאתך",
   "message.enhanced.doom.absorb.wait": "אפשר לשאוב שוב בעוד %s שניות",
-  "message.enhanced.doom.absorb.nothing": "אין באופק אף אחד עם כוח",
-  "message.enhanced.doom.absorb.unseen": "%s עוד לא השתמש בכוח שלו עליך: אי אפשר לקחת אותו עדיין",
+  "message.enhanced.doom.absorb.nothing": "אף אחד לא לכוד במלכודת הרונות שלך",
+  "message.enhanced.doom.absorb.unseen": "%s לא נמצא במלכודת הרונות שלך: תלכוד אותו בה (Sneak+N) כדי לקחת את הכוח שלו",
   "message.enhanced.doom.absorb.you": "%s שואב את הכוח שלך!",
   "message.enhanced.doom.absorb.done": "לקחת מ%1$s את הכוח של %2$s (חיזוק ×%3$s)",
   "hud.enhanced.doom.blade": "להב",
@@ -6686,5 +6688,11 @@
   "npc.enhanced.option.court_as_you_will": "כפי שתצווה.",
   "npc.enhanced.option.court_suit_purple": "החליפה הסגולה.",
   "npc.enhanced.option.court_suit_green": "החליפה הירוקה.",
-  "npc.enhanced.option.court_suit_orange": "החליפה הכתומה."
+  "npc.enhanced.option.court_suit_orange": "החליפה הכתומה.",
+  "npc.enhanced.option.reed_latveria": "איפה לטבריה?",
+  "npc.enhanced.option.reed_careful": "אני אזהר.",
+  "npc.enhanced.reed.latveria": "לטבריה? הממלכה של ויקטור נמצאת בעולם שלנו, ויש רק אחת. לך דרומה מבניין בקסטר, בערך 3,000 בלוקים.",
+  "npc.enhanced.reed.latveria2": "כשהעיר נגמרת מתחיל שלג. עוד בערך מאה בלוקים, אחרי הדרך שעוברת ביער, נמצא השער שלה (ליד x 0, z 3057).",
+  "npc.enhanced.reed.latveria3": "תיזהר!!! האנשים שם מפחדים ממנו, ודומבוטים שומרים על הרחובות.",
+  "npc.enhanced.reed.latveria4": "ויקטור מחכה על הכס שלו עם שלוש המכשפות. הוא יציע לך עסקה. תחשוב לפני שאתה עונה לו."
 }

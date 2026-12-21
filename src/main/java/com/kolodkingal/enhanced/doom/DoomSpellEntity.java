@@ -53,6 +53,12 @@ public class DoomSpellEntity extends Entity {
 
     /** The dome's radius (blocks). */
     public static final double DOME_RADIUS = 7.5;
+    /** (3.29.3) The dome is a whole sphere: its middle this far over the caster's feet. */
+    public static final double DOME_LIFT = 1.0;
+    /** (3.29.3, Yuval) What the dome takes before it breaks, from every side. */
+    public static final float DOME_HEALTH = 100.0F;
+    /** What a projectile that bursts on the dome takes from it. */
+    static final float DOME_PROJECTILE_COST = 5.0F;
     /** The runes: their radius and how long they burn (Agatha's: 4 blocks, 5 seconds). */
     public static final double RUNE_RADIUS = 7.0;
     public static final int RUNE_TICKS = 300;
@@ -79,6 +85,8 @@ public class DoomSpellEntity extends Entity {
     @Nullable
     private LivingEntity held;
     private Vec3 holdAt = Vec3.ZERO;
+    /** (3.29.3) The dome's health left (server side). */
+    private float domeHealth = DOME_HEALTH;
 
     public DoomSpellEntity(EntityType<? extends DoomSpellEntity> type, Level level) {
         super(type, level);
@@ -204,7 +212,7 @@ public class DoomSpellEntity extends Entity {
         super.tick();
         if (level().isClientSide()) {
             if (kind() == DOME && level().getEntity(casterId()) instanceof LivingEntity owner) {
-                setPos(owner.getX(), owner.getY(), owner.getZ());
+                setPos(owner.getX(), owner.getY() + DOME_LIFT, owner.getZ());
             }
             return;
         }
@@ -252,9 +260,43 @@ public class DoomSpellEntity extends Entity {
     }
 
     private void domeTick(ServerLevel level) {
-        setPos(caster.getX(), caster.getY(), caster.getZ());
+        setPos(caster.getX(), caster.getY() + DOME_LIFT, caster.getZ());
         double r = radius();
         Vec3 c = position();
+        // (3.29.3, Yuval) nobody gets into it: whoever is in it or comes to it is put back outside its face
+        for (Entity e : level.getEntities(this, new AABB(c, c).inflate(r + 1.5), e -> e.isAlive() && !e.isSpectator()
+                && (e instanceof LivingEntity || e instanceof net.minecraft.world.entity.vehicle.VehicleEntity
+                || e instanceof net.minecraft.world.entity.item.PrimedTnt))) {
+            if (e == caster || e.isPassengerOfSameVehicle(caster) || caster.hasPassenger(e)
+                    || e instanceof LivingEntity living && DoomMagic.sameCourt(caster, living)) {
+                continue;
+            }
+            Vec3 mid = e.position().add(0, e.getBbHeight() * 0.5, 0);
+            Vec3 off = mid.subtract(c);
+            double d = off.length();
+            double outside = r + e.getBbWidth() * 0.5 + 0.3;
+            if (d >= outside) {
+                continue;
+            }
+            Vec3 dir = d < 1.0E-3 ? new Vec3(1, 0, 0) : off.scale(1.0 / d);
+            if (d < r - 0.5) {
+                // inside: out to the face at once
+                Vec3 to = c.add(dir.scale(outside)).subtract(0, e.getBbHeight() * 0.5, 0);
+                if (e instanceof net.minecraft.server.level.ServerPlayer player) {
+                    player.teleportTo(to.x, to.y, to.z);
+                } else {
+                    e.teleportTo(to.x, to.y, to.z);
+                }
+            }
+            Vec3 v = e.getDeltaMovement();
+            double in = v.dot(dir);
+            e.setDeltaMovement(v.subtract(dir.scale(Math.min(0.0, in))).add(dir.scale(0.35)));
+            e.hurtMarked = true;
+            if (tickCount % 8 == 0) {
+                Vec3 at = c.add(dir.scale(r));
+                DoomMagic.fx(level, caster.getId(), DoomFxPayload.SHIELD_HIT, at, c, 0, tint());
+            }
+        }
         // No projectile of another crosses it: it bursts on the dome's face.
         for (Projectile p : level.getEntitiesOfClass(Projectile.class, new AABB(c, c).inflate(r + 3.0), p -> !p.isRemoved())) {
             Entity shooter = p.getOwner();
@@ -269,6 +311,9 @@ public class DoomSpellEntity extends Entity {
                 DoomMagic.fx(level, caster.getId(), DoomFxPayload.SHIELD_HIT, at, c, 0, tint());
                 level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 1.0F, 0.6F);
                 p.discard();
+                if (hurtDome(DOME_PROJECTILE_COST)) {
+                    return;
+                }
             }
         }
         if (tickCount % 40 == 0) {
@@ -294,8 +339,41 @@ public class DoomSpellEntity extends Entity {
         }
     }
 
+    /** (3.29.3) The dome's health left. */
+    public float domeHealth() {
+        return domeHealth;
+    }
+
+    /**
+     * (3.29.3) A blow on the dome from outside: it takes {@code amount} of its {@link #DOME_HEALTH}; at none it breaks
+     * (in a burst of green and black). Returns whether it broke.
+     */
+    public boolean hurtDome(float amount) {
+        if (kind() != DOME || isRemoved()) {
+            return false;
+        }
+        domeHealth -= Math.max(0.0F, amount);
+        if (domeHealth > 0.0F) {
+            return false;
+        }
+        if (level() instanceof ServerLevel level) {
+            Vec3 c = position();
+            level.sendParticles(new EnergyParticleOptions(tint(), 2.0F), c.x, c.y, c.z, 80, radius() * 0.5, radius() * 0.5, radius() * 0.5, 0.2);
+            level.sendParticles(ParticleTypes.SQUID_INK, c.x, c.y, c.z, 30, radius() * 0.4, radius() * 0.4, radius() * 0.4, 0.1);
+            level.playSound(null, c.x, c.y, c.z, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 2.0F, 0.5F);
+            level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 1.5F, 0.6F);
+        }
+        end();
+        return true;
+    }
+
     /** It goes out now. */
     private void end() {
+        if (kind() == DOME && caster instanceof net.minecraft.server.level.ServerPlayer player && !isRemoved()) {
+            // (3.29.3) the dome's 27 seconds of rest start when it goes down, however it went
+            DoomAbilities.rest(player, com.kolodkingal.enhanced.custom.HeroAbility.DOOM_DOME, player.level().getGameTime(),
+                    DoomAbilities.DOME_COOLDOWN);
+        }
         if (caster != null) {
             LIVE.remove(key(caster, kind()), this);
         }

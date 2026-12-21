@@ -940,7 +940,7 @@ public final class MagnetPull {
             return wantsPlayer(player, other) ? Act.PLAYER : null;
         }
         if (e instanceof LivingEntity living) {
-            if (EnhancedConfig.PULL_TAKES_GEAR.get() && AreaTargets.mayHurt(player, living, false)
+            if (EnhancedConfig.PULL_TAKES_GEAR.get() && AreaTargets.mayHunt(player, living)
                     && (isBoss(living) || wearsMetal(living))) {
                 return Act.GEAR;
             }

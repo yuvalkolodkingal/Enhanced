@@ -733,9 +733,9 @@ public final class OdinAbilities {
 
     /** What a banishing did. */
     public enum Banished {
-        /** Nothing was there, or it was spared (an ally, a creature that means no harm, a player with PvP off). */
+        /** Nothing was there, or it was spared (an ally, a creature that nothing moves, a player with PvP off). */
         NONE,
-        /** A hostile creature was banished: gone in golden light. */
+        /** The creature was banished: gone in golden light. */
         GONE,
         /** It was too strong to banish (a boss, a creature of a fight, a named one) and took the Odinforce's blow instead. */
         RESISTED,
@@ -744,10 +744,10 @@ public final class OdinAbilities {
     }
 
     /**
-     * V: the creature he looks at (up to {@link #BANISH_RANGE}) is banished. A hostile creature is gone in golden light,
+     * V: the creature he looks at (up to {@link #BANISH_RANGE}) is banished. Any creature is gone in golden light,
      * leaving nothing; a boss, a creature of a boss fight or a named creature resists and takes {@link #BANISH_RESISTED_DAMAGE}
-     * instead; a player (with PvP on and {@code odin.banishPlayers}) is sent home to his respawn point by the Bifrost. Allies,
-     * creatures that mean no harm and players with PvP off are spared (no cooldown).
+     * instead; a player (with PvP on and {@code odin.banishPlayers}) is sent home to his respawn point by the Bifrost. Allies
+     * ({@link #isAlly}), what belongs to a player and players with PvP off are spared (no cooldown).
      */
     public static Banished banish(ServerPlayer player, PowerData data) {
         ServerLevel level = player.serverLevel();
@@ -775,7 +775,9 @@ public final class OdinAbilities {
             other.displayClientMessage(Component.translatable("message.enhanced.odin.banished_you", player.getDisplayName())
                     .withStyle(ChatFormatting.GOLD), false);
             result = Banished.SENT_HOME;
-        } else if (!AreaTargets.mayHurt(player, target, false) || !(target instanceof Enemy) && !resists(target)) {
+        } else if (!AreaTargets.mayHurt(player, target, false) || !(target instanceof Enemy) && !resists(target)
+                && (isAlly(player, target) || AreaTargets.ownerOf(target) != null || target.isInvulnerable()
+                || target.getType().is(ModTags.PULL_IMMUNE))) {
             player.displayClientMessage(Component.translatable("message.enhanced.odin.banish_spared", target.getDisplayName()), true);
             return Banished.NONE;
         } else if (resists(target)) {

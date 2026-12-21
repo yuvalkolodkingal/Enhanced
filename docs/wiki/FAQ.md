@@ -553,9 +553,9 @@ Find a **Phoenix Ember** in a chest (End City, bastion, Ancient City, stronghold
 
 His helmet. As in the X-Men films, **Magneto's helmet** blocks every power of the mind: Mind Reading ("A cold metal silence: this mind is shielded"), Mind Sense (one "silence where a mind should be" for each helmet), Mind Control and the Psionic Field. It doesn't block telekinesis or the Phoenix Burst. The same goes for the biggest bosses (the Ender Dragon, the Wither, the Warden and the 3.0 bosses): they are too vast, and Loki's duplicates are illusions with no mind. Creative and Spectator players have no mind to read either.
 
-### Why did the Burst not hurt that villager, golem or animal?
+### Does the Burst hurt villagers, golems and animals?
 
-On purpose: one Burst must not wipe out a village or a farm. By default it hurts only hostile creatures, creatures that are after the Phoenix or her team, the bosses and players (with PvP on), and it spares villagers, Iron Golems, animals and other players' pets. A server owner can turn that off with `phoenix.burstHurtsPassives` (see [Server Configuration](Server-Configuration#phoenix-jean-grey)). It also spares the Phoenix, her tamed pets and teammates, and the creatures she has taken over.
+Yes, since 3.29.7, like every hero's attack: watch out near a village or a farm. Players and their pets are hurt only with PvP on. A server owner can make it spare villagers, Iron Golems and animals with `phoenix.burstHurtsEveryCreature = false` (see [Server Configuration](Server-Configuration#phoenix-jean-grey)). It always spares the Phoenix, her tamed pets and teammates, and the creatures she has taken over.
 
 ### Why did the Burst, Mind Control or the Psionic Field not touch that player?
 
@@ -605,7 +605,7 @@ He crawls at about 4.4 blocks a second (25% faster with the Iron Spider's legs, 
 
 ### Why can't I web that creature or player?
 
-The big bosses (the Ender Dragon, the Wither, the Warden, the Elder Guardian and the 3.0 bosses) can't be wrapped, nor can another Spider-Man, Creative and Spectator players, or players when **PvP is off**. A complete Chaos Shield stops a web, and Wanda's Hex wall refuses a zip across it. The Web Burst also spares villagers, Iron Golems, animals and pets, as every area attack does (a single Web Shot does wrap them). Spider-Man himself is never wrapped by a web.
+The big bosses (the Ender Dragon, the Wither, the Warden, the Elder Guardian and the 3.0 bosses) can't be wrapped, nor can another Spider-Man, Creative and Spectator players, or players when **PvP is off**. A complete Chaos Shield stops a web, and Wanda's Hex wall refuses a zip across it. The Web Burst also spares your own pets, as every area attack does. Spider-Man himself is never wrapped by a web.
 
 ## The bosses
 

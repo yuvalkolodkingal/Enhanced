@@ -196,7 +196,7 @@ public final class SpellMagic {
     // ---- 3.18.1: the Root Grasp (Nature, "roots") ----
 
     /**
-     * The Green witch's Root Grasp: roots burst from the ground where she looks and hold the enemies there for a moment
+     * The Green witch's Root Grasp: roots burst from the ground where she looks and hold the creatures there for a moment
      * (2 seconds at her level 5). One step weaker than the growth it springs from (strength 4 beside her growth's 5),
      * and it holds for less than Agatha's rune trap, so it is never stronger than Agatha.
      *
@@ -212,15 +212,13 @@ public final class SpellMagic {
         int ticks = Math.max(1, Math.round(ModuleStats.ROOTS_TIME.value(s)));
         List<LivingEntity> held = new ArrayList<>();
         for (LivingEntity e : Shots.area(p, at, radius + 0.5)) {
-            if (e instanceof net.minecraft.world.entity.monster.Enemy || e instanceof net.minecraft.world.entity.player.Player) {
-                e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,
-                        ticks, 9, false, true), p);
-                e.setDeltaMovement(0.0, Math.min(0.0, e.getDeltaMovement().y), 0.0);
-                e.hurtMarked = true;
-                held.add(e);
-                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()),
-                        e.getX(), e.getY() + 0.3, e.getZ(), 14, 0.3, 0.3, 0.3, 0.1);
-            }
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,
+                    ticks, 9, false, true), p);
+            e.setDeltaMovement(0.0, Math.min(0.0, e.getDeltaMovement().y), 0.0);
+            e.hurtMarked = true;
+            held.add(e);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()),
+                    e.getX(), e.getY() + 0.3, e.getZ(), 14, 0.3, 0.3, 0.3, 0.1);
         }
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), at.x, at.y + 0.2,
                 at.z, 30, radius * 0.5, 0.2, radius * 0.5, 0.15);

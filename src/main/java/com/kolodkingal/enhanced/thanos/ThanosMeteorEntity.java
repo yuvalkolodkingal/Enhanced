@@ -32,7 +32,7 @@ import java.util.Optional;
  * <p>Telekinesis catches it in flight (Billy and the Phoenix; D-T 6.2.1): in the grip it is still and never bursts,
  * however low it is held, and let go without a throw it crumbles away harming nobody. Thrown, it is the thrower's: it
  * flies straight along his look and bursts on the first block or creature it meets, as his telekinetic slam, sparing
- * whom he may not hurt (himself, his friends without PvP, villagers and animals), and it never breaks a block.
+ * whom he may not hurt (himself, his friends without PvP), and it never breaks a block.
  */
 public class ThanosMeteorEntity extends Projectile implements ShieldCost, BossHooks {
     /** How far the burst reaches. */

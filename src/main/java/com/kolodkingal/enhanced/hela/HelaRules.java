@@ -24,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
  *     creatures that belong to no fight, and never herself nor anything of her fight.</li>
  *     <li>The <b>hero's</b> blades and allies follow the rule of every hero's area attack ({@link AreaTargets#mayHurt}):
  *     never herself, her team, her pets or her own dead (the ally rule {@link HelaArmy} registers), players only with
- *     PvP, passive creatures never.</li>
+ *     PvP.</li>
  * </ul>
  */
 public final class HelaRules {

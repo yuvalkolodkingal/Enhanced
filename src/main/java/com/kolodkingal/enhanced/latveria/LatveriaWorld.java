@@ -43,7 +43,7 @@ public final class LatveriaWorld {
     }
 
     public static void serverTick(MinecraftServer server) {
-        ServerLevel level = server.getLevel(Latveria.KEY);
+        ServerLevel level = server.getLevel(Latveria.HOME); // (3.29.3: Latveria is in Earth-828)
         if (level == null || level.players().isEmpty()) {
             return;
         }
@@ -74,11 +74,11 @@ public final class LatveriaWorld {
     static void places(ServerLevel level) {
         for (int i = 0; i < LatveriaPlan.STALLS.length; i++) {
             LatveriaPlan.Stall stall = LatveriaPlan.STALLS[i];
-            keep(level, Role.LATVERIAN_VENDOR, i % LatveriaTalk.VENDORS, Vec3.atBottomCenterOf(stall.keeper()), stall.facing().toYRot(), POST + "_stall_" + i);
+            keep(level, Role.LATVERIAN_VENDOR, i % LatveriaTalk.VENDORS, Vec3.atBottomCenterOf(Latveria.world(stall.keeper())), stall.facing().toYRot(), POST + "_stall_" + i);
         }
         for (int i = 0; i < LatveriaPlan.POSTS.length; i++) {
             LatveriaPlan.Post post = LatveriaPlan.POSTS[i];
-            keep(level, Role.DOOMBOT, 0, Vec3.atBottomCenterOf(post.at()), post.yaw(), POST + "_guard_" + i);
+            keep(level, Role.DOOMBOT, 0, Vec3.atBottomCenterOf(Latveria.world(post.at())), post.yaw(), POST + "_guard_" + i);
         }
     }
 
@@ -129,7 +129,7 @@ public final class LatveriaWorld {
 
     /** Townsfolk in the streets round a player (a few at a time, out of his sight, up to {@link #FOLK_NEAR}). */
     static void folk(ServerLevel level, ServerPlayer player) {
-        if (LatveriaPlan.outside(player.getBlockX(), player.getBlockZ()) > 24) {
+        if (LatveriaPlan.outside(player.getBlockX(), Latveria.planZ(player.getBlockZ())) > 24) {
             return;
         }
         int near = level.getEntitiesOfClass(AsgardianEntity.class, player.getBoundingBox().inflate(FOLK_RANGE),
@@ -153,7 +153,7 @@ public final class LatveriaWorld {
     /** Whether one can stand on the street at (x, z) (its cobbles, with nothing but snow over them). */
     public static boolean spot(ServerLevel level, int x, int z) {
         BlockPos feet = new BlockPos(x, LatveriaPlan.GROUND + 1, z);
-        if (!LatveriaPlan.street(x, z) || !level.isLoaded(feet)) {
+        if (!LatveriaPlan.street(x, Latveria.planZ(z)) || !level.isLoaded(feet)) {
             return false;
         }
         return level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()

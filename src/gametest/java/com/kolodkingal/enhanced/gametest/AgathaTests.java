@@ -42,6 +42,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -308,7 +309,8 @@ public final class AgathaTests {
         TestKit.sentPackets(loki);
         press(loki, 5);
         check(data.toggle(Toggle.FROST_GIANT) == before, "no key of his works");
-        check("message.enhanced.agatha.you_are_drained".equals(lastActionBarKey(loki)), "and he is told why");
+        check("message.enhanced.drained.by".equals(lastActionBarKey(loki)), "and he is told why");
+        check(com.kolodkingal.enhanced.ability.Drains.drainer(loki) != null && com.kolodkingal.enhanced.ability.Drains.drainer(loki).getString().equals(player.getDisplayName().getString()), "the one who drained him is named: Agatha, here");
         // A flier comes down while drained, and flies again when it ends.
         ServerPlayer wanda = f.player(4.5, FLOOR, 10.5, Power.SCARLET_WITCH);
         check(wanda.mayFly(), "the Scarlet Witch may fly");
@@ -510,7 +512,7 @@ public final class AgathaTests {
     }
 
     @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 160)
-    public static void theRunesBindAndBurnTheHostileOnly(GameTestHelper helper) {
+    public static void theRunesBindAndBurnEveryCreatureInTheCircle(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer player = agatha(f, 10.5, 2.5);
         Zombie zombie = zombie(helper, 10.5, 12.5);
@@ -522,13 +524,13 @@ public final class AgathaTests {
             PowerTicker.tick(player);
             if (t == 2) {
                 check(zombie.hasEffect(ModEffects.SPELLBOUND), "a zombie in the circle is bound");
-                check(!pig.hasEffect(ModEffects.SPELLBOUND) && !outside.hasEffect(ModEffects.SPELLBOUND), "not the pig, not the zombie outside");
+                check(pig.hasEffect(ModEffects.SPELLBOUND) && !outside.hasEffect(ModEffects.SPELLBOUND), "the pig too, not the zombie outside");
             }
             if (t == 30) {
                 DamageSource last = zombie.getLastDamageSource();
                 check(zombie.getHealth() < zombie.getMaxHealth() && last != null && last.is(ModDamageTypes.AGATHA_RUNES)
                         && last.is(ModTags.DARK_MAGIC), "and burned by dark magic: " + last);
-                check(pig.getHealth() == pig.getMaxHealth(), "the pig is not burned");
+                check(pig.getHealth() < pig.getMaxHealth(), "the pig is burned too");
             }
             if (t == ticks + 4) {
                 check(AgathaAbilities.trapOf(player) == null, "the runes go out after runeTicks");
@@ -632,6 +634,26 @@ public final class AgathaTests {
         AgathaFxPayload back = AgathaFxPayload.STREAM_CODEC.decode(buf);
         check(back.equals(sent), "the payload comes back whole: " + back);
         check(AgathaFxPayload.TYPE.id().equals(Enhanced.id("agatha_fx")), "under its name");
+        helper.succeed();
+    }
+    /** (3.29.6) Yuval: "losing powers always says Agatha took them". The drained player is told who really did it. */
+    @EnhancedTest(template = ARENA, batch = "agatha_pvp")
+    public static void theDrainedAreToldWhoReallyDrainedThem(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer doom = f.player(4.5, FLOOR, 4.5, Power.DOCTOR_DOOM);
+        ServerPlayer victim = f.player(8.5, FLOOR, 8.5, Power.LOKI);
+        victim.addEffect(new MobEffectInstance(ModEffects.DRAINED, 200, 0, false, true, true), doom);
+        Component line = com.kolodkingal.enhanced.ability.Drains.message(victim);
+        check(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                && t.getKey().equals("message.enhanced.drained.by") && t.getArgs().length == 1
+                && t.getArgs()[0] instanceof Component by && by.getString().equals(doom.getDisplayName().getString()),
+                "Doom's drain names Doom, not Agatha: " + line.getString());
+        victim.removeEffect(ModEffects.DRAINED);
+        victim.addEffect(new MobEffectInstance(ModEffects.DRAINED, 200, 0, false, true, true));
+        Component nobody = com.kolodkingal.enhanced.ability.Drains.message(victim);
+        check(nobody.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t2
+                && t2.getKey().equals("message.enhanced.drained.you"), "a drain from no one names no one: " + nobody.getString());
+        victim.removeEffect(ModEffects.DRAINED);
         helper.succeed();
     }
 }

@@ -43,7 +43,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.FlyingAnimal;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -800,7 +799,7 @@ public final class HulkAbilities {
                     other.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0), player);
                     touched.add(other);
                 }
-            } else if (e instanceof Enemy && !e.getType().is(ModTags.BOSSES) && !e.getType().is(ModTags.BOSS_MINIONS)
+            } else if (!e.getType().is(ModTags.BOSSES) && !e.getType().is(ModTags.BOSS_MINIONS)
                     && mayHurt(player, e)) {
                 e.addEffect(new MobEffectInstance(ModEffects.FRIGHTENED, fright, 0), player);
                 e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, weakness, 0), player);

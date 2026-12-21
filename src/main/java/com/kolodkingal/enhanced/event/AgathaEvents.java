@@ -64,6 +64,9 @@ public final class AgathaEvents {
      */
     @Subscribe
     public static void onMagicEffect(MobEffectEvent.Added event) {
+        if (event.getEntity() instanceof ServerPlayer drained && event.getEffectInstance().getEffect().is(ModEffects.DRAINED)) {
+            com.kolodkingal.enhanced.ability.Drains.record(drained, event.getEffectSource());
+        }
         if (!(event.getEntity() instanceof ServerPlayer target) || !(event.getEffectSource() instanceof LivingEntity caster)) {
             return;
         }
