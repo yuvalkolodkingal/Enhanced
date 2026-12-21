@@ -88,6 +88,8 @@ public final class ReedFx {
     // ---- this client's own rubber body (3.30) ----
     private static boolean myGlide;
     private static double myFallSpeed;
+    /** (3.30.1) The highest he has been since he left the ground. */
+    private static double myPeakY;
     private static boolean myStood = true;
     /** (3.30) The tick of his last bounce (one bounce a landing, however often the body is moved in a tick). */
     private static int myBounceTick = -1;
@@ -339,15 +341,20 @@ public final class ReedFx {
             double[] last = LAST_MOVE.get(reed.getId());
             double vy = last == null ? 0.0 : reed.getY() - last[1];
             boolean stood = reed.onGround();
-            if (last != null && !Powers.get(reed).is(Live.REED_BALL)) {
+            // (3.30.1, Yuval: "sometimes they look flattened") squashed only landing from a real fall (3 blocks and more, from
+            // the highest point since he left the ground), stretched only by a bounce (not a plain jump); a step down, stairs or a
+            // flickering ground under another player's feet no longer flattens him
+            double peak = last == null ? reed.getY() : (stood || last[4] == 1 ? reed.getY() : Math.max(last[5], reed.getY()));
+            if (last != null && !Powers.get(reed).is(Live.REED_BALL) && !reed.isPassenger() && !reed.getAbilities().flying) {
                 double fell = last[3];
-                if (stood && last[4] == 0 && fell < -0.35) {
-                    SQUASH.put(reed.getId(), new float[]{now, (float) Mth.clamp(-fell * 0.55, 0.15, 0.6)});
-                } else if (!stood && last[4] == 1 && vy > 0.2) {
-                    SQUASH.put(reed.getId(), new float[]{now, -0.22F});
+                double drop = last[5] - reed.getY();
+                if (stood && last[4] == 0 && fell < -0.45 && drop >= 3.0) {
+                    SQUASH.put(reed.getId(), new float[]{now, (float) Mth.clamp(drop * 0.05, 0.15, 0.4)});
+                } else if (!stood && last[4] == 1 && vy > 0.6 && !SQUASH.containsKey(reed.getId())) {
+                    SQUASH.put(reed.getId(), new float[]{now, -0.15F});
                 }
             }
-            LAST_MOVE.put(reed.getId(), new double[]{reed.getX(), reed.getY(), reed.getZ(), stood ? 0.0 : vy, stood ? 1 : 0});
+            LAST_MOVE.put(reed.getId(), new double[]{reed.getX(), reed.getY(), reed.getZ(), stood ? 0.0 : vy, stood ? 1 : 0, peak});
             reach(mc, reed);
         }
     }
@@ -414,7 +421,9 @@ public final class ReedFx {
             myBounceTick = player.tickCount;
             double fell = myFallSpeed;
             double keep = ball ? 0.78 : 0.6;
-            if (fell < -0.45 && (!player.isShiftKeyDown() || ball)) {
+            // (3.30.1, Yuval: "sometimes he looks flattened") only after a real fall, never a step down a block or two
+            double drop = myPeakY - player.getY();
+            if (fell < -0.45 && drop >= (ball ? 2.0 : 3.0) && (!player.isShiftKeyDown() || ball)) {
                 double up = Math.min(1.5, -fell * keep);
                 if (up > 0.25) {
                     player.setDeltaMovement(v.x * 1.05, up, v.z * 1.05);
@@ -425,6 +434,7 @@ public final class ReedFx {
             }
         }
         myFallSpeed = stood ? 0.0 : v.y;
+        myPeakY = stood || myStood ? player.getY() : Math.max(myPeakY, player.getY());
         myStood = stood;
         // the ball rolls on (little friction) and bounces off walls
         if (ball && !wet) {
@@ -707,7 +717,7 @@ public final class ReedFx {
 
     /** His neck: out of his collar straight up, round the corners his head went round, into the bottom of his head. */
     static void neck(ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, Vec3 camera, AbstractClientPlayer reed,
-                     Vec3 head, Vec3 headUp, float partialTick) {
+                     Vec3 head, Vec3 headUp, float partialTick, boolean ownEyes) {
         float scale = (float) reed.getScale();
         Vec3 base = neckBase(reed, partialTick);
         Vec3 into = head.subtract(headUp.scale(0.14 * scale));
@@ -730,6 +740,17 @@ public final class ReedFx {
         List<Vec3> path = smooth(points, 0.2);
         if (!allClear(level, reed, path)) {
             path = smooth(densify(points, 0.5), 0.2);
+        }
+        if (ownEyes) {
+            // seen from his own eyes: the last of it (round and above his eyes) is left out, so the view is not inside it
+            double cut = 0.7 * scale;
+            double run = 0;
+            int keep = path.size();
+            for (int i = path.size() - 1; i > 0 && run < cut; i--) {
+                run += path.get(i).distanceTo(path.get(i - 1));
+                keep = i;
+            }
+            path = new ArrayList<>(path.subList(0, Math.max(0, keep)));
         }
         if (path.size() < 2) {
             return;
@@ -858,7 +879,9 @@ public final class ReedFx {
         double half = rr * 0.24;
         ResourceLocation skin = texture(reed);
         for (int layer = 0; layer < 2; layer++) {
-            RenderType ft = layer == 0 ? RenderType.entityCutoutNoCull(skin) : RenderType.entityTranslucent(skin);
+            // (3.30.1, Yuval: "the face on the ball is red") drawn as the arms are: an entity type needs an overlay, and
+            // without one it took the hurt overlay's red
+            RenderType ft = RenderType.text(skin);
             VertexConsumer fv = buffers.getBuffer(ft);
             Vec3 m = c.add(n.scale(rr * (1.004 + layer * 0.008)));
             // (the face's left is the ball's east seen from outside: u runs from its left to its right)

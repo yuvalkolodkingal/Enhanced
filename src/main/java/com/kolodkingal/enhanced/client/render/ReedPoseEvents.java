@@ -53,6 +53,36 @@ public final class ReedPoseEvents {
         }
     }
 
+    /**
+     * (3.30.1, Yuval: "fix the long neck POV") Looking round from his stretched-out head turns the view every frame with the
+     * mouse, as his own eyes do (the head's camera turned only with the game's ticks, so the view lagged and stuttered).
+     */
+    @Subscribe(priority = Priority.HIGH)
+    public static void onCameraAngles(com.kolodkingal.enhanced.platform.event.client.ViewportEvent.ComputeCameraAngles event) {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.player != null && FantasticFx.headView(mc)) {
+            float pt = (float) event.getPartialTick();
+            event.setYaw(mc.player.getViewYRot(pt));
+            event.setPitch(mc.player.getViewXRot(pt));
+        }
+    }
+
+    /** (3.30.1) No hand held up before his eyes while he looks out of his stretched-out head (his hands are back on his body). */
+    @Subscribe
+    public static void onRenderHand(com.kolodkingal.enhanced.platform.event.client.RenderHandEvent event) {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (FantasticFx.headView(mc)) {
+            event.setCanceled(true);
+            return;
+        }
+        // (3.30.1, Yuval: "fix the long arm POV") his own right hand is not also held up before him while that arm is
+        // stretched out (it is the arm reaching from his shoulder into the view, not a second one)
+        if (mc.player != null && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
+                && mc.player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT && FantasticFx.rightArmOut(mc.player)) {
+            event.setCanceled(true);
+        }
+    }
+
     @Subscribe(priority = Priority.HIGHEST)
     public static void onPost(RenderPlayerEvent.Post event) {
         if (PUSHED.remove(event.getEntity().getId())) {
