@@ -375,7 +375,7 @@ public final class HeimdallTests {
         float struck = 200.0F - inside.getHealth();
         check(struck > 12.0F && struck <= 14.0F, "14 to what is in its radius (less its armour): " + struck);
         check(outside.getHealth() == 200.0F, "nothing beyond it");
-        check(pig.getHealth() == pig.getMaxHealth(), "a farm animal is spared");
+        check(pig.getHealth() < pig.getMaxHealth(), "a farm animal in it is hurt too");
         check(inside.getDeltaMovement().y > 0.3, "thrown up");
         check(!inside.isOnFire(), "and set on fire by nothing");
         helper.succeed();

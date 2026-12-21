@@ -218,6 +218,13 @@ public final class HulkEffects {
     }
 
     /** The camera shakes for the local player within reach of a blow at {@code at}. */
+    /** (3.30) A shake of this client's own camera (degrees), e.g. Reed's fist landing a blow. */
+    public static void nudge(float strength) {
+        if (!EnhancedClientConfig.reducedMotion()) {
+            shake = Math.max(shake, strength);
+        }
+    }
+
     private static void shake(Vec3 at, float strength) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || EnhancedClientConfig.reducedMotion()) {

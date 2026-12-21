@@ -149,6 +149,12 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         boolean torch = data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH;
         float w = torch ? 1.3F : 1.0F;
         float h = torch ? 1.7F : 1.0F;
+        // (3.30, Yuval: the flames flying flat) the faster he flies, the longer and fuller his flames stream behind him
+        // (Jim's a little more, his were thin wisps in flight)
+        float speed = Mth.clamp((float) velocity.length() / 0.9F, 0.0F, 1.0F);
+        w *= 1.0F + speed * (torch ? 0.1F : 0.25F);
+        h *= 1.0F + speed * (torch ? 0.35F : 0.6F);
+        float strength = 1.0F + speed * (torch ? 0.1F : 0.45F);
         part(poseStack, body.head, 0, -4, 0, 0.36F * w, 0.95F * h, flow, sheets);
         part(poseStack, body.body, 0, 6, 0, 0.40F * w, 0.85F * h, flow, sheets);
         part(poseStack, body.rightArm, -1, 4, 0, 0.22F * w, 0.7F * h, flow, sheets);
@@ -174,7 +180,7 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
             for (float[] sheet : sheets) {
                 FireSheet.frame(inverse, new Vector3f(sheet[0], sheet[1], sheet[2]), new Vector3f(sheet[3], sheet[4], sheet[5]), sheet[6],
                         base, right, up);
-                FireSheet.draw(pass, m, vc, base, right, up, t, sheet[7], sheet[8], sheet[9] * k * (torch ? 1.25F : 1.0F));
+                FireSheet.draw(pass, m, vc, base, right, up, t, sheet[7], sheet[8], Math.min(1.6F, sheet[9] * k * (torch ? 1.25F : 1.0F) * strength));
             }
         }
     }
@@ -191,17 +197,44 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         Vector3f middle = poseStack.last().pose().transformPosition(new Vector3f(cx / 16.0F, cy / 16.0F, cz / 16.0F));
         poseStack.popPose();
         float seed = out.size() * 0.618F;
-        Vector3f foot = new Vector3f(middle).sub(new Vector3f(flow).mul(0.22F));
         Vector3f toCamera = new Vector3f(middle).negate();
         if (toCamera.lengthSquared() > 1.0E-6F) {
             toCamera.normalize();
         }
+        flow = facingFlow(flow, toCamera);
+        Vector3f foot = new Vector3f(middle).sub(new Vector3f(flow).mul(0.22F));
         Vector3f rise = new Vector3f(flow).mul(height);
         out.add(sheet(foot, rise, halfWidth, seed, 0.020F, 1.0F));
         out.add(sheet(new Vector3f(foot).sub(new Vector3f(flow).mul(0.05F)), new Vector3f(flow).mul(height * 1.35F), halfWidth * 1.4F,
                 seed + 0.5F, 0.013F, 0.8F));
         out.add(sheet(new Vector3f(foot).add(new Vector3f(toCamera).mul(0.28F)), new Vector3f(flow).mul(height * 0.8F), halfWidth * 0.85F,
                 seed + 0.25F, 0.024F, 0.6F));
+    }
+
+    /**
+     * (3.30, Yuval: "when he flies flat it looks cropped") The way his flames stream, turned so they never point straight at or
+     * away from the camera: flying flat with the camera behind him, the flames swept back along his body came at the camera
+     * end-on and showed as thin cut-off slivers. Whatever of the stream's length is lost that way is given back as a lift
+     * across the screen (up as the camera sees it), so from behind, ahead or the side he burns as fully as standing upright.
+     */
+    static Vector3f facingFlow(Vector3f flow, Vector3f toCamera) {
+        float along = flow.dot(toCamera);
+        Vector3f across = new Vector3f(flow).sub(new Vector3f(toCamera).mul(along));
+        float shown = across.length();
+        final float least = 0.75F;
+        if (shown >= least) {
+            return flow;
+        }
+        // "up" on the screen at this part: the world's up without its share along the view
+        Vector3f lift = new Vector3f(0, 1, 0).sub(new Vector3f(toCamera).mul(toCamera.y));
+        if (lift.lengthSquared() < 1.0E-4F) {
+            lift.set(0, 0, 1);
+        }
+        lift.normalize();
+        Vector3f turned = new Vector3f(across).add(lift.mul(least - shown)).normalize(least);
+        // keep a little of the stream toward or away from the camera, so it still has depth
+        turned.add(new Vector3f(toCamera).mul(along * 0.45F));
+        return turned.normalize();
     }
 
     private static float[] sheet(Vector3f foot, Vector3f rise, float halfWidth, float seed, float speed, float strength) {

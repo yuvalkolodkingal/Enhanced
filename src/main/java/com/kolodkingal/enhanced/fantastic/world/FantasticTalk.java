@@ -40,8 +40,10 @@ public final class FantasticTalk {
         // (3.29.3, Yuval) Reed tells the way to Latveria, the only one, in this world, and warns you
         Option latveria = Option.to("reed_latveria", "latveria");
         Option bye = Option.close("reed_bye");
-        AsgardDialogue.node(role, "hello").when(ctx -> true).priority(1).option(bridge).option(rocket).option(lab).option(latveria)
-                .option(bye).register();
+        // (3.29.5) a talk offers at most AsgardDialogue.MAX_OPTIONS answers: Latveria first, the rest one step further
+        AsgardDialogue.node(role, "hello").when(ctx -> true).priority(1).option(latveria).option(bridge)
+                .option(Option.to("reed_more", "more")).register();
+        AsgardDialogue.node(role, "more").option(rocket).option(lab).option(bye).register();
         AsgardDialogue.node(role, "latveria").option(Option.to("reed_next", "latveria2")).register();
         AsgardDialogue.node(role, "latveria2").option(Option.to("reed_next", "latveria3")).register();
         AsgardDialogue.node(role, "latveria3").option(Option.to("reed_next", "latveria4")).register();

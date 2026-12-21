@@ -50,6 +50,14 @@ public record FantasticFxPayload(int kind, int entityId, Vec3 a, Vec3 b, int arg
     public static final int WRAP = 12;
     /** (3.27.2) Reed's stretch grab: his arm goes out to entity {@code arg} and drags it to him over {@code arg2} ticks. */
     public static final int PULL = 13;
+    /** (3.30) Reed winds up his punch ({@code arg} 1: R held), or stops (0). */
+    public static final int WIND = 14;
+    /** (3.30) Reed's fist lands at {@code a}: {@code arg} its strength (0-100), {@code arg2} 1 on a creature, 0 on a block. */
+    public static final int IMPACT = 15;
+    /** (3.30) Reed's rubber body bounces where he lands at {@code a}: {@code arg} the bounce's strength (0-100). */
+    public static final int BOUNCE = 16;
+    /** (3.30) Reed throws the creature {@code arg} he held bound, from {@code a} along {@code b}. */
+    public static final int FLING = 17;
 
     public static final Type<FantasticFxPayload> TYPE = new Type<>(Enhanced.id("fantastic_fx"));
 

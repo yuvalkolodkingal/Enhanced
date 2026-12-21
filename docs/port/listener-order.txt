@@ -755,6 +755,7 @@ event net.neoforged.neoforge.client.event.RenderLevelStageEvent -> com.kolodking
 event net.neoforged.neoforge.client.event.RenderNameTagEvent -> com.kolodkingal.enhanced.platform.event.client.RenderNameTagEvent
     NORMAL - com.kolodkingal.enhanced.client.Shapeshifts#onRenderNameTag
 event net.neoforged.neoforge.client.event.RenderPlayerEvent$Post -> com.kolodkingal.enhanced.platform.event.client.RenderPlayerEvent$Post
+    HIGHEST - com.kolodkingal.enhanced.client.render.ReedPoseEvents#onPost
     NORMAL - com.kolodkingal.enhanced.client.ClientEvents#onRenderPlayerPost
     LOWEST rc com.kolodkingal.enhanced.client.ironman.suits.SuitRenderContext#onPlayerPost
 event net.neoforged.neoforge.client.event.RenderPlayerEvent$Pre -> com.kolodkingal.enhanced.platform.event.client.RenderPlayerEvent$Pre
@@ -762,6 +763,7 @@ event net.neoforged.neoforge.client.event.RenderPlayerEvent$Pre -> com.kolodking
     HIGH - com.kolodkingal.enhanced.client.Shapeshifts#onRenderPlayerPre
     NORMAL - com.kolodkingal.enhanced.client.hulk.HulkRenderEvents#onRenderPlayer
     LOW - com.kolodkingal.enhanced.client.ironman.HulkbusterRenderEvents#onRenderPlayer
+    LOWEST - com.kolodkingal.enhanced.client.render.ReedPoseEvents#onPre
 event net.neoforged.neoforge.client.event.ScreenEvent$Opening -> com.kolodkingal.enhanced.platform.event.client.ScreenEvent$Opening
     NORMAL - com.kolodkingal.enhanced.client.death.DeathMeetingClient#onOpening
 event net.neoforged.neoforge.client.event.SelectMusicEvent -> com.kolodkingal.enhanced.platform.event.client.SelectMusicEvent

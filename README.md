@@ -75,6 +75,27 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.29.7
+
+* **Every hero's attacks hit every creature, not only hostile ones.** Villagers, Iron Golems, animals and other peaceful creatures used to be spared by most area attacks, shots, blades, dashes and roars. Now they are hit like a monster is, by every built-in hero, every custom hero and every spell. Still safe: your own pets, your horse, your summons, your team, and other players and their pets while PvP is off.
+* **What attacks by itself still picks only enemies** (Ultron's and Iron Man's drones on guard, Loki's fighting doubles, the Iron Spider's legs), so walking through a village with them out starts no massacre. Order Ultron's drones at a creature, or hit it yourself with the doubles or the legs out, and they go for it too.
+* **Odin's Banish works on any creature**, not only monsters. Allies, named creatures and bosses are as before.
+* The Phoenix Burst's server option is now `phoenix.burstHurtsEveryCreature` (`true`), in place of `burstHurtsPassives` (which was `false`).
+
+## What's new in 3.29.6
+
+* **When your power is drained, the message says who really took it** (Agatha, the Scarlet Witch, Doctor Doom...), not always Agatha.
+
+## What's new in 3.29.5
+
+- Doctor Doom's portals to another universe (Sneak + V) are his own green tear in space and time, the same one that opens before him while he chooses, not a Sling Ring.
+- Mister Fantastic's greeting now shows "Where is Latveria?" first (a talk shows at most three answers, so it was cut); the rocket and the lab are under "What else do you work on?".
+- Latveria is no longer listed as a universe of its own in the Multiverse screens: it is only in Earth-828, south past the city's end.
+
+## What's new in 3.29.4
+
+* **The people of the other worlds are no longer all called "Asgardian".** Latverians, the citizens of Earth-828, the survivors of 2149 and the Gamma world and the Hydra city's citizens show their own names (the What If people each have a name of their own) in Jean's Mind Reading, Odin's ravens' report, the danger sense and the shapeshift message.
+
 ## What's new in 3.29.3
 
 * **Latveria is in the Fantastic Four's world (Earth-828), and there is only one.** Go south from the Baxter Building: about 3,000 blocks on the city ends in snow, and about a hundred blocks further, past the road through the forest, is Latveria's gate (near x 0, z 3057). The Latveria portal takes you there too.

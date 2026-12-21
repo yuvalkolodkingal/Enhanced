@@ -366,8 +366,8 @@ public final class ApocalypseTests {
                 check(slow != null && slow.getAmplifier() == 1 && slow.getDuration() > 0 && slow.getDuration() <= 40, "and Slowness II for up to 2 seconds");
             }
             check(behind.getHealth() == 200.0F && aside.getHealth() == 200.0F, "nothing behind him, or off to the side");
-            check(villager.getHealth() == villager.getMaxHealth(), "a villager in its path is spared");
-            check(bystander.getHealth() == bystander.getMaxHealth(), "and so is a player, with PvP off");
+            check(villager.getHealth() < villager.getMaxHealth(), "a villager in its path is hurt too");
+            check(bystander.getHealth() == bystander.getMaxHealth(), "a player is not, with PvP off");
             check(hero.getHealth() == hero.getMaxHealth(), "and he never hurts himself");
             return true;
         });
@@ -985,7 +985,7 @@ public final class ApocalypseTests {
                 check(pulses.get(i) - pulses.get(i - 1) == 10, "every ten ticks: " + pulses);
             }
             check(distant.getHealth() == 200.0F, "none to those beyond its seven blocks");
-            check(villager.getHealth() == villager.getMaxHealth() && pet.getHealth() == pet.getMaxHealth(), "none to a villager or to his wolf");
+            check(villager.getHealth() < villager.getMaxHealth() && pet.getHealth() == pet.getMaxHealth(), "a villager is hurt, his wolf is not");
             check(hero.getHealth() == hero.getMaxHealth(), "and never to him");
             check(victimLoss.size() >= 5 && victimLoss.size() <= 7 && victimLoss.stream().allMatch(l -> Math.abs(l - 2.0F) < 1.0E-3F),
                     "with PvP on (from tick 55) the player in it took 2 at a time, every ten ticks: " + victimLoss);

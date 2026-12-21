@@ -85,7 +85,9 @@ public final class FantasticFx {
         }
         long now = mc.level.getGameTime();
         switch (p.kind()) {
-            case FantasticFxPayload.STRETCH -> MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), p.b(), p.arg(), 0, now, Math.max(2, p.arg())));
+            case FantasticFxPayload.STRETCH -> {
+                MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), p.b(), p.arg(), p.arg2(), now, Math.max(2, p.arg())));
+            }
             case FantasticFxPayload.HEAD -> {
                 if (p.arg() == 1) {
                     if (mc.player != null && p.entityId() == mc.player.getId() && HEADS.containsKey(p.entityId())) {
@@ -147,7 +149,8 @@ public final class FantasticFx {
                             Math.cos(a) * speed, up, Math.sin(a) * speed);
                 }
             }
-            case FantasticFxPayload.SWING, FantasticFxPayload.WRAP, FantasticFxPayload.PULL -> ReedFx.onPayload(mc, p, now);
+            case FantasticFxPayload.SWING, FantasticFxPayload.WRAP, FantasticFxPayload.PULL, FantasticFxPayload.WIND,
+                 FantasticFxPayload.IMPACT, FantasticFxPayload.BOUNCE, FantasticFxPayload.FLING -> ReedFx.onPayload(mc, p, now);
             case FantasticFxPayload.QUAKE -> MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), Vec3.ZERO, p.arg(), p.arg2(), now,
                     p.arg2() == 1 ? 16 : 8));
             default -> {
@@ -401,11 +404,11 @@ public final class FantasticFx {
         List<Object[]> balled = new ArrayList<>();
         for (Moment m : MOMENTS) {
             if (m.kind() == FantasticFxPayload.STRETCH && level.getEntity(m.entityId()) instanceof AbstractClientPlayer reed) {
-                float k = (t - m.start()) / m.life();
-                float out = k < 0.5F ? k * 2 : (1 - k) * 2;
-                out = Mth.clamp(out * 1.4F, 0, 1);
+                // (3.30, the feeling) out fast to the target (overshooting a hair), a beat there, then a rubbery snap back
+                float out = ReedFx.punchOut(t - m.start(), m.life(), m.arg2());
                 Vec3 shoulder = shoulder(reed, partialTick);
                 Vec3 fist = shoulder.add(m.a().subtract(shoulder).scale(Math.max(0.12F, out)));
+                out = Mth.clamp(out, 0, 1);
                 float scale = (float) reed.getScale();
                 Vec3 sa = shoulder.subtract(camera);
                 Vec3 fa = fist.subtract(camera);
@@ -510,6 +513,7 @@ public final class FantasticFx {
             ReedFx.ball(level, buffers, pose, camera, (AbstractClientPlayer) b[0], (Vec3) b[1], (float) b[2], (float) b[3], (Vec3) b[4], t);
         }
         ReedFx.swings(mc, level, buffers, pose, camera, partialTick);
+        ReedFx.winds(mc, level, buffers, pose, camera, partialTick);
         for (Object[] h : skinHeads) {
             skinHead(level, buffers, pose, (AbstractClientPlayer) h[0], ((Vec3) h[1]).subtract(camera), (Vec3) h[1], (float) h[2],
                     (float) h[3], (float) h[4]);
@@ -919,7 +923,7 @@ public final class FantasticFx {
     }
 
     /** His right shoulder, as the body turns. */
-    private static Vec3 shoulder(AbstractClientPlayer player, float partialTick) {
+    static Vec3 shoulder(AbstractClientPlayer player, float partialTick) {
         Vec3 tracked = HandTracker.shoulder(player, HumanoidArm.RIGHT, partialTick);
         if (tracked != null) {
             return tracked.add(0, -0.12 * player.getScale(), 0);

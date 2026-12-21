@@ -91,8 +91,9 @@ public final class HomingMissiles {
     }
 
     /**
-     * The creatures the salvo locks on to: up to {@code max} different hostiles or attackers within {@code range} he
-     * can see, those in the cone before him first (the nearest first), then the nearest others.
+     * The creatures the salvo locks on to: up to {@code max} different ones within {@code range} he can see. First the
+     * hostiles and attackers in the cone before him (the nearest first), then the nearest others of them, then any other
+     * creature in the cone (3.29.7), so he can fire at whatever he looks at.
      */
     public static List<LivingEntity> locks(ServerPlayer player, double range, int max) {
         Vec3 eye = player.getEyePosition();
@@ -100,25 +101,34 @@ public final class HomingMissiles {
         double cos = Math.cos(Math.toRadians(LOCK_CONE));
         List<LivingEntity> cone = new ArrayList<>();
         List<LivingEntity> rest = new ArrayList<>();
+        List<LivingEntity> peaceful = new ArrayList<>();
         for (LivingEntity e : player.serverLevel().getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(range), e -> hostile(player, e))) {
+                player.getBoundingBox().inflate(range), e -> e != player && e.isAlive() && !e.isSpectator()
+                        && AreaTargets.mayHurt(player, e, false))) {
             Vec3 middle = e.position().add(0.0, e.getBbHeight() * 0.5, 0.0);
             if (middle.distanceTo(eye) > range || !Raycasts.inSight(player, middle)) {
                 continue;
             }
-            (middle.subtract(eye).normalize().dot(look) >= cos ? cone : rest).add(e);
+            boolean before = middle.subtract(eye).normalize().dot(look) >= cos;
+            if (AreaTargets.isFoe(player, e)) {
+                (before ? cone : rest).add(e);
+            } else if (before) {
+                peaceful.add(e);
+            }
         }
         Comparator<LivingEntity> nearest = Comparator.comparingDouble(player::distanceToSqr);
         cone.sort(nearest);
         rest.sort(nearest);
+        peaceful.sort(nearest);
         List<LivingEntity> locks = new ArrayList<>(cone);
         locks.addAll(rest);
+        locks.addAll(peaceful);
         return locks.size() > max ? new ArrayList<>(locks.subList(0, max)) : locks;
     }
 
-    /** A hostile or an attacker of his he may hurt (never a passive creature, a pet, a player without PvP). */
+    /** What a drone or a missile picks by itself: a hostile or an attacker of his (never a passive creature, a pet, a player without PvP). */
     static boolean hostile(ServerPlayer player, LivingEntity e) {
-        return e != player && e.isAlive() && !e.isSpectator() && AreaTargets.mayHurt(player, e, false);
+        return e != player && e.isAlive() && !e.isSpectator() && AreaTargets.mayHunt(player, e);
     }
 
     /** A guided missile's target is gone: the nearest other hostile within the lock range of the missile, or null. */

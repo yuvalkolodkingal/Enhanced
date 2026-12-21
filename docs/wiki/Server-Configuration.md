@@ -354,7 +354,7 @@ Section `[phoenix]`. The hero's page is [Phoenix](Phoenix). Her telekinesis has 
 | `phoenix.burstFireSeconds` | `10` | 0 to 60 | Seconds a creature burns after a full Burst (a weaker Burst burns 40% as long). |
 | `phoenix.burstKnockback` | `1.2` | 0.0 to 5.0 | Knockback of the wave, away from the centre (none for creatures in `enhanced:pin_immune`). |
 | `phoenix.burstSetsFire` | `true` | `true` or `false` | Whether the wave lights fires on flammable blocks (it also needs the `mobGriefing` game rule). It never breaks a block. |
-| `phoenix.burstHurtsPassives` | `false` | `true` or `false` | If `true`, the wave also hurts villagers, Iron Golems, animals and other players' pets. By default it hurts only hostile creatures, creatures after her, the bosses and players (with PvP on). |
+| `phoenix.burstHurtsEveryCreature` | `true` | `true` or `false` | If `true`, the wave hurts every creature, villagers, Iron Golems and animals too. If `false`, only hostile creatures, creatures after her, the bosses and players (with PvP on). |
 | `phoenix.burstMaxFireBlocks` | `40` | 0 to 400 | At most this many fires per Burst. |
 | `phoenix.burstFoodCost` | `6` | 0 to 20 | Food points a full Burst costs, and the least hunger needed to start charging (a smaller charge costs less, at least 30%). |
 | `phoenix.burstCooldown` | `1800` | 0 to 72000 | Cooldown of the Burst, in ticks (1800 = 90 seconds). |

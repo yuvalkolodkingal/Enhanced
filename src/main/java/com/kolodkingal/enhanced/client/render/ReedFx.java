@@ -55,6 +55,8 @@ public final class ReedFx {
     /** A player's skin is 64 pixels square; one of its pixels is a sixteenth of a block on the body. */
     private static final float PX = 1.0F / 64.0F;
     private static final double PIXEL = 1.0 / 16.0;
+    /** (3.30) Half the width of a stretched arm: two pixels, as the arm on his body (a square arm, four pixels across). */
+    static final float ARM = 0.125F;
     /** The rings round a limb. */
     private static final int SIDES = 12;
     /** How long the neck takes to shoot out to where the head goes (ticks). */
@@ -71,6 +73,25 @@ public final class ReedFx {
     private static final Map<Integer, Integer> WRAPS = new HashMap<>();
     /** Grabs: player id to {target id, start time, life}. */
     private static final Map<Integer, long[]> PULLS = new HashMap<>();
+
+    /** (3.30) Who winds up a punch (R held), since when (client time). */
+    private static final Map<Integer, Long> WINDS = new HashMap<>();
+    /** (3.30) Who glides spread out (the server's word, for the others; this client's own from {@link #myGlide}). */
+    private static final java.util.Set<Integer> GLIDERS = new java.util.HashSet<>();
+    /** (3.30) Squash and stretch: player id to {when (client time, ticks), how much (+ squashed, - stretched)}. */
+    private static final Map<Integer, float[]> SQUASH = new HashMap<>();
+    /** (3.30) Each one's last place and whether he stood (to see a landing or a jump), by player id. */
+    private static final Map<Integer, double[]> LAST_MOVE = new HashMap<>();
+    /** (3.30) Who reaches far with his arm this tick (mining, building, striking further than an arm), to where. */
+    private static final Map<Integer, Vec3> REACHING = new HashMap<>();
+
+    // ---- this client's own rubber body (3.30) ----
+    private static boolean myGlide;
+    private static double myFallSpeed;
+    private static boolean myStood = true;
+    /** (3.30) The tick of his last bounce (one bounce a landing, however often the body is moved in a tick). */
+    private static int myBounceTick = -1;
+    private static Vec3 myRoll = Vec3.ZERO;
 
     // ---- this client's own swing ----
     private static Vec3 myPivot;
@@ -109,6 +130,44 @@ public final class ReedFx {
                 }
             }
             case FantasticFxPayload.PULL -> PULLS.put(p.entityId(), new long[]{p.arg(), now, Math.max(4, p.arg2())});
+            case FantasticFxPayload.WIND -> {
+                if (p.arg() == 1) {
+                    WINDS.put(p.entityId(), now);
+                } else {
+                    WINDS.remove(p.entityId());
+                }
+            }
+            case FantasticFxPayload.IMPACT -> {
+                float strength = p.arg() / 100.0F;
+                Vec3 at = p.a();
+                for (int i = 0; i < 6 + (int) (14 * strength); i++) {
+                    double a = mc.level.random.nextDouble() * Math.PI * 2;
+                    double sp = 0.15 + 0.35 * strength * mc.level.random.nextDouble();
+                    mc.level.addParticle(i % 3 == 0 ? net.minecraft.core.particles.ParticleTypes.CLOUD
+                            : net.minecraft.core.particles.ParticleTypes.CRIT, at.x, at.y, at.z, Math.cos(a) * sp, 0.1 + sp * 0.3, Math.sin(a) * sp);
+                }
+                if (mc.player != null && p.entityId() == mc.player.getId()) {
+                    // the blow lands: his own camera feels it (a wound-up punch more)
+                    com.kolodkingal.enhanced.client.hulk.HulkEffects.nudge((p.arg2() == 1 ? 1.2F : 0.6F) + 1.8F * strength);
+                }
+            }
+            case FantasticFxPayload.BOUNCE -> {
+                if (p.arg() == -1) {
+                    GLIDERS.add(p.entityId());
+                } else if (p.arg() == -2) {
+                    GLIDERS.remove(p.entityId());
+                }
+            }
+            case FantasticFxPayload.FLING -> {
+                Vec3 at = p.a();
+                for (int i = 0; i < 10; i++) {
+                    mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.ITEM_SLIME, at.x, at.y + 0.5, at.z,
+                            p.b().x * 0.3 + (mc.level.random.nextDouble() - 0.5) * 0.2, 0.2, p.b().z * 0.3 + (mc.level.random.nextDouble() - 0.5) * 0.2);
+                }
+                if (mc.level.getEntity(p.entityId()) instanceof AbstractClientPlayer) {
+                    PULLS.put(p.entityId(), new long[]{p.arg(), now, 5});
+                }
+            }
             default -> {
             }
         }
@@ -215,6 +274,8 @@ public final class ReedFx {
         }
         long now = mc.level.getGameTime();
         PULLS.values().removeIf(p -> now - p[1] > p[2] + 2);
+        bodies(mc, now);
+        myBody(mc, player);
         if (myPivot == null) {
             return;
         }
@@ -241,6 +302,238 @@ public final class ReedFx {
         player.resetFallDistance();
     }
 
+    // =================================================================================================================
+    // 3.30 (Yuval: as interactive and good as possible, the feeling): his rubber body
+    // =================================================================================================================
+
+    /** How far out the punching fist is (0 at his shoulder, 1 at the target, a little over at the overshoot). */
+    public static float punchOut(float age, int life, int travel) {
+        float outTicks = Math.max(1.5F, travel + 1.0F);
+        if (age < outTicks) {
+            float k = age / outTicks;
+            // ease out with a small overshoot (the rubber flies past and pulls back)
+            float c = 1.7F;
+            float x = k - 1.0F;
+            return 1.0F + (c + 1.0F) * x * x * x + c * x * x;
+        }
+        float hold = outTicks + 1.0F;
+        if (age < hold) {
+            return 1.0F;
+        }
+        float back = Math.max(1.0F, life - hold);
+        float k = Mth.clamp((age - hold) / back, 0.0F, 1.0F);
+        // back with a rubbery wobble that settles at his shoulder
+        return (1.0F - k) * (1.0F - k) * (1.0F + 0.25F * Mth.sin(k * 9.0F));
+    }
+
+    /** Everyone's squash and stretch: a landing squashes a rubber man flat, a jump stretches him tall. */
+    private static void bodies(Minecraft mc, long now) {
+        REACHING.clear();
+        LAST_MOVE.keySet().removeIf(id -> !(mc.level.getEntity(id) instanceof Player));
+        SQUASH.values().removeIf(q -> now - q[0] > 30);
+        for (Player p : mc.level.players()) {
+            if (!(p instanceof AbstractClientPlayer reed) || Powers.get(reed).power() != com.kolodkingal.enhanced.power.Power.MISTER_FANTASTIC
+                    || reed.position().distanceToSqr(mc.player.position()) > 96 * 96) {
+                continue;
+            }
+            double[] last = LAST_MOVE.get(reed.getId());
+            double vy = last == null ? 0.0 : reed.getY() - last[1];
+            boolean stood = reed.onGround();
+            if (last != null && !Powers.get(reed).is(Live.REED_BALL)) {
+                double fell = last[3];
+                if (stood && last[4] == 0 && fell < -0.35) {
+                    SQUASH.put(reed.getId(), new float[]{now, (float) Mth.clamp(-fell * 0.55, 0.15, 0.6)});
+                } else if (!stood && last[4] == 1 && vy > 0.2) {
+                    SQUASH.put(reed.getId(), new float[]{now, -0.22F});
+                }
+            }
+            LAST_MOVE.put(reed.getId(), new double[]{reed.getX(), reed.getY(), reed.getZ(), stood ? 0.0 : vy, stood ? 1 : 0});
+            reach(mc, reed);
+        }
+    }
+
+    /** Whether he reaches far this tick (his arm stretched to the block he mines or uses, past an arm's length). */
+    private static void reach(Minecraft mc, AbstractClientPlayer reed) {
+        PowerDataView data = new PowerDataView(Powers.get(reed));
+        if (data.busy()) {
+            return;
+        }
+        boolean mine = reed == mc.player;
+        boolean mining = mine && mc.gameMode != null && mc.gameMode.isDestroying();
+        if (!mining && swingOf(reed, 1.0F) <= 0.0F) {
+            return;
+        }
+        Vec3 eye = reed.getEyePosition(1.0F);
+        Vec3 at = null;
+        if (mine && mc.hitResult != null && mc.hitResult.getType() != HitResult.Type.MISS) {
+            at = mc.hitResult.getLocation();
+        } else if (!mine) {
+            double range = reed.blockInteractionRange();
+            var hit = mc.level.clip(new ClipContext(eye, eye.add(reed.getViewVector(1.0F).scale(range)), ClipContext.Block.OUTLINE,
+                    ClipContext.Fluid.NONE, reed));
+            if (hit.getType() == HitResult.Type.BLOCK) {
+                at = hit.getLocation();
+            }
+        }
+        if (at != null && at.distanceTo(eye) > 3.4) {
+            REACHING.put(reed.getId(), at);
+        }
+    }
+
+    /** How far through the swing of his hand he is (0 to 1; 0 when he is not swinging it). */
+    private static float swingOf(net.minecraft.world.entity.LivingEntity living, float partialTick) {
+        return living.getAttackAnim(partialTick);
+    }
+
+    /** The parts of his power that already take his right arm (then the reach is not drawn). */
+    private record PowerDataView(com.kolodkingal.enhanced.power.PowerData data) {
+        boolean busy() {
+            return data.is(Live.REED_STRETCHING) || data.is(Live.REED_SWINGING) || data.is(Live.REED_WRAPPING) || data.is(Live.REED_BALL);
+        }
+    }
+
+    /**
+     * This client's own rubber body (a player's movement is his own client's): he bounces where he lands from a fall
+     * (sneak to land still), glides spread out like a parachute while he holds jump falling, and his ball keeps rolling
+     * and bounces off the ground and the walls.
+     */
+    private static void myBody(Minecraft mc, LocalPlayer player) {
+        com.kolodkingal.enhanced.power.PowerData data = Powers.get(player);
+        if (!data.has(com.kolodkingal.enhanced.custom.HeroAbility.REED_RUBBER) || player.isSpectator() || player.getAbilities().flying
+                || player.isPassenger() || player.isFallFlying()) {
+            setGlide(false);
+            myStood = true;
+            return;
+        }
+        Vec3 v = player.getDeltaMovement();
+        boolean ball = data.is(Live.REED_BALL);
+        boolean wet = player.isInWater() || player.isInLava();
+        boolean stood = player.onGround();
+        // the bounce: the speed he fell with comes back up (less each time), unless he sneaks
+        if (stood && !myStood && !wet && myPivot == null && player.tickCount != myBounceTick) {
+            myBounceTick = player.tickCount;
+            double fell = myFallSpeed;
+            double keep = ball ? 0.78 : 0.6;
+            if (fell < -0.45 && (!player.isShiftKeyDown() || ball)) {
+                double up = Math.min(1.5, -fell * keep);
+                if (up > 0.25) {
+                    player.setDeltaMovement(v.x * 1.05, up, v.z * 1.05);
+                    v = player.getDeltaMovement();
+                    com.kolodkingal.enhanced.platform.net.Net.sendToServer(new com.kolodkingal.enhanced.network.ReedMovePayload(
+                            com.kolodkingal.enhanced.network.ReedMovePayload.BOUNCE, (int) Mth.clamp(-fell * 60.0, 0.0, 100.0)));
+                }
+            }
+        }
+        myFallSpeed = stood ? 0.0 : v.y;
+        myStood = stood;
+        // the ball rolls on (little friction) and bounces off walls
+        if (ball && !wet) {
+            Vec3 h = new Vec3(v.x, 0, v.z);
+            if (player.horizontalCollision && myRoll.lengthSqr() > 0.04) {
+                Vec3 back = myRoll.scale(-0.7);
+                player.setDeltaMovement(back.x, Math.max(v.y, 0.15), back.z);
+                player.level().playLocalSound(player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.SLIME_JUMP_SMALL,
+                        net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.2F, false);
+                myRoll = back;
+                return;
+            }
+            if (stood && h.lengthSqr() < myRoll.lengthSqr() * 0.81 && myRoll.lengthSqr() > 0.01) {
+                Vec3 coast = myRoll.scale(0.9);
+                player.setDeltaMovement(coast.x, v.y, coast.z);
+                h = coast;
+            }
+            myRoll = h;
+        } else {
+            myRoll = Vec3.ZERO;
+        }
+        // the parachute: holding jump while falling, he spreads out and glides where he looks
+        boolean jump = mc.screen == null && mc.options.keyJump.isDown();
+        boolean glide = jump && !stood && !wet && !ball && myPivot == null && !data.is(Live.REED_HEAD)
+                && (myGlide ? v.y < 0.05 : v.y < -0.35);
+        if (glide) {
+            Vec3 look = player.getLookAngle();
+            Vec3 flat = new Vec3(look.x, 0, look.z);
+            flat = flat.lengthSqr() < 1.0E-4 ? Vec3.ZERO : flat.normalize();
+            Vec3 h = new Vec3(v.x, 0, v.z).scale(0.92).add(flat.scale(0.045));
+            double max = 0.55;
+            if (h.length() > max) {
+                h = h.normalize().scale(max);
+            }
+            player.setDeltaMovement(h.x, Math.max(v.y * 0.6, -0.11), h.z);
+            player.resetFallDistance();
+        }
+        setGlide(glide);
+    }
+
+    private static void setGlide(boolean on) {
+        if (myGlide == on) {
+            return;
+        }
+        myGlide = on;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+            if (on) {
+                GLIDERS.add(mc.player.getId());
+            } else {
+                GLIDERS.remove(mc.player.getId());
+            }
+            com.kolodkingal.enhanced.platform.net.Net.sendToServer(new com.kolodkingal.enhanced.network.ReedMovePayload(
+                    com.kolodkingal.enhanced.network.ReedMovePayload.GLIDE, on ? 1 : 0));
+        }
+    }
+
+    /** Whether a player glides spread out (drawn flat, wide). */
+    public static boolean gliding(Player player) {
+        return GLIDERS.contains(player.getId());
+    }
+
+    /** His squash now: + squashed flat (landing), - stretched tall (jumping), 0 himself. */
+    public static float squash(Player player, float partialTick) {
+        float[] q = SQUASH.get(player.getId());
+        if (q == null || Minecraft.getInstance().level == null) {
+            return 0.0F;
+        }
+        float age = Minecraft.getInstance().level.getGameTime() + partialTick - q[0];
+        if (age < 0 || age > 24) {
+            return 0.0F;
+        }
+        // a damped wobble: flat, a little tall, flat, settled
+        return q[1] * (float) Math.exp(-age / 5.0) * Mth.cos(age * 0.75F);
+    }
+
+    /** The wound-up arm and the far-reaching arm. */
+    static void winds(Minecraft mc, ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, Vec3 camera, float partialTick) {
+        float t = level.getGameTime() + partialTick;
+        for (Map.Entry<Integer, Long> w : WINDS.entrySet()) {
+            if (level.getEntity(w.getKey()) instanceof AbstractClientPlayer reed) {
+                float k = Mth.clamp((t - w.getValue() - 3) / ReedAbilities.CHARGE_TICKS, 0.0F, 1.0F);
+                float scale = (float) reed.getScale();
+                Vec3 shoulder = shoulder(reed, partialTick);
+                float yaw = Mth.lerp(partialTick, reed.yBodyRotO, reed.yBodyRot) * Mth.DEG_TO_RAD;
+                Vec3 ahead = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
+                Vec3 side = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
+                // drawn back behind him, further and trembling the longer he winds it
+                float tremble = k >= 1.0F ? 0.04F * Mth.sin(t * 2.7F) : 0.015F * k * Mth.sin(t * 1.9F);
+                // (3.30) a slingshot: the rubber arm pulled far back behind him and out to his side, bowed outward, so it
+                // shows from in front, the side and behind
+                Vec3 fist = shoulder.add(ahead.scale(-(0.4 + 2.1 * k) * scale)).add(side.scale((0.2 + 0.7 * k) * scale))
+                        .add(0, (-0.1 + 0.35 * k) * scale + tremble, 0);
+                Vec3 elbow = shoulder.lerp(fist, 0.5).add(side.scale((0.1 + 0.45 * k) * scale)).add(0, -0.05 * scale, 0);
+                arm(level, buffers, pose, camera, reed, List.of(shoulder, elbow, fist), ARM * scale, true);
+            }
+        }
+        for (Map.Entry<Integer, Vec3> r : REACHING.entrySet()) {
+            if (level.getEntity(r.getKey()) instanceof AbstractClientPlayer reed) {
+                Vec3 shoulder = shoulder(reed, partialTick);
+                float anim = swingOf(reed, partialTick);
+                float out = reed == mc.player && mc.gameMode != null && mc.gameMode.isDestroying() ? 0.92F + 0.08F * Mth.sin(t * 1.6F)
+                        : Mth.sin(Mth.clamp(anim, 0.0F, 1.0F) * Mth.PI);
+                Vec3 fist = shoulder.lerp(r.getValue(), Math.max(0.15F, out));
+                arm(level, buffers, pose, camera, reed, route(level, reed, "reach" + reed.getId(), shoulder, fist, 0.1), ARM * (float) reed.getScale(), true);
+            }
+        }
+    }
+
     /** Whether this client's own swing is on (the tests'). */
     public static boolean swinging() {
         return myPivot != null;
@@ -254,7 +547,10 @@ public final class ReedFx {
     record Wear(float u0, float u1, float vStart, float vTile0, float vTile1, float vEnd, boolean repeat) {
         /** A stretched right arm (the skin's right arm; {@code dv} 16 for the outer sleeve). */
         static Wear arm(float dv) {
-            return new Wear(40, 56, 20 + dv, 23 + dv, 27 + dv, 32 + dv, true);
+            // (3.30) the shoulder's first row, then the sleeve's two plain upper rows again and again (lower rows hold the
+            // suit's dark marks and cuff: repeated down a long arm they made a saw-tooth of dark ticks), then the rest of the
+            // sleeve, the cuff and the hand once at its end, as on a real arm
+            return new Wear(40, 56, 20 + dv, 21 + dv, 23 + dv, 32 + dv, true);
         }
 
         /** The neck: the skin of his face under his eyes, all along it. */
@@ -356,7 +652,7 @@ public final class ReedFx {
         float scale = (float) reed.getScale();
         double length = fist.distanceTo(shoulder);
         arm(level, buffers, pose, camera, reed, route(level, reed, "punch" + reed.getId(), shoulder, fist, 0.25 * out * Math.min(1.0, length / 8.0)),
-                0.13F * scale * (1.0F - 0.3F * out), true);
+                ARM * scale, true);
     }
 
     /** A stretched arm along {@code points} (world), with a fist at its end when {@code fist}. */
@@ -378,8 +674,30 @@ public final class ReedFx {
             return;
         }
         Vec3 startDir = path.get(1).subtract(path.get(0));
-        limb(level, buffers, pose, camera, texture, path, radius, Wear.arm(0), startDir, false);
-        limb(level, buffers, pose, camera, texture, path, radius * 1.13F, Wear.arm(16), startDir, true);
+        // (3.30, Yuval: not cut off from his body) it starts a little inside his shoulder, so it comes out of him
+        if (startDir.lengthSqr() > 1.0E-6) {
+            path = new ArrayList<>(path);
+            path.set(0, path.get(0).subtract(startDir.normalize().scale(0.12 * reed.getScale())));
+        }
+        limb(level, buffers, pose, camera, texture, path, radius, Wear.arm(0), new Vec3(0, 1, 0), false);
+        // (3.30) the sleeve's outer layer only where a sleeve is, at his shoulder: its ragged see-through pixels, repeated all
+        // the way down a long arm, made a saw-toothed edge
+        List<Vec3> sleeve = new ArrayList<>();
+        double sleeveLength = 0.6 * reed.getScale();
+        double run = 0;
+        sleeve.add(path.get(0));
+        for (int i = 1; i < path.size() && run < sleeveLength; i++) {
+            double piece = path.get(i).distanceTo(path.get(i - 1));
+            if (run + piece > sleeveLength) {
+                sleeve.add(path.get(i - 1).lerp(path.get(i), (sleeveLength - run) / piece));
+            } else {
+                sleeve.add(path.get(i));
+            }
+            run += piece;
+        }
+        if (sleeve.size() >= 2) {
+            limb(level, buffers, pose, camera, texture, sleeve, radius * 1.125F, Wear.arm(16), new Vec3(0, 1, 0), true);
+        }
         if (fist) {
             Vec3 end = path.get(path.size() - 1);
             Vec3 dir = end.subtract(path.get(path.size() - 2)).normalize();
@@ -395,7 +713,7 @@ public final class ReedFx {
         Vec3 into = head.subtract(headUp.scale(0.14 * scale));
         List<Vec3> points = new ArrayList<>();
         points.add(base);
-        double rise = Math.min(0.9, base.distanceTo(head) * 0.2);
+        double rise = Math.min(0.45, base.distanceTo(head) * 0.15);
         points.add(base.add(0, rise, 0));
         for (Vec3 c : CORNERS.getOrDefault(reed.getId(), List.of())) {
             points.add(c);
@@ -417,13 +735,12 @@ public final class ReedFx {
             return;
         }
         float[] radii = new float[path.size()];
-        float r = 0.13F * scale;
-        for (int i = 0; i < radii.length; i++) {
-            float u = i / (float) (radii.length - 1);
-            // (a little wider where it meets the collar and the head, so it grows out of both)
-            radii[i] = r * (1.0F + 0.35F * Math.max(0.0F, 1.0F - u * 12.0F) + 0.25F * Math.max(0.0F, (u - 0.92F) * 12.5F));
-        }
-        limb(level, buffers, pose, camera, texture(reed), path, radii, Wear.NECK, new Vec3(0, 1, 0), false);
+        // (3.30) a square neck, a little thicker than an arm (five pixels across), one thickness from his collar to his head
+        float r = 0.14F * scale;
+        java.util.Arrays.fill(radii, r);
+        float yaw = Mth.lerp(partialTick, reed.yBodyRotO, reed.yBodyRot) * Mth.DEG_TO_RAD;
+        Vec3 facing = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
+        limb(level, buffers, pose, camera, texture(reed), path, radii, Wear.NECK, facing, false);
     }
 
     /** His arm to the block he swings from. */
@@ -432,7 +749,7 @@ public final class ReedFx {
             if (level.getEntity(s.getKey()) instanceof AbstractClientPlayer reed) {
                 Vec3 shoulder = shoulder(reed, partialTick);
                 Vec3 hold = s.getValue()[0];
-                arm(level, buffers, pose, camera, reed, route(level, reed, "swing" + reed.getId(), shoulder, hold, 0.0), 0.11F * (float) reed.getScale(), true);
+                arm(level, buffers, pose, camera, reed, route(level, reed, "swing" + reed.getId(), shoulder, hold, 0.0), ARM * (float) reed.getScale(), true);
             }
         }
         long now = level.getGameTime();
@@ -444,7 +761,7 @@ public final class ReedFx {
                 Vec3 at = target.getPosition(partialTick).add(0, target.getBbHeight() * 0.55, 0);
                 Vec3 fist = shoulder.lerp(at, k);
                 arm(level, buffers, pose, camera, reed, route(level, reed, "pull" + reed.getId(), shoulder, fist, 0.15),
-                        0.12F * (float) reed.getScale(), true);
+                        ARM * (float) reed.getScale(), true);
             }
         }
         for (Map.Entry<Integer, Integer> w : WRAPS.entrySet()) {
@@ -588,6 +905,11 @@ public final class ReedFx {
         return out;
     }
 
+    /**
+     * A smooth curve through {@code points}, a point every {@code step} blocks. (3.30, Yuval: "fix the neck") centripetal
+     * Catmull-Rom: a short stretch next to a long one (the neck's rise out of his collar, then fifteen blocks to his head)
+     * no longer swings out into a loop or a spike; the curve keeps close to the points as a stretched rubber would.
+     */
     static List<Vec3> smooth(List<Vec3> points, double step) {
         List<Vec3> out = new ArrayList<>();
         if (points.size() < 2) {
@@ -595,24 +917,35 @@ public final class ReedFx {
         }
         out.add(points.get(0));
         for (int i = 0; i < points.size() - 1; i++) {
-            Vec3 p0 = i == 0 ? points.get(0).scale(2).subtract(points.get(1)) : points.get(i - 1);
             Vec3 p1 = points.get(i);
             Vec3 p2 = points.get(i + 1);
+            Vec3 p0 = i == 0 ? p1.scale(2).subtract(p2) : points.get(i - 1);
             Vec3 p3 = i + 2 < points.size() ? points.get(i + 2) : p2.scale(2).subtract(p1);
+            double t0 = 0;
+            double t1 = t0 + knot(p0, p1);
+            double t2 = t1 + knot(p1, p2);
+            double t3 = t2 + knot(p2, p3);
             int n = Math.max(1, Math.min(200, (int) Math.ceil(p1.distanceTo(p2) / step)));
             for (int k = 1; k <= n; k++) {
-                double s = k / (double) n;
-                double s2 = s * s;
-                double s3 = s2 * s;
-                Vec3 q = p1.scale(2)
-                        .add(p2.subtract(p0).scale(s))
-                        .add(p0.scale(2).subtract(p1.scale(5)).add(p2.scale(4)).subtract(p3).scale(s2))
-                        .add(p1.scale(3).subtract(p0).subtract(p2.scale(3)).add(p3).scale(s3))
-                        .scale(0.5);
-                out.add(q);
+                double t = t1 + (t2 - t1) * k / n;
+                Vec3 a1 = mix(p0, p1, t0, t1, t);
+                Vec3 a2 = mix(p1, p2, t1, t2, t);
+                Vec3 a3 = mix(p2, p3, t2, t3, t);
+                Vec3 b1 = mix(a1, a2, t0, t2, t);
+                Vec3 b2 = mix(a2, a3, t1, t3, t);
+                out.add(mix(b1, b2, t1, t2, t));
             }
         }
         return out;
+    }
+
+    private static double knot(Vec3 a, Vec3 b) {
+        return Math.max(1.0E-3, Math.sqrt(a.distanceTo(b)));
+    }
+
+    private static Vec3 mix(Vec3 a, Vec3 b, double ta, double tb, double t) {
+        double k = (t - ta) / (tb - ta);
+        return a.scale(1 - k).add(b.scale(k));
     }
 
     private static void limb(ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, Vec3 camera, ResourceLocation texture,
@@ -630,7 +963,9 @@ public final class ReedFx {
     private static void limb(ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, Vec3 camera, ResourceLocation texture,
                              List<Vec3> path, float[] radii, Wear wear, Vec3 startDir, boolean outer) {
         int n = path.size();
-        RenderType type = outer ? RenderType.entityTranslucent(texture) : RenderType.entityCutoutNoCull(texture);
+        // (3.30) lit as the blocks and the body are: by the light where it is, and each face as bright as a body's face
+        // turned that way (the top brightest, the underside darkest), the same on every version
+        RenderType type = RenderType.text(texture);
         VertexConsumer vc = buffers.getBuffer(type);
         // the frames along the curve
         Vec3[] tangent = new Vec3[n];
@@ -639,7 +974,9 @@ public final class ReedFx {
             tangent[i] = d.lengthSqr() < 1.0E-10 ? (i > 0 ? tangent[i - 1] : new Vec3(0, 1, 0)) : d.normalize();
         }
         Vec3[] normal = new Vec3[n];
-        Vec3 seed = Math.abs(tangent[0].y) > 0.9 ? new Vec3(0, 0, 1) : new Vec3(0, 1, 0);
+        // (3.30) the first ring is squared to {@code startDir} (his face for the neck, so its sides line up with his body's)
+        Vec3 seed = startDir != null && startDir.cross(tangent[0]).lengthSqr() > 0.01 ? startDir
+                : Math.abs(tangent[0].y) > 0.9 ? new Vec3(0, 0, 1) : new Vec3(0, 1, 0);
         normal[0] = seed.subtract(tangent[0].scale(seed.dot(tangent[0]))).normalize();
         for (int i = 1; i < n; i++) {
             Vec3 m = normal[i - 1].subtract(tangent[i].scale(normal[i - 1].dot(tangent[i])));
@@ -658,12 +995,45 @@ public final class ReedFx {
         for (int i = 0; i < n; i++) {
             light[i] = LevelRenderer.getLightColor(level, BlockPos.containing(path.get(i)));
         }
+        // (3.30, Yuval: "just like the Minecraft arm, but elongated") an arm is a square arm of four flat sides, as on the
+        // body, each side wearing its own face of the skin's sleeve (outside, front, inside, back), lit flat; the neck stays round
+        boolean box = true;
         for (int i = 0; i < n - 1; i++) {
             float[] v = rows(wear, along[i], along[i + 1], total, startLength, endLength, tile);
             Vec3 a = path.get(i).subtract(camera);
             Vec3 b = path.get(i + 1).subtract(camera);
             Vec3 binA = tangent[i].cross(normal[i]);
             Vec3 binB = tangent[i + 1].cross(normal[i + 1]);
+            if (box) {
+                double corner = Math.sqrt(2.0);
+                if (i == 0 && wear.repeat()) {
+                    // the top of his shoulder closes the arm's start (no hollow end)
+                    float[] top = {wear.u0() + 4, wear.vStart() - 4, 4, 4};
+                    Vec3 l = binA.scale(radii[0]);
+                    Vec3 t = normal[0].scale(radii[0]);
+                    quad(pose, vc, a, l, t, tangent[0].scale(-1), top, light[0]);
+                }
+                // (the faces as on an arm held out: the skin's outside to his right, its front up, its inside to his left,
+                // its back down; 0 is "up" round the arm, 90 degrees his right)
+                for (int s = 0; s < 4; s++) {
+                    double mid = Math.PI / 2 - Math.PI / 2 * s;
+                    double a0 = mid - Math.PI / 4;
+                    double a1 = mid + Math.PI / 4;
+                    float u0 = wear.repeat() ? (wear.u0() + 4 * (s + 1)) * PX : wear.u1() * PX;
+                    float u1 = wear.repeat() ? (wear.u0() + 4 * s) * PX : wear.u0() * PX;
+                    Vec3 cA0 = normal[i].scale(Math.cos(a0)).add(binA.scale(Math.sin(a0)));
+                    Vec3 cA1 = normal[i].scale(Math.cos(a1)).add(binA.scale(Math.sin(a1)));
+                    Vec3 cB0 = normal[i + 1].scale(Math.cos(a0)).add(binB.scale(Math.sin(a0)));
+                    Vec3 cB1 = normal[i + 1].scale(Math.cos(a1)).add(binB.scale(Math.sin(a1)));
+                    Vec3 faceA = normal[i].scale(Math.cos(mid)).add(binA.scale(Math.sin(mid)));
+                    Vec3 faceB = normal[i + 1].scale(Math.cos(mid)).add(binB.scale(Math.sin(mid)));
+                    vertex(pose, vc, a.add(cA0.scale(radii[i] * corner)), u0, v[0], faceA, light[i]);
+                    vertex(pose, vc, b.add(cB0.scale(radii[i + 1] * corner)), u0, v[1], faceB, light[i + 1]);
+                    vertex(pose, vc, b.add(cB1.scale(radii[i + 1] * corner)), u1, v[1], faceB, light[i + 1]);
+                    vertex(pose, vc, a.add(cA1.scale(radii[i] * corner)), u1, v[0], faceA, light[i]);
+                }
+                continue;
+            }
             for (int s = 0; s < SIDES; s++) {
                 double a0 = Math.PI * 2 * s / SIDES;
                 double a1 = Math.PI * 2 * (s + 1) / SIDES;
@@ -737,7 +1107,7 @@ public final class ReedFx {
         double l = half * 1.5;        // half of its 6 pixels long
         Vec3 c = end.subtract(f.scale(l * 0.6)).subtract(camera);
         for (int layer = 0; layer < 2; layer++) {
-            RenderType type = layer == 0 ? RenderType.entityCutoutNoCull(texture) : RenderType.entityTranslucent(texture);
+            RenderType type = RenderType.text(texture);
             VertexConsumer vc = buffers.getBuffer(type);
             double k = layer == 0 ? 1.0 : 1.12;
             int dv = layer * 16;
@@ -777,17 +1147,29 @@ public final class ReedFx {
     }
 
     private static void vertex(Matrix4f pose, VertexConsumer vc, Vec3 p, float u, float v, Vec3 n, int light) {
-        vc.addVertex(pose, (float) p.x, (float) p.y, (float) p.z).setColor(0xFFFFFFFF).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light).setNormal((float) n.x, (float) n.y, (float) n.z);
+        int b = shade(n);
+        vc.addVertex(pose, (float) p.x, (float) p.y, (float) p.z).setColor(0xFF000000 | b << 16 | b << 8 | b).setUv(u, v)
+                .setLight(light);
+    }
+
+    /** How bright a face turned this way is (as Minecraft shades a body: up 1, the sides 0.8 and 0.7, down 0.6), 0-255. */
+    private static int shade(Vec3 n) {
+        double len = n.length();
+        if (len < 1.0E-6) {
+            return 255;
+        }
+        double k = 0.8 + 0.2 * (n.y / len) - 0.1 * Math.abs(n.x / len);
+        return (int) Math.round(Mth.clamp(k, 0.5, 1.0) * 255);
     }
 
     static boolean any() {
-        return !SWINGS.isEmpty() || !WRAPS.isEmpty() || !PULLS.isEmpty();
+        return !SWINGS.isEmpty() || !WRAPS.isEmpty() || !PULLS.isEmpty() || !WINDS.isEmpty() || !REACHING.isEmpty();
     }
 
     /** Whether this player's right arm is out (a swing, a grab, a bind): the arm on his shoulder is not drawn meanwhile. */
     static boolean armOut(Player player) {
-        return SWINGS.containsKey(player.getId()) || WRAPS.containsKey(player.getId()) || PULLS.containsKey(player.getId());
+        return SWINGS.containsKey(player.getId()) || WRAPS.containsKey(player.getId()) || PULLS.containsKey(player.getId())
+                || WINDS.containsKey(player.getId()) || REACHING.containsKey(player.getId());
     }
 
     static void clear() {
@@ -798,6 +1180,13 @@ public final class ReedFx {
         SWINGS.clear();
         WRAPS.clear();
         PULLS.clear();
+        WINDS.clear();
+        GLIDERS.clear();
+        SQUASH.clear();
+        LAST_MOVE.clear();
+        REACHING.clear();
+        myGlide = false;
+        myRoll = Vec3.ZERO;
         myPivot = null;
     }
 }

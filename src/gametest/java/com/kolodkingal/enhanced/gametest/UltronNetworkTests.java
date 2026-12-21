@@ -591,7 +591,7 @@ public final class UltronNetworkTests {
         lookAt(hero, pig);
         key(hero, 5, true);
         helper.runAfterDelay(3, () -> {
-            check(a.getTarget() != pig && b.getTarget() != pig, "a pig is not an order they take");
+            check(a.getTarget() == pig && b.getTarget() == pig, "a pig is an order they take");
             lookAt(hero, fixed);
             key(hero, 5, true);
         });
