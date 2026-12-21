@@ -294,7 +294,7 @@ public final class MindPowers {
         double angle = Math.toDegrees(Math.atan2(-to.x, to.z)) - hero.getYRot();
         angle = ((angle % 360) + 540) % 360 - 180;
         String side = Math.abs(angle) <= 45 ? "front" : Math.abs(angle) >= 135 ? "behind" : angle > 0 ? "right" : "left";
-        c.say("message.enhanced.custom.senses.danger", mob.getType().getDescription(),
+        c.say("message.enhanced.custom.senses.danger", com.kolodkingal.enhanced.asgard.npc.AsgardianEntity.kindOf(mob),
                 Component.translatable("message.enhanced.custom.senses." + side));
         c.sound(SoundEvents.NOTE_BLOCK_BELL.value(), 1.0F, 1.8F);
     }

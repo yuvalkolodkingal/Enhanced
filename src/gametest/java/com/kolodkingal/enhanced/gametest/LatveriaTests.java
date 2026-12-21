@@ -193,4 +193,25 @@ public final class LatveriaTests {
         player.closeContainer();
         helper.succeed();
     }
+    /**
+     * (3.29.4) Yuval: "all NPCs from the dimensions are called Asgardians". Every world's people are named by their role
+     * (and the What If people by their own names), wherever a power names them, never by the shared entity type.
+     */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void theWorldsPeopleAreNotAllAsgardians(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        String shared = ModEntities.ASGARDIAN.get().getDescriptionId();
+        for (Role role : Role.values()) {
+            AsgardianEntity npc = ModEntities.ASGARDIAN.get().create(f.level());
+            npc.setRole(role, 1);
+            for (net.minecraft.network.chat.Component name : java.util.List.of(npc.getName(), npc.personalName(), AsgardianEntity.kindOf(npc))) {
+                String key = name.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : name.getString();
+                check(!key.equals(shared), role + " is named " + key + ", not the shared Asgardian");
+            }
+            String own = npc.personalName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : "";
+            check(!role.whatIf() || own.equals(role.personaKey(1)), role + " goes by his own name: " + own);
+            npc.discard();
+        }
+        helper.succeed();
+    }
 }

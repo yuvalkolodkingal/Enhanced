@@ -72,6 +72,10 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.29.4
+
+* **The people of the other worlds are no longer all called "Asgardian".** Latverians, the citizens of Earth-828, the survivors of 2149 and the Gamma world and the Hydra city's citizens show their own names (the What If people each have a name of their own) in Jean's Mind Reading, Odin's ravens' report, the danger sense and the shapeshift message.
+
 ## What's new in 3.29.3
 
 * **Latveria is in the Fantastic Four's world (Earth-828), and there is only one.** Go south from the Baxter Building: about 3,000 blocks on the city ends in snow, and about a hundred blocks further, past the road through the forest, is Latveria's gate (near x 0, z 3057). The Latveria portal takes you there too.
