@@ -15,6 +15,7 @@ import com.kolodkingal.enhanced.power.Live;
 import com.kolodkingal.enhanced.power.Power;
 import com.kolodkingal.enhanced.power.PowerData;
 import com.kolodkingal.enhanced.power.Powers;
+import com.kolodkingal.enhanced.strange.SlingPortalEntity;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -262,6 +263,7 @@ public final class DoomFx {
         List<DoomBoltEntity> bolts = new ArrayList<>();
         List<DoomSpellEntity> spells = new ArrayList<>();
         List<LivingEntity> casters = new ArrayList<>();
+        List<SlingPortalEntity> tears = new ArrayList<>();
         for (Entity e : level.entitiesForRendering()) {
             if (e.position().distanceToSqr(camera) > DRAW_DISTANCE * DRAW_DISTANCE) {
                 continue;
@@ -270,6 +272,8 @@ public final class DoomFx {
                 bolts.add(bolt);
             } else if (e instanceof DoomSpellEntity spell) {
                 spells.add(spell);
+            } else if (e instanceof SlingPortalEntity portal && portal.tear()) {
+                tears.add(portal);
             } else if (e instanceof DoomWitchEntity witch && witch.casting() != 0 && witch.disguise().isEmpty()) {
                 casters.add(witch);
             } else if (CASTS.containsKey(e.getId()) && e instanceof LivingEntity living && !(e instanceof AbstractClientPlayer)) {
@@ -284,7 +288,8 @@ public final class DoomFx {
                 dooms.add(player);
             }
         }
-        if (bolts.isEmpty() && spells.isEmpty() && casters.isEmpty() && dooms.isEmpty() && MOMENTS.isEmpty() && ROT.isEmpty()) {
+        if (bolts.isEmpty() && spells.isEmpty() && casters.isEmpty() && dooms.isEmpty() && MOMENTS.isEmpty() && ROT.isEmpty()
+                && tears.isEmpty()) {
             return;
         }
         long now = level.getGameTime();
@@ -306,6 +311,12 @@ public final class DoomFx {
         for (Moment m : MOMENTS) {
             momentLight(level, m, pose, glow, camera, partialTick, t);
         }
+        for (SlingPortalEntity portal : tears) {
+            Vec3[] f = tearFrame(portal, camera, partialTick);
+            float age = portal.tickCount + partialTick;
+            tearLight(pose, glow, f[0], f[1], tearOpen(portal, age), age, t, portal.tint() < 0 ? GREEN : portal.tint(),
+                    portal.getId());
+        }
         rotLight(level, pose, glow, camera, partialTick, t);
         buffers.endBatch(EnhancedRenderTypes.ENERGY_BEAM);
         // ---- the black ----
@@ -321,6 +332,11 @@ public final class DoomFx {
         }
         for (Moment m : MOMENTS) {
             momentDark(level, m, pose, veil, camera, partialTick, t);
+        }
+        for (SlingPortalEntity portal : tears) {
+            Vec3[] f = tearFrame(portal, camera, partialTick);
+            float age = portal.tickCount + partialTick;
+            tearDark(pose, veil, f[0], f[1], tearOpen(portal, age), age);
         }
         buffers.endBatch(EnhancedRenderTypes.ENERGY_VEIL);
     }
@@ -828,11 +844,15 @@ public final class DoomFx {
     }
 
     private static void portalLight(ClientLevel level, Moment m, Matrix4f pose, VertexConsumer vc, Vec3 camera, float partialTick, float t, float age) {
-        int tint = m.arg() == 0 ? GREEN : m.arg();
         Vec3[] frame = portalFrame(level, m, camera, partialTick);
-        Vec3 c = frame[0];
-        Vec3 n = frame[1];
-        float s = portalOpen(m, age);
+        tearLight(pose, vc, frame[0], frame[1], portalOpen(m, age), age, t, m.arg() == 0 ? GREEN : m.arg(), m.start());
+    }
+
+    /**
+     * His tear in space and time, light part: centre {@code c} (camera-relative) facing {@code n}, open {@code s} (0 to
+     * 1). The moment he chooses a universe and (3.29.5) the portals he opens to it are this same tear.
+     */
+    static void tearLight(Matrix4f pose, VertexConsumer vc, Vec3 c, Vec3 n, float s, float age, float t, int tint, long seed) {
         if (s <= 0.01F) {
             return;
         }
@@ -858,7 +878,7 @@ public final class DoomFx {
             }
         }
         // sparks thrown off its rim
-        RandomSource rs = RandomSource.create((long) (t / 2) + m.start());
+        RandomSource rs = RandomSource.create((long) (t / 2) + seed);
         for (int i = 0; i < 6; i++) {
             double a = rs.nextDouble() * Math.PI * 2;
             Vec3 p = c.add(u.scale(Math.cos(a) * r)).add(v.scale(Math.sin(a) * r));
@@ -870,22 +890,43 @@ public final class DoomFx {
 
     private static void portalDark(ClientLevel level, Moment m, Matrix4f pose, VertexConsumer vc, Vec3 camera, float partialTick, float t, float age) {
         Vec3[] frame = portalFrame(level, m, camera, partialTick);
-        float s = portalOpen(m, age);
+        tearDark(pose, vc, frame[0], frame[1], portalOpen(m, age), age);
+    }
+
+    /** His tear, dark part: the void within and the black runes on its rim. */
+    static void tearDark(Matrix4f pose, VertexConsumer vc, Vec3 c, Vec3 n, float s, float age) {
         if (s <= 0.01F) {
             return;
         }
-        Vec3 n = frame[1];
         Vec3 u = n.cross(DoomDraw.UP).normalize();
         Vec3 v = DoomDraw.UP.scale(1.3);
         float r = 1.25F * s;
         // the void within, deepest at its heart, and black runes turning on the rim
-        DoomDraw.disc(pose, vc, frame[0], u, v, r * 0.85F, DoomDraw.argb(BLACK, 0.9F), DoomDraw.argb(BLACK, 0.35F), 32);
+        DoomDraw.disc(pose, vc, c, u, v, r * 0.85F, DoomDraw.argb(BLACK, 0.9F), DoomDraw.argb(BLACK, 0.35F), 32);
         for (int i = 0; i < 10; i++) {
             double a = age * 0.05 + i * (Math.PI / 5);
             Vec3 dir = u.scale(Math.cos(a)).add(v.scale(Math.sin(a)));
-            Vec3 p = frame[0].add(dir.scale(r * 1.22));
+            Vec3 p = c.add(dir.scale(r * 1.22));
             Vec3 tangent = u.scale(-Math.sin(a)).add(v.scale(Math.cos(a))).normalize();
             DoomDraw.rune(pose, vc, i, p, tangent, dir.normalize(), 0.3F * s, 0.05F, DoomDraw.argb(BLACK, 0.85F));
         }
+    }
+
+    /** (3.29.5) Where a portal of his stands (its feet + {@link #TEAR_UP}, camera-relative) and which way it faces. */
+    private static Vec3[] tearFrame(SlingPortalEntity portal, Vec3 camera, float partialTick) {
+        Vec3 c = new Vec3(Mth.lerp(partialTick, portal.xo, portal.getX()), Mth.lerp(partialTick, portal.yo, portal.getY()) + TEAR_UP,
+                Mth.lerp(partialTick, portal.zo, portal.getZ()));
+        return new Vec3[]{c.subtract(camera), portal.normal()};
+    }
+
+    /** How high over its feet a portal's tear is centred: its void clears the ground. */
+    static final double TEAR_UP = 1.6;
+
+    /** How open a portal's tear is: as the moment's, over its first six ticks and its last eight. */
+    private static float tearOpen(SlingPortalEntity portal, float age) {
+        float open = Mth.clamp(age / 6.0F, 0.0F, 1.0F);
+        float close = Mth.clamp((portal.life() - age) / 8.0F, 0.0F, 1.0F);
+        float s = Math.min(open, close);
+        return s * s * (3 - 2 * s);
     }
 }

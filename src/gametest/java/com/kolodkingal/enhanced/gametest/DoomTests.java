@@ -182,6 +182,22 @@ public final class DoomTests {
         helper.succeed();
     }
 
+    /** (3.29.5, Yuval) His portals to another universe are his tear in space and time, in his green, not a Sling Ring. */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void hisPortalsAreHisTear(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        com.kolodkingal.enhanced.strange.SlingPortalEntity ring = new com.kolodkingal.enhanced.strange.SlingPortalEntity(
+                com.kolodkingal.enhanced.registry.ModEntities.SLING_PORTAL.get(), level);
+        ring.setTint(com.kolodkingal.enhanced.doom.DoomMagic.DOOM_GREEN | com.kolodkingal.enhanced.strange.SlingPortalEntity.TEAR);
+        check(ring.tear(), "a tear");
+        check(ring.tint() == com.kolodkingal.enhanced.doom.DoomMagic.DOOM_GREEN, "in his green");
+        ring.setTint(-1);
+        check(!ring.tear() && ring.tint() == -1, "Strange's ring is a ring");
+        ring.setTint(0x3355FF);
+        check(!ring.tear() && ring.tint() == 0x3355FF, "a chosen colour is a ring");
+        helper.succeed();
+    }
+
     private DoomTests() {
     }
 }

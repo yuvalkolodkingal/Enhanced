@@ -83,6 +83,10 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 
 * **When your power is drained, the message says who really took it** (Agatha, the Scarlet Witch, Doctor Doom...), not always Agatha.
 
+## What's new in 3.29.5
+
+- Doctor Doom's portals to another universe (Sneak + V) are his own green tear in space and time, the same one that opens before him while he chooses, not a Sling Ring.
+
 ## What's new in 3.29.4
 
 * **The people of the other worlds are no longer all called "Asgardian".** Latverians, the citizens of Earth-828, the survivors of 2149 and the Gamma world and the Hydra city's citizens show their own names (the What If people each have a name of their own) in Jean's Mind Reading, Odin's ravens' report, the danger sense and the shapeshift message.

@@ -562,6 +562,36 @@ public final class MindTour {
         }, delay);
     }
 
+    /** (3.29.5) -Denhanced.mindtour.mode=tear2905: Doom's portals to another universe, his tear in space and time. */
+    private static void tear2905() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            Powers.awaken(p, Power.DOCTOR_DOOM);
+            p.serverLevel().setDayTime(4000);
+        }, 10);
+        client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = true; }, 1);
+        latveria(DOOM_X, 81, DOOM_Z, 0.0F, 0.0F);
+        client(() -> {}, 300);
+        server(p -> {
+            p.serverLevel().setDayTime(4000);
+            Vec3 near = new Vec3(p.getX(), p.getY(), p.getZ() + 3.0);
+            Vec3 far = new Vec3(p.getX() + 8.0, p.getY(), p.getZ() + 3.0);
+            com.kolodkingal.enhanced.strange.SlingPortals.open(p, p.serverLevel(), near, 0.0F, p.serverLevel(), far, 180.0F,
+                    com.kolodkingal.enhanced.doom.DoomMagic.DOOM_GREEN | com.kolodkingal.enhanced.strange.SlingPortalEntity.TEAR);
+        }, 4);
+        shot("t01_tear_opening", 3);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("t02_tear_behind_doom", 20);
+        sideCamera(4.0, 0.4, 0.0, 53.0F, 4.0F);
+        shot("t03_tear_side", 10);
+        sideCamera(1.5, 0.6, 6.5, 160.0F, 6.0F);
+        shot("t04_tear_front", 10);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+        shot("t05_tear_first_person", 10);
+    }
+
     /**
      * (3.29) -Denhanced.mindtour.mode=doom: Latveria (the gate, the town, Castle Doom, the throne hall, the tapestry), then
      * Doctor Doom's cape and every one of his powers, and his witch.
@@ -1680,6 +1710,10 @@ public final class MindTour {
         }
         if ("xavier".equals(System.getProperty("enhanced.mindtour.mode"))) {
             xavierQuest();
+            return;
+        }
+        if ("tear2905".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            tear2905();
             return;
         }
         if ("doom".equals(System.getProperty("enhanced.mindtour.mode"))) {

@@ -6691,6 +6691,8 @@
   "npc.enhanced.option.court_suit_orange": "The orange suit.",
   "npc.enhanced.option.reed_latveria": "Where is Latveria?",
   "npc.enhanced.option.reed_careful": "I'll be careful.",
-  "npc.enhanced.reed.latveria": "Latveria? Victor's kingdom is in our world, and there is only one. Go south from the Baxter Building, about 3,000 blocks, until the city ends and the snow begins. About a hundred blocks on, past the road through the forest, is its gate (near x 0, z 3057).",
-  "npc.enhanced.reed.latveria2": "Be careful!!! Its people are afraid of him, Doombots guard its streets, and Victor waits on his throne with his three witches. He will offer you a deal. Think before you answer him."
+  "npc.enhanced.reed.latveria": "Latveria? Victor's kingdom is in our world, and there is only one. Go south from the Baxter Building, about 3,000 blocks.",
+  "npc.enhanced.reed.latveria2": "When the city ends the snow begins. About a hundred blocks on, past the road through the forest, is its gate (near x 0, z 3057).",
+  "npc.enhanced.reed.latveria3": "Be careful!!! Its people are afraid of him, and Doombots guard its streets.",
+  "npc.enhanced.reed.latveria4": "Victor waits on his throne with his three witches. He will offer you a deal. Think before you answer him."
 }
