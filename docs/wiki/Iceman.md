@@ -1,5 +1,7 @@
 # Iceman
 
+Hebrew: [עברית](Iceman-HE)
+
 Bobby Drake of the X-Men, the master of ice (3.21). Become him on the **Choose a Hero** screen, or with `/enhanced power set <player> iceman`.
 
 ## Keys

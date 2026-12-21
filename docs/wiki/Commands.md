@@ -191,6 +191,17 @@ The `<power>` argument is one of:
 | `iron_man` | [Iron Man](Iron-Man) (3.8) |
 | `falcon` | [Falcon](Falcon) (3.8) |
 | `love` | [Love](Love) (3.8) |
+| `storm` | [Storm](Storm) (3.20) |
+| `iceman` | [Iceman](Iceman) (3.21) |
+| `beast` | [Beast](Beast) (3.22) |
+| `rogue` | [Rogue](Rogue) (3.23) |
+| `nightcrawler` | [Nightcrawler](Nightcrawler) (3.24) |
+| `mister_fantastic` | [Mister Fantastic](Fantastic-Four) (3.26) |
+| `invisible_woman` | [Invisible Woman](Fantastic-Four) (3.26) |
+| `human_torch` | [Human Torch](Fantastic-Four) (3.26) |
+| `thing` | [The Thing](Fantastic-Four) (3.26) |
+| `doctor_doom` | [Doctor Doom](Doctor-Doom) (3.29) |
+| `doom_witch` | [Witch of Latveria](Doctor-Doom) (3.29) |
 | `custom` | The player's own hero from the [Hero Creator](Hero-Creator): the one they last made (an empty hero, with no powers, if they never made one) |
 
 The command suggests the names as you type. A player who is given a power awakens as that hero, with the title, the sound and an announcement to everyone, as if they had earned it; since 3.8.1 the announcement says plainly that they became the hero ("Steve has become Thor!"), not the story of the hero's item. If a player already has that power and you give a look, only the look changes.

@@ -47,12 +47,36 @@ Hebrew: [עברית, דף הבית](Home-HE)
 | [Iron Man](Iron-Man) | Tony Stark (3.8) | Hold an **Arc Reactor** (on Tony's desk in the Avengers Tower) to your chest for 2 seconds | **Six suits**, each with its own moves and its own suit-up, put on with **H**: the Mark 1, 3 and 5, the nanotech Mark 50 and Mark 85 (energy blades, a giant shield, homing missiles, drones) and the Hulkbuster; suit energy and flight |
 | [Falcon](Falcon) | Sam Wilson (3.8) | Take the **Falcon Exo-Wings** from the top of the Avengers Tower, then use a Super Soldier Serum and choose Falcon | Wings to fly and glide, the Dive, the Boost Climb, the Wing Shield and Slash, wrist blasters and a rocket, and **Redwing**, his drone; two suits |
 | [Love](Love) | Thor's daughter (3.8) | Reach **[Eternity](Eternity)** through his altar in the End, and wish to become Love | Stormbreaker's throw and flight, Thor's lightning, the Thunder Strike, a **purple eye laser**, the Bifrost; 16 hearts; worthy |
+| [Storm](Storm) | Ororo Munroe (3.20) | **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator); no item or place in survival yet. | Lightning from both hands and from the sky, flight, the Superstorm, the weather itself, a mind telepaths can't read; four looks |
+| [Iceman](Iceman) | Bobby Drake (3.21) | **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator); no item or place in survival yet. | The Freeze Ray, a slide of ice, the Ice Giant, ice shields, weapons as strong as netherite |
+| [Beast](Beast) | Hank McCoy (3.22) | Do the old **Professor X's** mission: 10 potions | Climbing walls and ceilings, the Pounce, the Claw Dash, the Keen Scent |
+| [Rogue](Rogue) | Anna Marie (3.23) | **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator); no item or place in survival yet. | **Power Absorption**: strike a hero and his powers are hers |
+| [Nightcrawler](Nightcrawler) | Kurt Wagner (3.24) | **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator); no item or place in survival yet. | *BAMF*: teleporting, alone or with friends, a tail that fights, walls and ceilings, the shadows |
+| [The Fantastic Four](Fantastic-Four) | Mister Fantastic, the Invisible Woman, the Human Torch and the Thing (3.26) | In [Earth-828](Fantastic-Four), board the **rocket** by the Baxter Building and choose when the cosmic rays strike. Any hero is replaced. | Stretching, invisibility and force fields, living fire, a body of rock |
+| [Doctor Doom](Doctor-Doom) | Victor von Doom (a boss, 3.29) | Beat him in [Latveria](Latveria) and use **Doom's Mask** | Dark magic, a magic blade, shields, his three witches, rune traps, absorbing powers |
+| [Witch of Latveria](Doctor-Doom) | A masked witch of Doom's court (3.29) | Accept **Doom's deal** | Dark orbs, the rotting barrage, flight, shapeshifting; three colours |
 | [Jim Hammond](Jim-Hammond) | The android first Human Torch (3.17) | Use the **Source Code** as a player who is not Vision | A continuous **Fire Beam** (fed by his solar charge), fireballs, the **Nova Flame** (charge, release; burns everything along its path; charged, makes magma), fire immunity, a tough body that heals five times as fast, a body in flames while he flies |
 | [A hero of your own](Hero-Creator) | Anyone you like | In Creative mode, use the **Hero Creator** | Thirty powers, all **150 abilities of the heroes** and the six **Infinity Stones** to mix, each with a strength, on ten keys (plain or Sneak), with the heroes' moves, your colours, skin, cape and aura, saved to a file |
 | [Hela](Hela) | The Goddess of Death (a boss, 3.5) | Break **Hela's Seal** in Asgard's throne room, beat her, and hold her **Headdress** for three seconds | A fight in three phases with necroswords, walls of blades, berserkers, Fenris and the Strength of Asgard, with Asgard's warriors beside you. The reward makes you Hela: blades, spikes, the Goddess of Death, the risen dead and Fenris, Death's Grasp |
 | [Apocalypse](Apocalypse) | En Sabah Nur, the first mutant (a boss) | Plant a Capstone in the sand by day with a Scarlet Witch or a Phoenix near, beat him, and hold the Essence he leaves for three seconds | A fight against a golden shield that only mind power breaks, sand, portals and his Horsemen. The reward makes you Apocalypse: sand waves, levitation, a portal, a shield of your own and power bestowal |
 
 How each hero is unlocked, step by step, is on [Becoming a Hero](Becoming-a-Hero). Every key is on [Controls](Controls), and the heroes with several looks (Vision, Tommy, Billy, Loki, Thor, the Phoenix, Spider-Man, Thanos, Ultron, Apocalypse, Agatha, Cyclops, Professor X, Heimdall, Odin, Hela, Doctor Strange, the Hulk, Wolverine, Deadpool, Captain America, Falcon, Red Hulk and Love) are on [Looks](Looks).
+
+## What's new since 3.19 (3.30 beta)
+
+* **[Doctor Doom](Doctor-Doom) and [Latveria](Latveria):** fight him on his throne to become him, or take his deal and become one of his witches.
+* **[The Fantastic Four](Fantastic-Four)** and their world, Earth-828: the Baxter Building, flying cars, and the rocket that makes you one of the four.
+* **Five X-Men:** [Storm](Storm), [Iceman](Iceman), [Beast](Beast) (with Professor X's mission), [Rogue](Rogue) and [Nightcrawler](Nightcrawler).
+* **[Thor the All-Father](Thor#thor-the-all-father-327)** and Magneto's **[Scrap Storm](Magneto#scrap-storm-sneak--v-327)**.
+* **Avengers: Doomsday looks** for Thor, Spider-Man, Cyclops and Magneto.
+* **Climbing redone** for Spider-Man, Beast and Nightcrawler, ceilings too.
+* **[The Multiverse](Multiverse):** the Scarlet Witch and Billy open portals to every universe with their own magic.
+* This is a **beta**. Known issue: Mister Fantastic's neck and arms can still look wrong when they stretch.
+
+## What's new in 3.19
+
+* **[The Multiverse](Multiverse):** Earth-616, the X-Men's Earth-10005, the zombies' Earth-2149 and endless What If universes.
+* **Ultimate Wanda, the Sorceress Supreme**, a much stronger [Jean Grey](Phoenix), and **Red Skull** and **Captain Hydra** as heroes of their own.
 
 ## What's new in 3.18.3
 

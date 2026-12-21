@@ -1,5 +1,7 @@
 # Rogue
 
+Hebrew: [עברית](Rogue-HE)
+
 Anna Marie of the X-Men (3.23). One power, one of the strongest, and nothing else (3.23.1): when she strikes someone she takes his powers and a little of his life.
 
 ## Power Absorption
@@ -10,8 +12,9 @@ Anna Marie of the X-Men (3.23). One power, one of the strongest, and nothing els
 ## Limits
 | Hero | |
 | --- | --- |
+| Thor the All-Father, Scarlet Witch, Billy (3.27.2) | No: her power is refused. |
 | Thor | His powers, but never Mjolnir: it asks to be worthy, not strong. His divine power needs twice the blows. |
-| Scarlet Witch, Billy | Yes, but taking them costs her 1.5 hearts and the chaos magic hits half as hard. **Ultimate Wanda** and **Billy the Demiurge** are cosmic beings: nothing is taken and trying costs her 2 hearts. |
+| Ultimate Wanda, Billy the Demiurge | No: they are cosmic beings, and trying costs her 2 hearts. |
 | Jean Grey | Telepathy, telekinesis and mind control only: no Phoenix blast, no fire shield, no fire body. |
 | Hulk, Red Hulk | Yes, but the gamma costs her 2 hearts the first time. |
 | Ultron, Vision, Jim Hammond (the original Human Torch) | No: they are machines. |

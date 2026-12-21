@@ -31,6 +31,13 @@
 * [Hulk](Hulk)
 * [Wolverine](Wolverine)
 * [Deadpool](Deadpool)
+* [Storm](Storm)
+* [Iceman](Iceman)
+* [Beast](Beast)
+* [Rogue](Rogue)
+* [Nightcrawler](Nightcrawler)
+* [The Fantastic Four](Fantastic-Four)
+* [Doctor Doom](Doctor-Doom)
 * [The Healing Factor](Healing-Factor)
 * [Hero Creator](Hero-Creator)
 * [Heroes' Abilities](Hero-Abilities)
@@ -66,6 +73,7 @@
 **Places**
 
 * [The Multiverse](Multiverse)
+* [Latveria](Latveria)
 * [The X-Men lower lab](Mutant-School-Lab)
 * [Agatha's Cottage](Agathas-Cottage)
 
@@ -116,6 +124,13 @@
 * [האלק](Hulk-HE)
 * [וולברין](Wolverine-HE)
 * [דדפול](Deadpool-HE)
+* [סטורם](Storm-HE)
+* [אייסמן](Iceman-HE)
+* [ביסט](Beast-HE)
+* [רוג](Rogue-HE)
+* [נייטקרולר](Nightcrawler-HE)
+* [ארבעת המופלאים](Fantastic-Four-HE)
+* [דוקטור דום](Doctor-Doom-HE)
 * [גורם הריפוי](Healing-Factor-HE)
 * [יוצר הגיבורים](Hero-Creator-HE)
 * [יכולות הגיבורים](Hero-Abilities-HE)
@@ -151,6 +166,7 @@
 **מקומות**
 
 * [המולטיברס](Multiverse-HE)
+* [לטבריה](Latveria-HE)
 * [המעבדה התחתונה של האקס-מן](Mutant-School-Lab-HE)
 * [הבקתה של אגתה](Agathas-Cottage-HE)
 

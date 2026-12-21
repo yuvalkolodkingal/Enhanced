@@ -19,6 +19,9 @@ with six suits; and in the End, **Eternity** grants one wish, which can make you
 and the **Stone Locator** points the way to them. In the woods, **Agatha**, her son **Nicky** and **Rio, the Green Witch**,
 live happily together, and when you die, Rio lets you choose where to start again. In Creative mode the **Hero Creator**
 turns you into any hero, or into a hero of your own.
+From the X-Men come **Storm**, **Iceman**, **Beast**, **Rogue** and **Nightcrawler**; in **Earth-828** a rocket makes you one of the
+**Fantastic Four** (**Mister Fantastic**, the **Invisible Woman**, the **Human Torch**, **the Thing**); and in **Latveria** you can beat
+**Doctor Doom** to become him, or take his deal and become one of his witches.
 Three villains are bosses, and their powers are won only by beating them: **Thanos**, the Mad Titan,
 who gathers up to five Infinity Stones as he fights; **Ultron**, the AI of the Mind Stone, who lifts the ground
 into the sky and whose Core makes you Ultron; and En Sabah Nur, **Apocalypse**, a boss you beat to earn his Essence.
@@ -56,7 +59,7 @@ number, is in [docs/DESIGN.md](docs/DESIGN.md) (Hebrew: [docs/DESIGN.he.md](docs
 [docs/wiki](docs/wiki) and a GitHub Action publishes them, so edit them there.
 
 **Download:** every push to `main` builds the mod, runs the in-game tests and publishes the jar
-on the [Releases](../../releases) page. The newest build is always marked *Latest*.
+on the [Releases](../../releases) page. The newest full release is marked *Latest*; a beta is marked *Pre-release*.
 
 ![The heroes](docs/screenshots/000-enhanced-heroes-roster.png)
 
@@ -411,6 +414,11 @@ Every hero was put through every ability key (alone and with Sneak) and every lo
 | **Falcon** | Take the **Falcon Exo-Wings** from the tower's observation deck (its highest room), then use the serum with the wings in your bag and choose **Falcon** (locked without them). Wear the wings on your chest: **Wrist Blasters** (Sneak: Wrist Rocket), flight (Sneak: Glide), the **Dive** (Sneak: Boost Climb), the **Wing Shield** (Sneak: Wing Slash), **Redwing** (Sneak: Redwing Strike). |
 | **Iron Man** | On Tony's desk in the tower's Iron Man workshop, take an **Arc Reactor** and **hold right-click for 2 seconds** (or wear the **Nano Arc Reactor**): any hero is replaced. Take the suits from the workshop's displays (one of each per player) and press **H** to suit up: each suit has its own moves on **R G V B N**. |
 | **Love** | In the End, find the **Shrine of the Cosmic Entities**, right-click **Eternity's altar** holding a key of the Bifrost (Stormbreaker, your Mjolnir, Hofund or your Gungnir), and in Eternity's realm wish to **become Love**: any hero is replaced, and you get a Stormbreaker. The **Axe Throw** (Sneak: Thunder Strike), flight with the axe, **Lightning**, the **Eye Laser**, the **Bifrost**. |
+| **Storm**, **Iceman**, **Rogue**, **Nightcrawler** | **Choose a Hero** in the **Hero Creator** (Creative or operator). |
+| **Beast** | In the study of the **Mutant School** (the X-Men's universe), talk to the old **Professor X** and bring him 10 different potions, each at its highest level. |
+| **Mister Fantastic**, the **Invisible Woman**, the **Human Torch**, **the Thing** | In **Earth-828**, board the **rocket** by the Baxter Building and choose when the cosmic rays strike. |
+| **Doctor Doom** | In **Latveria**, refuse his deal, beat him, and use **Doom's Mask**. |
+| **Witch of Latveria** | Accept Doom's deal at his throne, and bring him his tribute every day. |
 | **Your own hero** | In Creative mode (or as an operator), use the **Hero Creator**: become any hero at once (with his items), or make your own from a catalogue of thirty powers, the 150 abilities of the mod's heroes and the six Infinity Stones, each with a strength from 1 to 10 within a budget, on the keys you choose (plain or Sneak), with the heroes' moves, in your colours and your own 64x64 skin with a cape, hat, mask, eyes and aura (everyone sees it). Save it to `enhanced/heroes/<name>.json` and load it anywhere. |
 
 **Loki's Scepter** is a weapon too (8 damage), and a hit confuses whoever it lands on: a creature forgets its

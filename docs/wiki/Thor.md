@@ -154,6 +154,15 @@ Both are drawn big, as in the films, wherever you see them: in Thor's fist, in f
 
 All of Thor's lightning is the MCU's: a white-hot core, electric blue and a deep blue halo.
 
+## Thor the All-Father (3.27)
+
+Hold **[Gungnir](Odin)**, Odin's spear, **once** as Thor and you take up the **Odin Force** for good (3.27.2): you need not keep carrying it, and it leaves you only when you stop being Thor.
+
+* **Everything is three times as strong:** his blows, his speed on foot and in the air, his armour, his health and his lightning.
+* **His powers turn gold**, the lightning, the Bifrost and Mjolnir's fragments too.
+* **Golden Charge (Sneak + B):** charges the Mjolnir and Stormbreaker he carries with golden energy for a minute. They shine, and their throws and beams strike twice as hard again.
+* [Rogue](Rogue) can't take his powers.
+
 ## The Bifrost and its saved places
 
 ![The Bifrost bridge](images/089-heimdall-bifrost-bridge.png)

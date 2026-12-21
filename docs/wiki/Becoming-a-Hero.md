@@ -8,7 +8,7 @@ Every hero has one way in. Recipes are on [Items and Crafting](Items-and-Craftin
 
 | Rule | Detail |
 |---|---|
-| One power per player | A player is exactly one of: no powers, Magneto, Scarlet Witch, Quicksilver, Vision, Tommy, Billy, Loki, Thor, the Phoenix, Spider-Man, Thanos, Ultron, Apocalypse, Agatha, Cyclops, Professor X, Heimdall, Odin, Hela, Doctor Strange, the Hulk, Wolverine, Deadpool, Captain America, Red Hulk, Iron Man, Falcon, Love or a custom hero of the [Hero Creator](Hero-Creator). Powers never stack. |
+| One power per player | A player is exactly one of: no powers, Magneto, Scarlet Witch, Quicksilver, Vision, Tommy, Billy, Loki, Thor, the Phoenix, Spider-Man, Thanos, Ultron, Apocalypse, Agatha, Cyclops, Professor X, Heimdall, Odin, Hela, Doctor Strange, the Hulk, Wolverine, Deadpool, Captain America, Red Hulk, Iron Man, Falcon, Love, Storm, Iceman, Beast, Rogue, Nightcrawler, one of the Fantastic Four, Doctor Doom, a Witch of Latveria or a custom hero of the [Hero Creator](Hero-Creator). Powers never stack. |
 | Permanent | Once unlocked, a power survives death, logging out and changing dimension. Only an operator command removes it: `/enhanced power set <player> none` (see [Commands](Commands)). |
 | Creative and Spectator | Creative and Spectator players are never killed by the Mind Stone or the Hex wall. |
 
@@ -44,6 +44,11 @@ Every hero has one way in. Recipes are on [Items and Crafting](Items-and-Craftin
 | [Iron Man](Iron-Man) (3.8) | On Tony's desk in the tower's Iron Man workshop, take an **Arc Reactor** and **hold right-click for 2 seconds** (or wear the **Nano Arc Reactor**). Any hero is replaced. Then take the suits from the workshop's displays and put them on with **H**. |
 | [Jim Hammond](Jim-Hammond) (3.17) | Use the **Source Code** (the gem of Vision's brow) as a player who is **not Vision**, with no power or with any other hero (Vision's own use of it is unchanged). The item is used up. No room, recipe or loot. |
 | [Love](Love) (3.8) | In the End, find the **Shrine of the Cosmic Entities**, right-click **Eternity's altar** holding a key of the Bifrost (Stormbreaker, your Mjolnir, Hofund or your Gungnir), and in [Eternity's](Eternity) realm wish to **become Love**. Any hero is replaced; you get a Stormbreaker. |
+| [Storm](Storm) (3.20), [Iceman](Iceman) (3.21), [Rogue](Rogue) (3.23), [Nightcrawler](Nightcrawler) (3.24) | **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator); no item or place in survival yet. |
+| [Beast](Beast) (3.22) | In the **Mutant School** of the X-Men's universe, talk to the old **Professor X** in his study and bring him **10 different potions, each at its highest level** (3.25). |
+| [Mister Fantastic, the Invisible Woman, the Human Torch, the Thing](Fantastic-Four) (3.26) | In [Earth-828](Fantastic-Four), board the **rocket** by the Baxter Building and choose when the cosmic rays strike. Any hero is replaced. |
+| [Doctor Doom](Doctor-Doom) (3.29) | Refuse his deal in [Latveria](Latveria), beat him, and use **Doom's Mask**. Any hero is replaced. |
+| [Witch of Latveria](Doctor-Doom#the-witches-of-latveria) (3.29) | Accept Doom's deal at his throne, and bring him his tribute every day. Any hero is replaced. |
 | [A custom hero](Hero-Creator) | In **Creative** mode (or as an operator), use the **Hero Creator** from the creative tab: become any hero at once (since 3.4 with that hero's items), or make your own. |
 
 ## Step by step

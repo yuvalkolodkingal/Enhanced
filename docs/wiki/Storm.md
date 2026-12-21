@@ -1,5 +1,7 @@
 # Storm
 
+Hebrew: [עברית](Storm-HE)
+
 Ororo Munroe of the X-Men, the mistress of the weather (3.20). Become her on the **Choose a Hero** screen, or with `/enhanced power set <player> storm`.
 
 ## Keys

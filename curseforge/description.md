@@ -2,41 +2,53 @@
 
 **[Join the official Discord](https://discord.gg/dKNCxwM5JE)** for news, help, bug reports and ideas.
 
-**Become a hero of the Marvel films and shows, in Minecraft**, with the powers, the looks and the colours you know from the screen.
+**Become a hero of the Marvel films and shows, in Minecraft.** More than 40 heroes, each with their own powers, looks and way to unlock them, bosses to beat, and a multiverse to explore.
+
+## New: Doctor Doom, the Fantastic Four and the X-Men (beta)
+
+* **Doctor Doom** waits on his throne in **Latveria**. Beat him and wear his mask, or take his deal and become one of his witches.
+* **The Fantastic Four**: board the rocket in **Earth-828**, let the cosmic rays hit, and choose who you become.
+* **Five new X-Men**: Storm, Iceman, Beast, Rogue and Nightcrawler.
 
 ## The heroes
 
-* **Magneto**, the Master of Magnetism; **Wanda Maximoff, the Scarlet Witch**, with her Hex, her runes and Build Magic; **Quicksilver**, who slows the world down (to his own song) or just outruns it
-* **Vision** (or **White Vision**), the Mind Stone in a synthetic body, with his own mind palace; Wanda's sons **Tommy (Speed)** and **Billy (Wiccan)**
-* **Loki**, **Thor** (if you are worthy) with **Mjolnir** and **Stormbreaker**, and in **Asgard**: **Heimdall**, **Odin** and **Hela**
-* **Jean Grey, the Phoenix**; **Spider-Man**; **Agatha Harkness**; **Cyclops**; **Professor X**; **Doctor Strange**; **the Hulk**
-* From the X-Men's secret lab: **Wolverine** and **Deadpool**, who get back up from almost anything
-* From the **Avengers Tower**: **Captain America**, **Red Hulk**, **Falcon**, and **Iron Man** with six suits, from the Mark 1 to the nanotech Mark 85 and the Hulkbuster
-* **Love**, Thor's daughter, a wish away from **Eternity** in the End
-* **Jim Hammond**, the android first Human Torch: use the Source Code as a player who is not Vision
+* **The X-Men**: **Magneto**, **Professor X**, **Cyclops**, **Jean Grey, the Phoenix**, **Quicksilver**, **Wolverine**, **Deadpool**, **Storm**, **Iceman**, **Beast**, **Rogue** and **Nightcrawler**
+* **The Fantastic Four**: **Mister Fantastic**, the **Invisible Woman**, the **Human Torch** and **the Thing**
+* **The Avengers**: **Iron Man** with six suits, **Captain America**, **Thor**, **the Hulk**, **Red Hulk**, **Falcon**, **Vision** and **Spider-Man**
+* **Magic**: **Wanda, the Scarlet Witch**, her sons **Billy** and **Tommy**, **Agatha Harkness**, **Doctor Strange** and **Loki**
+* **Asgard and beyond**: **Heimdall**, **Odin**, **Hela** and **Love**, Thor's daughter
+* **Villains**: **Doctor Doom** and his **witches**, **Thanos**, **Ultron**, **Apocalypse**, **Red Skull** and **Captain Hydra**
+* **Jim Hammond**, the android who was the first Human Torch
+
+Some heroes have even stronger forms, like **Thor the All-Father**, **Cosmic Spider-Man** and **Ultimate Wanda**. (Ultimate forms are off until an operator turns them on.)
 
 ## Bosses
 
-Win their powers by beating them: **Thanos**, who gathers the Infinity Stones as he fights; **Ultron**, who lifts the ground into the sky (and **Nano Ultron**); **Apocalypse**, whose golden shield only mind power breaks; and **Hela**.
+Beat them to win their powers: **Doctor Doom**, **Thanos**, **Ultron**, **Apocalypse** and **Hela**.
 
-## The world
+## The multiverse
 
-* The six **Infinity Stones** to find, the **Infinity Gauntlet** and the **Snap**, and a **Stone Locator** that points the way
-* Structures: **Avengers Tower**, the **Mutant School** and its lab with **Cerebro**, **Hydra outposts**, the **Sanctum Sanctorum**, **Vormir**, **Agatha's Cottage**, Mjolnir's craters, the **Shrine of the Cosmic Entities**
-* Realms: **Asgard**, the **Witches' Road** with its trials, **Eternity's realm** and **Vision's mind**
-* When you die, **Rio** lets you choose where to start again
+* **Earth-616**, where you start: **Avengers Tower**, **Hydra outposts**, the **Sanctum Sanctorum**, **Vormir**, **Agatha's Cottage** and more
+* **Earth-10005**, the X-Men's: the **Mutant School**, its secret lab and **Cerebro**
+* **Earth-828**, the Fantastic Four's: a future city, the **Baxter Building**, flying cars, and **Latveria** in the snow to the south
+* **Earth-2149**, where everything is a zombie
+* **What If...?** worlds: the Gamma Bomb, Hydra Won, Ultron Won, and endless random universes made from any name you type
+* **Asgard**, the **Witches' Road** and **Eternity's realm**
+* The six **Infinity Stones**, the **Infinity Gauntlet** and the **Snap**
 
 ## Hero Creator
 
-In Creative mode, become any hero, or make your own: pick from more than 80 hero abilities and 30 powers, set your keys, colours, skin, cape and aura.
+In Creative mode, become any hero, or make your own: mix the heroes' abilities, set your keys and colours, and add your skin, a cape and an aura.
 
 ## Guide
 
-Every hero, how to unlock them, where to find each item, the controls and the structures are on the **[wiki](https://github.com/yuvalkolodkingal/enhanced/wiki)** (English and Hebrew). Good places to start: [Becoming a Hero](https://github.com/yuvalkolodkingal/enhanced/wiki/Becoming-a-Hero), [Items and Crafting](https://github.com/yuvalkolodkingal/enhanced/wiki/Items-and-Crafting), [Structures](https://github.com/yuvalkolodkingal/enhanced/wiki/Structures) and [Controls](https://github.com/yuvalkolodkingal/enhanced/wiki/Controls).
+Every hero, how to unlock them, the controls and the places are on the **[wiki](https://github.com/yuvalkolodkingal/enhanced/wiki)** (English and Hebrew). Start with [Becoming a Hero](https://github.com/yuvalkolodkingal/enhanced/wiki/Becoming-a-Hero) and [Controls](https://github.com/yuvalkolodkingal/enhanced/wiki/Controls).
 
 ## Install
 
-Minecraft **1.21.1, 1.21.4, 1.21.11 or 26.3** (the same jar), with **NeoForge** 21.1, 21.4, 21.11 or 26.3. Put the jar in the `mods` folder of the client and, for multiplayer, of the server too.
+Minecraft **1.21.1, 1.21.4, 1.21.11 or 26.3** (the same jar), with **NeoForge** 21.1, 21.4, 21.11 or 26.3. Put the jar in the `mods` folder. In multiplayer, the server and every player need the same version.
+
+**This version is a beta.** Back up your world first. Known issue: Mister Fantastic's neck and arms can still look wrong when they stretch.
 
 ## Community
 
