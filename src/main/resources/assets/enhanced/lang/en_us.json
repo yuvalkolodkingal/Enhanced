@@ -6453,8 +6453,8 @@
   "message.enhanced.doom.shield_broken": "Your shield was broken: wait for it to mend",
   "message.enhanced.doom.witches": "Your witches answer your call",
   "message.enhanced.doom.absorb.wait": "You can absorb again in %s seconds",
-  "message.enhanced.doom.absorb.nothing": "No one with a power in sight",
-  "message.enhanced.doom.absorb.unseen": "%s has not used their power on you: you can't take it yet",
+  "message.enhanced.doom.absorb.nothing": "No one is caught in your rune trap",
+  "message.enhanced.doom.absorb.unseen": "%s is not in your rune trap: catch them in it (Sneak+N) to take their power",
   "message.enhanced.doom.absorb.you": "%s is draining your power!",
   "message.enhanced.doom.absorb.done": "You took the power of %2$s from %1$s (boost ×%3$s)",
   "hud.enhanced.doom.blade": "blade",
@@ -6686,5 +6686,9 @@
   "npc.enhanced.option.court_as_you_will": "As you command.",
   "npc.enhanced.option.court_suit_purple": "The purple suit.",
   "npc.enhanced.option.court_suit_green": "The green suit.",
-  "npc.enhanced.option.court_suit_orange": "The orange suit."
+  "npc.enhanced.option.court_suit_orange": "The orange suit.",
+  "npc.enhanced.option.reed_latveria": "Where is Latveria?",
+  "npc.enhanced.option.reed_careful": "I'll be careful.",
+  "npc.enhanced.reed.latveria": "Latveria? Victor's kingdom is in our world, and there is only one. Go south from the Baxter Building, about 3,000 blocks, until the city ends and the snow begins. About a hundred blocks on, past the road through the forest, is its gate (near x 0, z 3057).",
+  "npc.enhanced.reed.latveria2": "Be careful!!! Its people are afraid of him, Doombots guard its streets, and Victor waits on his throne with his three witches. He will offer you a deal. Think before you answer him."
 }

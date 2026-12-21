@@ -548,9 +548,9 @@ public final class MindTour {
     /** (3.29) To Latveria, at (x, y, z) looking (yaw, pitch). */
     private static void latveria(double x, double y, double z, float yaw, float pitch) {
         server(p -> {
-            ServerLevel lat = p.getServer().getLevel(com.kolodkingal.enhanced.latveria.Latveria.KEY);
+            ServerLevel lat = p.getServer().getLevel(com.kolodkingal.enhanced.latveria.Latveria.HOME);
             if (lat != null) {
-                p.teleportTo(lat, x, y, z, yaw, pitch);
+                p.teleportTo(lat, x, y, z + com.kolodkingal.enhanced.latveria.Latveria.DZ, yaw, pitch);
             }
         }, 4);
     }
@@ -586,6 +586,12 @@ public final class MindTour {
             p.onUpdateAbilities();
         }, 5);
         shot("d01_gate_view", 120);
+        // (3.29.3) where Earth-828's city ends in snow, looking south to Latveria's lands
+        latveria(0.5, 100, -290.5, 0.0F, 12.0F);
+        client(() -> {}, 400);
+        shot("d00_city_ends_in_snow", 200);
+        latveria(0.5, 120, -420.5, 0.0F, 14.0F);
+        shot("d00b_city_and_latveria_far", 200);
         latveria(0.5, 82, -44.5, 0.0F, -38.0F);
         shot("d02_castle_from_north", 200);
         latveria(-30.5, 100, -70.5, -40.0F, 30.0F);
@@ -663,6 +669,18 @@ public final class MindTour {
         doomKey(2, false, false, 2);
         server(p -> p.setDeltaMovement(0.0, 0.6, 0.0), 2);
         shot("e15_flight", 30);
+        // (3.29.3) the great shield is a whole sphere, with a floor under him when he flies
+        server(p -> {
+            p.teleportTo(p.getX(), p.getY() + 22.0, p.getZ());
+            p.setDeltaMovement(0.0, 0.0, 0.0);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        }, 4);
+        server(p -> {
+            com.kolodkingal.enhanced.doom.DoomMagic.dome(p, 200);
+        }, 4);
+        sideCamera(15.0, -5.0, 0.0, 90.0F, -16.0F);
+        shot("e15b_dome_flying_from_below", 30);
         ownCamera();
         server(p -> p.level().getEntitiesOfClass(com.kolodkingal.enhanced.doom.DoomWitchEntity.class, p.getBoundingBox().inflate(40))
                 .forEach(net.minecraft.world.entity.Entity::discard), 2);

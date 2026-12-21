@@ -127,7 +127,7 @@ public final class Court {
 
     /** Every {@link #PERIOD} ticks of a player in Latveria: Doom is on his throne when the player is near. */
     public static void tick(ServerPlayer player) {
-        if ((player.tickCount + player.getId()) % PERIOD != 0 || player.level().dimension() != Latveria.KEY) {
+        if ((player.tickCount + player.getId()) % PERIOD != 0 || !Latveria.isHome(player.level())) {
             return;
         }
         ServerLevel level = player.serverLevel();

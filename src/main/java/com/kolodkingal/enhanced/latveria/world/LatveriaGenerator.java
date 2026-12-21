@@ -73,8 +73,16 @@ public class LatveriaGenerator extends ChunkGenerator {
 
     /** Makes one chunk of Latveria: the land's columns, the castle's shell, the town, the forest, the snow. */
     public void fill(ChunkAccess chunk) {
+        fill(chunk, 0);
+    }
+
+    /**
+     * (3.29.3) Makes one chunk of Latveria drawn {@code dz} blocks south of its plan's coordinates: Earth-828's generator
+     * hands Latveria's lands to this ({@link com.kolodkingal.enhanced.latveria.Latveria#DZ}).
+     */
+    public static void fill(ChunkAccess chunk, int dz) {
         int x0 = chunk.getPos().getMinBlockX();
-        int z0 = chunk.getPos().getMinBlockZ();
+        int z0 = chunk.getPos().getMinBlockZ() - dz;
         int minY = chunk.getMinBuildHeight();
         int maxY = chunk.getMaxBuildHeight() - 1;
         for (int i = 0; i < 16; i++) {
@@ -82,7 +90,7 @@ public class LatveriaGenerator extends ChunkGenerator {
                 column(chunk, i, k, x0 + i, z0 + k, minY, maxY);
             }
         }
-        Pen pen = new Pen(chunk);
+        Pen pen = new Pen(chunk, dz);
         LatveriaTown.draw(pen);
         LatveriaCastle.furnish(pen);
         forest(pen);
@@ -98,7 +106,7 @@ public class LatveriaGenerator extends ChunkGenerator {
     /** One column: the rock under it, its surface (a street, a lot, a slope of the mountains), the castle's shell over it. */
     private static void column(ChunkAccess chunk, int i, int k, int x, int z, int minY, int maxY) {
         int rise = LatveriaTerrain.rise(x, z);
-        int top = GROUND + rise;
+        int top = LatveriaTerrain.top(x, z);
         put(chunk, i, minY, k, BEDROCK);
         for (int y = minY + 1; y <= top - 4; y++) {
             put(chunk, i, y, k, STONE);
@@ -133,10 +141,10 @@ public class LatveriaGenerator extends ChunkGenerator {
         if (rise == 0) {
             // the valley's floor outside the wall: the road north out of the gate, snowy meadow beside it
             if (z < 0 && Math.abs(x) <= (z > -LatveriaPlan.WALL - 20 ? 10 : 3)) {
-                put(chunk, i, GROUND, k, bits(h, 3, 5) == 0 ? SNOW_BLOCK : cobble(h));
+                put(chunk, i, top, k, bits(h, 3, 5) == 0 ? SNOW_BLOCK : cobble(h));
             } else {
-                put(chunk, i, GROUND, k, GRASS);
-                put(chunk, i, GROUND + 1, k, SNOW.setValue(SnowLayerBlock.LAYERS, 1 + bits(h, 7, 2)));
+                put(chunk, i, top, k, GRASS);
+                put(chunk, i, top + 1, k, SNOW.setValue(SnowLayerBlock.LAYERS, 1 + bits(h, 7, 2)));
             }
             return;
         }
@@ -245,7 +253,7 @@ public class LatveriaGenerator extends ChunkGenerator {
                 if (y + 1 >= chunk.getMaxBuildHeight()) {
                     continue;
                 }
-                at.set(x, y, z);
+                at.set(x, y, z + pen.dz);
                 BlockState top = chunk.getBlockState(at);
                 if (top.isAir() || top.is(Blocks.SNOW) || top.getLightEmission() > 0 || !top.isFaceSturdy(chunk, at, Direction.UP)) {
                     continue;
@@ -301,7 +309,7 @@ public class LatveriaGenerator extends ChunkGenerator {
     }
 
     /** The top of the land and the castle over a column (the houses and the trees are not counted). */
-    static int top(int x, int z) {
+    public static int top(int x, int z) {
         if (LatveriaPlan.inPlaza(x, z)) {
             for (int y = LatveriaCastle.bound(x, z); y > GROUND; y--) {
                 BlockState state = LatveriaCastle.shell(x, y, z);

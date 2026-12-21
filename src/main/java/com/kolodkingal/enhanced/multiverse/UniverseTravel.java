@@ -193,6 +193,14 @@ public final class UniverseTravel {
                 && player.level().dimension() != Level.NETHER
                 && player.level().dimension() != Level.END
                 && (player.level().dimension() == Level.OVERWORLD || Multiverse.isUniverseDimension(player.level().dimension()));
+        if (universe == Multiverse.LATVERIA) {
+            // (3.29) Latveria: one arrives under the arch of the city gate, looking down the avenue at the castle
+            // (3.29.3: in Earth-828, far south of the Baxter Building).
+            BlockPos arrival = com.kolodkingal.enhanced.latveria.Latveria.world(com.kolodkingal.enhanced.latveria.world.LatveriaPlan.ARRIVAL);
+            Vec3 gate = Vec3.atBottomCenterOf(arrival);
+            level.getChunk(arrival);
+            return new SpaceRealms.Arrival(level, gate, com.kolodkingal.enhanced.latveria.world.LatveriaPlan.ARRIVAL_YAW);
+        }
         BlockPos around;
         if (Multiverse.isWhatIf(universe)) {
             BlockPos centre = Multiverse.centreOf(universe);
@@ -207,11 +215,6 @@ public final class UniverseTravel {
                 around = CityChunkGenerator.ARRIVAL;
             } else if (universe == Multiverse.FANTASTIC) {
                 around = com.kolodkingal.enhanced.fantastic.world.Baxter.ARRIVAL;
-            } else if (universe == Multiverse.LATVERIA) {
-                // (3.29) Latveria: one arrives under the arch of the city gate, looking down the avenue at the castle.
-                Vec3 gate = Vec3.atBottomCenterOf(com.kolodkingal.enhanced.latveria.world.LatveriaPlan.ARRIVAL);
-                level.getChunk(com.kolodkingal.enhanced.latveria.world.LatveriaPlan.ARRIVAL);
-                return new SpaceRealms.Arrival(level, gate, com.kolodkingal.enhanced.latveria.world.LatveriaPlan.ARRIVAL_YAW);
             } else if (universe == Multiverse.MAIN) {
                 return SpaceRealms.overworld(player);
             } else {

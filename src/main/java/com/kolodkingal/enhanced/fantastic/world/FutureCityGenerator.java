@@ -710,6 +710,11 @@ public class FutureCityGenerator extends ChunkGenerator {
     public void fill(ChunkAccess chunk) {
         int x0 = chunk.getPos().getMinBlockX();
         int z0 = chunk.getPos().getMinBlockZ();
+        if (latveria(z0)) {
+            // (3.29.3) south of the city's end: Latveria's lands (its snowy plain, mountains, forest and the town itself)
+            com.kolodkingal.enhanced.latveria.world.LatveriaGenerator.fill(chunk, com.kolodkingal.enhanced.latveria.Latveria.DZ);
+            return;
+        }
         int minY = chunk.getMinBuildHeight();
         int maxY = chunk.getMaxBuildHeight() - 1;
         for (int i = 0; i < 16; i++) {
@@ -770,8 +775,16 @@ public class FutureCityGenerator extends ChunkGenerator {
         return -64;
     }
 
+    /** (3.29.3) Whether a world z is in Latveria's lands, south of where the city ends. */
+    static boolean latveria(int z) {
+        return z >= com.kolodkingal.enhanced.latveria.Latveria.EDGE;
+    }
+
     /** The top block of a column (its first air above). */
     static int top(int x, int z) {
+        if (latveria(z)) {
+            return com.kolodkingal.enhanced.latveria.world.LatveriaGenerator.top(x, com.kolodkingal.enhanced.latveria.Latveria.planZ(z));
+        }
         for (int y = bound(x, z); y >= GROUND; y--) {
             if (block(x, y, z) != null) {
                 return y;
@@ -790,6 +803,12 @@ public class FutureCityGenerator extends ChunkGenerator {
         BlockState[] column = new BlockState[height.getHeight()];
         Arrays.fill(column, Blocks.AIR.defaultBlockState());
         int minY = height.getMinBuildHeight();
+        if (latveria(z)) {
+            for (int y = minY; y <= Math.min(top(x, z), height.getMaxBuildHeight() - 1); y++) {
+                column[y - minY] = Blocks.STONE.defaultBlockState();
+            }
+            return new NoiseColumn(minY, column);
+        }
         for (int y = minY; y <= Math.min(bound(x, z), height.getMaxBuildHeight() - 1); y++) {
             BlockState state = block(x, y, z);
             if (state != null) {
@@ -801,6 +820,10 @@ public class FutureCityGenerator extends ChunkGenerator {
 
     @Override
     public void addDebugScreenInfo(List<String> info, RandomState random, BlockPos pos) {
+        if (latveria(pos.getZ())) {
+            info.add("Earth-828: Latveria's lands");
+            return;
+        }
         Lot lot = lot(pos.getX(), pos.getZ());
         info.add("Earth-828: " + (Baxter.inBlock(pos.getX(), pos.getZ()) ? "the Baxter Building" : lot == null ? "street" : lot.kind()));
     }

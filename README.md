@@ -72,6 +72,14 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.29.3
+
+* **Latveria is in the Fantastic Four's world (Earth-828), and there is only one.** Go south from the Baxter Building: about 3,000 blocks on the city ends in snow, and about a hundred blocks further, past the road through the forest, is Latveria's gate (near x 0, z 3057). The Latveria portal takes you there too.
+* **Mister Fantastic tells you the way** ("Where is Latveria?") and warns you to be careful.
+* **Doom's Power Absorption (Y) works only on someone caught in his Dark Rune Trap** (Sneak+N).
+* **Doom's great shield (Sneak+B) is a whole sphere**, with a floor under him when he flies; nobody can get into it, it takes 100 damage from every side before it breaks, and it rests 27 seconds after it goes down.
+* Same network protocol as 3.29.1 (54).
+
 ## What's new in 3.29.2
 
 * **Fix:** Doctor Doom's witches no longer follow you after you become another hero (Odin or any other): they leave the moment you are not Doom. They also never go through a portal or to another world after anyone, and the throne's witches don't chase you more than 40 blocks from Doom.

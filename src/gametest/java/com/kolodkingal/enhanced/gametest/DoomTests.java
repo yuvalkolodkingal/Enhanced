@@ -81,6 +81,36 @@ public final class DoomTests {
         helper.succeed();
     }
 
+    /** (3.29.3, Yuval) The great shield: a whole sphere nobody gets into, 100 health, 27 seconds' rest from when it falls. */
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 100)
+    public static void theGreatShieldKeepsEveryoneOut(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer doom = FantasticTests.hero(f, 8.5, 8.5, Power.DOCTOR_DOOM);
+        doom.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        net.minecraft.world.entity.animal.Pig pig = net.minecraft.world.entity.EntityType.PIG.create(helper.getLevel());
+        pig.moveTo(doom.getX() + 1.5, doom.getY(), doom.getZ(), 0.0F, 0.0F);
+        pig.setNoAi(true);
+        helper.getLevel().addFreshEntity(pig);
+        WolverineTests.press(doom, 4, true);
+        com.kolodkingal.enhanced.doom.DoomSpellEntity dome = com.kolodkingal.enhanced.doom.DoomSpellEntity.of(doom,
+                com.kolodkingal.enhanced.doom.DoomSpellEntity.DOME);
+        check(dome != null, "Sneak+B raises the great shield");
+        check(Math.abs(dome.getY() - (doom.getY() + com.kolodkingal.enhanced.doom.DoomSpellEntity.DOME_LIFT)) < 0.01,
+                "a whole sphere round him, its middle at his waist");
+        helper.runAfterDelay(3, () -> {
+            double d = pig.position().add(0, pig.getBbHeight() * 0.5, 0).distanceTo(dome.position());
+            check(d >= dome.radius(), "the pig inside it was put out of it: " + d);
+            check(!dome.hurtDome(99.0F) && dome.isAlive(), "it holds under 99");
+            check(dome.hurtDome(2.0F), "and breaks past 100");
+            helper.runAfterDelay(2, () -> {
+                check(!com.kolodkingal.enhanced.doom.DoomMagic.domeUp(doom), "it is down");
+                long left = com.kolodkingal.enhanced.doom.DoomAbilities.restLeft(doom, com.kolodkingal.enhanced.custom.HeroAbility.DOOM_DOME);
+                check(left > 500 && left <= 540, "27 seconds before the next: " + left);
+                helper.succeed();
+            });
+        });
+    }
+
     /** (3.29.2) Yuval: his witches went on following him once he was Odin. Another power sends them away at once. */
     @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 100)
     public static void hisWitchesLeaveWhenHeIsAnotherHero(GameTestHelper helper) {
@@ -105,18 +135,20 @@ public final class DoomTests {
 
     @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 100)
     public static void heTakesOnlyAPowerUsedOnHim(GameTestHelper helper) {
+        // (3.29.3, Yuval) only from one caught in his Dark Rune Trap
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer doom = FantasticTests.hero(f, 4.5, 8.5, Power.DOCTOR_DOOM);
         ServerPlayer storm = FantasticTests.hero(f, 10.5, 8.5, Power.STORM);
         TestKit.lookAt(doom, storm);
         long now = helper.getLevel().getGameTime();
-        check(!DoomAbilities.absorb(doom, Powers.get(doom), now), "nothing taken before her power was used on him");
         DoomAbilities.seen(doom, storm);
-        check(DoomAbilities.hasSeen(doom, storm), "he saw it");
+        check(!DoomAbilities.absorb(doom, Powers.get(doom), now), "nothing taken while she is not in his rune trap");
+        com.kolodkingal.enhanced.doom.DoomMagic.runeTrap(doom, storm.position(), 5.0, 200);
+        check(DoomAbilities.trapped(doom, storm) && !DoomAbilities.trapped(doom, doom), "she is caught in it");
         check(DoomAbilities.absorb(doom, Powers.get(doom), now), "now he takes it");
         check(DoomAbilities.stacks(doom) == 1 && DoomAbilities.boost(doom) > 1.0F, "and his magic grows: " + DoomAbilities.boost(doom));
         check(Powers.get(doom).is(Live.DOOM_EMPOWERED), "the aura shows it");
-        check(!DoomAbilities.hasSeen(doom, storm), "the same use is not taken twice");
+        com.kolodkingal.enhanced.doom.DoomSpellEntity.endOf(helper.getLevel(), doom, com.kolodkingal.enhanced.doom.DoomSpellEntity.RUNES);
         helper.succeed();
     }
 
