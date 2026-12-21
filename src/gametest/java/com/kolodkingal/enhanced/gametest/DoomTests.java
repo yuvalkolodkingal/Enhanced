@@ -81,6 +81,28 @@ public final class DoomTests {
         helper.succeed();
     }
 
+    /** (3.29.2) Yuval: his witches went on following him once he was Odin. Another power sends them away at once. */
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 100)
+    public static void hisWitchesLeaveWhenHeIsAnotherHero(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer doom = FantasticTests.hero(f, 8.5, 8.5, Power.DOCTOR_DOOM);
+        WolverineTests.press(doom, 5, false);
+        check(DoomWitchEntity.of(helper.getLevel(), doom).size() == 3, "three witches first");
+        com.kolodkingal.enhanced.power.Powers.awaken(doom, Power.ODIN);
+        helper.runAfterDelay(3, () -> {
+            long left = helper.getLevel().getEntitiesOfClass(DoomWitchEntity.class, doom.getBoundingBox().inflate(64),
+                    w -> w.isAlive() && doom.getUUID().equals(w.ownerId())).size();
+            check(left == 0, "his witches are gone once he is Odin: " + left);
+            WolverineTests.press(doom, 5, false);
+            helper.runAfterDelay(3, () -> {
+                long any = helper.getLevel().getEntitiesOfClass(DoomWitchEntity.class, doom.getBoundingBox().inflate(64),
+                        w -> w.isAlive() && doom.getUUID().equals(w.ownerId())).size();
+                check(any == 0, "Odin's N calls no witches: " + any);
+                helper.succeed();
+            });
+        });
+    }
+
     @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 100)
     public static void heTakesOnlyAPowerUsedOnHim(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);

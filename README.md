@@ -72,6 +72,11 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.29.2
+
+* **Fix:** Doctor Doom's witches no longer follow you after you become another hero (Odin or any other): they leave the moment you are not Doom. They also never go through a portal or to another world after anyone, and the throne's witches don't chase you more than 40 blocks from Doom.
+* Same network protocol as 3.29.1 (54): only the server needs the fix, but use the same jar everywhere.
+
 ## What's new in 3.29.1
 
 * **Fix:** opening the Multiverse screen (universe portals, the Sling Ring, the dream, the Bridge, Wanda's and Billy's chaos portals) no longer disconnects you with "Failed to encode packet custom_payload". Latveria made nine universes on a screen that held eight; it now holds up to sixteen and shows nine in two rows of five.

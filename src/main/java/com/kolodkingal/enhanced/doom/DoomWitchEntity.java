@@ -77,6 +77,8 @@ public class DoomWitchEntity extends PathfinderMob {
     private int disguiseLeft;
     private int castLeft;
     private int ownerGone;
+    /** (3.29.2) How far from a boss master the court's witches will chase anyone. */
+    static final double LEASH = 40.0;
 
     public DoomWitchEntity(EntityType<? extends DoomWitchEntity> type, Level level) {
         super(type, level);
@@ -233,7 +235,19 @@ public class DoomWitchEntity extends PathfinderMob {
         if (owner != null) {
             ownerGone = 0;
         }
+        // (3.29.2) Yuval: they went on following him once he was Odin. A player's witches serve Doctor Doom only: the
+        // moment their master is any other hero (or none) they leave, however he changed.
+        if (owner instanceof Player master
+                && com.kolodkingal.enhanced.ability.Demiurge.keysOf(com.kolodkingal.enhanced.power.Powers.get(master))
+                != com.kolodkingal.enhanced.power.Power.DOCTOR_DOOM) {
+            vanish();
+            return;
+        }
         LivingEntity target = chooseTarget(level, owner);
+        // (3.29.2) the court's witches keep to their master's hall: no chase beyond LEASH of the boss
+        if (target != null && owner != null && !(owner instanceof Player) && target.distanceToSqr(owner) > LEASH * LEASH) {
+            target = null;
+        }
         setTarget(target);
         fly(owner, target);
         if (castLeft > 0 && --castLeft == 0) {
@@ -404,6 +418,17 @@ public class DoomWitchEntity extends PathfinderMob {
 
     @Override
     public boolean removeWhenFarAway(double distance) {
+        return false;
+    }
+
+    /** (3.29.2) They never pass a portal or go to another world after anyone: they serve where they were called. */
+    @Override
+    public boolean canChangeDimensions(Level oldLevel, Level newLevel) {
+        return false;
+    }
+
+    @Override
+    public boolean canUsePortal(boolean allowPassengers) {
         return false;
     }
 
