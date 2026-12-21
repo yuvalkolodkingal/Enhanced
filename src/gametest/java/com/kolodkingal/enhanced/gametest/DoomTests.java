@@ -198,6 +198,21 @@ public final class DoomTests {
         helper.succeed();
     }
 
+    /** (3.30.2, Yuval: "it needs to count as both") Doom and his witch are sorcerers and magic users everywhere. */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void doomAndHisWitchAreSorcerers(GameTestHelper helper) {
+        for (Power power : new Power[]{Power.DOCTOR_DOOM, Power.DOOM_WITCH}) {
+            java.util.Set<com.kolodkingal.enhanced.custom.Trait> traits = com.kolodkingal.enhanced.custom.Traits.of(power);
+            check(traits.contains(com.kolodkingal.enhanced.custom.Trait.SORCERER), power + " is a sorcerer");
+            check(traits.contains(com.kolodkingal.enhanced.custom.Trait.DARK_MAGIC), power + "'s magic is magic (dark)");
+            check(com.kolodkingal.enhanced.vishanti.WardStrength.isSorcerer(power), power + " reads the books");
+        }
+        check(HeroAbility.DOOM_ORBS.traits().contains(com.kolodkingal.enhanced.custom.Trait.SORCERER)
+                && HeroAbility.WITCH_ORBS.traits().contains(com.kolodkingal.enhanced.custom.Trait.SORCERER),
+                "a custom hero with their magic is a sorcerer too");
+        helper.succeed();
+    }
+
     private DoomTests() {
     }
 }

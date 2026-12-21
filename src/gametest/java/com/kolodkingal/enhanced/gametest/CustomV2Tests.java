@@ -493,7 +493,7 @@ public final class CustomV2Tests {
     public static void theRolesOfTheHeroesAreTheOldListsAndAKitsArePicked(GameTestHelper helper) {
         // (3.6: Doctor Strange is a sorcerer too.)
         Set<Power> sorcerers = EnumSet.of(Power.LOKI, Power.BILLY, Power.SCARLET_WITCH, Power.AGATHA,
-                Power.DOCTOR_STRANGE);
+                Power.DOCTOR_STRANGE, Power.DOCTOR_DOOM, Power.DOOM_WITCH); // (3.30.2: Doom and his witch)
         Set<Power> strong = EnumSet.of(Power.SCARLET_WITCH, Power.PHOENIX, Power.BILLY);
         for (Power p : Power.values()) {
             PowerData data = CustomKitSupport.data(p);
@@ -508,7 +508,8 @@ public final class CustomV2Tests {
             // (3.7: Wolverine's adamantium bones are metal for Magneto.)
             check(Traits.has(data, Trait.METAL_BODY) == (p == Power.VISION || p == Power.ULTRON
                     || p == Power.WOLVERINE), p + " metal");
-            check(Traits.has(data, Trait.DARK_MAGIC) == (p == Power.AGATHA), p + " dark magic");
+            check(Traits.has(data, Trait.DARK_MAGIC) == (p == Power.AGATHA || p == Power.DOCTOR_DOOM || p == Power.DOOM_WITCH),
+                    p + " dark magic");
             check(!Traits.has(data, Trait.IRON_LEGS), p + ": the Iron Spider's legs go with his look");
         }
         TestKit.Fixture f = TestKit.fixture(helper);

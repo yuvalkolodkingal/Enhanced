@@ -45,6 +45,9 @@ public final class Traits {
             case BILLY -> traits.addAll(Set.of(Trait.SORCERER, Trait.TELEPATH_STRONG));
             case SCARLET_WITCH -> traits.addAll(Set.of(Trait.SORCERER, Trait.TELEPATH_STRONG, Trait.STONE_BEARER));
             case AGATHA -> traits.addAll(Set.of(Trait.SORCERER, Trait.DARK_MAGIC));
+            // (3.30.2, Yuval) Doctor Doom and his witch are sorcerers, and their magic is dark: everything that asks for
+            // a sorcerer or a magic user (the Sling Ring, the books, the Hex Runes, the Time Stone, the drains) counts them
+            case DOCTOR_DOOM, DOOM_WITCH -> traits.addAll(Set.of(Trait.SORCERER, Trait.DARK_MAGIC));
             case PHOENIX -> traits.addAll(Set.of(Trait.TELEPATH_STRONG, Trait.FIRE_IMMUNE, Trait.STONE_BEARER));
             case PROFESSOR_X -> traits.add(Trait.TELEPATH);
             case THOR -> traits.addAll(Set.of(Trait.WORTHY, Trait.STONE_BEARER));

@@ -805,16 +805,16 @@ public enum HeroAbility implements CatalogEntry {
     // portals between the universes (Sneak + V) and the dark rune trap (Sneak + N).)
     /** R: ten orbs of dark magic, green with black hearts, in a fan from his raised hand at what he looks at. */
     DOOM_ORBS(Power.DOCTOR_DOOM, 1, "dark_orbs", press().alt(Act.PRESS).cost(2).group(Group.ENERGY).icon("minecraft:ender_eye")
-            .on(d -> d.is(Live.DOOM_CASTING))),
+            .traits(Trait.SORCERER, Trait.DARK_MAGIC).on(d -> d.is(Live.DOOM_CASTING))),
     /** V: the Magic Throw: he lifts the block or creature he looks at in green-black magic, and hurls it (V again). */
     DOOM_THROW(Power.DOCTOR_DOOM, 3, "magic_throw", press().alt(Act.PRESS).cost(2).group(Group.MIND).icon("minecraft:lodestone")
-            .res(Resource.GRIP)),
+            .res(Resource.GRIP).traits(Trait.SORCERER, Trait.DARK_MAGIC)),
     /** B (held): a curved shield of green runes before him, toward where he looks; nothing from that side gets through. */
     DOOM_SHIELD(Power.DOCTOR_DOOM, 4, "mystic_shield", hold().alt(Act.PRESS).cost(2).group(Group.ENERGY).icon("minecraft:shield")
-            .res(Resource.SHIELD).on(PowerData::chaosShieldActive)),
+            .res(Resource.SHIELD).traits(Trait.SORCERER, Trait.DARK_MAGIC).on(PowerData::chaosShieldActive)),
     /** N: three witches of Latveria, in purple, green and orange, fight for him for a minute. */
     DOOM_WITCHES(Power.DOCTOR_DOOM, 5, "summon_witches", press().alt(Act.PRESS).cost(3).group(Group.MIND)
-            .icon("minecraft:witch_spawn_egg").on(d -> d.is(Live.DOOM_SUMMONING))),
+            .icon("minecraft:witch_spawn_egg").traits(Trait.SORCERER, Trait.DARK_MAGIC).on(d -> d.is(Live.DOOM_SUMMONING))),
     /** Y: he takes the power of a hero who used it on him in the last half minute: theirs is gone a while, his magic swells. */
     DOOM_ABSORB(Power.DOCTOR_DOOM, 6, "power_absorption", press().cost(3).group(Group.MIND).icon("minecraft:nether_star")
             .on(d -> d.is(Live.DOOM_EMPOWERED))),
@@ -832,10 +832,10 @@ public enum HeroAbility implements CatalogEntry {
     // shape of the creature or player she looks at, or of an animal, Sneak + V herself again.)
     /** R: orbs of dark magic, edged in the colour of her suit. */
     WITCH_ORBS(Power.DOOM_WITCH, 1, "dark_orbs", press().alt(Act.PRESS).cost(2).group(Group.ENERGY).icon("minecraft:ender_eye")
-            .on(d -> d.is(Live.DOOM_CASTING))),
+            .traits(Trait.SORCERER, Trait.DARK_MAGIC).on(d -> d.is(Live.DOOM_CASTING))),
     /** V: she takes the shape of what she looks at, or of an animal when she looks at nothing. */
     WITCH_SHAPESHIFT(Power.DOOM_WITCH, 3, "shapeshift", press().alt(Act.PRESS).cost(2).group(Group.MIND).icon("minecraft:rabbit_hide")
-            .res(Resource.FORM)),
+            .res(Resource.FORM).traits(Trait.SORCERER, Trait.DARK_MAGIC)),
     /** Sneak + R: the Mystic Energy Barrage, as her master's. */
     WITCH_BARRAGE(WITCH_ORBS, "mystic_barrage", variant(WITCH_ORBS).icon("minecraft:wither_rose").on(d -> d.is(Live.DOOM_BARRAGE))),
     /** Sneak + V: she is herself again. */
