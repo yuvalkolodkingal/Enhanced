@@ -18,11 +18,19 @@ final class Pen {
     final int minZ;
     final int maxX;
     final int maxZ;
+    /** (3.29.3) How far south of its own plan Latveria lies in the world it is drawn into (0: its plan's own place). */
+    final int dz;
 
     Pen(ChunkAccess chunk) {
+        this(chunk, 0);
+    }
+
+    /** A pen drawing Latveria's plan {@code dz} blocks south of its own coordinates (the plan's z is the world's z - dz). */
+    Pen(ChunkAccess chunk, int dz) {
         this.canvas = new CityCanvas(chunk);
+        this.dz = dz;
         this.minX = canvas.minX();
-        this.minZ = canvas.minZ();
+        this.minZ = canvas.minZ() - dz;
         this.maxX = minX + 15;
         this.maxZ = minZ + 15;
     }
@@ -38,12 +46,12 @@ final class Pen {
 
     void set(int x, int y, int z, BlockState state) {
         if (x >= minX && x <= maxX && z >= minZ && z <= maxZ) {
-            canvas.set(x, y, z, state);
+            canvas.set(x, y, z + dz, state);
         }
     }
 
     BlockState get(int x, int y, int z) {
-        return canvas.get(x, y, z);
+        return canvas.get(x, y, z + dz);
     }
 
     /** A full box of one block (corners in any order). */
@@ -57,7 +65,7 @@ final class Pen {
         for (int x = ax; x <= bx; x++) {
             for (int z = az; z <= bz; z++) {
                 for (int y = ay; y <= by; y++) {
-                    canvas.set(x, y, z, state);
+                    canvas.set(x, y, z + dz, state);
                 }
             }
         }

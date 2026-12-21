@@ -479,7 +479,7 @@ final class LatveriaCastle {
      * floor, Doom's round emblem of light in it and a line of light up its middle, wings at its sides with green fires.
      */
     private static void throne(Pen pen) {
-        BlockPos seat = Latveria.THRONE_SEAT;
+        BlockPos seat = Latveria.PLAN_THRONE_SEAT;
         int x = seat.getX();
         int y = seat.getY();
         int z = seat.getZ();

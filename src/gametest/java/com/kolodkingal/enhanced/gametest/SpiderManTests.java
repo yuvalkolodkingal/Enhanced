@@ -1046,7 +1046,7 @@ public final class SpiderManTests {
             MobEffectInstance web = zombie.getEffect(ModEffects.WEBBED);
             check(web != null && web.getDuration() == SpiderConfig.WEB_BURST_WEBBED_TICKS.get(), "a zombie is webbed for the burst's 80 ticks, once: " + web);
         }
-        check(!villager.hasEffect(ModEffects.WEBBED), "the villager is spared (an area attack spares who it should)");
+        check(villager.hasEffect(ModEffects.WEBBED), "the villager is webbed too");
         int webs = countWebs(helper);
         check(webs > 0 && webs <= 24, "up to one web block per strand: " + webs);
         assertNear(exhaustion(player), SpiderConfig.WEB_BURST_EXHAUSTION.get(), 0.01, "the burst costs 2.0");
@@ -2136,6 +2136,10 @@ public final class SpiderManTests {
         for (LivingEntity spared : List.of(villager, golem, wolf, cow, rival, illusion)) {
             check(!SpiderServer.isThreat(player, spared), spared.getType() + " is no threat");
         }
+        player.setLastHurtMob(cow);
+        check(SpiderServer.isThreat(player, cow), "a cow he struck himself is fair game");
+        player.setLastHurtMob(wolf);
+        check(!SpiderServer.isThreat(player, wolf) && !SpiderServer.isThreat(player, cow), "his wolf never is, nor the cow once he turned elsewhere");
         check(!SpiderServer.isThreat(player, neutral), "an Enderman that ignores him is no threat");
         neutral.setTarget(player);
         check(SpiderServer.isThreat(player, neutral), "one that goes for him is");

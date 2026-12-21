@@ -169,10 +169,14 @@ final class DoomSpells {
 
     // ---- the dome ----
 
+    /** (3.29.3) The latitudes of the dome's four bands of runes (two above its equator, two below). */
+    private static final double[] BANDS = {0.32, 0.72, -0.32, -0.72};
+
     private static Vec3 domeCenter(ClientLevel level, DoomSpellEntity spell, Vec3 camera, float partialTick) {
         Entity caster = level.getEntity(spell.casterId());
         if (caster != null) {
-            return new Vec3(Mth.lerp(partialTick, caster.xo, caster.getX()), Mth.lerp(partialTick, caster.yo, caster.getY()),
+            // (3.29.3) a whole sphere round him, its middle at his waist
+            return new Vec3(Mth.lerp(partialTick, caster.xo, caster.getX()), Mth.lerp(partialTick, caster.yo, caster.getY()) + DoomSpellEntity.DOME_LIFT,
                     Mth.lerp(partialTick, caster.zo, caster.getZ())).subtract(camera);
         }
         return center(spell, partialTick, camera);
@@ -187,8 +191,9 @@ final class DoomSpells {
         Vec3 c = domeCenter(level, spell, camera, partialTick);
         int segs = 40;
         int rings = 14;
-        // the shell: faint face-on, bright edge-on; a light flowing up it in waves
-        for (int ring = 0; ring < rings; ring++) {
+        // the shell: faint face-on, bright edge-on; a light flowing up it in waves. (3.29.3, Yuval) a whole sphere, with
+        // its floor under him too: flying, nothing comes at him from below either
+        for (int ring = -rings; ring < rings; ring++) {
             double lat0 = Math.PI * 0.5 * ring / rings;
             double lat1 = Math.PI * 0.5 * (ring + 1) / rings;
             for (int seg = 0; seg < segs; seg++) {
@@ -206,7 +211,7 @@ final class DoomSpells {
         for (int i = 0; i < 12; i++) {
             double lon = i * (Math.PI / 6) + age * 0.004;
             Vec3 prev = null;
-            for (int j = 0; j <= 10; j++) {
+            for (int j = -10; j <= 10; j++) {
                 Vec3 p = DoomDraw.onSphere(c, r * 1.002, Math.PI * 0.5 * j / 10.0 * 0.97, lon);
                 if (prev != null) {
                     DoomDraw.ribbon(pose, vc, prev, p, 0.07F, 0.07F, DoomDraw.argb(tint, 0.45F * s), DoomDraw.argb(tint, 0.45F * s));
@@ -214,7 +219,7 @@ final class DoomSpells {
                 prev = p;
             }
         }
-        for (double lat : new double[]{0.18, 0.5, 0.85, 1.15}) {
+        for (double lat : new double[]{-1.15, -0.85, -0.5, -0.18, 0.18, 0.5, 0.85, 1.15}) {
             Vec3 prev = null;
             for (int i = 0; i <= 40; i++) {
                 Vec3 p = DoomDraw.onSphere(c, r * 1.002, lat, i * Math.PI * 2 / 40);
@@ -224,11 +229,17 @@ final class DoomSpells {
                 prev = p;
             }
         }
-        // its foot burning on the ground, and the light behind the bands of runes
-        DoomDraw.annulus(pose, vc, c.add(0, 0.05, 0), X, Z, r - 0.3F, r + 0.15F, DoomDraw.argb(tint, 0.2F * s), DoomDraw.argb(DoomFx.CORE, 0.9F * s), 64);
-        DoomDraw.annulus(pose, vc, c.add(0, 0.05, 0), X, Z, r + 0.15F, r + 0.9F, DoomDraw.argb(tint, 0.6F * s), DoomDraw.argb(tint, 0.0F), 64);
-        for (int band = 0; band < 2; band++) {
-            double lat = band == 0 ? 0.32 : 0.72;
+        // its burning equator, and the light behind the bands of runes (two above, two below)
+        Vec3 prevEq = null;
+        for (int i = 0; i <= 64; i++) {
+            Vec3 p = DoomDraw.onSphere(c, r * 1.003, 0.0, i * Math.PI * 2 / 64);
+            if (prevEq != null) {
+                DoomDraw.ribbon(pose, vc, prevEq, p, 0.22F, 0.22F, DoomDraw.argb(DoomFx.CORE, 0.8F * s), DoomDraw.argb(tint, 0.6F * s));
+            }
+            prevEq = p;
+        }
+        for (int band = 0; band < 4; band++) {
+            double lat = BANDS[band];
             Vec3 prev = null;
             for (int i = 0; i <= 48; i++) {
                 Vec3 p = DoomDraw.onSphere(c, r * 1.004, lat, i * Math.PI * 2 / 48);
@@ -242,7 +253,7 @@ final class DoomSpells {
         long step = (long) (age / 3.0F);
         net.minecraft.util.RandomSource rs = net.minecraft.util.RandomSource.create(spell.getId() * 313L + step);
         for (int i = 0; i < 2; i++) {
-            double lat = rs.nextDouble() * 1.3;
+            double lat = (rs.nextDouble() * 2.0 - 1.0) * 1.3;
             double lon = rs.nextDouble() * Math.PI * 2;
             Vec3 a = DoomDraw.onSphere(c, r, lat, lon);
             Vec3 b = DoomDraw.onSphere(c, r, Math.max(0, lat + (rs.nextDouble() - 0.5) * 0.5), lon + (rs.nextDouble() - 0.5) * 0.6);
@@ -255,7 +266,7 @@ final class DoomSpells {
         Vec3 n = p.subtract(c).scale(1.0 / Math.max(r, 0.01F));
         float rim = DoomDraw.rim(n, p);
         float wave = 0.5F + 0.5F * Mth.sin((float) (lat * 6.0 - age * 0.12 + Math.sin(lon * 3.0) * 0.6));
-        float foot = (float) Math.max(0.0, 1.0 - lat * 3.0);
+        float foot = (float) Math.max(0.0, 1.0 - Math.abs(lat) * 3.0);
         float alpha = (0.04F + 0.42F * rim * rim + 0.08F * wave + 0.2F * foot) * s;
         int color = DoomDraw.mix(tint, DoomFx.CORE, 0.25F * wave);
         return DoomDraw.argb(color, alpha);
@@ -269,10 +280,10 @@ final class DoomSpells {
         Vec3 c = domeCenter(level, spell, camera, partialTick);
         int black = DoomDraw.argb(DoomFx.BLACK, 0.9F * s);
         // two bands of black runes turning round it, each its own way
-        for (int band = 0; band < 2; band++) {
-            double lat = band == 0 ? 0.32 : 0.72;
-            int count = band == 0 ? 26 : 18;
-            double turn = (band == 0 ? 1 : -1) * age * 0.01;
+        for (int band = 0; band < 4; band++) {
+            double lat = BANDS[band];
+            int count = Math.abs(lat) < 0.5 ? 26 : 18;
+            double turn = (band % 2 == 0 ? 1 : -1) * age * 0.01;
             for (int i = 0; i < count; i++) {
                 double lon = turn + i * Math.PI * 2 / count;
                 Vec3 p = DoomDraw.onSphere(c, r * 1.01, lat, lon);
@@ -292,9 +303,11 @@ final class DoomSpells {
                 }
             }
         }
-        // the great sigil of Doom on its crown
-        Vec3 top = c.add(0, r * 1.01, 0);
-        DoomDraw.annulus(pose, vc, top, X, Z, 0.9F, 1.05F, black, black, 32);
-        DoomDraw.rune(pose, vc, 8, top, X, Z, 1.4F, 0.14F, black);
+        // the great sigil of Doom on its crown, and under its floor
+        for (int pole = -1; pole <= 1; pole += 2) {
+            Vec3 at = c.add(0, pole * r * 1.01, 0);
+            DoomDraw.annulus(pose, vc, at, X, Z, 0.9F, 1.05F, black, black, 32);
+            DoomDraw.rune(pose, vc, 8, at, X, Z, 1.4F, 0.14F, black);
+        }
     }
 }

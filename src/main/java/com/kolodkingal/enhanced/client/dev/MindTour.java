@@ -548,9 +548,9 @@ public final class MindTour {
     /** (3.29) To Latveria, at (x, y, z) looking (yaw, pitch). */
     private static void latveria(double x, double y, double z, float yaw, float pitch) {
         server(p -> {
-            ServerLevel lat = p.getServer().getLevel(com.kolodkingal.enhanced.latveria.Latveria.KEY);
+            ServerLevel lat = p.getServer().getLevel(com.kolodkingal.enhanced.latveria.Latveria.HOME);
             if (lat != null) {
-                p.teleportTo(lat, x, y, z, yaw, pitch);
+                p.teleportTo(lat, x, y, z + com.kolodkingal.enhanced.latveria.Latveria.DZ, yaw, pitch);
             }
         }, 4);
     }
@@ -560,6 +560,36 @@ public final class MindTour {
         server(p -> {
             com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, key, down, alt);
         }, delay);
+    }
+
+    /** (3.29.5) -Denhanced.mindtour.mode=tear2905: Doom's portals to another universe, his tear in space and time. */
+    private static void tear2905() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            Powers.awaken(p, Power.DOCTOR_DOOM);
+            { net.minecraft.server.level.ServerLevel level = p.serverLevel(); level.setDayTime(4000); }
+        }, 10);
+        client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = true; }, 1);
+        latveria(DOOM_X, 81, DOOM_Z, 0.0F, 0.0F);
+        client(() -> {}, 300);
+        server(p -> {
+            { net.minecraft.server.level.ServerLevel level = p.serverLevel(); level.setDayTime(4000); }
+            Vec3 near = new Vec3(p.getX(), p.getY(), p.getZ() + 3.0);
+            Vec3 far = new Vec3(p.getX() + 8.0, p.getY(), p.getZ() + 3.0);
+            com.kolodkingal.enhanced.strange.SlingPortals.open(p, p.serverLevel(), near, 0.0F, p.serverLevel(), far, 180.0F,
+                    com.kolodkingal.enhanced.doom.DoomMagic.DOOM_GREEN | com.kolodkingal.enhanced.strange.SlingPortalEntity.TEAR);
+        }, 4);
+        shot("t01_tear_opening", 3);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("t02_tear_behind_doom", 20);
+        sideCamera(4.0, 0.4, 0.0, 53.0F, 4.0F);
+        shot("t03_tear_side", 10);
+        sideCamera(1.5, 0.6, 6.5, 160.0F, 6.0F);
+        shot("t04_tear_front", 10);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+        shot("t05_tear_first_person", 10);
     }
 
     /**
@@ -586,6 +616,12 @@ public final class MindTour {
             p.onUpdateAbilities();
         }, 5);
         shot("d01_gate_view", 120);
+        // (3.29.3) where Earth-828's city ends in snow, looking south to Latveria's lands
+        latveria(0.5, 100, -290.5, 0.0F, 12.0F);
+        client(() -> {}, 400);
+        shot("d00_city_ends_in_snow", 200);
+        latveria(0.5, 120, -420.5, 0.0F, 14.0F);
+        shot("d00b_city_and_latveria_far", 200);
         latveria(0.5, 82, -44.5, 0.0F, -38.0F);
         shot("d02_castle_from_north", 200);
         latveria(-30.5, 100, -70.5, -40.0F, 30.0F);
@@ -663,6 +699,18 @@ public final class MindTour {
         doomKey(2, false, false, 2);
         server(p -> p.setDeltaMovement(0.0, 0.6, 0.0), 2);
         shot("e15_flight", 30);
+        // (3.29.3) the great shield is a whole sphere, with a floor under him when he flies
+        server(p -> {
+            p.teleportTo(p.getX(), p.getY() + 22.0, p.getZ());
+            p.setDeltaMovement(0.0, 0.0, 0.0);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        }, 4);
+        server(p -> {
+            com.kolodkingal.enhanced.doom.DoomMagic.dome(p, 200);
+        }, 4);
+        sideCamera(15.0, -5.0, 0.0, 90.0F, -16.0F);
+        shot("e15b_dome_flying_from_below", 30);
         ownCamera();
         server(p -> p.level().getEntitiesOfClass(com.kolodkingal.enhanced.doom.DoomWitchEntity.class, p.getBoundingBox().inflate(40))
                 .forEach(net.minecraft.world.entity.Entity::discard), 2);
@@ -1662,6 +1710,10 @@ public final class MindTour {
         }
         if ("xavier".equals(System.getProperty("enhanced.mindtour.mode"))) {
             xavierQuest();
+            return;
+        }
+        if ("tear2905".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            tear2905();
             return;
         }
         if ("doom".equals(System.getProperty("enhanced.mindtour.mode"))) {

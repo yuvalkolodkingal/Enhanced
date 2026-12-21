@@ -37,8 +37,15 @@ public final class FantasticTalk {
         Option bridge = Option.to("reed_bridge", "bridge");
         Option rocket = Option.to("reed_rocket", "rocket");
         Option lab = Option.to("reed_lab", "lab");
+        // (3.29.3, Yuval) Reed tells the way to Latveria, the only one, in this world, and warns you
+        Option latveria = Option.to("reed_latveria", "latveria");
         Option bye = Option.close("reed_bye");
-        AsgardDialogue.node(role, "hello").when(ctx -> true).priority(1).option(bridge).option(rocket).option(lab).option(bye).register();
+        AsgardDialogue.node(role, "hello").when(ctx -> true).priority(1).option(bridge).option(rocket).option(lab).option(latveria)
+                .option(bye).register();
+        AsgardDialogue.node(role, "latveria").option(Option.to("reed_next", "latveria2")).register();
+        AsgardDialogue.node(role, "latveria2").option(Option.to("reed_next", "latveria3")).register();
+        AsgardDialogue.node(role, "latveria3").option(Option.to("reed_next", "latveria4")).register();
+        AsgardDialogue.node(role, "latveria4").option(Option.close("reed_careful")).register();
         AsgardDialogue.node(role, "bridge").option(Option.to("reed_next", "bridge2")).register();
         AsgardDialogue.node(role, "bridge2").option(Option.to("reed_next", "bridge3")).register();
         AsgardDialogue.node(role, "bridge3").option(rocket).option(Option.close("reed_thanks")).register();

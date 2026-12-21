@@ -2105,6 +2105,8 @@
   "variant.enhanced.agatha.own": "Dein eigener Skin",
   "effect.enhanced.drained": "Entzogen",
   "message.enhanced.agatha.you_are_drained": "Deine Kraft wurde dir entzogen: Agatha hält sie vorerst",
+  "message.enhanced.drained.by": "Deine Kraft ist entzogen: %s hält sie vorerst",
+  "message.enhanced.drained.you": "Deine Kraft ist vorerst entzogen",
   "message.enhanced.agatha.drained_you": "%s hat deine Kraft entzogen!",
   "message.enhanced.agatha.drained": "Du hast %s die Kraft für %s s entzogen",
   "message.enhanced.agatha.no_power": "%s hat keine Kraft, die du entziehen könntest",

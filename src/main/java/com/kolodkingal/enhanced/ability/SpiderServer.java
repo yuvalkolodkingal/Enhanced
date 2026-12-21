@@ -783,7 +783,7 @@ public final class SpiderServer implements HeroServer {
                 new Vec3(face.getStepX(), face.getStepY(), face.getStepZ()), creatureId, 0F, organic, 0L, List.of(stand)));
     }
 
-    /** What a zip may be aimed at: a creature he may kick, otherwise only the blocks beyond it. */
+    /** What a zip may be aimed at: any creature he may kick, otherwise only the blocks beyond it. */
     private static boolean kickable(ServerPlayer player, Entity entity) {
         Entity body = SpiderWebs.body(entity);
         return SpiderWebs.webTarget(entity) && body instanceof LivingEntity living && !living.getType().is(ModTags.WEB_IMMUNE)
@@ -1393,12 +1393,16 @@ public final class SpiderServer implements HeroServer {
         data.startCooldown(HeroAbility.SPIDER_LEGS, now, SpiderConfig.INSTANT_KILL_COOLDOWN.get());
     }
 
+    /** How long the legs go on with a peaceful creature he struck himself. */
+    private static final int LEGS_MEMORY = 100;
+
     /**
      * Who the legs go for: a hostile mob that is alive, not owned or tamed (a Loki illusion, a villager, a golem, a pet or
      * an animal never), a neutral mob only if it goes for him, and a player only if the server turned
      * {@code instantKillPlayers} on (and PvP lets him). A boss and the minions of a boss fight are hostile whoever they hunt,
      * also those that are not of the game's {@code Enemy} kind (Ultron's Sentries): the legs strike them for their own
-     * damage, never a kill ({@link #killImmune}).
+     * damage, never a kill ({@link #killImmune}). Any other creature that is not someone's is fair game once he struck it
+     * himself, for {@link #LEGS_MEMORY} ticks (3.29.7): the legs strike by themselves, so they never start on a village alone.
      */
     public static boolean isThreat(ServerPlayer spider, LivingEntity target) {
         if (target == spider || !target.isAlive() || target.isSpectator() || target instanceof ArmorStand || target instanceof LokiIllusionEntity) {
@@ -1406,6 +1410,10 @@ public final class SpiderServer implements HeroServer {
         }
         if (target instanceof Player player) {
             return SpiderConfig.INSTANT_KILL_PLAYERS.get() && AreaTargets.mayHurt(spider, player, false);
+        }
+        if (spider.getLastHurtMob() == target && spider.tickCount - spider.getLastHurtMobTimestamp() <= LEGS_MEMORY
+                && AreaTargets.ownerOf(target) == null && AreaTargets.mayHurt(spider, target, false)) {
+            return true;
         }
         if ((target instanceof OwnableEntity owned && owned.getOwnerUUID() != null) || spider.isAlliedTo(target) || target instanceof AbstractVillager
                 || target instanceof AbstractGolem || target instanceof Animal || target instanceof WaterAnimal || target instanceof AmbientCreature) {

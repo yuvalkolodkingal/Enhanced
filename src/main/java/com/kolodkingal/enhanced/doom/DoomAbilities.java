@@ -50,7 +50,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * creature, press again to throw it); Sneak + V: the multiverse, his own green portals ({@link UniverseTravel#CHAOS}).</li>
  * <li>B (held): the mystic shield, one way, where he looks; Sneak + B: the giant dome ({@link DoomMagic#dome}).</li>
  * <li>N: his three witches ({@link DoomWitchEntity#spawnTrio}); Sneak + N: the Dark Rune Trap ({@link DoomMagic#runeTrap}).</li>
- * <li>Y: power absorption: only the power of a player who used it ON him in the last {@link #SEEN_TICKS} ticks; the
+ * <li>Y: power absorption: (3.29.3) only the power of a player caught in his Dark Rune Trap ({@link #trapped}); the
  * victim is drained longer than Agatha drains, and Doom's magic grows stronger for a while ({@link #boost}).</li>
  * <li>His armour (body): netherite's protection and more strength, and a mind no telepath reads or takes
  * ({@link DoomsMind}).</li>
@@ -76,7 +76,8 @@ public final class DoomAbilities {
     public static final double SHIELD_CONE = Math.cos(Math.toRadians(75));
     /** Sneak + B: how long the dome stands, and its rest. */
     public static final int DOME_TICKS = 300;
-    static final int DOME_COOLDOWN = 400;
+    /** (3.29.3, Yuval) 27 seconds, from when the dome goes down (its time is up, it breaks, or he lowers it). */
+    public static final int DOME_COOLDOWN = 540;
     /** N: how long his witches stay, and the rest after he summons them. */
     public static final int WITCH_TICKS = 1200;
     static final int WITCH_COOLDOWN = 600;
@@ -283,6 +284,7 @@ public final class DoomAbilities {
         if (DoomMagic.domeUp(player)) {
             DoomMagic.endDome(player);
             data.set(Live.DOOM_DOME, false);
+            rest(player, HeroAbility.DOOM_DOME, now, DOME_COOLDOWN);
             return;
         }
         if (!rested(player, HeroAbility.DOOM_DOME, now)) {
@@ -342,6 +344,36 @@ public final class DoomAbilities {
         return at != null && doom.level().getGameTime() - at <= SEEN_TICKS;
     }
 
+    /** (3.29.3) Whether {@code victim} stands in {@code doom}'s Dark Rune Trap now. */
+    public static boolean trapped(LivingEntity doom, LivingEntity victim) {
+        DoomSpellEntity runes = DoomSpellEntity.of(doom, DoomSpellEntity.RUNES);
+        if (runes == null || runes.level() != victim.level() || victim == doom || !victim.isAlive()) {
+            return false;
+        }
+        double dx = victim.getX() - runes.getX();
+        double dz = victim.getZ() - runes.getZ();
+        double dy = victim.getY() - runes.getY();
+        double r = runes.radius();
+        return dx * dx + dz * dz <= r * r && dy > -3.0 && dy < 6.0;
+    }
+
+    /** The nearest player with a power in {@code doom}'s rune trap, or null. */
+    @Nullable
+    static ServerPlayer nearestTrapped(ServerPlayer doom) {
+        ServerPlayer best = null;
+        double bestD = Double.MAX_VALUE;
+        for (ServerPlayer p : doom.serverLevel().players()) {
+            if (p != doom && !p.isSpectator() && Powers.get(p).power() != Power.NONE && trapped(doom, p)) {
+                double d = p.distanceToSqr(doom);
+                if (d < bestD) {
+                    bestD = d;
+                    best = p;
+                }
+            }
+        }
+        return best;
+    }
+
     /**
      * Y: Doom takes the power of the player he looks at, if that power was used on him lately. Returns whether he took it.
      */
@@ -351,13 +383,14 @@ public final class DoomAbilities {
             player.displayClientMessage(Component.translatable("message.enhanced.doom.absorb.wait", (left + 19) / 20), true);
             return false;
         }
+        // (3.29.3, Yuval) he steals a power only from one caught in his Dark Rune Trap: the one he looks at, or else the
+        // nearest one in it
         LivingEntity aimed = DoomMagic.aimed(player, ABSORB_RANGE);
-        if (!(aimed instanceof ServerPlayer victim)) {
-            player.displayClientMessage(Component.translatable("message.enhanced.doom.absorb.nothing"), true);
-            return false;
-        }
-        if (!hasSeen(player, victim)) {
-            player.displayClientMessage(Component.translatable("message.enhanced.doom.absorb.unseen", victim.getDisplayName()), true);
+        ServerPlayer victim = aimed instanceof ServerPlayer p && trapped(player, p) ? p : nearestTrapped(player);
+        if (victim == null) {
+            player.displayClientMessage(Component.translatable(aimed instanceof ServerPlayer p
+                    ? "message.enhanced.doom.absorb.unseen" : "message.enhanced.doom.absorb.nothing",
+                    aimed == null ? "" : aimed.getDisplayName()), true);
             return false;
         }
         ServerLevel level = player.serverLevel();
@@ -433,6 +466,9 @@ public final class DoomAbilities {
         boolean dome = DoomMagic.domeUp(player);
         if (data.is(Live.DOOM_DOME) != dome) {
             data.set(Live.DOOM_DOME, dome);
+            if (!dome) {
+                rest(player, HeroAbility.DOOM_DOME, now, DOME_COOLDOWN); // (3.29.3) its 27 s start when it goes down
+            }
         }
         if (data.chaosShieldActive() && data.has(HeroAbility.DOOM_SHIELD) && now % 20 == 0) {
             pay(player, 0.3F);

@@ -65,6 +65,7 @@ public final class DoomEvents {
                     projectile.discard();
                 }
                 event.setCanceled(true);
+                dome.hurtDome(event.getAmount()); // (3.29.3) the dome takes the blow (100 health)
                 return;
             }
         }

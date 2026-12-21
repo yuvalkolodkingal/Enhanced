@@ -35,10 +35,13 @@ import static com.kolodkingal.enhanced.gametest.TestKit.check;
  */
 public final class LatveriaTests {
     private static final String BATCH = "latveria";
+    /** Latveria's chunks lie this many chunks south of its plan's (3.29.3: in Earth-828). */
+    private static final int C = Latveria.DZ / 16;
 
     static ServerLevel latveria(MinecraftServer server) {
-        ServerLevel level = server.getLevel(Latveria.KEY);
-        return level != null ? level : AsgardTestSupport.makeLevel(server, Latveria.KEY, "/data/enhanced/dimension/latveria.json");
+        // (3.29.3) Latveria lies in Earth-828, far south of the city
+        ServerLevel level = server.getLevel(Latveria.HOME);
+        return level != null ? level : AsgardTestSupport.makeLevel(server, Latveria.HOME, "/data/enhanced/dimension/universe_828.json");
     }
 
     private static boolean solid(ServerLevel level, BlockPos pos) {
@@ -55,7 +58,7 @@ public final class LatveriaTests {
         long start = System.nanoTime();
         for (int dx = -4; dx <= 4; dx++) {
             for (int dz = -4; dz <= 4; dz++) {
-                level.getChunk(dx, dz);
+                level.getChunk(dx, dz + C);
             }
         }
         long ms = (System.nanoTime() - start) / 1_000_000L;
@@ -65,12 +68,12 @@ public final class LatveriaTests {
         start = System.nanoTime();
         for (int dz = -9; dz <= -5; dz++) {
             for (int dx = -2; dx <= 2; dx++) {
-                level.getChunk(dx, dz);
+                level.getChunk(dx, dz + C);
             }
         }
         for (int dx = 12; dx <= 14; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
-                level.getChunk(dx, dz);
+                level.getChunk(dx, dz + C);
             }
         }
         ms = (System.nanoTime() - start) / 1_000_000L;
@@ -95,32 +98,40 @@ public final class LatveriaTests {
             }
         }
         // the face of the tower: its round window of green light high up, the slit, the black stone
-        check(level.getBlockState(new BlockPos(6, LatveriaPlan.GROUND + 112, -LatveriaPlan.KEEP_Z))
+        check(level.getBlockState(Latveria.world(new BlockPos(6, LatveriaPlan.GROUND + 112, -LatveriaPlan.KEEP_Z)))
                 .is(net.minecraft.world.level.block.Blocks.VERDANT_FROGLIGHT), "the great round window glows on the tower's face");
-        check(level.getBlockState(new BlockPos(0, LatveriaPlan.GROUND + 60, -LatveriaPlan.KEEP_Z + 1))
+        check(level.getBlockState(Latveria.world(new BlockPos(0, LatveriaPlan.GROUND + 60, -LatveriaPlan.KEEP_Z + 1)))
                 .is(net.minecraft.world.level.block.Blocks.VERDANT_FROGLIGHT), "the slit's line of light");
-        check(level.getBlockState(new BlockPos(-10, LatveriaPlan.GROUND + 150, 0)).is(net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE)
-                || solid(level, new BlockPos(-10, LatveriaPlan.GROUND + 150, -LatveriaPlan.KEEP_Z)), "the monolith rises 150 blocks");
+        check(level.getBlockState(Latveria.world(new BlockPos(-10, LatveriaPlan.GROUND + 150, 0))).is(net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE)
+                || solid(level, Latveria.world(new BlockPos(-10, LatveriaPlan.GROUND + 150, -LatveriaPlan.KEEP_Z))), "the monolith rises 150 blocks");
         // the statues round it and the trophies and tapestry in the hall
-        BlockPos statue = LatveriaPlan.STATUES[0];
+        BlockPos statue = Latveria.world(LatveriaPlan.STATUES[0]);
         check(level.getBlockState(statue).is(ModBlocks.SOVEREIGN_STATUE.get()), "a statue of Doom stands by the tower");
-        check(level.getBlockState(LatveriaPlan.RELICS[0]).is(ModBlocks.RELIC_CONQUEROR_HELM.get()), "Kang's helmet is on its pedestal");
-        check(level.getBlockState(LatveriaPlan.TAPESTRY).is(ModBlocks.LATVERIA_TAPESTRY.get()), "the family's tapestry hangs in the hall");
+        check(level.getBlockState(Latveria.world(LatveriaPlan.RELICS[0])).is(ModBlocks.RELIC_CONQUEROR_HELM.get()), "Kang's helmet is on its pedestal");
+        check(level.getBlockState(Latveria.world(LatveriaPlan.TAPESTRY)).is(ModBlocks.LATVERIA_TAPESTRY.get()), "the family's tapestry hangs in the hall");
         // the gate one arrives under is open, the avenue before it leads to the castle
-        BlockPos gate = LatveriaPlan.ARRIVAL;
+        BlockPos gate = Latveria.world(LatveriaPlan.ARRIVAL);
         check(free(level, gate) && free(level, gate.above()) && solid(level, gate.below()), "one arrives on the ground under the gate's arch");
         check(solid(level, gate.above(14)), "under its arch");
         for (LatveriaPlan.Stall stall : LatveriaPlan.STALLS) {
-            BlockPos keeper = stall.keeper();
+            BlockPos keeper = Latveria.world(stall.keeper());
             check(free(level, keeper) && free(level, keeper.above()) && solid(level, keeper.below()), "a stall keeper's place is free " + keeper);
         }
         for (LatveriaPlan.Post post : LatveriaPlan.POSTS) {
-            check(free(level, post.at()) && free(level, post.at().above()) && solid(level, post.at().below()), "a guard's post is free " + post.at());
+            BlockPos at = Latveria.world(post.at());
+            check(free(level, at) && free(level, at.above()) && solid(level, at.below()), "a guard's post is free " + at);
         }
-        check(LatveriaWorld.spot(level, 0, -110), "the avenue is a street one can stand on");
+        check(LatveriaWorld.spot(level, 0, Latveria.DZ - 110), "the avenue is a street one can stand on");
         check(Multiverse.levelOf(helper.getLevel().getServer(), Multiverse.LATVERIA) == level, "Latveria is a universe of the multiverse");
-        check(Multiverse.universeAt(level, BlockPos.ZERO) == Multiverse.LATVERIA && Multiverse.DESTINATIONS.contains(Multiverse.LATVERIA),
-                "and one of its destinations");
+        check(Multiverse.DESTINATIONS.contains(Multiverse.LATVERIA), "and one of its destinations");
+        // (3.29.3) only one Latveria: in Earth-828, where the city ends in snow
+        level.getChunk(0, Latveria.EDGE / 16 - 1);
+        level.getChunk(0, Latveria.EDGE / 16 + 2);
+        BlockPos snow = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, new BlockPos(8, 0, Latveria.EDGE + 40));
+        check(level.getBlockState(snow.below()).is(net.minecraft.world.level.block.Blocks.SNOW)
+                || level.getBlockState(snow.below()).is(net.minecraft.world.level.block.Blocks.SNOW_BLOCK)
+                || level.getBlockState(snow.below()).is(net.minecraft.world.level.block.Blocks.SPRUCE_LEAVES), "snow lies where the city ends: " + level.getBlockState(snow.below()));
+        check(snow.getY() < LatveriaPlan.GROUND + 40, "a snowy plain, not a wall of mountains, where the city ends: " + snow.getY());
         helper.succeed();
     }
 
@@ -180,6 +191,27 @@ public final class LatveriaTests {
         vendor.openTrades(player);
         check(player.containerMenu instanceof MerchantMenu, "and opens its goods to the buyer");
         player.closeContainer();
+        helper.succeed();
+    }
+    /**
+     * (3.29.4) Yuval: "all NPCs from the dimensions are called Asgardians". Every world's people are named by their role
+     * (and the What If people by their own names), wherever a power names them, never by the shared entity type.
+     */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void theWorldsPeopleAreNotAllAsgardians(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        String shared = ModEntities.ASGARDIAN.get().getDescriptionId();
+        for (Role role : Role.values()) {
+            AsgardianEntity npc = ModEntities.ASGARDIAN.get().create(f.level());
+            npc.setRole(role, 1);
+            for (net.minecraft.network.chat.Component name : java.util.List.of(npc.getName(), npc.personalName(), AsgardianEntity.kindOf(npc))) {
+                String key = name.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : name.getString();
+                check(!key.equals(shared), role + " is named " + key + ", not the shared Asgardian");
+            }
+            String own = npc.personalName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : "";
+            check(!role.whatIf() || own.equals(role.personaKey(1)), role + " goes by his own name: " + own);
+            npc.discard();
+        }
         helper.succeed();
     }
 }

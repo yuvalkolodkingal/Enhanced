@@ -204,7 +204,7 @@ public final class BodyPowers {
                     return;
                 }
                 c.data.setForm(LokiForm.creature(target.getType()).serialize());
-                c.say("message.enhanced.custom.shapeshift.into", target.getType().getDescription());
+                c.say("message.enhanced.custom.shapeshift.into", com.kolodkingal.enhanced.asgard.npc.AsgardianEntity.kindOf(target));
                 poof(c);
                 c.cooldown(ModuleStats.CREATURE_COOLDOWN);
                 return;

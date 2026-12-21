@@ -141,9 +141,9 @@ public final class PhoenixConfig {
                 .defineInRange("burstKnockbackStrong", 2.0, 0.0, 5.0);
         BURST_SETS_FIRE = builder.comment("Whether the wave sets flammable blocks on fire (it also needs mobGriefing).")
                 .define("burstSetsFire", true);
-        BURST_HURTS_PASSIVES = builder.comment("If true the wave also hurts villagers, golems, animals and other players' pets; "
-                        + "by default it hurts only hostile creatures, creatures after her, and players (with PvP on).")
-                .define("burstHurtsPassives", false);
+        BURST_HURTS_PASSIVES = builder.comment("If true (the default) the wave hurts every creature, villagers, golems and animals too; "
+                        + "if false only hostile creatures, creatures after her, and players (with PvP on).")
+                .define("burstHurtsEveryCreature", true);
         BURST_MAX_FIRE_BLOCKS = builder.comment("At most this many fires per Burst.")
                 .defineInRange("burstMaxFires", 80, 0, 400);
         BURST_FOOD_COST = builder.comment("Food points a full Burst costs (and the least hunger needed to start charging).")

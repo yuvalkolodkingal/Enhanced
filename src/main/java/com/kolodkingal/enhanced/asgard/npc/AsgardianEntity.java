@@ -827,6 +827,25 @@ public class AsgardianEntity extends PathfinderMob implements Merchant {
         return Component.translatable(role().nameKey());
     }
 
+    /**
+     * (3.29.4) His own name: a What If person's (each skin is one person), a custom name, or his role's. Never the
+     * entity type's "Asgardian", which every NPC of every world shares.
+     */
+    public Component personalName() {
+        if (hasCustomName()) {
+            return getName();
+        }
+        return role().whatIf() ? Component.translatable(role().personaKey(variant())) : getTypeName();
+    }
+
+    /**
+     * (3.29.4) What {@code entity} is, for a power that names kinds of creatures (Odin's ravens, the danger sense, a
+     * shapeshift): an NPC's role (Latverian, Citizen of Earth-828, Survivor...), not the shared "Asgardian" type.
+     */
+    public static Component kindOf(net.minecraft.world.entity.Entity entity) {
+        return entity instanceof AsgardianEntity npc ? npc.getTypeName() : entity.getType().getDescription();
+    }
+
     // ---- trading (the vanilla merchant screen) ----
 
     @Override

@@ -812,18 +812,18 @@ public final class ThorTests {
     }
 
     @EnhancedTest(template = ARENA, timeoutTicks = 200)
-    public static void mjolnirShattersStrikesEveryZombieAndReassemblesInThorsHand(GameTestHelper helper) {
+    public static void mjolnirShattersStrikesEveryCreatureAndReassemblesInThorsHand(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer thor = thor(f, 10.5, 10.5);
         PowerTicker.tick(thor);
         check(ownedBy(thor.getMainHandItem(), thor), "sanity: Mjolnir is Thor's");
         List<Zombie> zombies = List.of(bareZombie(helper, 5.5, 10.5), bareZombie(helper, 15.5, 8.5), bareZombie(helper, 10.5, 16.5));
-        // A friendly creature isn't an enemy.
+        // A friendly creature is struck too.
         Pig pig = TestKit.spawnWithNoFreeWill(helper, EntityType.PIG, new Vec3(12.5, FLOOR, 12.5));
         sneakPress(thor, 1);
         PowerData data = Powers.get(thor);
         check(!holdsMjolnir(thor), "Mjolnir leaves his hand");
-        check(fragments(helper).size() == 3, "one fragment for each of the three zombies, and none for the pig: " + fragments(helper).size());
+        check(fragments(helper).size() == 4, "one fragment for each of the three zombies and the pig: " + fragments(helper).size());
         PowerTicker.tick(thor);
         check(data.hammerEntityId() != -1 && thor.mayFly(), "it counts as a weapon in flight: he keeps his wings");
         ItemStack stored = ModAttachments.SHATTERED_MJOLNIR.getExisting(thor).orElse(ItemStack.EMPTY);
@@ -836,7 +836,7 @@ public final class ThorTests {
             for (Zombie zombie : zombies) {
                 check(zombie.getMaxHealth() - zombie.getHealth() >= 5.0F, "every zombie was struck by its fragment");
             }
-            check(pig.getHealth() == pig.getMaxHealth(), "the pig was left alone");
+            check(pig.getHealth() < pig.getMaxHealth(), "and so was the pig");
             check(ownedBy(thor.getMainHandItem(), thor), "Mjolnir is back in his hand, and still his");
             check(fragments(helper).isEmpty() && data.hammerEntityId() == -1, "no fragment is left");
             check(ModAttachments.SHATTERED_MJOLNIR.getExisting(thor).isEmpty(), "nothing is kept in his data any more");
@@ -970,8 +970,13 @@ public final class ThorTests {
         press(thor, 4);
         check(Powers.get(thor).toggle(Toggle.GOD_OF_THUNDER), "the God of Thunder is unleashed");
         Zombie enemy = bareZombie(helper, 5.5, 10.5);
-        // Not an enemy, so no fragment is sent for it, but near enough for the lightning to leap to it.
+        // Behind a wall, where Thor does not see it, so no fragment is sent for it, but near enough for the lightning to leap to it.
         Pig pig = TestKit.spawnWithNoFreeWill(helper, EntityType.PIG, new Vec3(5.5, FLOOR, 13.5));
+        for (int y = 2; y <= 5; y++) {
+            for (int z = 12; z <= 14; z++) {
+                helper.setBlock(new BlockPos(7, y, z), Blocks.STONE);
+            }
+        }
         sneakPress(thor, 1);
         check(fragments(helper).size() == 1, "one fragment, for the zombie");
         f.everyTick(60, t -> {

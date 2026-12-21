@@ -217,8 +217,8 @@ public final class ThanosTests {
     // R, the Power Stone
 
     /**
-     * The Power Blast: twelve to the first creature in the beam (the zombie, thrown), six to the other hostile ones
-     * round where it ends (not the cow, not the one far off), the cooldown of the key and a little hunger, and no block
+     * The Power Blast: twelve to the first creature in the beam (the zombie, thrown), six to the others
+     * round where it ends (the cow too, not the one far off), the cooldown of the key and a little hunger, and no block
      * changes even with block damage on.
      */
     @EnhancedTest(template = ARENA, batch = "solo_the_power_blast_hurts_one_splashes_the_rest_and_breaks_no_block", timeoutTicks = 60)
@@ -237,8 +237,8 @@ public final class ThanosTests {
         press(thanos, 1);
         assertNear(lost(target), ThanosConfig.POWER_BLAST_DAMAGE.get(), 0.01, "the first creature in the beam takes the blast");
         assertNear(lost(beside), ThanosConfig.POWER_BLAST_SPLASH.get(), 0.01, "the hostile one by where it ends takes the splash");
-        check(lost(cow) == 0.0F, "the cow, who is no enemy, is spared");
-        check(lost(far) == 0.0F, "so is the one far off");
+        check(lost(cow) > 0.0F, "so does the cow");
+        check(lost(far) == 0.0F, "the one far off takes nothing");
         check(thanos.getHealth() == thanos.getMaxHealth(), "he is not hurt by his own blast");
         check(cooldownLeft(thanos, 1) == ThanosConfig.POWER_BLAST_COOLDOWN.get(), "the key's cooldown is the blast's: " + cooldownLeft(thanos, 1));
         assertNear(thanos.getFoodData().getExhaustionLevel() - exhaustion, ThanosConfig.POWER_BLAST_EXHAUSTION.get(), 0.01, "and the blast cost hunger");
@@ -397,7 +397,7 @@ public final class ThanosTests {
             assertNear(lost(near), ThanosConfig.SLAM_DAMAGE.get(), 0.01, "the near one takes it, once");
             assertNear(lost(mid), ThanosConfig.SLAM_DAMAGE.get(), 0.01, "so does the one further out");
             check(lost(jumper) == 0.0F, "the one in the air when it passed takes nothing");
-            check(lost(cow) == 0.0F, "the cow is spared");
+            check(lost(cow) > 0.0F, "the cow is hurt too");
             check(lost(outside) == 0.0F, "beyond the ring nothing is touched");
             check(thanos.getHealth() == thanos.getMaxHealth(), "and he is never hurt by it");
             check(near.getX() > nearX[0] + 0.05 || near.getDeltaMovement().x > 0.1,
