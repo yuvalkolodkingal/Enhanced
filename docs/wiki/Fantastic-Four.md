@@ -18,14 +18,14 @@ All four wear the *First Steps* suits (**H** switches to your own skin).
 
 | Key | Ability |
 |---|---|
-| **R** | **Stretch Punch**: his arm stretches up to 24 blocks to what he looks at, punches it hard and throws it back. |
-| **G** (toggle) | **Ball Form**: he rolls up into a rubber ball. He rolls faster, and blows and shots don't hurt him: they only knock the ball away, like a kicked ball. |
+| **R** (tap or hold) | **Stretch Punch**: his arm stretches up to 24 blocks to what he looks at, punches it hard and throws it back. Hold to wind it up like a slingshot (a full second is the most) and let go: up to almost twice the damage, and it throws further. |
+| **G** (toggle) | **Ball Form**: he rolls up into a rubber ball. He rolls faster and keeps rolling, bounces off the ground and the walls, and knocks over whoever he rolls into. Blows and shots don't hurt him: they only knock the ball away, like a kicked ball. |
 | **V** (toggle) | **Stretch Neck**: his neck stretches out and you see from his head while his body stays where it is. Move the head with the movement keys, Jump and Sneak, up to 32 blocks. V again brings it back; there is no time limit. |
 | **B** (hold) | **Stretch Swing**: his arm shoots out to the best block ahead and he swings on it like Spider-Man. Keep holding to go from hold to hold, let go to fly on. Blocks only, never the open sky. |
 | **Sneak + B** | **Stretch Grab**: he catches the nearest creature ahead (up to 24 blocks) and drags it to him. |
-| **N** | **Rubber Bind**: he wraps himself round the creature he looks at (up to 16 blocks). It can't move for 5 seconds and is squeezed. N again lets go. |
+| **N** | **Rubber Bind**: he wraps himself round the creature he looks at (up to 16 blocks). It can't move for 5 seconds and is squeezed. N again throws it where he looks. |
 
-**Rubber body:** punches and weapons do 40% of their damage, explosions 30%, falls nothing, and he has 3 more hearts.
+**Rubber body:** punches and weapons do 40% of their damage, explosions 30%, falls nothing, and he has 3 more hearts. He **bounces** back up where he lands (Sneak to land still), and **glides**, spread flat, while you hold Jump as he falls. His arms reach 6 blocks further to mine, build and use, and 3 further to hit.
 
 > **Beta:** how his neck and arms look when they stretch is still being worked on. If something looks wrong, send a screenshot in the [Discord](https://discord.gg/dKNCxwM5JE).
 

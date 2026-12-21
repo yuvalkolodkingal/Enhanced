@@ -10,8 +10,8 @@ Hebrew: [עברית](Latveria-HE)
 
 Latveria is in the Fantastic Four's world, [Earth-828](Fantastic-Four#earth-828) (3.29.3), and there is only one.
 
-* **On foot or by flying car:** go **south** from the Baxter Building. After about 3,000 blocks the city ends in snow, and about a hundred blocks further, past the road through the forest, is the gate (near **x 0, z 3057**). Reed Richards gives you the way if you ask him.
-* **By portal:** choose **Latveria** on the Multiverse screen (see [The Multiverse](Multiverse#getting-there)).
+* **On foot or by flying car:** go **south** from the Baxter Building. After about 3,000 blocks the city ends in snow, and about a hundred blocks further, past the road through the forest, is the gate (near **x 0, z 3057**). Ask Reed Richards **Where is Latveria?** and he gives you the way.
+* **From another universe:** choose **Earth-828** on the Multiverse screen (see [The Multiverse](Multiverse#getting-there)) and go south from there. Latveria has no window of its own.
 
 ## The town
 

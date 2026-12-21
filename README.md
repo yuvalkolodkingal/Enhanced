@@ -75,6 +75,21 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.30.0
+
+**A beta, with everything since 3.19.** Back up your world first. The server and every player need 3.30.0 (network protocol 56).
+
+* **Doctor Doom and Latveria.** Go south in Earth-828 to his snowy kingdom. Beat him on his throne and wear his mask to become him, or take his deal and become one of his witches.
+* **The Fantastic Four and Earth-828.** A future city, the Baxter Building, H.E.R.B.I.E., cars you can fly, and the rocket that makes you Mister Fantastic, the Invisible Woman, the Human Torch or the Thing.
+* **Five new X-Men:** Storm, Iceman, Beast (do the old Professor X's mission), Rogue (strike a hero to take their powers) and Nightcrawler.
+* **Thor the All-Father:** hold Gungnir once and he is three times as strong. **Magneto's Scrap Storm** (Sneak + V). *Avengers: Doomsday* looks for Thor, Spider-Man, Cyclops and Magneto.
+* **Climbing redone** for Spider-Man, Beast and Nightcrawler, ceilings too.
+* **The Scarlet Witch and Billy open portals to every universe** with their own magic.
+* **Every hero's attacks hit every creature**, not only hostile ones, so watch out near villages. Your own pets, your summons and your team are safe.
+* **Mister Fantastic feels like rubber (new in this build):** hold R to wind the punch up, he bounces where he lands (Sneak to land still), glides while you hold Jump as he falls, reaches further, and throws whoever he has wrapped (N again). His arms and neck are redrawn.
+* The Human Torch's and Jim Hammond's flames stay whole when they fly flat.
+* **Known issue:** Mister Fantastic's neck and arms can still look wrong when they stretch. Send a screenshot in the Discord.
+
 ## What's new in 3.29.7
 
 * **Every hero's attacks hit every creature, not only hostile ones.** Villagers, Iron Golems, animals and other peaceful creatures used to be spared by most area attacks, shots, blades, dashes and roars. Now they are hit like a monster is, by every built-in hero, every custom hero and every spell. Still safe: your own pets, your horse, your summons, your team, and other players and their pets while PvP is off.

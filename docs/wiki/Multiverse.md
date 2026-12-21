@@ -12,7 +12,7 @@ Hebrew: [עברית](Multiverse-HE)
 | **Earth-10005**, the X-Men's universe | A normal world of large biomes with the game's own structures and the **Mutant School**, the only universe that has it now (with its lab: Wolverine, Deadpool, Cerebro). |
 | **Earth-2149**, the zombie universe | The same land as 616, overrun. **Zombies with helmets** walk by day and by night (the sun does not burn them), **four times as many** as a normal night, and **every village is an abandoned village**. **Every creature is a zombie of its kind**: villagers come as zombie villagers, piglins as zombified piglins, hoglins as zoglins, horses as zombie horses, and every other kind rots where it stands (grey-green dead hide, raw flesh, bone), groans, is tougher, drops rotten flesh and **attacks you on sight**, a cow or a chicken too. Every other structure of the game is there. |
 | **Earth-828**, the Fantastic Four's universe (3.26) | A future city with flying cars, the Baxter Building and the rocket that makes you one of the [Fantastic Four](Fantastic-Four). Monsters don't spawn here by themselves. |
-| **Latveria** (3.29) | [Doctor Doom's](Doctor-Doom) kingdom. It has a window of its own on the Multiverse screen, but it lies in Earth-828, south of the city: see [Latveria](Latveria). |
+| **Latveria** (3.29) | [Doctor Doom's](Doctor-Doom) kingdom. It has no window of its own: it lies in Earth-828, south of the city. See [Latveria](Latveria). |
 | **What If... the Gamma Bomb Went Off?** | Every creature is a Hulk of its kind (below). |
 | **What If... Hydra Won?** | Hydra's grey city, its people, and its two rulers (below). |
 | **What If... Ultron Won?** | A dead world of ruins, bones and Ultron's Sentries (below). |
@@ -22,12 +22,12 @@ Outside 616 there are none of the mod's structures, so none of the Infinity Ston
 
 ## Getting there
 
-Every way opens the **Multiverse screen**: nine windows, Earth-616, Earth-10005, Earth-2149, Earth-828, Latveria, the Gamma Bomb, Hydra Won, Ultron Won and a random universe. Click one, or **type any name in the box under the windows and press Enter**: you go to the universe that name makes.
+Every way opens the **Multiverse screen**: eight windows, Earth-616, Earth-10005, Earth-2149, Earth-828, the Gamma Bomb, Hydra Won, Ultron Won and a random universe. Click one, or **type any name in the box under the windows and press Enter**: you go to the universe that name makes.
 
 * **The Darkhold's Dream Walking**: hold the Darkhold (as one who may read it), look straight down at your feet, and **Sneak + use**. You fall asleep and wake in the other universe.
 * **The Sling Ring of a cosmic hero**: as **Billy the Demiurge** or **Cosmic Spider-Man** (the Ultimate versions), hold the Sling Ring, look straight down at your feet, and **Sneak + use**: a pair of portals opens, here and in the other universe, for anyone to cross while it lasts.
 * **Chaos magic** (3.28.3): as the **Scarlet Witch**, Ultimate Wanda (in her witch's menu), **Billy** or Billy the Demiurge, with nothing in your telekinetic grip, look straight down at your feet and press **Sneak + V**. A pair of portals opens in your colour, with no Sling Ring.
-* **Doctor Doom** (3.29): **Sneak + V**.
+* **Doctor Doom** (3.29): **Sneak + V**. His portals are his own green tear in space and time.
 * **Reed Richards' Multiverse Bridge** (below).
 * Operators: `/enhanced multiverse go <universe>`.
 

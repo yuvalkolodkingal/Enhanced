@@ -71,6 +71,7 @@ How each hero is unlocked, step by step, is on [Becoming a Hero](Becoming-a-Hero
 * **Avengers: Doomsday looks** for Thor, Spider-Man, Cyclops and Magneto.
 * **Climbing redone** for Spider-Man, Beast and Nightcrawler, ceilings too.
 * **[The Multiverse](Multiverse):** the Scarlet Witch and Billy open portals to every universe with their own magic.
+* **Every hero's attacks hit every creature**, not only hostile ones: watch out near villages and farms. Your pets and your team are safe.
 * This is a **beta**. Known issue: Mister Fantastic's neck and arms can still look wrong when they stretch.
 
 ## What's new in 3.19

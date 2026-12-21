@@ -19,7 +19,7 @@ Hebrew: [עברית](Doctor-Doom-HE)
 | **G** (toggle) | **Flight**. |
 | **Sneak + G** (toggle) | **Magic Blade**: a long blade of magic round his right hand, for close fights. |
 | **V** | **Magic Throw**: lift the block or creature he looks at, press again to hurl it. |
-| **Sneak + V** | **Multiverse Portal**: the Multiverse screen, and a portal to the universe you pick (see [The Multiverse](Multiverse)). |
+| **Sneak + V** | **Multiverse Portal**: the Multiverse screen, and your own green tear in space and time to the universe you pick (see [The Multiverse](Multiverse)). |
 | **B** (hold) | **Mystic Shield**: stops everything from the side he looks at until it breaks. |
 | **Sneak + B** (toggle) | **Giant Shield**: a whole sphere round him that moves with him, with a floor under him when he flies. Nobody gets in. It takes 100 damage, lasts up to 15 seconds and rests 27. |
 | **N** | **Summon the Witches**: his three witches fight for him for a minute, with orbs, barrages and borrowed shapes. |
