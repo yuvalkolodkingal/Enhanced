@@ -30,6 +30,7 @@ Hebrew: [עברית](Doctor-Doom-HE)
 
 * **Doom's armour** guards him like a netherite set, and he is much stronger.
 * **A closed mind:** no telepath can read or control him. Professor X can only freeze him.
+* **A sorcerer** (3.30.2), and so are his witches: they can read the [sorcerers' books](Sorcerers-Books), and what works on a magic user (Agatha's drain, the Scarlet Witch's Hex Runes) works on them.
 
 ## The Witches of Latveria
 

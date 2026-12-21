@@ -167,7 +167,8 @@ public final class WitchesRoad {
             } else {
                 seek(level, pos, player);
             }
-        } else if (power == Power.SCARLET_WITCH || power == Power.BILLY || power == Power.AGATHA) {
+        } else if (power == Power.SCARLET_WITCH || power == Power.BILLY || power == Power.AGATHA
+                || power == Power.DOCTOR_DOOM || power == Power.DOOM_WITCH) { // (3.30.2) Doom and his witch: sorcerers
             // (3.3: Agatha, who led the coven down the Road, walks it from door to door too.)
             walk(level, pos, player);
         } else {

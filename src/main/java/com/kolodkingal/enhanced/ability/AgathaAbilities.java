@@ -443,7 +443,8 @@ public final class AgathaAbilities {
     }
 
     /** The heroes whose power is a witch's or sorcerer's, which the Power Drain can take (3.5). */
-    private static final Set<Power> DRAINABLE = EnumSet.of(Power.LOKI, Power.SCARLET_WITCH, Power.BILLY, Power.AGATHA);
+    private static final Set<Power> DRAINABLE = EnumSet.of(Power.LOKI, Power.SCARLET_WITCH, Power.BILLY, Power.AGATHA,
+            Power.DOCTOR_DOOM, Power.DOOM_WITCH); // (3.30.2) Doom and his witch: sorcerers
 
     /**
      * Whether the Power Drain can take this hero's power (3.5): Loki, the Scarlet Witch, Billy, Agatha (as Wanda drained

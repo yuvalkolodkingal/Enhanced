@@ -14,6 +14,7 @@ Hebrew: [עברית](Sorcerers-Books-HE)
 | [Billy](Billy-and-the-Witches-Road) | Yes | Grows with his [Build Magic rank](Build-Magic#billy-an-apprentice-who-learns): **12 blocks** as an Apprentice up to **40** as the Chaos Master |
 | [Loki](Loki) | Yes | **24 blocks** |
 | [Agatha](Agatha) | Yes | **24 blocks** |
+| [Doctor Doom and the Witch of Latveria](Doctor-Doom) (3.30.2) | Yes | **24 blocks** |
 | Everyone else | No | (none) |
 
 A player who is not a sorcerer can hold the books, but they only whisper: "The runes swim before your eyes. Only a sorcerer can read this book." and "The Darkhold whispers, but only a sorcerer can read it." (A server can let anyone use the Darkhold: `darkhold.anyoneCanUse`, off by default.)
