@@ -568,13 +568,13 @@ public final class MindTour {
         server(p -> {
             p.setGameMode(GameType.SURVIVAL);
             Powers.awaken(p, Power.DOCTOR_DOOM);
-            p.serverLevel().setDayTime(4000);
+            { net.minecraft.server.level.ServerLevel level = p.serverLevel(); level.setDayTime(4000); }
         }, 10);
         client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = true; }, 1);
         latveria(DOOM_X, 81, DOOM_Z, 0.0F, 0.0F);
         client(() -> {}, 300);
         server(p -> {
-            p.serverLevel().setDayTime(4000);
+            { net.minecraft.server.level.ServerLevel level = p.serverLevel(); level.setDayTime(4000); }
             Vec3 near = new Vec3(p.getX(), p.getY(), p.getZ() + 3.0);
             Vec3 far = new Vec3(p.getX() + 8.0, p.getY(), p.getZ() + 3.0);
             com.kolodkingal.enhanced.strange.SlingPortals.open(p, p.serverLevel(), near, 0.0F, p.serverLevel(), far, 180.0F,
