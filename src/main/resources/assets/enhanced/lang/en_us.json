@@ -2123,6 +2123,8 @@
   "variant.enhanced.agatha.own": "Your own skin",
   "effect.enhanced.drained": "Drained",
   "message.enhanced.agatha.you_are_drained": "Your power is drained: Agatha holds it for now",
+  "message.enhanced.drained.by": "Your power is drained: %s holds it for now",
+  "message.enhanced.drained.you": "Your power is drained for now",
   "message.enhanced.agatha.drained_you": "%s drained your power!",
   "message.enhanced.agatha.drained": "You drained the power of %s for %s s",
   "message.enhanced.agatha.no_power": "%s has no power to drain",

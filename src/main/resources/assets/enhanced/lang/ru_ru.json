@@ -2105,6 +2105,8 @@
   "variant.enhanced.agatha.own": "Твой собственный скин",
   "effect.enhanced.drained": "Истощён",
   "message.enhanced.agatha.you_are_drained": "Твоя сила высосана: Агата пока удерживает её",
+  "message.enhanced.drained.by": "Твоя сила выпита: пока она у %s",
+  "message.enhanced.drained.you": "Твоя сила пока выпита",
   "message.enhanced.agatha.drained_you": "%s высосал твою силу!",
   "message.enhanced.agatha.drained": "Ты высосал силу у %s на %s с",
   "message.enhanced.agatha.no_power": "У %s нет силы, которую можно высосать",

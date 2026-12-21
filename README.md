@@ -72,6 +72,10 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.29.6
+
+* **When your power is drained, the message says who really took it** (Agatha, the Scarlet Witch, Doctor Doom...), not always Agatha.
+
 ## What's new in 3.29.4
 
 * **The people of the other worlds are no longer all called "Asgardian".** Latverians, the citizens of Earth-828, the survivors of 2149 and the Gamma world and the Hydra city's citizens show their own names (the What If people each have a name of their own) in Jean's Mind Reading, Odin's ravens' report, the danger sense and the shapeshift message.

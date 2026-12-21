@@ -69,9 +69,10 @@ public final class AbilityHandler {
         if (down && com.kolodkingal.enhanced.healing.HealingFactor.isDown(player)) {
             return;
         }
-        // Drained by Agatha (3.3): the power is hers for a while. (A release still goes through.)
+        // Drained (3.3 Agatha; Ultimate Wanda and Doom drain too): the power is the drainer's for a while. (A release
+        // still goes through.) (3.29.6) The message names who really took it, not always Agatha.
         if (down && player.hasEffect(ModEffects.DRAINED)) {
-            player.displayClientMessage(Component.translatable("message.enhanced.agatha.you_are_drained"), true);
+            player.displayClientMessage(Drains.message(player), true);
             return;
         }
         // (3.21.2) Frozen in Iceman's ice: a hero's powers go into the ice round him (to break it), not out into the world.

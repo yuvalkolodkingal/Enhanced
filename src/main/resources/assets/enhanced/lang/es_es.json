@@ -2105,6 +2105,8 @@
   "variant.enhanced.agatha.own": "Tu propia skin",
   "effect.enhanced.drained": "Drenado",
   "message.enhanced.agatha.you_are_drained": "Tu poder ha sido drenado: Agatha lo retiene por ahora",
+  "message.enhanced.drained.by": "Tu poder está drenado: %s lo tiene por ahora",
+  "message.enhanced.drained.you": "Tu poder está drenado por ahora",
   "message.enhanced.agatha.drained_you": "¡%s drenó tu poder!",
   "message.enhanced.agatha.drained": "Drenaste el poder de %s durante %s s",
   "message.enhanced.agatha.no_power": "%s no tiene ningún poder que drenar",
