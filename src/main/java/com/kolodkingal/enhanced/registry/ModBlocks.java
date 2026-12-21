@@ -263,6 +263,58 @@ public final class ModBlocks {
                     .lightLevel(state -> 10)
                     .pushReaction(PushReaction.BLOCK));
 
+    // ===== the fantastic four (3.26) =====
+    /** The panel of the Baxter Building's elevator in Earth-828: used, it opens the floors' screen. Unbreakable. */
+    public static final BlockEntry<com.kolodkingal.enhanced.fantastic.world.ElevatorBlock> BAXTER_ELEVATOR = BLOCKS.registerBlock(
+            "baxter_elevator", com.kolodkingal.enhanced.fantastic.world.ElevatorBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.SNOW)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> 7)
+                    .pushReaction(PushReaction.BLOCK));
+
+    // ===== latveria (3.29) =====
+    /** The great bronze statue of Latveria's sovereign, four blocks tall (round the castle and in the square). */
+    public static final BlockEntry<com.kolodkingal.enhanced.latveria.world.StatueBlock> SOVEREIGN_STATUE = BLOCKS.registerBlock(
+            "sovereign_statue", com.kolodkingal.enhanced.latveria.world.StatueBlock::new, latveriaDecor(MapColor.TERRACOTTA_GREEN, 0)
+                    .strength(2.5F, 12.0F).sound(SoundType.COPPER));
+    /** The relics of the castle's trophy hall, each a model on its pedestal. */
+    public static final BlockEntry<com.kolodkingal.enhanced.latveria.world.RelicBlock> RELIC_CONQUEROR_HELM = BLOCKS.registerBlock(
+            "relic_conqueror_helm", com.kolodkingal.enhanced.latveria.world.RelicBlock::new, latveriaDecor(MapColor.METAL, 0));
+    public static final BlockEntry<com.kolodkingal.enhanced.latveria.world.RelicBlock> RELIC_FALLEN_CROWN = BLOCKS.registerBlock(
+            "relic_fallen_crown", com.kolodkingal.enhanced.latveria.world.RelicBlock::new, latveriaDecor(MapColor.METAL, 0));
+    public static final BlockEntry<com.kolodkingal.enhanced.latveria.world.RelicBlock> RELIC_CAGED_STAR = BLOCKS.registerBlock(
+            "relic_caged_star", com.kolodkingal.enhanced.latveria.world.RelicBlock::new, latveriaDecor(MapColor.METAL, 12));
+    public static final BlockEntry<com.kolodkingal.enhanced.latveria.world.RelicBlock> RELIC_BROKEN_ENGINE = BLOCKS.registerBlock(
+            "relic_broken_engine", com.kolodkingal.enhanced.latveria.world.RelicBlock::new, latveriaDecor(MapColor.METAL, 0));
+    public static final BlockEntry<com.kolodkingal.enhanced.latveria.world.RelicBlock> RELIC_SHATTERED_BLADE = BLOCKS.registerBlock(
+            "relic_shattered_blade", com.kolodkingal.enhanced.latveria.world.RelicBlock::new, latveriaDecor(MapColor.METAL, 0));
+    public static final BlockEntry<com.kolodkingal.enhanced.latveria.world.RelicBlock> RELIC_CHAINED_TOME = BLOCKS.registerBlock(
+            "relic_chained_tome", com.kolodkingal.enhanced.latveria.world.RelicBlock::new, latveriaDecor(MapColor.METAL, 0));
+    /** The ruler's family tapestry (six by eight blocks) and the kingdom's green wall banner. */
+    public static final BlockEntry<com.kolodkingal.enhanced.latveria.world.TapestryBlock> LATVERIA_TAPESTRY = BLOCKS.registerBlock(
+            "latveria_tapestry", com.kolodkingal.enhanced.latveria.world.TapestryBlock::new, latveriaDecor(MapColor.COLOR_BROWN, 0)
+                    .strength(0.8F).sound(SoundType.WOOL).noCollission());
+    public static final BlockEntry<com.kolodkingal.enhanced.latveria.world.WallBannerBlock> LATVERIA_BANNER = BLOCKS.registerBlock(
+            "latveria_banner", com.kolodkingal.enhanced.latveria.world.WallBannerBlock::new, latveriaDecor(MapColor.COLOR_GREEN, 0)
+                    .strength(0.8F).sound(SoundType.WOOL).noCollission());
+    /** The town's green lantern (on the ground or hanging). */
+    public static final BlockEntry<net.minecraft.world.level.block.LanternBlock> LATVERIA_LANTERN = BLOCKS.registerBlock(
+            "latveria_lantern", net.minecraft.world.level.block.LanternBlock::new, latveriaDecor(MapColor.METAL, 15)
+                    .strength(3.5F).sound(SoundType.LANTERN).pushReaction(PushReaction.DESTROY));
+
+    /** A market stall's basket of goods (apples, pears, bread, cabbages, cheese). */
+    public static final BlockEntry<com.kolodkingal.enhanced.latveria.world.BasketBlock> LATVERIA_BASKET = BLOCKS.registerBlock(
+            "latveria_basket", com.kolodkingal.enhanced.latveria.world.BasketBlock::new, latveriaDecor(MapColor.WOOD, 0)
+                    .strength(0.6F).sound(SoundType.WOOD));
+
+    private static BlockBehaviour.Properties latveriaDecor(MapColor color, int light) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion()
+                .lightLevel(state -> light).isValidSpawn(Blocks::never).isSuffocating((state, level, pos) -> false)
+                .isViewBlocking((state, level, pos) -> false).isRedstoneConductor((state, level, pos) -> false);
+    }
+
     /** A block of the bridge's ring, raised by its core: it drops nothing (the core is the bridge). */
     public static final BlockEntry<Block> MULTIVERSE_BRIDGE_FRAME = BLOCKS.registerBlock(
             "multiverse_bridge_frame", Block::new, BlockBehaviour.Properties.of()
@@ -447,6 +499,31 @@ public final class ModBlocks {
                     .pushReaction(PushReaction.BLOCK)
                     .noLootTable()
                     .isValidSpawn(Blocks::never));
+
+    // ===== iceman (3.21.1) =====
+    /**
+     * Iceman's crystal ice, from his ice weapons screen: as hard as obsidian (a diamond pickaxe), but an explosion breaks it
+     * easily and a fireball shatters it.
+     */
+    public static final BlockEntry<com.kolodkingal.enhanced.block.IceCrystalBlock> ICE_CRYSTAL =
+            BLOCKS.registerBlock("ice_crystal", com.kolodkingal.enhanced.block.IceCrystalBlock::new, iceCrystal());
+    /** His spiked ice wall: the same ice, with spikes on one side that prick whatever comes against them. */
+    public static final BlockEntry<com.kolodkingal.enhanced.block.IceSpikesBlock> ICE_SPIKES =
+            BLOCKS.registerBlock("ice_spikes", com.kolodkingal.enhanced.block.IceSpikesBlock::new, iceCrystal());
+
+    private static BlockBehaviour.Properties iceCrystal() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.ICE)
+                .strength(50.0F, 1.0F)
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.GLASS)
+                .noOcclusion()
+                .lightLevel(state -> 3)
+                .isValidSpawn(Blocks::never)
+                .isRedstoneConductor((state, level, pos) -> false)
+                .isSuffocating((state, level, pos) -> false)
+                .isViewBlocking((state, level, pos) -> false);
+    }
 
     private ModBlocks() {
     }

@@ -80,7 +80,7 @@ public final class DarkholdTests {
     private static boolean sorcerer(Power power) {
         // (3.3: Agatha Harkness is a sorcerer too; 3.6: and Doctor Strange.)
         return power == Power.LOKI || power == Power.SCARLET_WITCH || power == Power.BILLY || power == Power.AGATHA
-                || power == Power.DOCTOR_STRANGE;
+                || power == Power.DOCTOR_STRANGE || power == Power.DOCTOR_DOOM || power == Power.DOOM_WITCH; // (3.30.2)
     }
 
     private static boolean says(Component text, String key) {

@@ -19,6 +19,9 @@ with six suits; and in the End, **Eternity** grants one wish, which can make you
 and the **Stone Locator** points the way to them. In the woods, **Agatha**, her son **Nicky** and **Rio, the Green Witch**,
 live happily together, and when you die, Rio lets you choose where to start again. In Creative mode the **Hero Creator**
 turns you into any hero, or into a hero of your own.
+From the X-Men come **Storm**, **Iceman**, **Beast**, **Rogue** and **Nightcrawler**; in **Earth-828** a rocket makes you one of the
+**Fantastic Four** (**Mister Fantastic**, the **Invisible Woman**, the **Human Torch**, **the Thing**); and in **Latveria** you can beat
+**Doctor Doom** to become him, or take his deal and become one of his witches.
 Three villains are bosses, and their powers are won only by beating them: **Thanos**, the Mad Titan,
 who gathers up to five Infinity Stones as he fights; **Ultron**, the AI of the Mind Stone, who lifts the ground
 into the sky and whose Core makes you Ultron; and En Sabah Nur, **Apocalypse**, a boss you beat to earn his Essence.
@@ -56,7 +59,7 @@ number, is in [docs/DESIGN.md](docs/DESIGN.md) (Hebrew: [docs/DESIGN.he.md](docs
 [docs/wiki](docs/wiki) and a GitHub Action publishes them, so edit them there.
 
 **Download:** every push to `main` builds the mod, runs the in-game tests and publishes the jar
-on the [Releases](../../releases) page. The newest build is always marked *Latest*.
+on the [Releases](../../releases) page. The newest full release is marked *Latest*; a beta is marked *Pre-release*.
 
 ![The heroes](docs/screenshots/000-enhanced-heroes-roster.png)
 
@@ -71,6 +74,202 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Minecraft** 1.21.1, 1.21.4, 1.21.11 or 26.3 (the same jar)
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
+
+## What's new in 3.30.2
+
+**A beta, with everything since 3.19.** Back up your world first. The server and every player need 3.30.2 (network protocol 56).
+
+* **Doctor Doom and Latveria.** Go south in Earth-828 to his snowy kingdom. Beat him on his throne and wear his mask to become him, or take his deal and become one of his witches. Both are sorcerers: they can read the sorcerers' books, and Agatha can drain them.
+* **The Fantastic Four and Earth-828.** A future city, the Baxter Building, H.E.R.B.I.E., cars you can fly, and the rocket that makes you Mister Fantastic, the Invisible Woman, the Human Torch or the Thing.
+* **Five new X-Men:** Storm, Iceman, Beast (do the old Professor X's mission), Rogue (strike a hero to take their powers) and Nightcrawler.
+* **Thor the All-Father:** hold Gungnir once and he is three times as strong. **Magneto's Scrap Storm** (Sneak + V). *Avengers: Doomsday* looks for Thor, Spider-Man, Cyclops and Magneto.
+* **Climbing redone** for Spider-Man, Beast and Nightcrawler, ceilings too.
+* **The Scarlet Witch and Billy open portals to every universe** with their own magic.
+* **Every hero's attacks hit every creature**, not only hostile ones, so watch out near villages. Your own pets, your summons and your team are safe.
+* **Mister Fantastic feels like rubber:** hold R to wind the punch up, he bounces where he lands (Sneak to land still), glides while you hold Jump as he falls, reaches further, and throws whoever he has wrapped (N again). His arms and neck are redrawn, and so is his own view while they stretch.
+* The Human Torch's and Jim Hammond's flames stay whole when they fly flat.
+* **Known issue:** Mister Fantastic's neck and arms can still look wrong when they stretch. Send a screenshot in the Discord.
+
+## What's new in 3.29.7
+
+* **Every hero's attacks hit every creature, not only hostile ones.** Villagers, Iron Golems, animals and other peaceful creatures used to be spared by most area attacks, shots, blades, dashes and roars. Now they are hit like a monster is, by every built-in hero, every custom hero and every spell. Still safe: your own pets, your horse, your summons, your team, and other players and their pets while PvP is off.
+* **What attacks by itself still picks only enemies** (Ultron's and Iron Man's drones on guard, Loki's fighting doubles, the Iron Spider's legs), so walking through a village with them out starts no massacre. Order Ultron's drones at a creature, or hit it yourself with the doubles or the legs out, and they go for it too.
+* **Odin's Banish works on any creature**, not only monsters. Allies, named creatures and bosses are as before.
+* The Phoenix Burst's server option is now `phoenix.burstHurtsEveryCreature` (`true`), in place of `burstHurtsPassives` (which was `false`).
+
+## What's new in 3.29.6
+
+* **When your power is drained, the message says who really took it** (Agatha, the Scarlet Witch, Doctor Doom...), not always Agatha.
+
+## What's new in 3.29.5
+
+- Doctor Doom's portals to another universe (Sneak + V) are his own green tear in space and time, the same one that opens before him while he chooses, not a Sling Ring.
+- Mister Fantastic's greeting now shows "Where is Latveria?" first (a talk shows at most three answers, so it was cut); the rocket and the lab are under "What else do you work on?".
+- Latveria is no longer listed as a universe of its own in the Multiverse screens: it is only in Earth-828, south past the city's end.
+
+## What's new in 3.29.4
+
+* **The people of the other worlds are no longer all called "Asgardian".** Latverians, the citizens of Earth-828, the survivors of 2149 and the Gamma world and the Hydra city's citizens show their own names (the What If people each have a name of their own) in Jean's Mind Reading, Odin's ravens' report, the danger sense and the shapeshift message.
+
+## What's new in 3.29.3
+
+* **Latveria is in the Fantastic Four's world (Earth-828), and there is only one.** Go south from the Baxter Building: about 3,000 blocks on the city ends in snow, and about a hundred blocks further, past the road through the forest, is Latveria's gate (near x 0, z 3057). The Latveria portal takes you there too.
+* **Mister Fantastic tells you the way** ("Where is Latveria?") and warns you to be careful.
+* **Doom's Power Absorption (Y) works only on someone caught in his Dark Rune Trap** (Sneak+N).
+* **Doom's great shield (Sneak+B) is a whole sphere**, with a floor under him when he flies; nobody can get into it, it takes 100 damage from every side before it breaks, and it rests 27 seconds after it goes down.
+* Same network protocol as 3.29.1 (54).
+
+## What's new in 3.29.2
+
+* **Fix:** Doctor Doom's witches no longer follow you after you become another hero (Odin or any other): they leave the moment you are not Doom. They also never go through a portal or to another world after anyone, and the throne's witches don't chase you more than 40 blocks from Doom.
+* Same network protocol as 3.29.1 (54): only the server needs the fix, but use the same jar everywhere.
+
+## What's new in 3.29.1
+
+* **Fix:** opening the Multiverse screen (universe portals, the Sling Ring, the dream, the Bridge, Wanda's and Billy's chaos portals) no longer disconnects you with "Failed to encode packet custom_payload". Latveria made nine universes on a screen that held eight; it now holds up to sixteen and shows nine in two rows of five.
+
+## What's new in 3.29.0
+
+* **Doctor Doom (Avengers: Doomsday) is a hero.** His Doomsday suit and long green cape; armour-like defence and more strength; telepathy can't read or control him (Professor X can still freeze him). R: 10 dark magic orbs, Sneak+R: the Mystic Energy Barrage (its hits rot). G: flight, Sneak+G: a long magic blade round his right hand. V: Magic Throw, Sneak+V: portals and travel to other universes. B: a one-way shield, Sneak+B: a giant dome. N: summon his 3 witches, Sneak+N: a big green rune trap with black runes. Y: absorb a power that was used on him, for a timed boost.
+* **His witches** (purple, green, orange, in the film's robes and metal masks) cast the orbs and the barrage, fly and shapeshift. They are a playable hero too.
+* **Latveria**, a new universe: Castle Doom's black tower with its green window and four Doom statues, the throne hall with its green window, trophies (Kang's helmet and more) and the family tapestry, and a snowy Balkan-gothic town full of frightened Latverians who praise Doom (and say Reed is always wrong), food stalls and Doombots.
+* **Doom on his throne** offers a deal: join him and get a dark book with a witch's powers (Sneak+use puts on the mask), and bring him the item he asks for every day; or fight him and his witches and win the item that makes you Doom.
+* The server and every player need 3.29.0 (network protocol 53). It also has everything of 3.28.13.
+
+## What's new in 3.28.11
+
+* **The cars to fly and the rocket are smooth on a server too.** On a server the game's packets of where they are came late (by your ping) and pulled them back for a moment, again and again, so they looked glitchy and laggy. Now the game of the one driving a car, and every game once the rocket flies, keeps their place itself; the server still knows where they are.
+* The server and every player need 3.28.11 (network protocol 50). It also has 3.28.9 (thermal vision with real temperatures) and 3.28.8 (Reed's hand, ball and neck round blocks).
+
+## What's new in 3.28.7
+
+* **Hands and feet on the wall, not inside it.** Spider-Man, Beast and Nightcrawler climbing a wall put their hands and feet on its face: the arms and legs now move in the plane of the wall (out to the side and up over the head), and the body sits against the wall instead of half inside it. On a ceiling Nightcrawler lies flat against it without his arms and legs sinking in, and Spider-Man's crouch hangs a little lower.
+* The server and every player need 3.28.7 (network protocol 45).
+
+## What's new in 3.28.4
+
+* Everything of 3.28.2 and 3.28.3 together in one jar.
+* The server and every player need 3.28.4 (network protocol 42).
+
+## What's new in 3.28.3
+
+* **Wanda and Billy reach every universe with their own magic.** The Scarlet Witch, Ultimate Wanda (in her witch's menu), Billy and Billy the Demiurge: Sneak + V while looking straight down (with nothing in your telekinetic grip) opens the Multiverse screen, and a pair of portals opens in your colour, no Sling Ring needed.
+* **Ultimate Wanda's red portals reach Earth-828** too, and their buttons show short names that fit.
+* **Portals to the X-Men universe always open.** Its large biomes often put a whole ocean where you stood, and no portal opened; now the way looks much further for land, and over open sea it lays a small landing.
+* The server and every player need 3.28.3 (network protocol 40).
+
+## What's new in 3.28.1
+
+* **The signs say their words again.** In 26.3 (and every version from 1.21.5) the signs of the X-Men school's lower lab (Weapon X, Cerebro, the lower levels...) showed the raw text of their translation, like `{"translate":"sign.enhanced.school_lab.cerebro"}`. They now read properly, in your language, both in new schools and in schools already built in your world (they mend themselves when you come near). The other structures' signs (the mansion, Avengers Tower, the Hydra outpost, Agatha's cottage, the Eternity shrine, Horton's manor, the mind) were checked and read properly.
+* This is the all-in-one version: it holds 3.28.0 (the climbers and Beast's Claw Dash) and 3.27.6 (ability effects next to water, Mister Fantastic's swing, grab and bind, the Human Torch's fire, the smooth cars and rocket, Wanda's and Billy's portals).
+* The server and every player need 3.28.1 (network protocol 38).
+
+## What's new in 3.28.0
+
+* **Wall crawling is redone for Beast, Nightcrawler and Spider-Man.** Each climbs in his own way, his hands and feet on the wall and his body turned to it, the strokes following how fast he goes and his body swaying with each reach. Beast climbs hand over hand like a great ape; Nightcrawler crawls flat and splayed like a gecko, his spine snaking; Spider-Man's hands go out wide and pull in under him, his head turning to watch round him when he stops.
+* **Beast and Nightcrawler climb better.** On a wall, forward climbs up, back climbs down, no key hangs still, and you stay on the wall going along it. Sneak lets go.
+* **All three cling to ceilings, each differently.** Climb or jump up to a ceiling and walk along it. Beast hangs by his hands alone and swings hand over hand, his legs swinging under him. Nightcrawler lies flat against it with his whole body, limbs splayed like a lizard, his tail trailing. Spider-Man crouches upside down like a spider, hands and feet on the ceiling, head low and watching. Sneak drops you.
+* **Beast's new Claw Dash (B).** He dashes low and fast at the enemy you look at (up to 12 blocks) and tears it with his claws as he reaches it: two and a half hearts, and it is knocked back.
+* The server and every player need 3.28.0 (network protocol 35).
+
+## What's new in 3.27.6
+
+* **Ability effects next to water look right.** Beams, lightning, energy fields, shields, glows and the other see-through effects of every hero were drawn before the water, and the water was painted over them, so next to a lake, the sea or lava they looked as if they were under it. They are drawn after the water now, as the game draws its own see-through particles (on 1.21.1, 1.21.4, 1.21.11 and 26.3, with Fast or Fancy graphics; Fabulous and 26.3's improved transparency already sorted them). Like the game's particles, an effect that is entirely under the water's surface is not seen from above it.
+* The server and every player need 3.27.6 (network protocol 37).
+
+## What's new in 3.27.4
+
+* **The cars to fly are smooth.** Your own game flies the car the moment you press a key (no waiting for the server), and you sit in it exactly as it moves; the server and the other players follow where you flew it. It also answers the keys quicker, so it is easier to steer.
+* **The rocket's flight is smooth.** Every game works out the climb tick by tick the same way, so the rocket rises without a stutter and its riders go up exactly with it. While you ride it the camera stands behind you, so you see the rocket and the sky instead of its grey inside. Standing near the pad tells you how to get in, and after you get out it does not pull you back in at once.
+* The server and every player need 3.27.4 (network protocol 35).
+
+## What's new in 3.27.1
+
+* **The Fantastic Four's rocket and the cars to fly work.** The game refused to let anyone ride them (it never lets a player ride something it does not save), so walking onto the pad or right-clicking a car did nothing. Now you get in. The cars are flown by the server from your keys: W/S along where you look, A/D to the sides, Space up, Ctrl down, Shift out.
+* **The Mutant School of the X-Men universe is the new one.** Its lower lab with Cerebro, the secret entrance behind the study's bookshelves and the old Professor X in his office were only ever made for schools in the Overworld, and since 3.19 the schools are built in the X-Men universe. They are made there now, in schools you already found too.
+* **Magneto in the Doomsday suit** no longer wears two helmets: the suit's skin has its own, so the item's helmet is not drawn.
+* **The Invisible Woman's force push** takes three hearts from each creature it strikes, once a push, and waits 20 seconds before the next.
+* The server and every player need 3.27.1 (network protocol 34).
+
+## What's new in 3.26.3
+
+* **The Invisible Woman's force push** is giant: six waves of force, half a second apart, each reaching 30 blocks and far wider, throwing back people, creatures and blocks.
+* **Her new force shield (N).** A dome of force round her with 78 health. Whoever was inside when she raised it is shielded with her: blows, shots and blasts from outside hit the shield instead. Nobody else can get in. **Sneak + N** throws the one she looks at out of it; N again lowers it.
+* **H.E.R.B.I.E.**, the Fantastic Four's robot, lives in their home in the Baxter Building. Ask him for something to eat: he heats the raw food you carry (or makes a meal), hums a few seconds, and brings it to you hot. "Bzzzt!"
+* The server and every player need 3.26.3 (network protocol 32).
+
+## What's new in 3.26.2
+
+* **The rocket stands on its pad** in Earth-828 again (it never appeared: the pad's wait timer overflowed).
+* **The old Professor X** sits in his study's wheelchair in every school a player comes near, even one the lab builder had not recorded (lab config off, or out of its range).
+* **Cars to fly.** Three flying cars stand on the Baxter Building's plaza, round the fountain. Right-click to get in (2 seats, the first one in drives): **W/S** fly along where you look (look up to climb), **A/D** to the sides, **Space** up, **Ctrl** down, **Shift** out. Left alone a car sinks slowly to the ground and stays where you left it; a new one appears on the plaza.
+* The server and every player need 3.26.2 (network protocol 31).
+
+## What's new in 3.26.1
+
+* **Earth-828 fixes.** No more monsters spawning inside the city's buildings, and the Fantastic Four themselves now talk to you (right-click them).
+* **Ability icons.** The four heroes' abilities have their own icons in the comic-style HUD instead of the purple-black square.
+* **The Human Torch.** The fire blast is a huge, wide stream of fire that pours out of his hand (three times wider, rolling flame balls, a burst where it hits). The supernova glows with a flash, layered rings and dozens of flame tongues. In flight his whole body turns to living fire.
+* **Mister Fantastic.** The stretch punch uses his own arm (it leaves his shoulder, no third arm). The head stretch has no time limit: move the head with the movement keys, Jump and Sneak (up to 32 blocks) and press V again to bring it back; his body has no head while it is out, and his real head sits at the end of the neck. The ball is bigger and puffier, rolls with the 4 on its sides, and his head shows on top.
+* **The Invisible Woman.** Her invisibility field moves with her, hiding everyone near her. Sparkles when she vanishes or returns, a tether from her hand to whatever she grabs, ripples for the push and the hurled fields.
+* The server and every player need 3.26.1 (network protocol 30).
+
+## What's new in 3.26.0
+
+* **Earth-828: the Fantastic Four's universe.** A new universe in the Multiverse Bridge's list: a future city of white towers, glass domes, stepped towers and parks, its streets full of people and its sky full of **flying cars**. In its middle stands the **Baxter Building**, its blue glass front crowned with the 4. The lobby has the sunken couch; the **elevator** (use its panel) goes to the lobby, the Fantastic Four's home, Mister Fantastic's lab and the roof. The four live there and talk to you, and **Mister Fantastic tells you how to build the Multiverse Bridge**.
+* **The rocket.** Next to the building stands a rocket for up to 4. Walk onto its pad: 10 seconds from the first one in, so the others can board, then it flies to space, the **cosmic rays** strike it, and each rider chooses who to become.
+* **Four new heroes** (the First Steps suits). **Mister Fantastic**: stretch punch (R, 24 blocks), **ball form** (G: hits, shots and arrows go back to whoever sent them), **head stretch** (V: your view goes with his head, 16 blocks), and a rubber body that takes punches and bombs and no falls. **The Invisible Woman**: invisibility (R; **Sneak + R** an unseen circle that hides everyone in it until she ends it), **force push** (G: throws creatures and blocks, heavy damage), **force grab** (V: holds the target still and crushes it), **hurled force fields** (B: far and hard). **The Human Torch**: flame flight (G) with his whole body on fire, fire blast from the hand (R), fireballs (V), **thermal vision** (Sneak + G), a **fire wall** (B) and the **supernova** (N: a huge ring of flame, then a few seconds without powers); fire can't hurt him. **The Thing**: rock body as hard as diamond armour, great strength, the size of Ragnarok's Hulk; **giant brick** (R), **ground pound** (G: he beats the ground, it shakes and everyone flies back) and the **crushing leap** (V). The server and every player need 3.26 (network protocol 29).
+
+## What's new in 3.25.0
+
+* **Professor X's mission: become Beast** ([wiki](docs/wiki/Beast.md)). In the study of every Mutant School the old Professor X now sits in his wheelchair behind his desk. Talk to him: the X-Men are missing a scientist, do you want to join? Say yes and he asks for **10 potions of 10 different kinds, each at the highest level of that potion** (the II where the potion has one, otherwise the long one, otherwise the potion itself; drinkable, splash or lingering). Bring them and hand them over: you become **Beast**, and he welcomes you to the X-Men. He tells you how many of the ten you already carry. The server and every player need 3.25 (network protocol 28).
+
+## What's new in 3.24.1
+
+* **Iceman: a real ice slide** ([wiki](docs/wiki/Iceman.md)). The slide is no longer built of ice blocks, so you can't get stuck in the ice and choke. While he slides (G) a slide of ice grows under him along his way, an animated sheet of clear ice three blocks wide with crystals along its edges, tilted up or down the way he goes. It never stops him while he glides, but anyone (and Iceman too, once he stops sliding) can climb onto it and walk on it until, after a few seconds (`slideIceTicks`), it cracks and shatters.
+* **Nightcrawler: the tail really holds the weapon** ([wiki](docs/wiki/Nightcrawler.md)). With a weapon on the tail (Sneak + V), the end of the tail is wound round its handle and the weapon goes on the way the tail points, the edge leading the lash; it no longer spins round as the tail moves. And weapons fight as in the hand: a **spear or trident** hurts more the faster you charge at the enemy, a **mace** hurts more the further you fall before the lash (the mace's own smash: 4 a block for the first 3 blocks, then 2, then 1), and then you take no fall damage and the enemies around are thrown back.
+
+## What's new in 3.24.0
+
+* **A new hero: Nightcrawler** (Kurt Wagner) of the X-Men ([wiki](docs/wiki/Nightcrawler.md)). **Teleport** (R: *BAMF*, he vanishes in dark blue smoke and comes out where he looks, up to 48 blocks), the **Teleport Kick** (Sneak + R: he teleports before the enemy he looks at, kicks it back, teleports behind it and kicks it again), **Wall Climb** (G, on unless you turn it off: he crawls up walls on hands and feet), the **Tail Whip** (V: his tail lashes over his shoulder or sweeps from the side, in turn; **Sneak + V** gives the tail the weapon in your hand, its damage is added to the lash, and again gives it back), **Marked Places** (B: a screen of the places he marked and the players he has met; he teleports to any of them within 3000 blocks; **Sneak + B** marks where he stands), **Teleport People** (N: he takes the creatures and players next to him along to where he looks; **Sneak + N**: along to a marked place or a player he met), and afterwards he is dizzy (nausea). His body **sees in the dark** and, in the dark, is **almost invisible** (only his yellow eyes glow). He always has his animated **blue demon tail**, with every look and also with your own skin. Three looks on the face of the skin Eilon sent: the classic 1975 suit, the X2 film coat and the X-Men: Apocalypse combat suit. The server and every player need 3.24 (network protocol 27).
+
+## What's new in 3.23.1
+
+* **Rogue, only her power** ([wiki](docs/wiki/Rogue.md)). Rogue now has one power and nothing else: when she strikes someone she takes his powers (and a heart of his life). The Absorbing Touch, her own flight, the Life Drain, the powers list and Ms. Marvel's Blow and strength are gone. With no power on her keys they do nothing; with one on them (H), they are that hero's keys, and she flies only if he does.
+* **Beast, closer to what was asked** ([wiki](docs/wiki/Beast.md)). The Acrobatic Bound and the Roar are gone (B and N are empty). The **Pounce** is now Wolverine's leap with small changes: he crouches and springs in an arc onto the enemy, claws it, and still lifts and hurls it. The **Keen Scent** works more like Wolverine's nose: he lifts his head and sniffs, the scent trails of players and monsters show, and **Sneak + V** tracks the one he looks at by its scent. The **Wall Climb** has a real climbing animation (hand over hand, knees pushing) and you hear him climbing: the wall's own sound under his hands and feet, and its dust.
+* **Iceman, fixes** ([wiki](docs/wiki/Iceman.md)). The **Ice Slide** no longer looks like flying: the ice is laid ahead of him along his way, so it is already under him when he gets there. **Ice and fire are even**: the Freeze Ray puts out fires, campfires and burning creatures and freezes fireballs (a blaze's, a ghast's, the Human Torch's) out of the air; fire melts ice: a creature frozen in his ice is freed by fire, his ice beside fire or lava melts, fireballs melt the ice they hit, a flaming hero melts his way out, and fire breaks his shield and dome twice as fast. The **Ice Giant** rests **120 seconds** before he can grow again (`giantRestSeconds`).
+
+## What's new in 3.23.0
+
+* **A new hero: Rogue** (Anna Marie) of the X-Men ([wiki](docs/wiki/Rogue.md)). One power, one of the strongest: **Power Absorption**. Every blow of hers takes a heart of life (hers as extra hearts for two minutes) and, from a hero, his powers: blows in a row, each within 10 seconds, hold them 20 minutes, an hour, three hours, and with ten for ever. **H** puts a power she holds on her keys (that hero's five keys and body are hers), **Sneak + H** changes her look. Thor's powers need twice the blows and never give her Mjolnir; Ultimate Wanda and Billy the Demiurge refuse her and burn her; the plain Scarlet Witch and Billy cost her life and their chaos is weaker in her hands; from Jean Grey only the mind, never the Phoenix; the Hulk's gamma hurts her at first; Ultron, Vision and the original Human Torch are machines. Her own keys: the **Absorbing Touch** (R), **flight** (G), the **Life Drain** (V), her **Absorbed Powers** (B) and **Ms. Marvel's Blow** (N); her body has Ms. Marvel's strength and toughness. Two looks: the classic X-Men '97 suit and the films' black leather. The server and every player need 3.23 (network protocol 26).
+
+## What's new in 3.22.0
+
+* **A new hero: Beast** (Hank McCoy) of the X-Men ([wiki](docs/wiki/Beast.md)). His **body** is much stronger, a little faster, has three more hearts and heals four times as fast. **Wall Climb** (R, on unless you turn it off: walk into any wall and climb it, hold Sneak to hang still, no fall damage while clinging), **Pounce and Throw** (G: he leaps onto the enemy he looks at, tears it with his claws, lifts it and hurls it far), **Keen Scent** (V: for 15 seconds every creature and animal within 48 blocks glows through walls in its scent's colour, like Wolverine's nose), an **Acrobatic Bound** (B: a great leap forward) and a **Roar** (N: enemies round him are thrown back, weakened and slowed). Three looks on the same blue-furred body: the classic X-Men '97 suit, the X-Men films' black leather jacket with the orange-striped sleeves and the X, and the lab coat with glasses. The server and every player need 3.22 (network protocol 25).
+
+## What's new in 3.21.2
+
+* **Iceman, fixes** ([wiki](docs/wiki/Iceman.md)). The **Ice Dome** is all ice now: a closed ring of great crystals round him, leaning in over his head, with no energy shell. **Frozen means frozen**: whatever he freezes stays where it was and as it was, with no walking, no leaping (rabbits and slimes included) and no blows or weapons. A hero with superpowers frozen in his ice throws his powers at it instead: every ability breaks part of it, and after about 30 (three abilities, `freezeBreakHealth`, `freezeBreakHit`) it shatters and he is free. The **Ice Shield** stops 50 before it shatters (it was 120). His **HUD** shows how much his shield or dome can still stop ("32/50 left") and, as the giant, how many seconds are left.
+
+## What's new in 3.21.1
+
+* **Iceman, improved** ([wiki](docs/wiki/Iceman.md)). The **Ice Giant** now lasts 45 seconds, then he shrinks back and rests a while (`giantSeconds`, `giantCooldown`). **Ice weapons** are held like the game's own, the spear has a bigger head, and the ice axe is a real axe (chops, strips logs, knocks shields down). **Ice arrows**: what Iceman shoots from his ice bow is ice: it hits twice as hard, freezes what it hits, can't be picked up and melts once it sticks; he makes ice arrows on his weapons screen, 64 at a click, and anyone else needs plain arrows. The **Ice Slide** is faster, rides a stair of ice three blocks wide, goes down when he looks down, and he rides it like a board with one leg forward. The **shield and the dome** are now built of great ice crystals like the Ice Eruption's, and crystals burst from the edges of his slide. Two new blocks from the weapons screen, 64 at a click: **Crystal Ice**, as hard as obsidian but broken by explosions and melted by fireballs, and the **Spiked Ice Wall**, whose spikes prick whatever comes at them from its far side.
+
+## What's new in 3.21.0
+
+* **A new hero: Iceman** of the X-Men ([wiki](docs/wiki/Iceman.md)). The **Freeze Ray** (hold R: freezes what it hits inside ice, turns water to ice and the ground to snow; Sneak + R: an **Ice Eruption** of spikes bursting out of the ground for 10 blocks, hurling enemies), the **Ice Slide** (G: a slower flight along stairs of ice toward where he looks; Sneak + G: **thermal vision** through walls and in the dark), the **Ice Body** (V: tougher, faster, stronger; Sneak + V: a 30-block **Ice Giant** with twice the health and every power stronger and bigger), the **Ice Shield** (B: a huge wall of ice before him; Sneak + B: an **Ice Dome** all round him; both stop blows, arrows, light and energy), **Ice Weapons** (N: make as many netherite-strong ice swords, spears, axes, bows, daggers and hammers as you like; Sneak + N: an **Ice Prison** that traps and freezes an enemy). Cold cannot hurt him, and fire and explosions barely do. Two looks, each with its ice form: the X-Men films' black leather suit and X-Men '97. A new **Frozen** effect. Settings in `[iceman]`. The server and every player need 3.21 (network protocol 24).
+
+## What's new in 3.20.2
+
+* **Storm** has her own ability icons in the HUD: lightning from both hands, flight, the Superstorm, the Weather Change and the Hurricane.
+
+## What's new in 3.20.1
+
+* **Storm**: the classic comics and 2000 film looks have her long white mane again, round the new face. Her **Lightning Blast** (4.5 a hit, was 3) and **bolt from the sky** (14, was 10) are stronger. The Lightning Blast now really leaves her hands, wherever she looks, in first and third person. **N is now the Hurricane**: all the wind round her flies at what she looks at, hurting everything where it hits (8) and hurling it far away (was a small Wind Gust). Settings `storm.wind*`.
+
+## What's new in 3.20.0
+
+* **A new hero: Storm** of the X-Men ([wiki](docs/wiki/Storm.md)). **Lightning Blast** from both hands (hold R; Sneak + R: a stronger bolt falls from the sky), **flight**, the **Superstorm** (V: a giant storm of grey cloud and lightning comes down from the sky onto where she looks, its winds hurting and whirling everything inside while bolts strike), the **Weather Change** (B: the sky turns to rain and thunder, and while it storms all her lightning is stronger), a **Hurricane** (N, from 3.20.1), a **mind no telepath can read or take** except Ultimate Wanda and Jean Grey, and an ordinary human body. Four looks, each with its own lightning: the classic comics suit and X-Men '97 (yellow), the 2000 film and X-Men: Apocalypse (blue with a little white). Settings in `[storm]`.
 
 ## What's new in 3.19.0
 
@@ -251,6 +450,11 @@ Every hero was put through every ability key (alone and with Sneak) and every lo
 | **Falcon** | Take the **Falcon Exo-Wings** from the tower's observation deck (its highest room), then use the serum with the wings in your bag and choose **Falcon** (locked without them). Wear the wings on your chest: **Wrist Blasters** (Sneak: Wrist Rocket), flight (Sneak: Glide), the **Dive** (Sneak: Boost Climb), the **Wing Shield** (Sneak: Wing Slash), **Redwing** (Sneak: Redwing Strike). |
 | **Iron Man** | On Tony's desk in the tower's Iron Man workshop, take an **Arc Reactor** and **hold right-click for 2 seconds** (or wear the **Nano Arc Reactor**): any hero is replaced. Take the suits from the workshop's displays (one of each per player) and press **H** to suit up: each suit has its own moves on **R G V B N**. |
 | **Love** | In the End, find the **Shrine of the Cosmic Entities**, right-click **Eternity's altar** holding a key of the Bifrost (Stormbreaker, your Mjolnir, Hofund or your Gungnir), and in Eternity's realm wish to **become Love**: any hero is replaced, and you get a Stormbreaker. The **Axe Throw** (Sneak: Thunder Strike), flight with the axe, **Lightning**, the **Eye Laser**, the **Bifrost**. |
+| **Storm**, **Iceman**, **Rogue**, **Nightcrawler** | **Choose a Hero** in the **Hero Creator** (Creative or operator). |
+| **Beast** | In the study of the **Mutant School** (the X-Men's universe), talk to the old **Professor X** and bring him 10 different potions, each at its highest level. |
+| **Mister Fantastic**, the **Invisible Woman**, the **Human Torch**, **the Thing** | In **Earth-828**, board the **rocket** by the Baxter Building and choose when the cosmic rays strike. |
+| **Doctor Doom** | In **Latveria**, refuse his deal, beat him, and use **Doom's Mask**. |
+| **Witch of Latveria** | Accept Doom's deal at his throne, and bring him his tribute every day. |
 | **Your own hero** | In Creative mode (or as an operator), use the **Hero Creator**: become any hero at once (with his items), or make your own from a catalogue of thirty powers, the 150 abilities of the mod's heroes and the six Infinity Stones, each with a strength from 1 to 10 within a budget, on the keys you choose (plain or Sneak), with the heroes' moves, in your colours and your own 64x64 skin with a cape, hat, mask, eyes and aura (everyone sees it). Save it to `enhanced/heroes/<name>.json` and load it anywhere. |
 
 **Loki's Scepter** is a weapon too (8 damage), and a hit confuses whoever it lands on: a creature forgets its

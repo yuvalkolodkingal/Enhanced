@@ -109,6 +109,10 @@ public final class WandaAbilities {
             }
             case 3 -> {
                 if (down) {
+                    // (3.27.2) Sneak + V looking straight down, nothing in her grip: her portals to the other universes
+                    if (alt && com.kolodkingal.enhanced.multiverse.UniverseTravel.chaosKey(player)) {
+                        return;
+                    }
                     Telekinesis.press(player, Telekinesis.Mode.WANDA);
                 }
             }

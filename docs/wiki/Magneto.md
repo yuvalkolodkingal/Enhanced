@@ -95,6 +95,10 @@ While the helmet is worn by Magneto:
 * A copy of Loki **dissolves**: there is no real metal on it. What a creature never drops (the Horsemen's iron) **crumbles** instead of falling.
 * **On Thanos** it wrenches off one plate of his gold armor (at most once in 6 seconds, like a slam; never while he arrives or dies).
 * Cooldown: 3 seconds.
+### Scrap Storm (Sneak + V, 3.27)
+
+Seven giant balls of scrap metal, one a second, each hurled at what you look at the moment it flies. Then it rests 10 seconds.
+
 ### 4. Magnetic Shield
 
 * Toggle on and off. While it is on it works automatically.

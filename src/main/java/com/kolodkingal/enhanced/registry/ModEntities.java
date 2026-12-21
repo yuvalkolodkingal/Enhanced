@@ -270,6 +270,37 @@ public final class ModEntities {
                     .noSave()
                     .noSummon()
                     .build("seat"));
+    /** (3.24.1) A piece of Iceman's ice slide: a plate of ice that can be stood on, never a block. */
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.iceman.IceSlideEntity>> ICE_SLIDE = ENTITIES.register("ice_slide",
+            () -> EntityType.Builder.<com.kolodkingal.enhanced.iceman.IceSlideEntity>of(com.kolodkingal.enhanced.iceman.IceSlideEntity::new, MobCategory.MISC)
+                    .sized(3.0F, 0.3F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("ice_slide"));
+    // ===== the fantastic four (3.26) =====
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity>> FLYING_CAR = ENTITIES.register("flying_car",
+            () -> EntityType.Builder.<com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity>of(com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity::new, MobCategory.MISC)
+                    .sized(2.0F, 1.2F)
+                    .clientTrackingRange(12)
+                    .updateInterval(10)
+                    .fireImmune()
+                    // (3.27.1) not noSave(): the game lets nobody ride a type it cannot save (EntityType.canSerialize),
+                    // so no one could get in; shouldBeSaved() keeps it out of the save instead
+                    .noSummon()
+                    .build("flying_car"));
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.fantastic.world.RocketEntity>> FANTASTIC_ROCKET = ENTITIES.register("fantastic_rocket",
+            () -> EntityType.Builder.<com.kolodkingal.enhanced.fantastic.world.RocketEntity>of(com.kolodkingal.enhanced.fantastic.world.RocketEntity::new, MobCategory.MISC)
+                    .sized(3.0F, 14.0F)
+                    .clientTrackingRange(16)
+                    .updateInterval(1)
+                    .fireImmune()
+                    // (3.27.1) not noSave(): the game lets nobody ride a type it cannot save (EntityType.canSerialize),
+                    // so no one could get in; shouldBeSaved() keeps it out of the save instead
+                    .noSummon()
+                    .build("fantastic_rocket"));
     // ===== heimdall (3.5) =====
     // ===== odin (3.5) =====
     /** Gungnir in flight: Odin's Gungnir Throw (it comes home to his hand). */
@@ -354,6 +385,20 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .build("asgardian"));
 
+    // ===== the throne's court (3.29) =====
+    /** Doctor Doom on the throne of Castle Doom, the boss of Latveria. Never saved: the court's keeper seats him (latveria.court.Court). */
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.latveria.court.DoomBossEntity>> DOCTOR_DOOM_BOSS =
+            ENTITIES.register("doctor_doom_boss",
+                    () -> EntityType.Builder.<com.kolodkingal.enhanced.latveria.court.DoomBossEntity>of(
+                                    com.kolodkingal.enhanced.latveria.court.DoomBossEntity::new, MobCategory.MONSTER)
+                            .sized(0.7F, 2.0F)
+                            .eyeHeight(1.75F)
+                            .fireImmune()
+                            .clientTrackingRange(12)
+                            .updateInterval(1)
+                            .noSave()
+                            .build("doctor_doom_boss"));
+
     // ===== strange (3.6) =====
     // (The skeleton registers every entity of 3.6, drawn as nothing or as a placeholder; each lane owns its classes.)
     /** One ring of a pair of Sling-Ring portals (lane L3). Never saved. */
@@ -401,6 +446,18 @@ public final class ModEntities {
                     .updateInterval(1)
                     .noSummon()
                     .build("hulk_boulder"));
+    // ===== magneto (3.27) =====
+    /** A giant ball of scrap metal of Magneto's Scrap Storm (Sneak + V). */
+    public static final RegEntry<EntityType<?>,
+            EntityType<com.kolodkingal.enhanced.entity.ScrapBallEntity>> SCRAP_BALL =
+            ENTITIES.register("scrap_ball",
+                    () -> EntityType.Builder.<com.kolodkingal.enhanced.entity.ScrapBallEntity>of(
+                            com.kolodkingal.enhanced.entity.ScrapBallEntity::new, MobCategory.MISC)
+                    .sized(2.6F, 2.6F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .noSummon()
+                    .build("scrap_ball"));
     // ===== hydra (3.6) =====
     /** A Hydra soldier: a rifleman, an enforcer or a sniper (lane L8). A monster; saved. */
     public static final RegEntry<EntityType<?>,
@@ -601,6 +658,32 @@ public final class ModEntities {
                     .fireImmune()
                     .noSummon()
                     .build("mind_npc"));
+    // ===== doctor doom (3.29) =====
+    /** An orb or a great bolt of Doom's dark magic (doom.DoomBoltEntity). Never saved. */
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.doom.DoomBoltEntity>> DOOM_BOLT = ENTITIES.register("doom_bolt",
+            () -> EntityType.Builder.<com.kolodkingal.enhanced.doom.DoomBoltEntity>of(com.kolodkingal.enhanced.doom.DoomBoltEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .noSave()
+                    .noSummon()
+                    .build("doom_bolt"));
+    /** A standing spell of Doom's: the rune circle, the dome, a Magic Throw's grip (doom.DoomSpellEntity). Never saved. */
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.doom.DoomSpellEntity>> DOOM_SPELL = ENTITIES.register("doom_spell",
+            () -> EntityType.Builder.<com.kolodkingal.enhanced.doom.DoomSpellEntity>of(com.kolodkingal.enhanced.doom.DoomSpellEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .noSave()
+                    .noSummon()
+                    .build("doom_spell"));
+    /** One of Doom's three witches (doom.DoomWitchEntity): the hero's summons and the court's. */
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.doom.DoomWitchEntity>> DOOM_WITCH = ENTITIES.register("doom_witch",
+            () -> EntityType.Builder.<com.kolodkingal.enhanced.doom.DoomWitchEntity>of(com.kolodkingal.enhanced.doom.DoomWitchEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(10)
+                    .fireImmune()
+                    .build("doom_witch"));
 
     /**
      * The attributes of the mod's living entities, given to the loader through {@link Registrars#entityAttributes} (it
@@ -626,6 +709,8 @@ public final class ModEntities {
         attributes(BERSERKER, () -> BerserkerEntity.createAttributes().build());
         attributes(FENRIS, () -> FenrisEntity.createAttributes().build());
         attributes(ASGARDIAN, () -> AsgardianEntity.createAttributes().build());
+        // 3.29
+        attributes(DOCTOR_DOOM_BOSS, () -> com.kolodkingal.enhanced.latveria.court.DoomBossEntity.createAttributes().build());
         // 3.6
         attributes(ASTRAL_BODY, () -> com.kolodkingal.enhanced.strange.AstralBodyEntity.createAttributes().build());
         attributes(STONEKEEPER, () -> com.kolodkingal.enhanced.vormir.StonekeeperEntity.createAttributes().build());
@@ -637,6 +722,8 @@ public final class ModEntities {
         attributes(COTTAGE_RESIDENT, () -> AsgardianEntity.createAttributes().build());
         // 3.8
         attributes(REDWING, () -> com.kolodkingal.enhanced.falcon.RedwingEntity.createAttributes().build());
+        // ===== doctor doom (3.29) =====
+        attributes(DOOM_WITCH, () -> com.kolodkingal.enhanced.doom.DoomWitchEntity.createAttributes().build());
     }
 
     private static <E extends LivingEntity> void attributes(Supplier<EntityType<E>> type,

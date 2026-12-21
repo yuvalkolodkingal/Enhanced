@@ -77,10 +77,21 @@ public class SlingRingScreen extends Screen {
 
     /** The space under the list: the cosmic screen has its row of worlds there too. */
     private int bottom() {
-        return wanda ? BOTTOM + 48 : cosmic ? BOTTOM + 24 : BOTTOM;
+        return wanda ? BOTTOM + 24 * wandaRows() : cosmic ? BOTTOM + 24 : BOTTOM;
     }
 
-    private int accent() {
+    /** (3.27.5) A universe's name as the Multiverse screen writes it under its window: "Earth-10005", "Gamma Bomb". */
+    private static Component shortName(int universe) {
+        return switch (universe) {
+            case com.kolodkingal.enhanced.multiverse.Multiverse.GAMMA -> Component.translatable("screen.enhanced.multiverse.gamma");
+            case com.kolodkingal.enhanced.multiverse.Multiverse.HYDRA -> Component.translatable("screen.enhanced.multiverse.hydra");
+            case com.kolodkingal.enhanced.multiverse.Multiverse.ULTRON -> Component.translatable("screen.enhanced.multiverse.ultron");
+            case com.kolodkingal.enhanced.multiverse.Multiverse.LATVERIA -> Component.translatable("screen.enhanced.multiverse.latveria");
+            default -> Component.translatable("screen.enhanced.multiverse.earth", universe);
+        };
+    }
+
+        private int accent() {
         return wanda ? com.kolodkingal.enhanced.nexus.WandaPortals.TINT
                 : cosmic ? com.kolodkingal.enhanced.ability.CosmicSpider.AURA : StrangeAbilities.ORANGE;
     }
@@ -160,19 +171,21 @@ public class SlingRingScreen extends Screen {
             }
         }
         if (wanda) {
-            // (3.19.2) the universes, a new What If and the Nexus, in two rows of four
+            // (3.19.2) the universes, a new What If and the Nexus (3.27.2: Earth-828 too), in rows of three (3.29: Latveria makes four)
             LocalPlayer player = Minecraft.getInstance().player;
-            int perRow = 4;
+            int perRow = 3;
             int w = (WIDTH - 4 * (perRow - 1)) / perRow;
             int here = player == null ? 0 : com.kolodkingal.enhanced.multiverse.Multiverse.universeAt(player.level(), player.blockPosition());
             boolean inNexus = player != null && player.level().dimension() == com.kolodkingal.enhanced.nexus.Nexus.KEY;
             for (int i = 0; i < com.kolodkingal.enhanced.nexus.WandaPortals.BUTTONS; i++) {
                 int index = i;
                 Component name;
+                Component full = null;
                 boolean active;
                 if (i < com.kolodkingal.enhanced.nexus.WandaPortals.UNIVERSES.size()) {
                     int universe = com.kolodkingal.enhanced.nexus.WandaPortals.UNIVERSES.get(i);
-                    name = com.kolodkingal.enhanced.multiverse.Multiverse.name(universe);
+                    name = shortName(universe); // (3.27.5: short enough for the button; the full name in its tooltip)
+                    full = com.kolodkingal.enhanced.multiverse.Multiverse.name(universe);
                     active = inNexus || universe != here;
                 } else if (i == com.kolodkingal.enhanced.nexus.WandaPortals.WHAT_IF) {
                     name = Component.translatable("screen.enhanced.wanda_portals.what_if");
@@ -181,12 +194,13 @@ public class SlingRingScreen extends Screen {
                     name = Component.translatable("dimension.enhanced.nexus");
                     active = !inNexus;
                 }
+                Component tip = full != null ? full : name;
                 Button button = Button.builder(name.copy().withStyle(s -> s.withColor(accent())), b -> {
                             send(SlingRingActionPayload.WORLD, index, "");
                             onClose();
                         })
-                        .bounds(left + (i % perRow) * (w + 4), height - 122 + (i / perRow) * 24, w, 20)
-                        .tooltip(Tooltip.create(Component.translatable("screen.enhanced.wanda_portals.world", name)))
+                        .bounds(left + (i % perRow) * (w + 4), height - 74 - 24 * wandaRows() + (i / perRow) * 24, w, 20)
+                        .tooltip(Tooltip.create(Component.translatable("screen.enhanced.wanda_portals.world", tip)))
                         .build();
                 button.active = active;
                 addRenderableWidget(button);
@@ -205,6 +219,11 @@ public class SlingRingScreen extends Screen {
                 .build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                 .bounds(left, height - 26, WIDTH, 20).build());
+    }
+
+    /** Rows of three of Ultimate Wanda's buttons (the universes, a new What If, the Nexus). */
+    private static int wandaRows() {
+        return (com.kolodkingal.enhanced.nexus.WandaPortals.BUTTONS + 2) / 3;
     }
 
     /** The place's name, then (in grey) how far away it is, or which world it is in. */

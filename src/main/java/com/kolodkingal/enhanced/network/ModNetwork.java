@@ -24,7 +24,7 @@ public final class ModNetwork {
      * hero: one more message and a flag of the power data), and once for 3.19 (the multiverse: the Multiverse screen and
      * its choice).
      */
-    public static final String PROTOCOL_VERSION = "22";
+    public static final String PROTOCOL_VERSION = "56"; // 3.30.0 (with 3.29.2-3.29.7): Mister Fantastic's rubber body moves him (glide, bounce: ReedMovePayload), the wound-up punch; 3.29.1: the Multiverse screen holds Latveria and the What If (it disconnected); 3.29: Doctor Doom, his witch, Latveria and its throne (on 3.28.13); 3.28.13: thermal vision like a real camera; 3.28.12: Iceman's ice weapons are netherite's in everything (the ice spear a real spear from 1.21.11), with 3.28.11; 3.28.11: the car and rocket keep their own place on the server's clients (with 3.28.9 thermal, 3.28.8 Reed); 3.28.7: the climbers' hands and feet on the wall; 3.28.4: 3.28.2 with 3.28.3 (Wanda's and Billy's portals); 3.28.2: thermal shapes, Reed's ball knocked away, Sue off the locator bar; 3.28.1: 3.28 (Claw Dash, ceilings) with 3.27.6 (Reed, effects over water); 3.27.6: ability effects over water; 3.27.5: Mister Fantastic swings, grabs and binds; 3.27.4: the driver's own game flies the car; 3.27.1: the cars fly from the server; 3.27: the All-Father, the Scrap Storm; 3.26.3: Sue's shield, HERBIE; 3.26.2: the cars to fly
     /**
      * 3.5: the version of the world's music messages, which have a channel of their own: optional, so a client without them
      * (an older version of the mod) plays with the server all the same and simply hears the built-in music; the server only
@@ -159,6 +159,27 @@ public final class ModNetwork {
                 EternityScreenPayload::handle);
         registrar.serverbound(EternityWishPayload.TYPE, EternityWishPayload.STREAM_CODEC, EternityWishPayload::handle);
         registrar.clientbound(EternityFxPayload.TYPE, EternityFxPayload.STREAM_CODEC, EternityFxPayload::handle);
+        // 3.20 (Storm): protocol 23. Her bolts from the sky and the Superstorm.
+        registrar.clientbound(StormFxPayload.TYPE, StormFxPayload.STREAM_CODEC, StormFxPayload::handle);
+        // 3.21 (Iceman): protocol 24. His ice for everyone to see, and the weapon he chose.
+        registrar.clientbound(IcemanFxPayload.TYPE, IcemanFxPayload.STREAM_CODEC, IcemanFxPayload::handle);
+        // 3.26 (the Fantastic Four): protocol 29. Their moments for everyone to see; Earth-828's elevator and cosmic rays.
+        registrar.clientbound(FantasticFxPayload.TYPE, FantasticFxPayload.STREAM_CODEC, FantasticFxPayload::handle);
+        // 3.29 (Doctor Doom): his dark magic's moments, whoever casts it.
+        registrar.clientbound(DoomFxPayload.TYPE, DoomFxPayload.STREAM_CODEC, DoomFxPayload::handle);
+        registrar.clientbound(FantasticScreenPayload.TYPE, FantasticScreenPayload.STREAM_CODEC, FantasticScreenPayload::handle);
+        registrar.serverbound(FantasticChoicePayload.TYPE, FantasticChoicePayload.STREAM_CODEC, FantasticChoicePayload::handle);
+        // 3.26.1: Mister Fantastic steers his head (protocol 30).
+        registrar.serverbound(FantasticHeadPayload.TYPE, FantasticHeadPayload.STREAM_CODEC, FantasticHeadPayload::handle);
+        registrar.serverbound(ReedMovePayload.TYPE, ReedMovePayload.STREAM_CODEC, ReedMovePayload::handle);
+        registrar.serverbound(FlyingCarPayload.TYPE, FlyingCarPayload.STREAM_CODEC, FlyingCarPayload::handle); // 3.27.1
+        registrar.serverbound(IcemanWeaponPayload.TYPE, IcemanWeaponPayload.STREAM_CODEC, IcemanWeaponPayload::handle);
+        // 3.24 (Nightcrawler): protocol 27. His bamf, kicks and tail for everyone to see, his teleport screen and its choice.
+        registrar.clientbound(NightcrawlerFxPayload.TYPE, NightcrawlerFxPayload.STREAM_CODEC, NightcrawlerFxPayload::handle);
+        registrar.clientbound(NightcrawlerPlacesPayload.TYPE, NightcrawlerPlacesPayload.STREAM_CODEC,
+                NightcrawlerPlacesPayload::handle);
+        registrar.serverbound(NightcrawlerChoicePayload.TYPE, NightcrawlerChoicePayload.STREAM_CODEC,
+                NightcrawlerChoicePayload::handle);
         // 3.5: the world's own music (its manifest, a client's request for a song, and the song in pieces), optional.
         Net.Channel music = Net.optionalChannel(MUSIC_VERSION);
         music.clientbound(MusicManifestPayload.TYPE, MusicManifestPayload.STREAM_CODEC, MusicManifestPayload::handle);

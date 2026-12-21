@@ -18,7 +18,8 @@ import java.util.List;
  * @param universes the universes in order, at most {@link #MAX}
  */
 public record UniverseScreenPayload(int mode, List<UniverseOption> universes) implements CustomPacketPayload {
-    public static final int MAX = 8;
+    /** (3.29.1: 16; 8 was full once Latveria came, and the ninth window, the What If, failed to encode and dropped the player.) */
+    public static final int MAX = 16;
 
     /**
      * One universe's window.

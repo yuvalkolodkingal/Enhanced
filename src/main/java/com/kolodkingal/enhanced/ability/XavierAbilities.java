@@ -373,7 +373,8 @@ public final class XavierAbilities {
     /** Whether Freeze Minds holds this one. */
     static boolean freezes(ServerPlayer player, LivingEntity e) {
         if (e instanceof LokiIllusionEntity || player.isAlliedTo(e) || e.getType().is(ModTags.SPELLBOUND_IMMUNE)
-                || !Telepathy.isOpen(player, e) || MindLink.isHost(e)) {
+                || !Telepathy.isOpen(player, e) && !com.kolodkingal.enhanced.doom.DoomsMind.freezable(e) || MindLink.isHost(e)) {
+            // ((3.29) Doom's mind is shut, but Freeze Minds still holds his body)
             return false;
         }
         if (e instanceof OwnableEntity pet && player.getUUID().equals(pet.getOwnerUUID())) {
@@ -426,7 +427,7 @@ public final class XavierAbilities {
         double range = XavierConfig.CEREBRO_RANGE.get();
         List<ServerPlayer> near = new ArrayList<>();
         for (ServerPlayer other : player.serverLevel().players()) {
-            if (other != player && other.isAlive() && !other.isSpectator() && !Telepathy.isShielded(other)
+            if (other != player && other.isAlive() && !other.isSpectator() && !Telepathy.isShielded(player, other)
                     && other.distanceToSqr(player) <= range * range) {
                 near.add(other);
             }

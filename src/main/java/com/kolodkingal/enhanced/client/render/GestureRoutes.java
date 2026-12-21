@@ -210,6 +210,12 @@ public final class GestureRoutes {
             case COSMIC_UNIVERSE -> power == Power.SPIDER_MAN ? GestureId.LOOK_CHANGE : null;
             // (3.19) Ultimate Wanda switches her hair: the look change's flourish, either way
             case WANDA_COMICS_HAIR -> power == Power.SCARLET_WITCH ? GestureId.LOOK_CHANGE : null;
+            // ===== beast (3.22) =====
+            // (Wall climb on or off: like Wolverine's Claw Climb, a hand hooked high.)
+            case BEAST_CLIMB_OFF -> power == Power.BEAST ? GestureId.WOLVERINE_CLIMB : null;
+            // ===== nightcrawler (3.24) =====
+            // (Wall climb on or off: a hand hooked high, as Beast's.)
+            case NIGHTCRAWLER_CLIMB_OFF -> power == Power.NIGHTCRAWLER ? GestureId.WOLVERINE_CLIMB : null;
         };
     }
 
@@ -543,6 +549,34 @@ public final class GestureRoutes {
                 case 4 -> "none: the Nova Flame is a stance (SOLAR_GATHER while he gathers it, SOLAR_OVERLOAD as it fires); its light is JimFx's";
                 default -> "none: the human disguise changes the look, not the pose";
             };
+            // ===== storm (3.20) =====
+            case STORM -> ability == 2 ? "flight" : switch (ability) {
+                case 1 -> "none: the Lightning Blast is a stance (ULTRON_FIRE: both palms raised along the look) while it is held; the bolts are StormFx's";
+                case 3 -> "none: the Superstorm is a stance (APOC_STORM: both arms flung wide and up) while she calls it down; the storm itself is StormFx's";
+                case 4 -> "none: the Weather Change is a toggle of the world's sky; the rain is the game's own";
+                default -> "none: the Hurricane is streams of cloud rushing to the target (particles), no pose";
+            };
+            // ===== nightcrawler (3.24) =====
+            // (Every move of his is told by the payload of its effect, which names him: the bamf, the kicks, the tail's
+            // lash, the weapon given to the tail, the mark, the grab of the people he takes along. G is the climb's switch.)
+            case NIGHTCRAWLER -> ability == 2 ? "toggle:NIGHTCRAWLER_CLIMB_OFF"
+                    : "none: every move of Nightcrawler is told by the payload of its effect, which names him"
+                    + " (NightcrawlerGestures.gestureOf)";
+            // ===== the Fantastic Four (3.26) =====
+            // (Their moves are drawn, not acted: FantasticFx draws what their payload tells, the arm, the neck, the force
+            // fields, the Supernova and the quakes.)
+            case MISTER_FANTASTIC -> "none: the stretching arm, the ball and the neck are drawn by FantasticFx from its payload";
+            case INVISIBLE_WOMAN -> "none: she is unseen, and her force fields are drawn by FantasticFx from its payload";
+            case HUMAN_TORCH -> ability == 2 ? "flight" : "none: the Torch's fire is JimFlameLayer's and FantasticFx's, as Jim Hammond's";
+            case THING -> ability == 3 ? "none: the crushing leap is the Hulk's Super Leap, acted as his"
+                    : "none: the brick is its own entity and the pound's quakes are FantasticFx's";
+            // ===== doctor doom (3.29) =====
+            // (His casts are stances of DoomClients, told by his Live states; what flies and stands is its own entity.)
+            case DOCTOR_DOOM -> ability == 2 ? "flight"
+                    : "none: his casts are stances of DoomClients told by his Live states (DOOM_CASTING, DOOM_BARRAGE,"
+                    + " DOOM_SUMMONING, and the shield's AGATHA_SHIELD), and his magic is its own entities, drawn by DoomFx";
+            case DOOM_WITCH -> ability == 2 ? "flight"
+                    : "none: her casts are stances of DoomClients told by her Live states, and her change of shape is drawn by Shapeshifts";
             default -> "none: no abilities";
         };
     }
@@ -676,6 +710,45 @@ public final class GestureRoutes {
             case WANDA_ULTIMATE -> "drawn, not acted: the Sorceress Supreme's look (SuitSkins), her red sky (UniverseTakeoverClient)";
             case WANDA_EYE_OPEN -> "neither drawn nor acted: the red Eye on her chest is her skin's own (SuitSkins); the bit marks only that she uses it";
             case PHOENIX_SHIELD -> "drawn, not acted: her force field of burning orange fire (PhoenixFx.shieldSphere)";
+            // (3.20) Storm
+            case STORM_BLAST -> "a stance (ULTRON_FIRE, both palms along the look) from StormClient; the bolts are StormFx's";
+            case STORM_WEATHER -> "drawn, not acted: the rain and thunder are the game's own weather";
+            case STORM_CALLING -> "a stance (APOC_STORM, both arms flung wide and up) from StormClient; the storm is StormFx's";
+            // (3.21) Iceman
+            case ICEMAN_RAY -> "a stance (ULTRON_FIRE, both palms along the look) from IcemanClient; the cold is IcemanFx's";
+            case ICEMAN_ICE -> "drawn, not acted: the look's ice form (SuitSkins)";
+            case ICEMAN_GIANT -> "drawn, not acted: his size is the game's scale attribute";
+            case ICEMAN_SHIELD -> "drawn, not acted: the great shield of ice (IcemanFx)";
+            case ICEMAN_DOME -> "drawn, not acted: the dome of ice (IcemanFx)";
+            case ICEMAN_THERMAL -> "drawn, not acted: the creatures glow through the walls (EntityGlow)";
+            // (3.22) Beast
+            case BEAST_CLIMB -> "neither drawn nor acted: he climbs as on a ladder (BeastAbilities.climb)";
+            case BEAST_POUNCING -> "neither drawn nor acted: the leap, the claws and the throw are his body's own motion";
+            case BEAST_SCENT -> "drawn, not acted: the creatures glow through the walls (the Sniff's ScentPayload)";
+            // (3.24) Nightcrawler
+            case NIGHTCRAWLER_CLIMB -> "a stance (WOLVERINE_CLIMBING) from NightcrawlerClient: he crawls up the wall on all fours, the tail curled up";
+            case NIGHTCRAWLER_SHADOW -> "drawn, not acted: in the dark he is invisible but for his glowing yellow eyes (NightcrawlerLayer)";
+            case REED_STRETCHING -> "drawn, not acted: his arm stretched out to the punch (FantasticFx)";
+            case REED_BALL -> "drawn, not acted: he is a rolling ball (FantasticFx), his body hidden";
+            case REED_HEAD -> "drawn, not acted: his neck stretched out and his head at its end (FantasticFx)";
+            case SUE_INVISIBLE -> "she is invisible: nobody sees her";
+            case SUE_FIELD -> "drawn, not acted: the shimmer at the edge of her field (FantasticFx)";
+            case SUE_GRABBING -> "drawn, not acted: the field round what she holds (FantasticFx)";
+            case THING_LEAPING -> "the Hulk's Super Leap, acted as his (HULK_LEAPING)";
+            case THING_POUNDING -> "drawn, not acted: the quakes of the ground (FantasticFx)";
+            case SUE_SHIELD -> "drawn, not acted: the dome of force round her (FantasticFx)";
+            // ===== thor and magneto (3.27) =====
+            case THOR_ALLFATHER -> "drawn, not acted: his lightning turns gold (ThorEffects) and gold sparks fly round him";
+            case MAGNETO_SCRAP_STORM -> "drawn, not acted: the scrap balls are entities of their own (ScrapBallRenderer)";
+            case REED_SWINGING -> "drawn, not acted: his arm stretched to the block he swings from (ReedFx)";
+            case REED_WRAPPING -> "drawn, not acted: his arm coiled round what he binds (ReedFx)";
+            // ===== doctor doom (3.29) =====
+            case DOOM_CASTING -> "a stance (BEAM_HAND) from DoomClients: the raised casting hand, crackling (DoomFx)";
+            case DOOM_BARRAGE -> "a stance (ULTRON_FIRE) from DoomClients: both palms forward, the torrent pouring from them";
+            case DOOM_DOME -> "drawn, not acted: the dome round him is its own entity (DoomSpellEntity, drawn by DoomFx); he moves freely in it";
+            case DOOM_BLADE -> "drawn, not acted: the long blade of magic round his right hand (DoomLayer)";
+            case DOOM_SUMMONING -> "a stance (APOC_STORM) from DoomClients: his arms flung wide as his witches arrive";
+            case DOOM_EMPOWERED -> "drawn, not acted: the green-black aura of the powers he took (DoomFx)";
         };
     }
 

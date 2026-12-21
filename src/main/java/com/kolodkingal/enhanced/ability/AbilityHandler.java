@@ -69,9 +69,14 @@ public final class AbilityHandler {
         if (down && com.kolodkingal.enhanced.healing.HealingFactor.isDown(player)) {
             return;
         }
-        // Drained by Agatha (3.3): the power is hers for a while. (A release still goes through.)
+        // Drained (3.3 Agatha; Ultimate Wanda and Doom drain too): the power is the drainer's for a while. (A release
+        // still goes through.) (3.29.6) The message names who really took it, not always Agatha.
         if (down && player.hasEffect(ModEffects.DRAINED)) {
-            player.displayClientMessage(Component.translatable("message.enhanced.agatha.you_are_drained"), true);
+            player.displayClientMessage(Drains.message(player), true);
+            return;
+        }
+        // (3.21.2) Frozen in Iceman's ice: a hero's powers go into the ice round him (to break it), not out into the world.
+        if (down && player.hasEffect(ModEffects.FROZEN) && com.kolodkingal.enhanced.iceman.FrozenHold.key(player)) {
             return;
         }
         // (3.18.3) Professor X in another player's body: his keys are that body's powers (but the one that brings him back)
@@ -123,7 +128,7 @@ public final class AbilityHandler {
             // The heroes of 3.0 are plug-ins (HeroServer): their keys are theirs.
             case PHOENIX, SPIDER_MAN, THANOS, ULTRON, APOCALYPSE, AGATHA, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN,
                     HELA, DOCTOR_STRANGE, HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, IRON_MAN, FALCON,
-                    LOVE, JIM_HAMMOND -> HeroServers.onKey(hero, player, data, ability, down, alt);
+                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH -> HeroServers.onKey(hero, player, data, ability, down, alt);
             case NONE -> {
             }
         }

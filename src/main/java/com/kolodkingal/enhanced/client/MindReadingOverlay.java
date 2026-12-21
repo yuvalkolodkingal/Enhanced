@@ -193,9 +193,15 @@ public final class MindReadingOverlay implements LayeredDraw.Layer {
 
         void paint(MindReadPayload p) {
             // The title: its name in bold violet, and what it is in grey.
-            Component kind = kind(p.species());
-            boolean named = !p.name().isEmpty() && !p.name().equals(kind.getString());
-            MutableComponent title = (named ? Component.literal(p.name()) : kind.copy()).withStyle(s -> s.withBold(true).withColor(psy(PhoenixAbilities.PSY_MAIN)));
+            // (3.29.4) An NPC is his role (Latverian, Survivor...) and, in the What If worlds, a person of his own
+            // name, not the "Asgardian" type every NPC shares.
+            net.minecraft.world.entity.Entity seen = Minecraft.getInstance().level == null ? null
+                    : Minecraft.getInstance().level.getEntity(p.entityId());
+            com.kolodkingal.enhanced.asgard.npc.AsgardianEntity npc = seen instanceof com.kolodkingal.enhanced.asgard.npc.AsgardianEntity a ? a : null;
+            Component kind = npc != null ? npc.getTypeName() : kind(p.species());
+            String own = p.name().isEmpty() && npc != null ? npc.personalName().getString() : p.name();
+            boolean named = !own.isEmpty() && !own.equals(kind.getString());
+            MutableComponent title = (named ? Component.literal(own) : kind.copy()).withStyle(s -> s.withBold(true).withColor(psy(PhoenixAbilities.PSY_MAIN)));
             int x = text(title, 0xFFFFFFFF, 0, true);
             if (named) {
                 text(kind.copy().withStyle(ChatFormatting.GRAY), GREY, x + 4, false);

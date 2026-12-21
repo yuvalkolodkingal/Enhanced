@@ -92,6 +92,63 @@ public final class HeroAbilityAnims {
         row(HeroAbility.JIM_BODY);
         row(HeroAbility.JIM_FIRE_IMMUNITY);
         row(HeroAbility.JIM_FLAME_BODY);
+        // ===== storm (3.20) =====
+        row(HeroAbility.STORM_LIGHTNING).stances(Stance.ULTRON_FIRE);
+        row(HeroAbility.STORM_SUPERSTORM).stances(Stance.APOC_STORM);
+        row(HeroAbility.STORM_WEATHER);
+        row(HeroAbility.STORM_WIND);
+        row(HeroAbility.STORM_MIND_SHIELD);
+        // ===== iceman (3.21) =====
+        row(HeroAbility.ICEMAN_FREEZE).stances(Stance.ULTRON_FIRE);
+        row(HeroAbility.ICEMAN_ICE_BODY);
+        row(HeroAbility.ICEMAN_SHIELD);
+        row(HeroAbility.ICEMAN_WEAPONS);
+        row(HeroAbility.ICEMAN_COLD);
+        // ===== beast (3.22) =====
+        row(HeroAbility.BEAST_CLIMB);
+        row(HeroAbility.BEAST_POUNCE);
+        row(HeroAbility.BEAST_SCENT);
+        row(HeroAbility.BEAST_BODY);
+        row(HeroAbility.BEAST_DASH); // (3.28)
+        // ===== rogue (3.23) =====
+        row(HeroAbility.ROGUE_ABSORPTION);
+        // ===== nightcrawler (3.24) =====
+        row(HeroAbility.NIGHTCRAWLER_BAMF);
+        row(HeroAbility.NIGHTCRAWLER_CLIMB);
+        row(HeroAbility.NIGHTCRAWLER_TAIL);
+        row(HeroAbility.NIGHTCRAWLER_PLACES);
+        row(HeroAbility.NIGHTCRAWLER_CARRY);
+        row(HeroAbility.NIGHTCRAWLER_SHADOWS);
+        // ===== the fantastic four (3.26) =====
+        row(HeroAbility.REED_PUNCH);
+        row(HeroAbility.REED_BALL);
+        row(HeroAbility.REED_HEAD);
+        row(HeroAbility.REED_RUBBER);
+        row(HeroAbility.REED_SWING); // (3.27.3)
+        row(HeroAbility.REED_WRAP);
+        row(HeroAbility.SUE_INVISIBILITY);
+        row(HeroAbility.SUE_PUSH);
+        row(HeroAbility.SUE_GRAB);
+        row(HeroAbility.SUE_HURL);
+        row(HeroAbility.SUE_SHIELD); // (3.26.3)
+        row(HeroAbility.TORCH_BLAST);
+        row(HeroAbility.TORCH_FIREBALL);
+        row(HeroAbility.TORCH_WALL);
+        row(HeroAbility.TORCH_NOVA);
+        row(HeroAbility.TORCH_FLAME_ON);
+        row(HeroAbility.THING_BRICK);
+        row(HeroAbility.THING_POUND);
+        row(HeroAbility.THING_CRUSH);
+        row(HeroAbility.THING_ROCK);
+        // ===== doctor doom and his witches (3.29) =====
+        row(HeroAbility.DOOM_ORBS).stances(Stance.BEAM_HAND, Stance.ULTRON_FIRE);
+        row(HeroAbility.DOOM_THROW).stances(Stance.TK_HOLD);
+        row(HeroAbility.DOOM_SHIELD).stances(Stance.AGATHA_SHIELD);
+        row(HeroAbility.DOOM_WITCHES).stances(Stance.APOC_STORM);
+        row(HeroAbility.DOOM_ABSORB).stances(Stance.BEAM_HAND);
+        row(HeroAbility.DOOM_ARMOR);
+        row(HeroAbility.WITCH_ORBS).stances(Stance.BEAM_HAND, Stance.ULTRON_FIRE);
+        row(HeroAbility.WITCH_SHAPESHIFT);
         // ===== billy =====
         // (The Hex Beam begins with the bolt's cast, and with billy.beam off R is the single bolt, told by its cooldown.)
         row(HeroAbility.BILLY_HEX_BEAM).mainCd(GestureId.BILLY_BOLT).stances(Stance.BEAM_HAND);
@@ -411,6 +468,9 @@ public final class HeroAbilityAnims {
         live(Live.RED_HULK_HEATED, HeroAbility.RED_HULK_BODY);
         live(Live.RED_HULK_ABSORBING, HeroAbility.RED_HULK_BURST);
         live(Live.RED_HULK_GRABBING, HeroAbility.RED_HULK_SMASH);
+        live(Live.DOOM_CASTING, HeroAbility.DOOM_ORBS, HeroAbility.DOOM_ABSORB, HeroAbility.WITCH_ORBS);
+        live(Live.DOOM_BARRAGE, HeroAbility.DOOM_ORBS, HeroAbility.WITCH_ORBS);
+        live(Live.DOOM_SUMMONING, HeroAbility.DOOM_WITCHES);
         // (PINNED, LIFTED and MIND_CONTROLLED are what is done to a player, not what he does: no ability owns them.)
         toggle(Toggle.FROST_GIANT, HeroAbility.LOKI_FROST_GIANT);
         toggle(Toggle.GOD_OF_THUNDER, HeroAbility.THOR_THUNDER);
@@ -422,6 +482,8 @@ public final class HeroAbilityAnims {
         toggle(Toggle.SPIDER_LEGS, HeroAbility.SPIDER_LEGS);
         toggle(Toggle.COSMIC_UNIVERSE, HeroAbility.SPIDER_COSMIC); // (3.18: which cosmic look he wears)
         toggle(Toggle.WANDA_COMICS_HAIR, HeroAbility.WANDA_HEX); // (3.19: Ultimate Wanda's hair, the films' or the comics')
+        toggle(Toggle.BEAST_CLIMB_OFF, HeroAbility.BEAST_CLIMB); // (3.22: Beast's wall climb switched off)
+        toggle(Toggle.NIGHTCRAWLER_CLIMB_OFF, HeroAbility.NIGHTCRAWLER_CLIMB); // (3.24: Nightcrawler's wall climb switched off)
         toggle(Toggle.REALITY_VEIL, HeroAbility.THANOS_REALITY);
         toggle(Toggle.HEAR_THOUGHTS, HeroAbility.XAVIER_THOUGHTS);
         toggle(Toggle.TOMMY_TIME, HeroAbility.TOMMY_TIME);

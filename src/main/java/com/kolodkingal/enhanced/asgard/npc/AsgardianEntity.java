@@ -432,6 +432,14 @@ public class AsgardianEntity extends PathfinderMob implements Merchant {
         }
         goalsMade = true;
         Role role = role();
+        if (role.seatedInChair() || role.fantastic() || role.latverianPost()) {
+            // (3.26: the Fantastic Four keep to their places in the Baxter Building too.)
+            // (3.25.0) The old Professor X never leaves his wheelchair: he only turns his head to whoever comes in.
+            goalSelector.addGoal(0, new AsgardianGoals.HoldStill(this));
+            goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
+            goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+            return;
+        }
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(0, new AsgardianGoals.HoldStill(this));
         goalSelector.addGoal(1, new AsgardianGoals.Fight(this));
@@ -665,7 +673,7 @@ public class AsgardianEntity extends PathfinderMob implements Merchant {
     @Override
     public boolean isPushable() {
         // (3.7.2: nor one sitting on a bench or at a table: those who pass slip by)
-        return state() != NpcState.DOWN && state() != NpcState.SLEEPING && state() != NpcState.SITTING
+        return !role().seatedInChair() && state() != NpcState.DOWN && state() != NpcState.SLEEPING && state() != NpcState.SITTING
                 && state() != NpcState.DINING && super.isPushable();
     }
 
@@ -817,6 +825,25 @@ public class AsgardianEntity extends PathfinderMob implements Merchant {
     @Override
     public Component getTypeName() {
         return Component.translatable(role().nameKey());
+    }
+
+    /**
+     * (3.29.4) His own name: a What If person's (each skin is one person), a custom name, or his role's. Never the
+     * entity type's "Asgardian", which every NPC of every world shares.
+     */
+    public Component personalName() {
+        if (hasCustomName()) {
+            return getName();
+        }
+        return role().whatIf() ? Component.translatable(role().personaKey(variant())) : getTypeName();
+    }
+
+    /**
+     * (3.29.4) What {@code entity} is, for a power that names kinds of creatures (Odin's ravens, the danger sense, a
+     * shapeshift): an NPC's role (Latverian, Citizen of Earth-828, Survivor...), not the shared "Asgardian" type.
+     */
+    public static Component kindOf(net.minecraft.world.entity.Entity entity) {
+        return entity instanceof AsgardianEntity npc ? npc.getTypeName() : entity.getType().getDescription();
     }
 
     // ---- trading (the vanilla merchant screen) ----

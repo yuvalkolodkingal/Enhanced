@@ -22,9 +22,17 @@ import net.minecraft.world.phys.Vec3;
  */
 final class SpiderPoses {
     /** How far toward the wall his body is moved, so the chest is against it and not in the middle of his box. */
-    static final float WALL_OFFSET = 0.22F;
-    /** The part of a full turn of the walk swing that the ceiling's upside-down walk keeps (it is scaled by this). */
-    private static final float CEILING_SWING = 1.15F;
+    static final float WALL_OFFSET = 0.13F;
+    /**
+     * (3.28, Yuval: "much better", each his own way on a ceiling) Spider-Man on a ceiling crouches upside down like a
+     * spider: the body tipped this far from the flip, head first and low, hands and feet splayed up to the ceiling, lifted
+     * this far so they reach it.
+     */
+    static final float CEILING_PITCH = 70.0F;
+    static final float CEILING_LIFT = 0.45F;
+    /** How far his body rolls to the side of the hand that reaches, on a wall and on a ceiling (degrees). */
+    static final float WALL_SWAY = 6.0F;
+    static final float CEILING_SWAY = 5.0F;
 
     // =================================================================================================================
     // Once per tick
@@ -117,7 +125,15 @@ final class SpiderPoses {
             s.stanceYaw = 0.0F;
         }
 
-        s.ceilingRoll = 180.0F * s.stance(Stance.SPIDER_CLING_CEILING);
+        float ceiling = s.stance(Stance.SPIDER_CLING_CEILING);
+        s.ceilingRoll = 180.0F * ceiling;
+        // (3.28) the crouch under the ceiling, and the sway of the crawl on both: the body rolls toward the hand that
+        // reaches and bobs with each pull
+        float k = Mth.sin(s.crawlPhase) * s.crawlAmp;
+        s.hangPitch += CEILING_PITCH * ceiling;
+        s.hangLift += (CEILING_LIFT - 0.05F * Mth.abs(Mth.sin(s.crawlPhase)) * s.crawlAmp) * ceiling;
+        s.hangRoll += CEILING_SWAY * k * ceiling + WALL_SWAY * k * wall;
+        s.hangLift += 0.04F * Mth.sin(2.0F * s.crawlPhase) * s.crawlAmp * wall;
         // The chest against the wall: moved toward it in the body's own frame (x to his right, z behind him).
         if (wall > 0.001F && s.wallDir.lengthSqr() > 0.5) {
             float yaw = s.bodyYaw * Mth.DEG_TO_RAD;
@@ -140,30 +156,36 @@ final class SpiderPoses {
         HeroAnimState st = c.st;
         float w;
         if ((w = st.stance(Stance.SPIDER_CLING_WALL)) > 0.001F) {
-            // Arms reach up the wall one after the other and the knees go out and up, like a gecko; at rest they hold,
-            // with the small drift of the pipeline.
+            // Arms reach up the wall one after the other and the knees go out and up, like a gecko, the opposite knee
+            // with each hand (3.28: the hand that reaches goes out wide and pulls in under him, the knee that pushes
+            // splays out, the body sways with them); at rest they hold, the head turning slowly to watch round him.
             float p = st.crawlPhase;
             float amp = st.crawlAmp;
             float[] m = SpiderGestures.CLING_WALL_M;
             float[] o = SpiderGestures.CLING_WALL_O;
-            c.arm(true, m[0] + 24 * Mth.sin(p) * amp, m[1], m[2], w);
-            c.arm(false, o[0] + 24 * Mth.sin(p + Mth.PI) * amp, o[1], o[2], w);
-            c.leg(true, SpiderGestures.CLING_WALL_LEGS + 22 * Mth.sin(p + Mth.PI) * amp, 22, w);
-            c.leg(false, SpiderGestures.CLING_WALL_LEGS + 22 * Mth.sin(p) * amp, -22, w);
-            c.head(SpiderGestures.CLING_WALL_HEAD, 0, 0, w);
+            float k = Mth.sin(p) * amp;
+            // (3.28.7, Yuval: "the hands are inside the block": the arms and legs move in the plane of the wall, out
+            // to the side and up over it, so the hands and feet rest on it)
+            c.arm(true, m[0], m[1], m[2] + 22 * k, w);
+            c.arm(false, o[0], o[1], o[2] + 22 * k, w);
+            c.leg(true, SpiderGestures.CLING_WALL_LEGS, 30 - 12 * k, w);
+            c.leg(false, SpiderGestures.CLING_WALL_LEGS, -30 - 12 * k, w);
+            c.head(SpiderGestures.CLING_WALL_HEAD, 22 * Mth.sin(c.age * 0.035F) * (1.0F - amp), 0, w);
             Stances.drift(c, 1.5F, w * (1.0F - amp), true);
         }
         if ((w = st.stance(Stance.SPIDER_CLING_CEILING)) > 0.001F) {
-            // The body is flipped (HeroAnimator): the arms hang a little out and the walk swing is a little more,
-            // upside down.
-            c.armAdd(true, 0, 0, 10, w);
-            c.armAdd(false, 0, 0, -10, w);
-            float scale = 1.0F + (CEILING_SWING - 1.0F) * w;
-            c.model.rightLeg.xRot *= scale;
-            c.model.leftLeg.xRot *= scale;
-            c.model.rightArm.xRot *= scale;
-            c.model.leftArm.xRot *= scale;
-            c.head(12, 0, 0, w);
+            // 3.28: upside down in a spider's crouch (the body tipped, SpiderPoses.advance): the hands splayed up to the
+            // ceiling ahead of him, the feet behind, each hand with the opposite foot; the head low, looking ahead and
+            // down for what comes.
+            float p = st.crawlPhase;
+            float amp = st.crawlAmp;
+            float k = Mth.sin(p) * amp;
+            c.arm(true, -100 - 18 * k, 0, 30 - 8 * k, w);
+            c.arm(false, -100 + 18 * k, 0, -30 - 8 * k, w);
+            c.leg(true, -10 + 20 * k, 35 + 6 * k, w);
+            c.leg(false, -10 - 20 * k, -35 + 6 * k, w);
+            c.head(-40, 25 * Mth.sin(c.age * 0.03F) * (1.0F - amp), 0, w);
+            Stances.drift(c, 1.2F, w * (1.0F - amp), true);
         }
         if ((w = st.stance(Stance.SPIDER_SURGE)) > 0.001F) {
             // A predatory hunch: the hands hang forward and out, clawed, trembling, the head down.

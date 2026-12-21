@@ -55,9 +55,21 @@ public final class ModCreativeTab {
                         output.accept(ModItems.MUTANT_CURE.get());
                         // 3.5
                         output.accept(ModItems.HOFUND.get());
+                        // 3.21: Iceman's ice weapons
+                        output.accept(ModItems.ICE_SWORD.get());
+                        output.accept(ModItems.ICE_SPEAR.get());
+                        output.accept(ModItems.ICE_AXE.get());
+                        output.accept(ModItems.ICE_DAGGER.get());
+                        output.accept(ModItems.ICE_HAMMER.get());
+                        output.accept(ModItems.ICE_BOW.get());
+                        output.accept(ModItems.ICE_ARROW.get());
+                        output.accept(ModItems.ICE_CRYSTAL.get());
+                        output.accept(ModItems.ICE_SPIKES.get());
                         output.accept(ModItems.GUNGNIR.get());
                         output.accept(ModItems.HELA_HEADDRESS.get());
                         ModItems.ASGARD_BLOCK_ITEMS.forEach(item -> output.accept(item.get()));
+                        // 3.29: Latveria
+                        ModItems.LATVERIA_BLOCK_ITEMS.forEach(item -> output.accept(item.get()));
                         // 3.6
                         output.accept(ModItems.SPACE_STONE.get());
                         output.accept(ModItems.MIND_STONE.get());
@@ -106,6 +118,9 @@ public final class ModCreativeTab {
                         output.accept(ModItems.TECH_CASE.get());
                         output.accept(ModItems.ETERNITY_ALTAR.get());
                         output.accept(ModItems.ETERNITY_MIRROR.get());
+                        // 3.29: the throne's court
+                        output.accept(ModItems.DARK_BOOK.get());
+                        output.accept(ModItems.DOOM_MASK.get());
                     })
                     .build());
 

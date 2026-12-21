@@ -92,6 +92,9 @@ public final class ClientSetup {
             EntityGlow.register(SpiderSenseClient::reveals, SpiderSenseClient::color);
             // ===== thanos =====
             EntityGlow.register(SoulSight::reveals, SoulSight::color);
+            // ===== iceman (3.21): his thermal vision =====
+            EntityGlow.register(com.kolodkingal.enhanced.client.render.IcemanFx::thermalReveals,
+                    com.kolodkingal.enhanced.client.render.IcemanFx::thermalColor);
             ThanosBossBar.register();
             ThanosViewer.register();
             // ===== ultron =====
@@ -233,6 +236,10 @@ public final class ClientSetup {
         // nothing until their lanes give them renderers.
         // ===== asgard (3.5) =====
         registrar.entityRenderer(ModEntities.SEAT, NoopRenderer::new);
+        registrar.entityRenderer(ModEntities.ICE_SLIDE, NoopRenderer::new);
+        // ===== the fantastic four (3.26) =====
+        registrar.entityRenderer(ModEntities.FLYING_CAR, com.kolodkingal.enhanced.client.fantastic.FlyingCarRenderer::new);
+        registrar.entityRenderer(ModEntities.FANTASTIC_ROCKET, com.kolodkingal.enhanced.client.fantastic.RocketRenderer::new);
         registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.BIFROST_MECHANISM,
                 com.kolodkingal.enhanced.client.asgard.BifrostMechanismRenderer::new);
         registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.HOFUND_SOCKET,
@@ -257,6 +264,8 @@ public final class ClientSetup {
                 com.kolodkingal.enhanced.client.render.BladeSpikeRenderer::new);
         // ===== asgardians (3.5) =====
         registrar.entityRenderer(ModEntities.ASGARDIAN, com.kolodkingal.enhanced.client.asgard.AsgardianRenderer::new);
+        // ===== the throne's court (3.29) =====
+        registrar.entityRenderer(ModEntities.DOCTOR_DOOM_BOSS, com.kolodkingal.enhanced.client.latveria.court.DoomBossRenderer::new);
         // The renderers (and block entity renderers) of 3.6, one region per lane: the skeleton draws its entities with
         // nothing (or a stand-in) until their lanes give them renderers; the blocks are plain models until then.
         // ===== stones (3.6) =====
@@ -278,6 +287,8 @@ public final class ClientSetup {
                 com.kolodkingal.enhanced.client.hulk.HulkBoulderRenderer::new);
         registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.GAMMA_EMITTER,
                 com.kolodkingal.enhanced.client.hulk.GammaEmitterRenderer::new);
+        // ===== magneto (3.27) =====
+        registrar.entityRenderer(ModEntities.SCRAP_BALL, com.kolodkingal.enhanced.client.magneto.ScrapBallRenderer::new);
         // ===== hydra (3.6) =====
         registrar.entityRenderer(ModEntities.HYDRA_SOLDIER,
                 com.kolodkingal.enhanced.client.hydra.HydraSoldierRenderer::new);
@@ -340,6 +351,10 @@ public final class ClientSetup {
         registrar.entityRenderer(ModEntities.NANO_ULTRON, com.kolodkingal.enhanced.client.nano.NanoUltronRenderer::new);
         registrar.entityRenderer(ModEntities.NANO_INFECTED, com.kolodkingal.enhanced.client.nano.NanoInfectedRenderer::new);
         registrar.entityRenderer(ModEntities.MIND_NPC, com.kolodkingal.enhanced.client.mind.MindNpcRenderer::new);
+        // (3.29) Doctor Doom: his bolts and spells are drawn by DoomFx in the world pass; his witches have their own renderer.
+        registrar.entityRenderer(ModEntities.DOOM_BOLT, NoopRenderer::new);
+        registrar.entityRenderer(ModEntities.DOOM_SPELL, NoopRenderer::new);
+        registrar.entityRenderer(ModEntities.DOOM_WITCH, com.kolodkingal.enhanced.client.doom.DoomWitchRenderer::new);
         registrar.entityRenderer(ModEntities.ETERNITY,
                 com.kolodkingal.enhanced.client.eternity.EternityRenderer::new);
         registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.ETERNITY_ALTAR,
@@ -470,6 +485,7 @@ public final class ClientSetup {
                 boolean slim = skin == PlayerSkin.Model.SLIM;
                 PlayerModel<net.minecraft.client.player.AbstractClientPlayer> energy =
                         new PlayerModel<>(layers.context().bakeLayer(slim ? ENERGY_SLIM : ENERGY_WIDE), slim);
+                renderer.addLayer(new com.kolodkingal.enhanced.client.world.WhatIfLayer(renderer)); // (3.27.7: thermal shapes)
                 renderer.addLayer(new PowerAuraLayer(renderer, energy));
                 renderer.addLayer(new GlowingEyesLayer(renderer));
                 renderer.addLayer(new MindStoneLayer(renderer));
@@ -553,6 +569,10 @@ public final class ClientSetup {
                 renderer.addLayer(new com.kolodkingal.enhanced.client.falcon.FalconWingsLayer(renderer,
                         layers.context().bakeLayer(com.kolodkingal.enhanced.client.falcon.FalconWingsModel.LAYER)));
                 // ===== love (3.8) =====
+                // ===== nightcrawler (3.24): the blue demon tail on every look, his eyes in the dark =====
+                renderer.addLayer(new com.kolodkingal.enhanced.client.render.NightcrawlerLayer(renderer));
+                // ===== doctor doom (3.29): his long green cape and the Magic Blade =====
+                renderer.addLayer(new com.kolodkingal.enhanced.client.doom.DoomLayer(renderer));
                 // ===== custom hero (3.4): the layers of his look =====
                 renderer.addLayer(new com.kolodkingal.enhanced.client.custom.CustomLooksLayer(renderer,
                         new PlayerModel<>(layers.context().bakeLayer(slim ? ENERGY_SLIM : ENERGY_WIDE), slim),

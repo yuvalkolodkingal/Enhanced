@@ -88,6 +88,11 @@ public final class HydraEvents {
                 AreaTargets.addAllyRule(HydraLoyalty::allies);
                 // 3.19.1: what the people of the What If universes say (the Asgardians' talk table).
                 com.kolodkingal.enhanced.multiverse.WhatIfPeople.register();
+                // 3.25.0: what the old Professor X of the Mutant School's study says (the same talk table).
+                com.kolodkingal.enhanced.school.XavierQuest.register();
+                com.kolodkingal.enhanced.fantastic.world.FantasticTalk.register();
+                // 3.29: what the people of Latveria say.
+                com.kolodkingal.enhanced.latveria.LatveriaTalk.register();
             });
         }
 

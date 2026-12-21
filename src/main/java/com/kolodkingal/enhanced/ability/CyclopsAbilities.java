@@ -389,7 +389,7 @@ public final class CyclopsAbilities {
     /**
      * G: a short, wide blast from his eyes: every creature in a cone of {@code concussionAngle} round his look, within
      * {@code concussionRange} and in sight, takes {@code concussionDamage} and is thrown back; the projectiles in it are turned
-     * away. Allies are spared (and players with PvP off, and passive creatures).
+     * away. Allies are spared (and players with PvP off).
      *
      * @return how many creatures it hit
      */

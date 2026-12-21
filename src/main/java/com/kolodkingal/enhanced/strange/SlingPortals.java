@@ -344,7 +344,7 @@ public final class SlingPortals {
     static boolean mayPass(Entity e) {
         return !(e instanceof SlingPortalEntity) && !(e instanceof AstralBodyEntity) && e.isAlive() && !e.isSpectator()
                 && !e.isPassenger() && !e.getType().is(ModTags.BOSSES) && !e.getType().is(ModTags.BOSS_MINIONS)
-                && !BossFights.isFightEntity(e);
+                && !BossFights.isFightEntity(e) && !(e instanceof com.kolodkingal.enhanced.doom.DoomWitchEntity);
     }
 
     /** Turns a vector round the vertical by {@code degrees} of yaw (the game's sense). Pure. */

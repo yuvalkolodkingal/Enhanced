@@ -42,6 +42,8 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
     private static final java.util.Map<Integer, float[]> LEVEL = new java.util.HashMap<>();
 
     private static final ResourceLocation GLOW = tex("glow");
+    /** (3.26.1) The Human Torch's body of fire: all of him that shows turns to flame while he burns. */
+    private static final ResourceLocation TORCH_BODY = Enhanced.id("textures/entity/torch/fire_body.png");
 
     static ResourceLocation tex(String name) {
         return Enhanced.id("textures/entity/jim/" + name + ".png");
@@ -103,7 +105,8 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         float target = flames(data) && !player.isInvisible() ? 1.0F : 0.0F;
         level[0] = target > level[0] ? Math.min(target, level[0] + dt * 0.12F) : Math.max(target, level[0] - dt * 0.09F);
         float k = level[0];
-        if (k <= 0.01F) {
+        // (3.28.12) under thermal vision the burning body is one white-hot shape (ThermalVision), not flames over it
+        if (k <= 0.01F || com.kolodkingal.enhanced.client.ThermalVision.on(net.minecraft.client.Minecraft.getInstance())) {
             return;
         }
         // 1. his own skin stays as it is (white stays white, red stays red); only a faint warm light lies over it
@@ -114,6 +117,25 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         int glowColor = 0xFF000000 | Math.round(0xFF * lightF) << 16 | Math.round(0x9A * lightF) << 8 | Math.round(0x30 * lightF);
         glow.renderToBuffer(poseStack, buffer.getBuffer(RenderType.energySwirl(GLOW, (t * 0.003F) % 1.0F, (-t * 0.012F) % 1.0F)),
                 FULL_BRIGHT, OverlayTexture.NO_OVERLAY, glowColor);
+        if (data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH) {
+            // (3.26.1, Yuval) the Human Torch is not a man in flames but flame itself: every part of him that shows turns to fire,
+            // a sheet of burning colour over his whole skin, its tongues flowing up, and a bright heat over it
+            // (the second layers too: the skin's jacket, sleeves and hat burn as well)
+            glow.hat.visible = true;
+            glow.jacket.visible = true;
+            glow.leftSleeve.visible = true;
+            glow.rightSleeve.visible = true;
+            glow.leftPants.visible = true;
+            glow.rightPants.visible = true;
+            // (3.27.7, Yuval: half as strong, see-through) his own body shows through the fire
+            int alpha = Math.round(0xC0 * k);
+            glow.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityTranslucentEmissive(TORCH_BODY)), FULL_BRIGHT,
+                    OverlayTexture.NO_OVERLAY, alpha << 24 | 0xFFFFFF);
+            float heat = (0.22F + 0.1F * pulse) * k;
+            int heatColor = 0xFF000000 | Math.round(0xFF * heat) << 16 | Math.round(0x70 * heat) << 8 | Math.round(0x20 * heat);
+            glow.renderToBuffer(poseStack, buffer.getBuffer(RenderType.energySwirl(TORCH_BODY, (t * 0.004F) % 1.0F, (t * 0.03F) % 1.0F)),
+                    FULL_BRIGHT, OverlayTexture.NO_OVERLAY, heatColor);
+        }
         PlayerModel<AbstractClientPlayer> body = getParentModel();
         // 2. the fire: sheets of rising flame on every part, always facing the camera, rising up and back along his motion
         Vec3 velocity = player.getDeltaMovement();
@@ -123,12 +145,22 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         }
         flow.normalize();
         java.util.List<float[]> sheets = new java.util.ArrayList<>();
-        part(poseStack, body.head, 0, -4, 0, 0.36F, 0.95F, flow, sheets);
-        part(poseStack, body.body, 0, 6, 0, 0.40F, 0.85F, flow, sheets);
-        part(poseStack, body.rightArm, -1, 4, 0, 0.22F, 0.7F, flow, sheets);
-        part(poseStack, body.leftArm, 1, 4, 0, 0.22F, 0.7F, flow, sheets);
-        part(poseStack, body.rightLeg, 0, 6, 0, 0.22F, 0.6F, flow, sheets);
-        part(poseStack, body.leftLeg, 0, 6, 0, 0.22F, 0.6F, flow, sheets);
+        // (3.28.8, Yuval: the Human Torch really burning) his flames taller and wider than Jim's, licking well above him
+        boolean torch = data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH;
+        float w = torch ? 1.3F : 1.0F;
+        float h = torch ? 1.7F : 1.0F;
+        // (3.30, Yuval: the flames flying flat) the faster he flies, the longer and fuller his flames stream behind him
+        // (Jim's a little more, his were thin wisps in flight)
+        float speed = Mth.clamp((float) velocity.length() / 0.9F, 0.0F, 1.0F);
+        w *= 1.0F + speed * (torch ? 0.1F : 0.25F);
+        h *= 1.0F + speed * (torch ? 0.35F : 0.6F);
+        float strength = 1.0F + speed * (torch ? 0.1F : 0.45F);
+        part(poseStack, body.head, 0, -4, 0, 0.36F * w, 0.95F * h, flow, sheets);
+        part(poseStack, body.body, 0, 6, 0, 0.40F * w, 0.85F * h, flow, sheets);
+        part(poseStack, body.rightArm, -1, 4, 0, 0.22F * w, 0.7F * h, flow, sheets);
+        part(poseStack, body.leftArm, 1, 4, 0, 0.22F * w, 0.7F * h, flow, sheets);
+        part(poseStack, body.rightLeg, 0, 6, 0, 0.22F * w, 0.6F * h, flow, sheets);
+        part(poseStack, body.leftLeg, 0, 6, 0, 0.22F * w, 0.6F * h, flow, sheets);
         Matrix4f m = poseStack.last().pose();
         Matrix4f inverse = new Matrix4f(m).invert();
         Vector3f base = new Vector3f();
@@ -148,7 +180,7 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
             for (float[] sheet : sheets) {
                 FireSheet.frame(inverse, new Vector3f(sheet[0], sheet[1], sheet[2]), new Vector3f(sheet[3], sheet[4], sheet[5]), sheet[6],
                         base, right, up);
-                FireSheet.draw(pass, m, vc, base, right, up, t, sheet[7], sheet[8], sheet[9] * k);
+                FireSheet.draw(pass, m, vc, base, right, up, t, sheet[7], sheet[8], Math.min(1.6F, sheet[9] * k * (torch ? 1.25F : 1.0F) * strength));
             }
         }
     }
@@ -165,17 +197,44 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         Vector3f middle = poseStack.last().pose().transformPosition(new Vector3f(cx / 16.0F, cy / 16.0F, cz / 16.0F));
         poseStack.popPose();
         float seed = out.size() * 0.618F;
-        Vector3f foot = new Vector3f(middle).sub(new Vector3f(flow).mul(0.22F));
         Vector3f toCamera = new Vector3f(middle).negate();
         if (toCamera.lengthSquared() > 1.0E-6F) {
             toCamera.normalize();
         }
+        flow = facingFlow(flow, toCamera);
+        Vector3f foot = new Vector3f(middle).sub(new Vector3f(flow).mul(0.22F));
         Vector3f rise = new Vector3f(flow).mul(height);
         out.add(sheet(foot, rise, halfWidth, seed, 0.020F, 1.0F));
         out.add(sheet(new Vector3f(foot).sub(new Vector3f(flow).mul(0.05F)), new Vector3f(flow).mul(height * 1.35F), halfWidth * 1.4F,
                 seed + 0.5F, 0.013F, 0.8F));
         out.add(sheet(new Vector3f(foot).add(new Vector3f(toCamera).mul(0.28F)), new Vector3f(flow).mul(height * 0.8F), halfWidth * 0.85F,
                 seed + 0.25F, 0.024F, 0.6F));
+    }
+
+    /**
+     * (3.30, Yuval: "when he flies flat it looks cropped") The way his flames stream, turned so they never point straight at or
+     * away from the camera: flying flat with the camera behind him, the flames swept back along his body came at the camera
+     * end-on and showed as thin cut-off slivers. Whatever of the stream's length is lost that way is given back as a lift
+     * across the screen (up as the camera sees it), so from behind, ahead or the side he burns as fully as standing upright.
+     */
+    static Vector3f facingFlow(Vector3f flow, Vector3f toCamera) {
+        float along = flow.dot(toCamera);
+        Vector3f across = new Vector3f(flow).sub(new Vector3f(toCamera).mul(along));
+        float shown = across.length();
+        final float least = 0.75F;
+        if (shown >= least) {
+            return flow;
+        }
+        // "up" on the screen at this part: the world's up without its share along the view
+        Vector3f lift = new Vector3f(0, 1, 0).sub(new Vector3f(toCamera).mul(toCamera.y));
+        if (lift.lengthSquared() < 1.0E-4F) {
+            lift.set(0, 0, 1);
+        }
+        lift.normalize();
+        Vector3f turned = new Vector3f(across).add(lift.mul(least - shown)).normalize(least);
+        // keep a little of the stream toward or away from the camera, so it still has depth
+        turned.add(new Vector3f(toCamera).mul(along * 0.45F));
+        return turned.normalize();
     }
 
     private static float[] sheet(Vector3f foot, Vector3f rise, float halfWidth, float seed, float speed, float strength) {

@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * Every hero's looks, in the order the Change Look key cycles through them. The first one is the default. Heroes
- * without a list (Magneto, Quicksilver) keep their single suit, which they put on with their helmet or goggles. The
+ * without a list (Quicksilver) keep their single suit, which they put on with his goggles (3.27: Magneto chooses his, worn with his helmet). The
  * Scarlet Witch puts hers on with her crown too, and chooses which: her own suit or the Sorceress Supreme's.
  */
 public final class Variants {
@@ -28,6 +28,13 @@ public final class Variants {
         // with her ginger hair or the comic's dark hair. The Sorceress Supreme has no cape of the game's: the Cloak of
         // Levitation at her waist is a cloth of its own (render.SorcererCloakLayer), and her tiara is light
         // (render.SorcererGlowLayer). All of them are worn only with her crown on (SuitSkins).
+        // ===== magneto (3.27) =====
+        // His own suit (the id a hero without looks has, HeroLooks.SUIT, so saved heroes still find it) and Eilon's Avengers:
+        // Doomsday skin, changed a little (tools/gen_doomsday.py). Like the Scarlet Witch's, worn only with his helmet on (3.27.3: old Magneto's head, with the helmet item).
+        add(Power.MAGNETO,
+                new Variant("suit", Power.MAGNETO, Variant.suit("magneto"), Variant.suit("magneto_cape"), false, Power.MAGNETO.color, Power.MAGNETO.glow),
+                new Variant("doomsday", Power.MAGNETO, Variant.suit("magneto_doomsday"), null, true, Power.MAGNETO.color, Power.MAGNETO.glow));
+
         add(Power.SCARLET_WITCH,
                 new Variant("suit", Power.SCARLET_WITCH, Variant.suit("scarlet_witch"), Variant.suit("scarlet_witch_cape"), true, Power.SCARLET_WITCH.color, Power.SCARLET_WITCH.glow),
                 new Variant("sorcerer_supreme", Power.SCARLET_WITCH, Variant.suit("scarlet_witch_sorcerer_supreme"), null, true, Power.SCARLET_WITCH.color, Power.SCARLET_WITCH.glow),
@@ -58,6 +65,8 @@ public final class Variants {
                 new Variant("love_and_thunder", Power.THOR, Variant.suit("thor_love_and_thunder"), Variant.suit("thor_love_and_thunder_cape"), false, Power.THOR.color, Power.THOR.glow),
                 new Variant("love_and_thunder_helmet", Power.THOR, Variant.suit("thor_love_and_thunder_helmet"), Variant.suit("thor_love_and_thunder_cape"), false, Power.THOR.color, Power.THOR.glow),
                 new Variant("mighty_thor", Power.THOR, Variant.suit("thor_mighty"), Variant.suit("thor_mighty_cape"), true, Power.THOR.color, Power.THOR.glow),
+                // (3.27) Eilon's Avengers: Doomsday skin, changed a little (tools/gen_doomsday.py)
+                new Variant("doomsday", Power.THOR, Variant.suit("thor_doomsday"), null, false, Power.THOR.color, Power.THOR.glow),
                 own(Power.THOR));
 
         // The heroes of 3.0. Their skins are flat placeholders until the art of each lane lands (see DESIGN section 13
@@ -71,6 +80,8 @@ public final class Variants {
                 new Variant("homemade", Power.SPIDER_MAN, Variant.suit("spider_homemade"), null, true, 0xC9232D, 0xB9CDE8),
                 new Variant("iron_spider", Power.SPIDER_MAN, Variant.suit("spider_iron"), null, true, 0xC9A66B, 0xE7D8A8),
                 new Variant("brand_new_day", Power.SPIDER_MAN, Variant.suit("spider_bnd"), null, true, 0xD9381E, 0x5BB6D6),
+                // (3.27) Eilon's Avengers: Doomsday skin, changed a little (tools/gen_doomsday.py)
+                new Variant("doomsday", Power.SPIDER_MAN, Variant.suit("spider_doomsday"), null, true, 0xD62A2A, 0x3A5BD6),
                 own(Power.SPIDER_MAN));
 
         add(Power.THANOS,
@@ -99,6 +110,8 @@ public final class Variants {
         add(Power.CYCLOPS,
                 new Variant("apocalypse", Power.CYCLOPS, Variant.suit("cyclops_apocalypse"), null, false, 0xE8323A, 0xFFB3A8),
                 new Variant("classic", Power.CYCLOPS, Variant.suit("cyclops_classic"), null, false, 0xF0303A, 0xFFD27A),
+                // (3.27) Eilon's Avengers: Doomsday skin, changed a little (tools/gen_doomsday.py)
+                new Variant("doomsday", Power.CYCLOPS, Variant.suit("cyclops_doomsday"), null, true, 0xF0303A, 0xF2C230),
                 own(Power.CYCLOPS));
         // The hero of 3.3 (lane XAVIER): Charles Xavier young (First Class, Days of Future Past: he walks, thanks to
         // Hank's serum) and old (the professor in his wheelchair); he chooses one when he awakens.
@@ -168,6 +181,8 @@ public final class Variants {
                         0xD9DEE3),
                 new Variant("x_men_2000", Power.WOLVERINE, Variant.suit("wolverine_x_men_2000"), null, false, 0xE8A33A,
                         0xD9DEE3),
+                // (3.27) Eilon's MCU skin, changed a little (tools/gen_doomsday.py)
+                new Variant("mcu", Power.WOLVERINE, Variant.suit("wolverine_mcu"), null, false, 0xF2C230, 0xD9DEE3),
                 own(Power.WOLVERINE));
         // ===== deadpool (3.7) =====
         // The red-and-black suit, the X-Men trainee's yellow-and-black with his red mask, and Kidpool (smaller, a short
@@ -227,6 +242,107 @@ public final class Variants {
                         0xFFE59A),
                 own(Power.LOVE));
         jim();
+        storm();
+        iceman();
+        beast();
+        nightcrawler();
+        rogue();
+        fantasticFour();
+        doctorDoom();
+    }
+
+    private static void doctorDoom() {
+        // ===== doctor doom (3.29) =====
+        // Doom of Avengers: Doomsday (2026) in the skin Yuval chose, as it is: the dark green hood and cape, the silver mask,
+        // the grey armour. His long green cape is a cloth of its own (client.doom.DoomCape), not the vanilla cape.
+        add(Power.DOCTOR_DOOM,
+                new Variant("doomsday", Power.DOCTOR_DOOM, Variant.suit("doctor_doom_doomsday"), null, false, 0x2BD957, 0xB8FFC8),
+                own(Power.DOCTOR_DOOM));
+        // The witches of his court (tools/doom/gen_witches.py): three dark sorceresses' suits, purple, green and orange,
+        // each with the smooth black mask that shows no eyes (Sneak + use on the Dark Book takes it off: "_bare").
+        add(Power.DOOM_WITCH,
+                new Variant("purple", Power.DOOM_WITCH, Variant.suit("doom_witch_purple"), null, true, 0x7A2FD0, 0xC4FFD6),
+                new Variant("green", Power.DOOM_WITCH, Variant.suit("doom_witch_green"), null, true, 0x2F9E4A, 0xC4FFD6),
+                new Variant("orange", Power.DOOM_WITCH, Variant.suit("doom_witch_orange"), null, true, 0xE0761F, 0xC4FFD6),
+                new Variant("purple_bare", Power.DOOM_WITCH, Variant.suit("doom_witch_purple_bare"), null, true, 0x7A2FD0, 0xC4FFD6),
+                new Variant("green_bare", Power.DOOM_WITCH, Variant.suit("doom_witch_green_bare"), null, true, 0x2F9E4A, 0xC4FFD6),
+                new Variant("orange_bare", Power.DOOM_WITCH, Variant.suit("doom_witch_orange_bare"), null, true, 0xE0761F, 0xC4FFD6),
+                own(Power.DOOM_WITCH));
+    }
+
+    private static void fantasticFour() {
+        // ===== the fantastic four (3.26) =====
+        // Eilon's four Planet Minecraft skins of The Fantastic Four: First Steps (2025), as they are: the blue suits with
+        // the white collars and the 4 on the chest; the Thing in his orange rock.
+        add(Power.MISTER_FANTASTIC,
+                new Variant("first_steps", Power.MISTER_FANTASTIC, Variant.suit("mister_fantastic_first_steps"), null, false, 0x2E6FD8, 0xDCEBFF),
+                own(Power.MISTER_FANTASTIC));
+        add(Power.INVISIBLE_WOMAN,
+                new Variant("first_steps", Power.INVISIBLE_WOMAN, Variant.suit("invisible_woman_first_steps"), null, true, 0x7EC8FF, 0xE6F6FF),
+                own(Power.INVISIBLE_WOMAN));
+        add(Power.HUMAN_TORCH,
+                new Variant("first_steps", Power.HUMAN_TORCH, Variant.suit("human_torch_first_steps"), null, false, 0xFF7A1A, 0xFFE15A),
+                own(Power.HUMAN_TORCH));
+        add(Power.THING,
+                new Variant("first_steps", Power.THING, Variant.suit("thing_first_steps"), null, false, 0xD9832F, 0x3A8EE6),
+                own(Power.THING));
+    }
+
+    private static void rogue() {
+        // ===== rogue (3.23) =====
+        // Eilon's two looks (tools/gen_rogue.py): the classic X-Men '97 green and yellow suit (the Planet Minecraft skin
+        // "Rogue X-Men 97", as it is) and the films' black leather bodysuit with the X buckle, on the same face and hair.
+        add(Power.ROGUE,
+                new Variant("classic", Power.ROGUE, Variant.suit("rogue_classic"), null, true, 0x3E8E3A, 0xF2D13A),
+                new Variant("film", Power.ROGUE, Variant.suit("rogue_film"), null, true, 0x2A2A30, 0xF2D13A),
+                own(Power.ROGUE));
+    }
+
+    private static void nightcrawler() {
+        // ===== nightcrawler (3.24) =====
+        // Eilon's three looks (tools/gen_nightcrawler.py) on the head of the NameMC skin he sent (black hair, blue face,
+        // yellow eyes): the 1975 comic suit (the skin itself), X2's tan coat and Apocalypse's combat leather. Every look,
+        // the player's own skin too, gets the blue demon tail (NightcrawlerLayer).
+        add(Power.NIGHTCRAWLER,
+                new Variant("classic", Power.NIGHTCRAWLER, Variant.suit("nightcrawler_classic"), null, true, 0x0B4F6C, 0xFFD24A),
+                new Variant("film", Power.NIGHTCRAWLER, Variant.suit("nightcrawler_film"), null, true, 0xB29D74, 0xFFD24A),
+                new Variant("apocalypse", Power.NIGHTCRAWLER, Variant.suit("nightcrawler_apocalypse"), null, true, 0x23272E, 0xFFD24A),
+                own(Power.NIGHTCRAWLER));
+    }
+
+    private static void beast() {
+        // ===== beast (3.22) =====
+        // Eilon's three looks (tools/gen_beast.py), one blue-furred body (the '97 skin from mcskincraft) in three suits.
+        add(Power.BEAST,
+                new Variant("classic", Power.BEAST, Variant.suit("beast_classic"), null, false, 0x2A5FD0, 0xA9C8FF),
+                new Variant("film", Power.BEAST, Variant.suit("beast_film"), null, false, 0x2A5FD0, 0xF0B030),
+                new Variant("lab", Power.BEAST, Variant.suit("beast_lab"), null, false, 0x2A5FD0, 0xEEF2F6),
+                own(Power.BEAST));
+    }
+
+    private static void iceman() {
+        // ===== iceman (3.21) =====
+        // Eilon's two looks (tools/gen_iceman.py): the black leather suit of the X-Men films, and X-Men '97 (outofspace2's
+        // skin, with the films' face put on it). Each has an ice form (the same name + "_ice", SuitSkins) made from the
+        // '97 skin's ice.
+        add(Power.ICEMAN,
+                new Variant("film", Power.ICEMAN, Variant.suit("iceman_film"), null, false, 0x8FD3FF, 0xEAF8FF),
+                new Variant("animated", Power.ICEMAN, Variant.suit("iceman_animated"), null, true, 0x7CC8FF, 0xF2FBFF),
+                own(Power.ICEMAN));
+    }
+
+    private static void storm() {
+        // ===== storm (3.20) =====
+        // Eilon's four suits, each with its own lightning (our own drawings, tools/gen_storm.py): the comics' white suit with
+        // gold trim and red X discs (yellow lightning), X-Men '97's white suit with black panels and a yellow outline (yellow
+        // lightning), the film's black leather (blue lightning with a little white) and young Storm of X-Men: Apocalypse in
+        // her silver armour (blue lightning with a little white).
+        add(Power.STORM,
+                new Variant("classic", Power.STORM, Variant.suit("storm_classic"), Variant.suit("storm_classic_cape"), true, 0xFFD83A, 0xFFF6C4),
+                new Variant("animated", Power.STORM, Variant.suit("storm_animated"), Variant.suit("storm_animated_cape"), true, 0xFFE21F, 0xFFF8B0),
+                new Variant("film", Power.STORM, Variant.suit("storm_film"), Variant.suit("storm_film_cape"), true, 0x5AA8FF, 0xEAF4FF),
+                new Variant("apocalypse", Power.STORM, Variant.suit("storm_apocalypse"), null, true, 0x6FB6FF, 0xF2F8FF),
+                own(Power.STORM));
     }
 
     private static void jim() {

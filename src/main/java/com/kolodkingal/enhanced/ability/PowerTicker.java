@@ -62,6 +62,8 @@ public final class PowerTicker {
                 && !(power == Power.IRON_MAN && !com.kolodkingal.enhanced.ironman.IronSuits.canFly(player))
                 && !(power == Power.FALCON && !com.kolodkingal.enhanced.falcon.FalconWings.canFly(player))
                 && !(power == Power.LOVE && !com.kolodkingal.enhanced.love.LoveAbilities.canFly(player))
+                // (3.23.1: Rogue flies only with a flier's power on her keys)
+                && !(power == Power.ROGUE && !com.kolodkingal.enhanced.rogue.RogueAbilities.flies(player, data))
                 && !HexRunes.silences(player) && !player.hasEffect(ModEffects.DRAINED); // 3.3: the Hex Runes hold a sorcerer's powers, flight too
         setModifier(player, Platform.get().attributes().creativeFlight(), FLIGHT_ID, 1.0, canFly);
 
@@ -73,8 +75,10 @@ public final class PowerTicker {
                 : power == Power.CUSTOM ? CustomHeroes.flightSpeed(player)
                 : power == Power.IRON_MAN ? com.kolodkingal.enhanced.ironman.IronSuits.flightSpeed(player)
                 : power == Power.FALCON ? com.kolodkingal.enhanced.falcon.FalconWings.flightSpeed(player)
+                : power == Power.ROGUE ? com.kolodkingal.enhanced.rogue.RogueAbilities.flightSpeed(data)
                 : Demiurge.is(data) ? Math.max(Demiurge.flightSpeed(), power.flightSpeed()) // (3.18.1)
                 : UltimateWanda.is(data) ? UltimateWanda.flightSpeed(power) // (3.19)
+                : power == Power.THOR && ThorAllFather.is(data) ? ThorAllFather.flightSpeed(power.flightSpeed() * lookFlight(data)) // (3.27)
                 : power.flightSpeed() * lookFlight(data);
         if (survivalLike && canFly) {
             // (3.18.1) in another's slowed time a hero flies as slowly as everything round him (Slowness never slows flight)
@@ -104,6 +108,7 @@ public final class PowerTicker {
         TommyAbilities.applySpeed(player, data);
         LokiAbilities.applyForm(player, data);
         ThorAbilities.applyBody(player, data);
+        ThorAllFather.applyBody(player, data); // (3.27)
         HeroServers.applyBody(player, data);
         Demiurge.applyBody(player, data); // (3.18.1: Billy the Demiurge's body, and gone from whoever is not)
         UltimateWanda.applyBody(player, data); // (3.19: Ultimate Wanda's)
@@ -135,7 +140,7 @@ public final class PowerTicker {
             case THOR -> ThorAbilities.tick(player, data);
             case PHOENIX, SPIDER_MAN, THANOS, ULTRON, APOCALYPSE, AGATHA, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN,
                     HELA, DOCTOR_STRANGE, HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, IRON_MAN, FALCON,
-                    LOVE, JIM_HAMMOND -> HeroServers.tick(hero, player, data);
+                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH -> HeroServers.tick(hero, player, data);
             case NONE -> {
             }
         }
@@ -164,7 +169,7 @@ public final class PowerTicker {
             case QUICKSILVER -> QuicksilverAbilities.endAll(player, data);
             case PHOENIX, SPIDER_MAN, THANOS, ULTRON, APOCALYPSE, AGATHA, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN,
                     HELA, DOCTOR_STRANGE, HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, IRON_MAN, FALCON,
-                    LOVE, JIM_HAMMOND -> HeroServers.endAll(hero, player, data);
+                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH -> HeroServers.endAll(hero, player, data);
             default -> {
             }
         }

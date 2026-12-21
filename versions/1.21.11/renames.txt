@@ -17,6 +17,7 @@
 \bnet\.minecraft\.world\.entity\.animal\.Rabbit\b => net.minecraft.world.entity.animal.rabbit.Rabbit
 \bnet\.minecraft\.world\.entity\.projectile\.ThrownEnderpearl\b => net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl
 \bnet\.minecraft\.world\.entity\.projectile\.AbstractHurtingProjectile\b => net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile
+\bnet\.minecraft\.world\.entity\.projectile\.(Fireball|LargeFireball|SmallFireball)\b => net.minecraft.world.entity.projectile.hurtingprojectile.$1
 \bnet\.minecraft\.world\.entity\.decoration\.Painting\b => net.minecraft.world.entity.decoration.painting.Painting
 \bnet\.minecraft\.world\.entity\.monster\.Husk\b => net.minecraft.world.entity.monster.zombie.Husk
 \bnet\.minecraft\.world\.entity\.animal\.AbstractGolem\b => net.minecraft.world.entity.animal.golem.AbstractGolem

@@ -240,6 +240,15 @@ public final class HeroAnimState {
     public float ceilingRoll;
     public float clingOffX;
     public float clingOffZ;
+    /**
+     * (3.28) What a climber's hold adds to the body this frame (ClimbPoses, SpiderPoses): a pitch and a roll (degrees),
+     * a lift (blocks), and a pivot the lean turns about, weighed in by {@link #hangPivotW}. Zero every frame until set.
+     */
+    public float hangPitch;
+    public float hangRoll;
+    public float hangLift;
+    public float hangPivot;
+    public float hangPivotW;
 
     // ---- a speedster on a wall or a ceiling (3.3, SpeedSurfacePoses) ----
     /** What he runs on this tick: 0 the ground, 1 up a wall, 2 a ceiling, 3 down a wall. */

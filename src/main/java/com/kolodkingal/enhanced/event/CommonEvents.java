@@ -140,6 +140,7 @@ public final class CommonEvents {
     public static void onEntityTickDone(EntityTickEvent.Post event) {
         SlowMotion.afterTick(event.getEntity());
         MjolnirPin.afterTick(event.getEntity());
+        com.kolodkingal.enhanced.iceman.FrozenHold.afterTick(event.getEntity()); // (3.21.2: the frozen stay put)
     }
 
     @Subscribe

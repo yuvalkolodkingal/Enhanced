@@ -66,7 +66,7 @@ public final class CreatorCatalogTests {
 
     static {
         hero(Power.MAGNETO, "metal control: grab and throw metal", "magneto.metal",
-                "Magnetic Pull", "magneto.magnetic_pull", "Shrapnel", "magneto.shrapnel", "Disarm", "magneto.disarm",
+                "Magnetic Pull", "magneto.magnetic_pull", "Shrapnel", "magneto.shrapnel", "Disarm", "magneto.disarm", "Scrap Storm", "magneto.scrap_storm",
                 "Magnetic Shield", "magneto.shield", "flight", "flight");
         hero(Power.SCARLET_WITCH, "Chaos Beam", "wanda.chaos_beam",
                 "telekinesis (tear a block, set down)", "wanda.telekinesis", "Chaos Shield", "wanda.chaos_shield",
@@ -91,7 +91,7 @@ public final class CreatorCatalogTests {
         hero(Power.LOKI, "daggers", "loki.daggers", "dagger fan", "loki.dagger_fan", "duplicates", "loki.duplicates",
                 "shapeshift", "loki.shapeshift", "vanish", "loki.vanish", "Frost Giant", "loki.frost_giant");
         hero(Power.THOR, "throw and recall the hammer, pin", "thor.hammer", "Mjolnir shatter", "thor.shatter",
-                "lightning", "thor.lightning", "God of Thunder", "thor.thunder",
+                "lightning", "thor.lightning", "God of Thunder", "thor.thunder", "the All-Father's Golden Charge", "thor.gold_charge",
                 "Bifrost home and saved places", "thor.bifrost", "Bifrost to where you look", "thor.bifrost_look",
                 "Asgardian body", "thor.body", "flight", "flight");
         hero(Power.PHOENIX, "mind reading", "phoenix.mind", "Mind Sense", "phoenix.mind_sense",

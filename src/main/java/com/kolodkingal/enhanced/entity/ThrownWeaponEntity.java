@@ -183,6 +183,9 @@ public class ThrownWeaponEntity extends Projectile {
         Entity owner = getOwner();
         boolean stormbreaker = ThorAbilities.isStormbreaker(weapon());
         float damage = (stormbreaker ? EnhancedConfig.STORMBREAKER_THROW_DAMAGE : EnhancedConfig.MJOLNIR_THROW_DAMAGE).get().floatValue();
+        // (3.27) three times as hard from the All-Father's hand, twice again golden
+        damage *= (float) (com.kolodkingal.enhanced.ability.ThorAllFather.factor(owner)
+                * com.kolodkingal.enhanced.ability.ThorAllFather.chargeFactor(weapon(), level.getGameTime()));
         ResourceKey<DamageType> type = stormbreaker ? ModDamageTypes.STORMBREAKER : ModDamageTypes.MJOLNIR;
         AABB sweep = new AABB(from, to).inflate(0.8);
         for (Entity e : level.getEntities(this, sweep, e -> e != owner && e.isAlive() && !e.isSpectator()

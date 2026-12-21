@@ -267,6 +267,80 @@ public enum Live {
     // ===== jean grey (3.19.2) =====
     /** Jean Grey's psionic force field (Sneak + G) is up round her ({@code ability.PhoenixShield}). */
     PHOENIX_SHIELD,
+    // ===== storm (3.20) =====
+    /** Storm's Lightning Blast is held (R): lightning pours from both her hands to what she looks at. */
+    STORM_BLAST,
+    /** Storm has turned the sky to a thunderstorm (B): her lightning is stronger while it rages. */
+    STORM_WEATHER,
+    /** Storm calls the Superstorm down (V, a few ticks): her arms flung wide and up. */
+    STORM_CALLING,
+    // ===== iceman (3.21) =====
+    /** Iceman's Freeze Ray is held (R): a stream of cold from his hands freezes what it touches. */
+    ICEMAN_RAY,
+    /** Iceman's body is ice (V): tougher, faster, stronger, and he looks it. */
+    ICEMAN_ICE,
+    /** Iceman is the ice giant (Sneak + V): about thirty blocks tall, every power bigger. */
+    ICEMAN_GIANT,
+    /** Iceman's great shield of ice stands before him (B), facing where he looks. */
+    ICEMAN_SHIELD,
+    /** Iceman's dome of ice is round him (Sneak + B). */
+    ICEMAN_DOME,
+    /** Iceman sees heat (Sneak + G): every creature through the walls, and in the dark. */
+    ICEMAN_THERMAL,
+    // ===== beast (3.22) =====
+    /** Beast climbs walls (R, on unless he turns it off). */
+    BEAST_CLIMB,
+    /** Beast is in his pounce (G): the leap onto his prey, the claws, the throw. */
+    BEAST_POUNCING,
+    /** Beast smells every creature round him (V): they glow through the walls for him. */
+    BEAST_SCENT,
+    // ===== nightcrawler (3.24) =====
+    /** Nightcrawler climbs walls (G, on unless he turns it off). */
+    NIGHTCRAWLER_CLIMB,
+    /** Nightcrawler stands in the dark: he is all but invisible, only his yellow eyes glow. */
+    NIGHTCRAWLER_SHADOW,
+    // ===== the fantastic four (3.26) =====
+    /** Mister Fantastic's arm is stretched out to a punch far away (R). */
+    REED_STRETCHING,
+    /** Mister Fantastic has rolled himself into a ball (G): blows and shots bounce back off him. */
+    REED_BALL,
+    /** Mister Fantastic's neck is stretched out (V): he looks from his head, far from his body. */
+    REED_HEAD,
+    /** The Invisible Woman is invisible (R). */
+    SUE_INVISIBLE,
+    /** The Invisible Woman's field of invisibility stands round where she made it (Sneak + R). */
+    SUE_FIELD,
+    /** The Invisible Woman holds someone in a force field (V). */
+    SUE_GRABBING,
+    /** The Thing is in his crushing leap (V). */
+    THING_LEAPING,
+    /** The Thing is pounding the ground (G). */
+    THING_POUNDING,
+    /** (3.26.3) The Invisible Woman's force shield stands (N). */
+    SUE_SHIELD,
+    // ===== thor and magneto (3.27) =====
+    /** Thor carries Gungnir: he is the All-Father, his lightning golden and all his powers three times as strong. */
+    THOR_ALLFATHER,
+    /** Magneto's Scrap Storm is on (Sneak + V): giant balls of scrap metal fly from him, one a second. */
+    MAGNETO_SCRAP_STORM,
+    // ===== mister fantastic (3.27.2) =====
+    /** Mister Fantastic swings on his stretched arm (B), held on to a block. */
+    REED_SWINGING,
+    /** Mister Fantastic's stretched body is wrapped round a creature, binding it (N). */
+    REED_WRAPPING,
+    // ===== doctor doom (3.29) =====
+    /** Doctor Doom (or his witch) casts: his hand is raised, green lightning round it (the orbs, the runes, the drain). */
+    DOOM_CASTING,
+    /** The Mystic Energy Barrage pours from both his hands (Sneak + R; his witch's too). */
+    DOOM_BARRAGE,
+    /** Doctor Doom's giant dome of magic stands round him (Sneak + B). */
+    DOOM_DOME,
+    /** Doctor Doom's magic blade burns on his right hand (Sneak + G). */
+    DOOM_BLADE,
+    /** Doctor Doom calls his witches (N): both arms flung up. */
+    DOOM_SUMMONING,
+    /** Doctor Doom holds a power he absorbed (Y): his magic is stronger, a green-black aura round him. */
+    DOOM_EMPOWERED,
     ;
 
     /** The states that fit in one word of {@link PowerData}: the first word holds ordinals 0-63, the second 64-127. */

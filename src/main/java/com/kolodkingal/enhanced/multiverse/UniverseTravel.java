@@ -5,6 +5,7 @@ import com.kolodkingal.enhanced.network.UniverseScreenPayload;
 import com.kolodkingal.enhanced.platform.net.Net;
 import com.kolodkingal.enhanced.hex.HexManager;
 import com.kolodkingal.enhanced.stones.SpaceRealms;
+import com.kolodkingal.enhanced.strange.SlingPortalEntity;
 import com.kolodkingal.enhanced.strange.SlingPortals;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -52,6 +53,12 @@ public final class UniverseTravel {
     public static final int DREAM = 0;
     public static final int RING = 1;
     public static final int BRIDGE = 2;
+    /**
+     * (3.27.2) Wanda's and Billy's own magic (the Scarlet Witch, Ultimate Wanda in her witch's menu, Billy, Billy the
+     * Demiurge): Sneak + V looking straight down, with nothing in their grip. A pair of portals in their colour, as the
+     * cosmic Sling Ring's, with no ring.
+     */
+    public static final int CHAOS = 3;
 
     /** Looking down at least this far (degrees) turns the Darkhold's and the ring's Sneak + use to the multiverse. */
     public static final float LOOK_DOWN = 80.0F;
@@ -94,8 +101,8 @@ public final class UniverseTravel {
                 whatIf = Multiverse.fold(player.getRandom().nextInt(Multiverse.CELLS) + 1L);
             } while (whatIf == here);
         }
-        List<Integer> universes = List.of(Multiverse.MAIN, Multiverse.XMEN, Multiverse.ZOMBIES, Multiverse.GAMMA,
-                Multiverse.HYDRA, Multiverse.ULTRON, whatIf);
+        List<Integer> universes = new ArrayList<>(Multiverse.DESTINATIONS);
+        universes.add(whatIf);
         List<UniverseScreenPayload.UniverseOption> options = new ArrayList<>();
         for (int universe : universes) {
             String reason = reasonAgainst(player, universe);
@@ -161,6 +168,7 @@ public final class UniverseTravel {
         switch (pending.mode()) {
             case DREAM -> dreamWalk(player, universe);
             case RING -> ring(player, universe);
+            case CHAOS -> chaos(player, universe);
             case BRIDGE -> {
                 if (pending.bridge() != null) {
                     MultiverseBridge.start(player, pending.bridge(), universe);
@@ -186,6 +194,14 @@ public final class UniverseTravel {
                 && player.level().dimension() != Level.NETHER
                 && player.level().dimension() != Level.END
                 && (player.level().dimension() == Level.OVERWORLD || Multiverse.isUniverseDimension(player.level().dimension()));
+        if (universe == Multiverse.LATVERIA) {
+            // (3.29) Latveria: one arrives under the arch of the city gate, looking down the avenue at the castle
+            // (3.29.3: in Earth-828, far south of the Baxter Building).
+            BlockPos arrival = com.kolodkingal.enhanced.latveria.Latveria.world(com.kolodkingal.enhanced.latveria.world.LatveriaPlan.ARRIVAL);
+            Vec3 gate = Vec3.atBottomCenterOf(arrival);
+            level.getChunk(arrival);
+            return new SpaceRealms.Arrival(level, gate, com.kolodkingal.enhanced.latveria.world.LatveriaPlan.ARRIVAL_YAW);
+        }
         BlockPos around;
         if (Multiverse.isWhatIf(universe)) {
             BlockPos centre = Multiverse.centreOf(universe);
@@ -198,6 +214,8 @@ public final class UniverseTravel {
                 around = last;
             } else if (universe == Multiverse.HYDRA || universe == Multiverse.ULTRON) {
                 around = CityChunkGenerator.ARRIVAL;
+            } else if (universe == Multiverse.FANTASTIC) {
+                around = com.kolodkingal.enhanced.fantastic.world.Baxter.ARRIVAL;
             } else if (universe == Multiverse.MAIN) {
                 return SpaceRealms.overworld(player);
             } else {
@@ -225,6 +243,18 @@ public final class UniverseTravel {
             // Islands over the void with none near, or a hollow world without a floor: a landing of the land's own stone.
             spot = landing(level, around.atY(islands ? 70 : Math.max(level.getSeaLevel() + 8, 72)));
         }
+        if (spot == null) {
+            // (3.27.5) The X-Men universe's large biomes (and 2149, 828, the cities): a whole ocean where one stood, wider
+            // than the first search. Look much further for land, and else stand on a landing on the sea, never nothing.
+            BlockPos far = land(level, around, FAR_LAND_SEARCH, FAR_LAND_STEP);
+            if (!far.equals(around)) {
+                spot = SpaceRealms.surfaceNear(level, player, far, 16);
+            }
+            if (spot == null) {
+                spot = landing(level, around.atY(level.getSeaLevel() + 1));
+            }
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("No ground near {} in universe {}: arriving at {}", around, universe, spot);
+        }
         return spot == null ? null : new SpaceRealms.Arrival(level, spot, player.getYRot());
     }
 
@@ -233,7 +263,8 @@ public final class UniverseTravel {
      * across, with room above it. Returns where to stand.
      */
     static Vec3 landing(ServerLevel level, BlockPos at) {
-        net.minecraft.world.level.block.state.BlockState stone = UniverseRecipe.of(Multiverse.universeAt(level, at)).stone();
+        net.minecraft.world.level.block.state.BlockState stone = Multiverse.isRandomDimension(level.dimension())
+                ? UniverseRecipe.of(Multiverse.universeAt(level, at)).stone() : null;
         if (stone == null || !stone.isCollisionShapeFullBlock(level, at)) {
             stone = net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState();
         }
@@ -260,11 +291,19 @@ public final class UniverseTravel {
      * from the noise, without making a chunk. {@code around} itself if it is land, or if no land is near.
      */
     static BlockPos land(ServerLevel level, BlockPos around) {
+        return land(level, around, LAND_SEARCH, LAND_STEP);
+    }
+
+    /** (3.27.5) The far search for land, when the near one found none (large biomes have oceans thousands of blocks wide). */
+    static final int FAR_LAND_SEARCH = 6144;
+    static final int FAR_LAND_STEP = 128;
+
+    static BlockPos land(ServerLevel level, BlockPos around, int search, int step) {
         net.minecraft.world.level.chunk.ChunkGenerator generator = level.getChunkSource().getGenerator();
         net.minecraft.world.level.levelgen.RandomState random = level.getChunkSource().randomState();
         int sea = generator.getSeaLevel();
-        for (int r = 0; r <= LAND_SEARCH; r += LAND_STEP) {
-            int steps = r == 0 ? 1 : Math.max(8, (int) (Mth.TWO_PI * r / LAND_STEP));
+        for (int r = 0; r <= search; r += step) {
+            int steps = r == 0 ? 1 : Math.max(8, (int) (Mth.TWO_PI * r / step));
             for (int i = 0; i < steps; i++) {
                 double angle = i * Mth.TWO_PI / steps;
                 int x = around.getX() + Mth.floor(Math.cos(angle) * r);
@@ -331,6 +370,65 @@ public final class UniverseTravel {
         if (!cosmic(player)) {
             return;
         }
+        portals(player, universe, Demiurge.is(player) ? Demiurge.BLUE : BRIDGE_BLUE);
+    }
+
+    /**
+     * Whether the player is Wanda or Billy (any form of them), whose own magic opens portals to other universes (3.29: or
+     * Doctor Doom, whose Sneak + V opens them in his green).
+     */
+    public static boolean chaosWitch(Player player) {
+        com.kolodkingal.enhanced.power.PowerData data = com.kolodkingal.enhanced.power.Powers.get(player);
+        return data.power() == com.kolodkingal.enhanced.power.Power.SCARLET_WITCH
+                || data.power() == com.kolodkingal.enhanced.power.Power.BILLY
+                || data.power() == com.kolodkingal.enhanced.power.Power.DOCTOR_DOOM;
+    }
+
+    /** The colour of a witch's own portals: Ultimate Wanda's red, the Scarlet Witch's, the Demiurge's blue, Billy's. */
+    public static int chaosColor(Player player) {
+        com.kolodkingal.enhanced.power.PowerData data = com.kolodkingal.enhanced.power.Powers.get(player);
+        if (com.kolodkingal.enhanced.ability.UltimateWanda.is(player)) {
+            return com.kolodkingal.enhanced.nexus.WandaPortals.TINT;
+        }
+        if (Demiurge.is(player)) {
+            return Demiurge.BLUE;
+        }
+        if (data.power() == com.kolodkingal.enhanced.power.Power.DOCTOR_DOOM) {
+            return com.kolodkingal.enhanced.doom.DoomMagic.DOOM_GREEN; // (3.29)
+        }
+        return data.power() == com.kolodkingal.enhanced.power.Power.BILLY
+                ? com.kolodkingal.enhanced.power.Power.BILLY.color
+                : com.kolodkingal.enhanced.power.Power.SCARLET_WITCH.color;
+    }
+
+    /**
+     * (3.27.2) Sneak + V looking down, for Wanda or Billy with nothing in their grip: the Multiverse screen of their own
+     * magic. Returns whether it opened (else the key is their telekinesis, as ever).
+     */
+    public static boolean chaosKey(ServerPlayer player) {
+        if (!chaosWitch(player) || !looksDown(player) || player.isSpectator()
+                || com.kolodkingal.enhanced.ability.Telekinesis.isHolding(player)) {
+            return false;
+        }
+        open(player, CHAOS, null);
+        return true;
+    }
+
+    /** Wanda's and Billy's own portals to the universe. */
+    static void chaos(ServerPlayer player, int universe) {
+        if (!chaosWitch(player)) {
+            return;
+        }
+        int color = chaosColor(player);
+        if (com.kolodkingal.enhanced.power.Powers.get(player).power() == com.kolodkingal.enhanced.power.Power.DOCTOR_DOOM) {
+            // (3.29.5, Yuval) his portals are the tear that opened before him while he chose, not a Sling Ring
+            color |= SlingPortalEntity.TEAR;
+        }
+        portals(player, universe, color);
+    }
+
+    /** A pair of portals, the near one before the player and the far one in the other universe, in {@code color}. */
+    static void portals(ServerPlayer player, int universe, int color) {
         ServerLevel here = player.serverLevel();
         Vec3 near = SlingPortals.nearFeet(player);
         if (!SlingPortals.roomFor(here, near)) {
@@ -347,8 +445,7 @@ public final class UniverseTravel {
         if (!SlingPortals.roomFor(arrival.level(), far)) {
             far = arrival.spot();
         }
-        SlingPortals.open(player, here, near, player.getYRot(), arrival.level(), far, arrival.yaw() + 180.0F,
-                Demiurge.is(player) ? Demiurge.BLUE : BRIDGE_BLUE);
+        SlingPortals.open(player, here, near, player.getYRot(), arrival.level(), far, arrival.yaw() + 180.0F, color);
         player.displayClientMessage(Component.translatable("message.enhanced.multiverse.ring_open", Multiverse.name(universe))
                 .withStyle(ChatFormatting.AQUA), true);
     }
@@ -370,6 +467,12 @@ public final class UniverseTravel {
         if (pending != null && player.level().getGameTime() > pending.until()) {
             PENDING.remove(player.getUUID());
         }
+    }
+
+    /** The way of the player's open screen ({@link #DREAM}, {@link #RING}, {@link #BRIDGE}, {@link #CHAOS}), or -1. */
+    public static int pendingMode(Player player) {
+        Pending pending = PENDING.get(player.getUUID());
+        return pending == null ? -1 : pending.mode();
     }
 
     static void forget(Player player) {

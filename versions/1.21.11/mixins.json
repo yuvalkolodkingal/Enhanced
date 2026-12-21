@@ -8,5 +8,9 @@
     "client.QuadParticleGroupMixin",
     "client.HumanoidModelMixin"
   ],
-  "remove": []
+  "remove": [
+    "client.BufferSourceMixin",
+    "client.CompositePipelineAccessor",
+    "client.LevelRendererAfterWaterMixin"
+  ]
 }

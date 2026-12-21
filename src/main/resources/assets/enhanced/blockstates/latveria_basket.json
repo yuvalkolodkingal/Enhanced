@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "goods=0": {
+      "model": "enhanced:block/latveria/basket_apples"
+    },
+    "goods=1": {
+      "model": "enhanced:block/latveria/basket_pears"
+    },
+    "goods=2": {
+      "model": "enhanced:block/latveria/basket_bread"
+    },
+    "goods=3": {
+      "model": "enhanced:block/latveria/basket_cabbages"
+    },
+    "goods=4": {
+      "model": "enhanced:block/latveria/basket_cheese"
+    }
+  }
+}

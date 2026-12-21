@@ -87,6 +87,7 @@ public final class WhatIfLooks {
     /** Draws the look over the model the creature was just drawn with (in the model's own space). */
     @SuppressWarnings({"rawtypes"})
     public static void draw(Model model, PoseStack poseStack, MultiBufferSource buffers, int light, LivingEntity entity, float ageInTicks) {
+        com.kolodkingal.enhanced.client.ThermalVision.shape(model, poseStack, buffers, entity); // (3.27.7) thermal vision
         Look look = look(entity);
         if (look == Look.NONE || entity.isInvisible()) {
             return;

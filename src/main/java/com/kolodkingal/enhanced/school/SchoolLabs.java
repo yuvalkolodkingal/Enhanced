@@ -111,7 +111,17 @@ public final class SchoolLabs extends SavedData {
         return new SavedData.Factory<>(SchoolLabs::new, SchoolLabs::load, null);
     }
 
-    /** The labs of this level (the Overworld), made empty if there are none yet. */
+    /**
+     * (3.27.1) Whether {@code dimension} has Mutant Schools: the Overworld (schools of before 3.19) and the X-Men
+     * universe, 10005, where every school is built since 3.19. The lab, its lift, its doors and the old Professor were
+     * looked for in the Overworld only, so the universe's schools had no lab, no secret entrance and no Professor.
+     */
+    public static boolean schoolLevel(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
+        return dimension == net.minecraft.world.level.Level.OVERWORLD
+                || dimension == com.kolodkingal.enhanced.multiverse.Multiverse.XMEN_KEY;
+    }
+
+    /** The labs of this level (the Overworld or the X-Men universe), made empty if there are none yet. */
     public static SchoolLabs get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(factory(), NAME);
     }

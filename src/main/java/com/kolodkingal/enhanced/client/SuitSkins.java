@@ -109,12 +109,19 @@ public final class SuitSkins {
             // (3.18.1) the Demiurge looks the Demiurge, whatever his look, his own skin or the magic type on his keys
             return com.kolodkingal.enhanced.client.render.DemiurgeFx.poweredSkin(player) ? BILLY_DEMIURGE_POWERED : BILLY_DEMIURGE;
         }
+        // (3.21) Iceman's ice body: the ice form of his look (or, in his own skin, of the films' look)
+        if (power == Power.ICEMAN && Powers.get(player).is(com.kolodkingal.enhanced.power.Live.ICEMAN_ICE)) {
+            Variant look = Powers.variant(player);
+            return iceForm(look.ownSkin() || Powers.get(player).ownSkin() ? com.kolodkingal.enhanced.power.Variants.get(Power.ICEMAN, "film") : look);
+        }
         if (power.hasPowers() && Powers.get(player).ownSkin()) {
             // (3.17: he chose his own skin: any hero, built-in or custom, wears it instead of the suit)
             return null;
         }
         if (power == Power.MAGNETO && MagnetoAbilities.wearsHelmet(player)) {
-            return MAGNETO;
+            // (3.27) his helmet puts on the look he chose: his own suit or the Doomsday one
+            Variant chosen = Powers.variant(player);
+            return chosen.skin() == null || "suit".equals(chosen.id()) ? MAGNETO : skinOf(chosen);
         }
         if (power == Power.SCARLET_WITCH) {
             // Her crown puts the suit on: the look she chose (her own suit, or the Sorceress Supreme's). Without it she is
@@ -163,6 +170,15 @@ public final class SuitSkins {
     private static PlayerSkin skinOf(Variant look) {
         return BY_LOOK.computeIfAbsent(look, v -> new PlayerSkin(v.skin(), null, v.cape(), null,
                 v.slim() ? PlayerSkin.Model.SLIM : PlayerSkin.Model.WIDE, true));
+    }
+
+    private static final Map<Variant, PlayerSkin> ICE_FORMS = new HashMap<>();
+
+    /** (3.21) The ice form of one of Iceman's looks: its texture with "_ice" (tools/gen_iceman.py). */
+    private static PlayerSkin iceForm(Variant look) {
+        return ICE_FORMS.computeIfAbsent(look, v -> new PlayerSkin(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(v.skin().getNamespace(), v.skin().getPath().replace(".png", "_ice.png")),
+                null, null, null, v.slim() ? PlayerSkin.Model.SLIM : PlayerSkin.Model.WIDE, true));
     }
 
     private SuitSkins() {

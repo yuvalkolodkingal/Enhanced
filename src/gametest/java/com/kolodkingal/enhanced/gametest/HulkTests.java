@@ -394,6 +394,7 @@ public final class HulkTests {
         Husk jumper = husk(helper, 10.5, FLOOR + 1.3, 7.5, false);
         jumper.setNoGravity(true);
         Bat bat = TestKit.spawnWithNoFreeWill(helper, EntityType.BAT, new Vec3(13.5, FLOOR + 2.0, 12.5));
+        bat.setNoAi(true); // (it flies without any goal; near the ground the Smash hits it since 3.29.7)
         ServerPlayer friend = f.player(8.5, FLOOR, 12.5);
         press(hulk, 1, false);
         step(helper, 16, () -> {

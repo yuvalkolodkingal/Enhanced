@@ -168,6 +168,15 @@ public final class WorldEffectsRenderer {
             buffers.endBatch(EnhancedRenderTypes.ENERGY_BEAM_OVER);
         }
         BarrierRenderer.render(mc, level, buffers, pose, camera, partialTick, time);
+        // (3.20) Storm: the Lightning Blast from both hands, her bolts from the sky and the Superstorm (it ends its own batches).
+        StormFx.render(mc, level, buffers, pose, camera, partialTick, time);
+        // (3.21) Iceman: the Freeze Ray, the ice round what he froze, the Ice Eruption, his shield and dome.
+        IcemanFx.render(mc, level, buffers, pose, camera, partialTick, time);
+        // (3.27.2) thermal vision: the bodies of heat of the warm creatures in sight
+        // (3.26) the Fantastic Four: Reed's arm, neck and ball, Sue's force fields, the Supernova, the Thing's quakes.
+        FantasticFx.render(mc, level, buffers, pose, camera, partialTick, time);
+        // (3.29) Doctor Doom: his bolts, runes, dome, shield, blade slashes, portals and the rot.
+        com.kolodkingal.enhanced.client.doom.DoomFx.render(mc, level, buffers, pose, camera, partialTick, time);
         // The Magnetic Pull: its pulse and lines of force, then the items flying to his hand (it ends its own batches).
         MagnetStreams.render(mc, level, buffers, camera, partialTick, level.getGameTime());
     }
@@ -194,6 +203,16 @@ public final class WorldEffectsRenderer {
         if (com.kolodkingal.enhanced.ability.UltimateWanda.is(data) && (data.is(com.kolodkingal.enhanced.power.Live.BEAM_CHARGING)
                 || data.is(com.kolodkingal.enhanced.power.Live.BEAM_FIRING))) {
             ChargedBeamFx.renderGiant(mc, player, data, handPosition(mc, player, partialTick), pose, beams, camera, partialTick, time);
+        }
+        // (3.26.1) the Human Torch: his fire blast, a great stream of flame out of his hand, and his fireballs
+        if (data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH) {
+            if (data.is(com.kolodkingal.enhanced.power.Live.BEAM_FIRING)) {
+                FantasticFx.torchBlast(mc, player, pose, beams, camera, partialTick, time);
+            } else {
+                FantasticFx.torchBlastOff(player.getId());
+            }
+            JimFx.balls(mc, player, pose, beams, camera, partialTick, time);
+            return;
         }
         // (3.17) Jim Hammond: his Fire Beam (continuous, in fire), his fireballs and the Nova Flame
         if (data.power() == com.kolodkingal.enhanced.power.Power.JIM_HAMMOND) {
@@ -628,7 +647,7 @@ public final class WorldEffectsRenderer {
     /** The heroes' telekinesis abilities (one at most per custom hero: {@code Resource.GRIP}). */
     private static final HeroAbility[] GRIPS = {HeroAbility.MAGNETO_METAL, HeroAbility.WANDA_TELEKINESIS,
             HeroAbility.BILLY_TELEKINESIS,
-            HeroAbility.PHOENIX_TELEKINESIS};
+            HeroAbility.PHOENIX_TELEKINESIS, HeroAbility.DOOM_THROW}; // (3.29: Doom's Magic Throw)
 
     /** Vision's Mind Stone, in the middle of his forehead (just above the screen centre in first person). */
     public static Vec3 foreheadPosition(Minecraft mc, AbstractClientPlayer player, float partialTick) {

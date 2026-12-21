@@ -612,6 +612,473 @@ def m_frost_walk(p):
     m_snowflake_small(p, 72, 30)
 
 
+# ---- 3.20.2: Storm ----
+
+def m_cloud(p, x, y, s=1.0, c=None):
+    for dx, dy, r in ((-14, 4, 10), (-3, -4, 13), (11, 1, 11), (0, 8, 10)):
+        p.disc(x + dx * s, y + dy * s, r * s, c)
+
+
+def m_lightning_hands(p):
+    """Lightning pouring from two raised hands, meeting above them."""
+    p.hand(30, 66, 0.8)
+    p.hand(70, 66, 0.8)
+    p.line([(30, 50), (40, 38), (35, 34), (50, 20)], 4, p.accent)
+    p.line([(70, 50), (60, 38), (65, 34), (50, 20)], 4, p.accent)
+    p.star(50, 20, 9, 4, 0.35, p.light)
+
+
+def m_superstorm(p):
+    """A dark cloud ceiling, a funnel coming down out of it, bolts at its sides."""
+    m_cloud(p, 50, 26, 1.25, (200, 205, 215))
+    for i in range(5):
+        w = 18 - i * 3.5
+        p.line([(50 - w, 42 + i * 9), (50 + w, 42 + i * 9)], 4.5, (170, 176, 188))
+    p.bolt(24, 58, 26, p.accent)
+    p.bolt(76, 58, 26, p.accent)
+
+
+def m_thunderstorm(p):
+    """The Weather Change: a rain cloud with a bolt."""
+    m_cloud(p, 50, 34, 1.3, (200, 205, 215))
+    for x in (28, 40, 62, 74):
+        p.line([(x, 56), (x - 4, 68)], 3.5, (120, 170, 255))
+    p.bolt(51, 66, 30, p.accent)
+
+
+def m_hurricane(p):
+    """The Hurricane: winds whirling in from all round, rushing out at a target."""
+    p.spiral(40, 50, 24, 2.2, 4.5)
+    p.arrow(54, 50, 84, 50, 5, 11, p.accent)
+    p.wave(58, 80, 38, 3, 1, 3, p.light)
+    p.wave(58, 80, 62, 3, 1, 3, p.light)
+
+
+# ---- 3.21.0: Iceman ----
+
+def m_freeze_ray(p):
+    """A ray of cold from a hand, ending in a snowflake."""
+    p.hand(26, 70, 0.8)
+    p.line([(30, 52), (58, 36)], 7, p.accent)
+    p.line([(30, 52), (58, 36)], 3, p.light)
+    for i in range(3):
+        t = 0.25 + i * 0.25
+        p.star(30 + 28 * t, 52 - 16 * t, 4, 4, 0.35, p.light)
+    for i in range(3):
+        a = i * math.pi / 3
+        p.line([(70 - math.cos(a) * 14, 30 - math.sin(a) * 14), (70 + math.cos(a) * 14, 30 + math.sin(a) * 14)], 4, p.light)
+
+
+def m_ice_slide(p):
+    """Iceman sliding down his ramp of ice."""
+    p.poly([(16, 80), (84, 34), (84, 42), (24, 82)], p.accent)
+    for i in range(5):
+        x = 26 + i * 13
+        y = 76 - i * 8.8
+        p.line([(x, y), (x + 4, y - 6)], 2.5, p.light)
+    p.figure(56, 46, 0.75)
+    p.wave(20, 40, 34, 2, 1, 3, p.light)
+    p.wave(24, 44, 44, 2, 1, 3, p.light)
+
+
+def m_ice_body(p):
+    """A figure of ice, faceted, with a snowflake."""
+    p.figure(46, 60, 1.05, p.accent)
+    p.line([(40, 40), (52, 52)], 2, p.light)
+    p.line([(46, 56), (40, 70)], 2, p.light)
+    m_snowflake_small(p, 72, 30)
+    p.star(72, 30, 4, 4, 0.4, p.light)
+
+
+def m_ice_shield(p):
+    """A wall of ice crystals in front of a figure."""
+    p.figure(30, 62, 0.55, p.accent)
+    for i, h in enumerate((34, 46, 52, 46, 34)):
+        y = 50 + (i - 2) * 9
+        p.poly([(54, y - 4), (54 + h * 0.55, y - 4), (54 + h * 0.55 + 6, y), (54 + h * 0.55, y + 4), (54, y + 4)])
+    p.line([(52, 26), (52, 74)], 3, p.accent)
+
+
+def m_ice_weapons(p):
+    """A sword and a spear of ice, crossed."""
+    p.poly([(22, 78), (27, 83), (74, 36), (78, 22), (64, 26)])
+    p.line([(24, 64), (38, 78)], 5, p.accent)
+    p.line([(80, 80), (30, 30)], 4, p.light)
+    p.poly([(30, 30), (24, 18), (36, 24)], p.accent)
+    p.poly([(22, 16), (36, 24), (30, 30)], p.light)
+
+
+# ---- 3.22.0: Beast ----
+
+def m_wall_climb(p):
+    """A figure clinging to a brick wall, climbing."""
+    p.bricks(58, 14, 86, 86, 6, p.accent)
+    p.figure(42, 52, 0.8)
+    p.arrow(24, 70, 24, 30, 5, 9, p.light)
+
+
+def m_pounce_throw(p):
+    """A clawed paw over a creature hurled away along an arc."""
+    p.arc(50, 64, 30, 200, 340, 5, p.accent)
+    p.arrow(74, 52, 82, 66, 5, 9, p.accent)
+    for i in range(3):
+        x = 30 + i * 9
+        p.line([(x, 20), (x + 10, 48)], 4, p.light)
+    p.rock(78, 74, 8, p.light)
+
+
+def m_beast_scent(p):
+    """A nose drawing in wisps of scent from glowing shapes."""
+    for i in range(3):
+        p.wave(18, 60, 34 + i * 14, 4, 1.5, 4, p.light, phase=i)
+    p.disc(74, 46, 13, p.accent)
+    p.disc(70, 48, 4, p.dark)
+    p.disc(79, 48, 4, p.dark)
+    p.star(22, 22, 6, 4, 0.35, p.light)
+    p.star(24, 78, 5, 4, 0.35, p.light)
+
+
+def m_beast_bound(p):
+    """A figure in a great arcing leap."""
+    p.arc(50, 70, 34, 190, 350, 4, p.accent)
+    p.figure(50, 42, 0.7)
+    p.foot(18, 80, 0.6, p.light)
+    p.foot(82, 80, 0.6, p.light)
+
+
+def m_beast_roar(p):
+    """A roaring mouth with sound waves."""
+    p.disc(36, 50, 18, p.accent)
+    p.poly([(36, 50), (56, 38), (56, 62)], p.dark)
+    p.poly([(40, 44), (44, 48), (48, 42)], p.light)
+    p.poly([(40, 56), (44, 52), (48, 58)], p.light)
+    for i, r in enumerate((14, 22, 30)):
+        p.arc(50, 50, r + 10, -40, 40, 4, p.light)
+
+
+# ---- 3.23.0: Rogue ----
+
+def m_rogue_touch(p):
+    """A bare hand reaching out, golden motes of a power flowing into it."""
+    p.hand(40, 54, 1.0, p.light)
+    for i, (x, y) in enumerate(((66, 28), (78, 44), (72, 66))):
+        p.star(x, y, 7 - i, 4, 0.35, p.accent)
+    p.wave(50, 82, 50, 4, 1.5, 3, p.accent)
+
+
+def m_rogue_drain(p):
+    """A heart with streams of life drawn into it from every side."""
+    p.disc(42, 46, 11, p.accent)
+    p.disc(58, 46, 11, p.accent)
+    p.poly([(31, 50), (69, 50), (50, 72)], p.accent)
+    for (x0, y0, x1, y1) in ((14, 20, 32, 34), (86, 20, 68, 34), (14, 82, 32, 68), (86, 82, 68, 68)):
+        p.arrow(x0, y0, x1, y1, 4, 8, p.light)
+
+
+def m_rogue_powers(p):
+    """Many powers held at once: a ring of different marks round a star."""
+    p.star(50, 50, 14, 5, 0.45, p.accent)
+    p.bolt(26, 30, 18, p.light)
+    p.flame(74, 34, 18, p.light)
+    p.drop(26, 70, 16, p.light)
+    p.star(74, 70, 9, 4, 0.35, p.light)
+
+
+def m_rogue_punch(p):
+    """A fist striking, with the burst of its impact."""
+    m_fist(p)
+    p.star(78, 30, 12, 8, 0.45, p.accent)
+
+
+def m_claw_dash(p):
+    """(3.28) The Claw Dash: speed lines behind three claw slashes."""
+    for i, y in enumerate((34, 50, 66)):
+        p.line([(14, y), (38 - i * 4, y)], 4, p.light)
+    for i in range(3):
+        x = 50 + i * 11
+        p.line([(x, 24), (x + 14, 76)], 6, p.accent)
+        p.line([(x + 1, 26), (x + 13, 72)], 2, p.light)
+
+
+def m_empty_key(p):
+    """(3.23.1) A key with nothing on it: a faint dashed ring."""
+    for i in range(8):
+        a0 = i * 45 + 8
+        p.arc(50, 50, 22, a0, a0 + 26, 4, p.d_base and tuple(min(255, int(c * 1.6)) for c in p.d_base))
+
+
+# ---- 3.24.0: Nightcrawler ----
+
+def m_nc_bamf(p):
+    """The bamf: a burst of smoke where a figure was, its outline still in it, and a second puff where it lands."""
+    for (x, y, r) in ((34, 56, 15), (24, 46, 10), (44, 42, 12), (30, 70, 10), (46, 66, 11)):
+        p.disc(x, y, r, p.accent)
+    p.figure(36, 54, 0.55)
+    p.arrow(52, 34, 72, 26, 4, 8, p.light)
+    for (x, y, r) in ((76, 32, 9), (84, 40, 6), (70, 40, 6)):
+        p.disc(x, y, r, p.accent)
+    p.star(80, 20, 5, 4, 0.35, p.light)
+
+
+def m_nc_tail(p):
+    """The demon tail lashing in an arc, its spade tip and a blade held in it."""
+    p.arc(46, 58, 26, 120, 360, 5, p.accent)
+    p.poly([(72, 58), (80, 48), (88, 58), (80, 64)], p.light)
+    p.line([(80, 50), (90, 18)], 4, p.light)
+    p.line([(76, 52), (86, 54)], 3, p.light)
+    p.arc(46, 58, 34, 200, 300, 3, p.light)
+
+
+def m_nc_places(p):
+    """Marked places: two pins joined by a dashed path through smoke."""
+    for (x, y) in ((28, 64), (72, 34)):
+        p.disc(x, y - 8, 9, p.light)
+        p.poly([(x - 7, y - 4), (x + 7, y - 4), (x, y + 8)], p.light)
+        p.disc(x, y - 8, 4, p.dark)
+    for i in range(5):
+        t = i / 4.0
+        x0 = 32 + t * 34
+        y0 = 70 - t * 30
+        p.disc(x0 + 4, y0 + 4 - 10 * math.sin(t * math.pi), 2.5, p.accent)
+
+
+def m_nc_carry(p):
+    """Teleporting others: two figures held together in one cloud of smoke."""
+    for (x, y, r) in ((50, 62, 26), (32, 48, 14), (68, 48, 14), (50, 36, 14)):
+        p.disc(x, y, r, p.accent)
+    p.figure(40, 56, 0.55)
+    p.figure(60, 56, 0.55)
+    p.line([(44, 52), (56, 52)], 4, p.light)
+
+
+# ---- 3.26.1: the Fantastic Four ----
+
+def m_ff_stretch(p):
+    """Mister Fantastic's stretch punch: a long rubber arm in a wave, a fist at its end."""
+    p.wave(16, 64, 58, 7, 1.5, 9, p.accent)
+    p.disc(74, 50, 14, p.light)
+    for i in range(3):
+        p.line([(68 + i * 5, 40), (68 + i * 5, 46)], 3, p.dark)
+    p.star(88, 30, 7, 4, 0.35, p.light)
+
+
+def m_ff_swing(p):
+    """(3.27.2) The stretch swing: a long rubber arm up to a ledge, the hero swinging under it."""
+    p.rect(58, 10, 92, 20, p.light)
+    p.wave(28, 70, 64, 4, 1.0, 6, p.accent)
+    p.line([(30, 70), (70, 18)], 7, p.accent)
+    p.disc(70, 20, 7, p.light)
+    p.figure(26, 74, 0.5)
+    p.arc(50, 60, 34, 120, 170, 3, p.light)
+
+
+def m_ff_bind(p):
+    """(3.27.2) The rubber bind: a rubber arm coiled round a figure."""
+    p.figure(50, 52, 0.75)
+    for i in range(4):
+        y = 34 + i * 12
+        p.arc(50, y, 20, 200, 340, 6, p.accent)
+    p.wave(6, 30, 26, 4, 1.0, 6, p.accent)
+
+
+def m_ff_ball(p):
+    """The ball form: a puffed rubber ball with the 4 on it, bouncing."""
+    p.disc(50, 54, 28, p.accent)
+    p.ring(50, 54, 28, 4, p.light)
+    p.disc(50, 22, 9, p.light)
+    m_ff_four_mark(p, 50, 54, 0.8)
+    p.arc(50, 54, 36, 200, 250, 3, p.light)
+    p.arc(50, 54, 36, 290, 340, 3, p.light)
+
+
+def m_ff_four_mark(p, x, y, s=1.0):
+    p.ring(x, y, 15 * s, 4 * s, p.light)
+    p.line([(x + 3 * s, y - 10 * s), (x - 6 * s, y + 3 * s), (x + 7 * s, y + 3 * s)], 4 * s, p.light)
+    p.line([(x + 3 * s, y - 10 * s), (x + 3 * s, y + 11 * s)], 4 * s, p.light)
+
+
+def m_ff_head(p):
+    """The head stretch: a body below, a long neck rising and bending, the head far away with an eye."""
+    p.figure(26, 70, 0.6)
+    p.line([(26, 54), (30, 34), (48, 22), (70, 24)], 5, p.accent)
+    p.disc(76, 26, 11, p.light)
+    p.disc(79, 24, 3, p.dark)
+
+
+def m_ff_invisible(p):
+    """Invisibility: an eye, crossed out, over a faint figure."""
+    p.figure(50, 60, 0.9, p.accent)
+    p.arc(50, 62, 30, 215, 325, 5, p.light)
+    p.arc(50, 22, 30, 35, 145, 5, p.light)
+    p.disc(50, 42, 8, p.light)
+    p.line([(26, 70), (74, 16)], 5, p.light)
+
+
+def m_ff_push(p):
+    """The force push: a hand, the waves of force in front of it and a block flying off."""
+    p.hand(28, 54, 0.9)
+    for r in (16, 26, 36):
+        p.arc(30, 54, r, 300, 420, 4, p.accent)
+    p.rect(70, 30, 84, 44, p.light)
+    p.rect(74, 60, 86, 72, p.light)
+
+
+def m_ff_grab(p):
+    """The force grab: a figure held inside a sphere of force, rays of the squeeze."""
+    p.ring(50, 52, 26, 6, p.accent)
+    p.figure(50, 54, 0.6)
+    for a in range(0, 360, 60):
+        x = 50 + 36 * math.cos(math.radians(a))
+        y = 52 + 36 * math.sin(math.radians(a))
+        x2 = 50 + 29 * math.cos(math.radians(a))
+        y2 = 52 + 29 * math.sin(math.radians(a))
+        p.line([(x, y), (x2, y2)], 4, p.light)
+
+
+def m_ff_shield(p):
+    """Sue's force shield: a dome of force over two figures, an arrow stopped on it."""
+    p.arc(50, 72, 38, 180, 360, 7, p.accent)
+    p.arc(50, 72, 30, 200, 340, 3, p.light)
+    p.line([(10, 72), (90, 72)], 5, p.light)
+    p.figure(40, 60, 0.45)
+    p.figure(60, 60, 0.45)
+    p.line([(4, 18), (20, 34)], 4, p.light)
+
+
+def m_ff_hurl(p):
+    """The hurled force field: a glowing sphere flying with its trail."""
+    p.disc(66, 40, 18, p.accent)
+    p.ring(66, 40, 18, 4, p.light)
+    for i, w in enumerate((7, 5, 3)):
+        p.line([(18 + i * 6, 76 - i * 4), (46, 54)], w, p.light)
+    p.star(66, 40, 7, 4, 0.4, p.light)
+
+
+def m_ff_fire_blast(p):
+    """The Human Torch's blast: a hand and a great cone of fire out of it."""
+    p.poly([(30, 56), (88, 30), (92, 56), (88, 82)], p.accent)
+    p.flame(70, 56, 30, p.light)
+    p.hand(22, 56, 0.8)
+
+
+def m_ff_flame_on(p):
+    """Flame on: a figure flying, all of him fire."""
+    p.flame(54, 50, 56, p.accent, p.light)
+    p.figure(54, 56, 0.6, p.dark)
+    p.line([(18, 80), (34, 66)], 4, p.light)
+    p.line([(28, 86), (42, 72)], 3, p.light)
+
+
+def m_ff_nova(p):
+    """The supernova: a burning figure in the middle of a ring of fire bursting out."""
+    p.star(50, 50, 40, 12, 0.6, p.accent)
+    p.ring(50, 50, 30, 4, p.light)
+    p.disc(50, 50, 16, p.light)
+    p.flame(50, 50, 20, p.accent)
+
+
+def m_ff_brick(p):
+    """The Thing's throw: a huge brick block flying from a rocky fist."""
+    p.bricks(46, 18, 86, 52, 3, p.light)
+    p.rock(26, 70, 14, p.accent)
+    p.arrow(30, 58, 44, 46, 4, 8, p.light)
+
+
+def m_ff_pound(p):
+    """The ground pound: two fists down on cracking ground, the shock flying out."""
+    p.rock(36, 40, 12, p.light)
+    p.rock(64, 40, 12, p.light)
+    p.line([(12, 66), (88, 66)], 5, p.accent)
+    p.line([(50, 66), (42, 80), (54, 88)], 3, p.light)
+    for r in (14, 24):
+        p.arc(50, 66, r + 20, 190, 230, 4, p.light)
+        p.arc(50, 66, r + 20, 310, 350, 4, p.light)
+
+
+def m_ff_crush(p):
+    """The crushing leap: an arc through the air and a crater where he lands."""
+    p.arc(50, 60, 32, 180, 340, 4, p.accent)
+    p.rock(78, 52, 10, p.light)
+    p.line([(56, 80), (94, 80)], 5, p.light)
+    p.star(75, 76, 10, 6, 0.4, p.accent)
+
+
+
+# ---- 3.29.0: Doctor Doom and his witches ----
+
+DOOM_BLACK = (8, 14, 10)
+
+
+def m_doom_orbs(p):
+    """Dark Magic Orbs: a spray of green orbs with black hearts flying from a hand, sparks crackling between them."""
+    p.hand(26, 68, 0.75, p.light)
+    for (x, y, r) in ((50, 48, 9), (66, 36, 8), (74, 56, 7), (58, 26, 6), (84, 40, 5), (82, 70, 5)):
+        p.disc(x, y, r + 3, p.accent)
+        p.disc(x, y, r, p.light)
+        p.disc(x, y, r * 0.45, DOOM_BLACK)
+    p.line([(50, 48), (58, 42), (66, 36)], 2, p.light)
+    p.line([(66, 36), (70, 48), (74, 56)], 2, p.light)
+
+
+def m_doom_throw(p):
+    """Magic Throw: a block lifted in a green grip, a ring of runes under it, the arc it will be hurled along."""
+    p.rect(36, 26, 64, 52, p.light)
+    p.rect(40, 30, 60, 48, p.accent)
+    p.ring(50, 39, 24, 3, p.accent)
+    p.d.ellipse([P(26, 66), P(74, 80)], outline=p.light, width=int(4 * S / 100))
+    for i in range(5):
+        x = 32 + i * 9
+        p.line([(x, 70), (x + 3, 76)], 2.5, DOOM_BLACK)
+    p.arrow(66, 30, 84, 18, 4, 9, p.light)
+
+
+def m_doom_shield(p):
+    """The Mystic Shield: a curved plate of green magic facing one way, a black rune in its heart."""
+    p.arc(62, 50, 34, 120, 240, 12, p.accent)
+    p.arc(62, 50, 34, 125, 235, 5, p.light)
+    p.arc(62, 50, 24, 135, 225, 3, p.light)
+    p.disc(34, 50, 8, DOOM_BLACK)
+    p.line([(31, 44), (37, 56)], 2.5, p.light)
+    p.line([(37, 44), (31, 56)], 2.5, p.light)
+    p.figure(74, 62, 0.6, p.light)
+
+
+def m_doom_witches(p):
+    """Summon the Witches: three hooded witches in masks with no eyes, rising from green smoke."""
+    for (x, y, r) in ((30, 76, 12), (50, 80, 14), (70, 76, 12)):
+        p.disc(x, y, r, p.accent)
+    for (x, y, s) in ((28, 52, 0.85), (72, 52, 0.85), (50, 44, 1.0)):
+        p.poly([(x, y - 22 * s), (x + 14 * s, y + 6 * s), (x + 12 * s, y + 26 * s), (x - 12 * s, y + 26 * s),
+                (x - 14 * s, y + 6 * s)], p.light)
+        p.d.ellipse([P(x - 7 * s, y - 8 * s), P(x + 7 * s, y + 8 * s)], fill=DOOM_BLACK)
+
+
+def m_doom_absorb(p):
+    """Power Absorption: a stolen power drawn in along a green spiral into a black core, rays of it bursting out."""
+    p.spiral(50, 50, 34, 1.6, 5, p.accent)
+    p.disc(50, 50, 12, p.light)
+    p.disc(50, 50, 7, DOOM_BLACK)
+    for a in range(0, 360, 60):
+        r = math.radians(a + 20)
+        p.line([(50 + math.cos(r) * 15, 50 + math.sin(r) * 15), (50 + math.cos(r) * 22, 50 + math.sin(r) * 22)], 3, p.light)
+    p.arrow(88, 22, 70, 34, 4, 8, p.light)
+
+
+def m_doom_shapeshift(p):
+    """Shapeshift: a witch's eyeless mask turning into a beast's head through a swirl of smoke."""
+    p.d.ellipse([P(16, 30), P(44, 66)], fill=p.light + (255,) if len(p.light) == 3 else p.light)
+    p.d.ellipse([P(24, 40), P(36, 52)], fill=DOOM_BLACK)
+    p.arc(50, 50, 10, 180, 360, 4, p.accent)
+    p.arc(50, 50, 10, 0, 180, 4, p.accent)
+    p.arrow(42, 70, 60, 70, 4, 8, p.accent)
+    p.disc(72, 50, 14, p.light)
+    p.poly([(62, 40), (64, 24), (72, 36)], p.light)
+    p.poly([(82, 40), (80, 24), (72, 36)], p.light)
+    p.disc(67, 48, 2.5, DOOM_BLACK)
+    p.disc(77, 48, 2.5, DOOM_BLACK)
+    p.disc(72, 57, 3, DOOM_BLACK)
+
+
 MOTIFS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("m_") and callable(fn)}
 
 

@@ -148,7 +148,7 @@ public final class MutantSkeletonTests {
             check(looks.get(looks.size() - 1).id().equals("own"), hero + "'s last look is the player's own");
         }
         check(Variants.of(Power.WOLVERINE).stream().map(Variant::id).toList()
-                .equals(List.of("classic", "x_men_2000", "own")), "Wolverine's three looks");
+                .equals(List.of("classic", "x_men_2000", "mcu", "own")), "Wolverine's four looks (3.27: the MCU suit)");
         check(Variants.of(Power.DEADPOOL).stream().map(Variant::id).toList()
                 .equals(List.of("classic", "trainee", "kidpool", "own")), "Deadpool's four looks");
         check(Traits.of(Power.WOLVERINE).equals(Set.of(Trait.HEALING_FACTOR, Trait.METAL_BODY)),
@@ -439,7 +439,7 @@ public final class MutantSkeletonTests {
         for (int i = 0; i < asgard.size(); i++) {
             check(all[i] == asgard.get(i) && !all[i].cottage(), asgard.get(i) + " kept its ordinal " + i);
         }
-        check(all.length == 15 && all[13] == Role.HYDRA_CITIZEN && all[14] == Role.SURVIVOR && all[10] == Role.AGATHA && all[11] == Role.NICKY && all[12] == Role.RIO,
+        check(all.length == 26 && all[22] == Role.LATVERIAN && all[25] == Role.DOCTOR_DOOM && all[15] == Role.XAVIER && all[16] == Role.REED && all[20] == Role.FUTURE_CITIZEN && all[21] == Role.HERBIE && all[13] == Role.HYDRA_CITIZEN && all[14] == Role.SURVIVOR && all[10] == Role.AGATHA && all[11] == Role.NICKY && all[12] == Role.RIO,
                 "AGATHA, NICKY, RIO appended");
         check(Role.AGATHA.cottage() && Role.NICKY.cottage() && Role.RIO.cottage(), "the cottage's three");
         check(Role.AGATHA.hero() == Power.AGATHA && Role.AGATHA.yieldsToHero(), "one Agatha: she yields to a player");

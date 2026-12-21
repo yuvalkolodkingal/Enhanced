@@ -56,6 +56,17 @@ jobs:
           cp "build/libs/enhanced-${version}.jar" "dist/enhanced-${label}.jar"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "label=$label" >> "$GITHUB_OUTPUT"
+          # release, beta or alpha: how the sites mark this version (release_type in gradle.properties)
+          type=$(grep '^release_type=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+          type="${type:-release}"
+          case "$type" in
+            release) suffix="" ;;
+            beta) suffix=" Beta" ;;
+            alpha) suffix=" Alpha" ;;
+            *) echo "::error::release_type must be release, beta or alpha, not: $type"; exit 1 ;;
+          esac
+          echo "type=$type" >> "$GITHUB_OUTPUT"
+          echo "title=${version}${suffix}" >> "$GITHUB_OUTPUT"
 
       - name: Upload the jar
         uses: actions/upload-artifact@v5
@@ -66,6 +77,8 @@ jobs:
     outputs:
       version: ${{ steps.jar.outputs.version }}
       label: ${{ steps.jar.outputs.label }}
+      type: ${{ steps.jar.outputs.type }}
+      title: ${{ steps.jar.outputs.title }}
 
   release:
     name: Publish the release
@@ -86,14 +99,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           LABEL: ${{ needs.build.outputs.label }}
           VERSION: ${{ needs.build.outputs.version }}
+          TYPE: ${{ needs.build.outputs.type }}
+          TITLE: ${{ needs.build.outputs.title }}
         run: |
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             tag="$GITHUB_REF_NAME"
             title="Enhanced $GITHUB_REF_NAME"
           else
             tag="v${LABEL}"
-            title="Enhanced ${VERSION} (build ${GITHUB_RUN_NUMBER})"
+            title="Enhanced ${TITLE} (build ${GITHUB_RUN_NUMBER})"
           fi
+          # A beta or an alpha is a pre-release: the last full release stays the one marked Latest.
+          if [ "$TYPE" = "release" ]; then mark=--latest; else mark=--prerelease; fi
           notes="Built from ${GITHUB_SHA::7} on ${GITHUB_REF_NAME}.
 
           Install: put the jar in the mods folder of a NeoForge 21.1 (Minecraft 1.21.1) instance, on the client and,
@@ -103,7 +120,7 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "$title" \
             --notes "$notes" \
-            --latest
+            "$mark"
 
   publish:
     # Each new mod_version goes to CurseForge and Modrinth once each: the first push to main that builds it. The tags
@@ -174,9 +191,9 @@ jobs:
           curseforge-id: ${{ vars.CURSEFORGE_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           files: dist/*.jar
-          name: Enhanced ${{ needs.build.outputs.version }}
+          name: Enhanced ${{ needs.build.outputs.title }}
           version: ${{ needs.build.outputs.version }}
-          version-type: release
+          version-type: ${{ needs.build.outputs.type }}
           changelog-file: changelog.txt
           loaders: neoforge
           game-versions: |
@@ -205,9 +222,9 @@ jobs:
           modrinth-id: ${{ vars.MODRINTH_ID }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           files: dist/*.jar
-          name: Enhanced ${{ needs.build.outputs.version }}
+          name: Enhanced ${{ needs.build.outputs.title }}
           version: ${{ needs.build.outputs.version }}
-          version-type: release
+          version-type: ${{ needs.build.outputs.type }}
           changelog-file: changelog.txt
           loaders: neoforge
           game-versions: |

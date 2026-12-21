@@ -159,7 +159,7 @@ public final class PhoenixAbilities {
 
     /** Whether Magneto's helmet shields this creature's mind from every telepathy (not from telekinesis or fire). */
     public static boolean isShielded(Entity e) {
-        return e instanceof LivingEntity living && MagnetoAbilities.wearsHelmet(living);
+        return e instanceof LivingEntity living && (MagnetoAbilities.wearsHelmet(living) || com.kolodkingal.enhanced.doom.DoomsMind.is(living));
     }
 
     /** (3.19.3) She heals a heart's half every this many ticks while she is hurt: sixteen times a player's natural healing (80). */
@@ -870,7 +870,7 @@ public final class PhoenixAbilities {
 
     /** Whether the Psionic Field holds this mind. */
     private static boolean fieldHolds(ServerPlayer phoenix, LivingEntity e) {
-        if (isHers(phoenix, e) || isShielded(e) || e.getType().is(ModTags.SPELLBOUND_IMMUNE) || e.getType().is(ModTags.TELEPATHY_IMMUNE)) {
+        if (isHers(phoenix, e) || isShielded(e) && !com.kolodkingal.enhanced.doom.DoomsMind.freezable(e) || e.getType().is(ModTags.SPELLBOUND_IMMUNE) || e.getType().is(ModTags.TELEPATHY_IMMUNE)) {
             return false;
         }
         return !(e instanceof Player player) || mayReach(phoenix, player);

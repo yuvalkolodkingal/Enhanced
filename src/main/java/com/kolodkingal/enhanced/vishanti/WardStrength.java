@@ -60,7 +60,8 @@ public final class WardStrength {
                 yield low + (high - low) * Mth.clamp(billyFraction, 0.0, 1.0);
             }
             case LOKI -> VishantiConfig.WARD_RADIUS_LOKI.get();
-            case AGATHA -> VishantiConfig.WARD_RADIUS_AGATHA.get();
+            // (3.30.2) Doctor Doom and his witch, sorcerers now, hold a ward of Agatha's size
+            case AGATHA, DOCTOR_DOOM, DOOM_WITCH -> VishantiConfig.WARD_RADIUS_AGATHA.get();
             case DOCTOR_STRANGE -> StrangeConfig.WARD_RADIUS.get();
             default -> 0;
         };

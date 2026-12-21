@@ -35,7 +35,28 @@ public enum Role {
     // zombies, the Gamma Bomb and Ultron. Appended. Each skin is a person of his own (a name, a face, his own words):
     // 8 citizens; survivors 0-7 of 2149, 8-15 of the Gamma Bomb's world, 16-19 of Ultron's.
     HYDRA_CITIZEN(20, 0, 1, 1.0F, 0xB8B0A4, Voice.MID, false, false, 8, false),
-    SURVIVOR(24, 1, 2, 1.0F, 0xD9A65A, Voice.MID, false, false, 20, false);
+    SURVIVOR(24, 1, 2, 1.0F, 0xD9A65A, Voice.MID, false, false, 20, false),
+    // 3.25.0: the old Professor X in his wheelchair in the study of the Mutant School (school.XavierQuest), who asks a
+    // player to be the X-Men's scientist and makes him Beast. Appended. He never leaves his chair.
+    XAVIER(40, 0, 1, 1.0F, 0x8FA6FF, Voice.LOW, false, false, 1, false),
+    // 3.26: the Fantastic Four at home in the Baxter Building of Earth-828 (fantastic.world.FantasticWorld): Reed in his
+    // laboratory, Sue, Johnny and Ben in their home; and the people of Earth-828's city of the future. Appended.
+    REED(40, 2, 3, 1.0F, 0x4A8BF0, Voice.MID, false, false, 1, false),
+    SUE(40, 2, 3, 1.0F, 0x8FD0FF, Voice.HIGH, false, false, 1, true),
+    JOHNNY(40, 2, 4, 1.0F, 0xFF8A2A, Voice.MID, false, false, 1, false),
+    BEN(80, 16, 9, 1.4F, 0xE08A3A, Voice.LOW, false, false, 1, false),
+    FUTURE_CITIZEN(20, 0, 1, 1.0F, 0xB9E4F2, Voice.MID, false, false, 8, false),
+    // 3.26.3 (Eilon): H.E.R.B.I.E., the Fantastic Four's robot, in their home: he heats a meal and brings it. Appended.
+    HERBIE(30, 4, 1, 0.9F, 0x5FC8FF, Voice.HIGH, false, false, 1, false),
+    // 3.29: the people of Latveria (latveria.LatveriaWorld): its townsfolk in their winter coats (each a person of his
+    // own, afraid of Doom and full of his praise), the keepers of its market's food stalls (they trade), and Doom's
+    // iron guards, the Doombots, who stand at their posts. Appended.
+    LATVERIAN(20, 0, 1, 1.0F, 0xC8D9C0, Voice.MID, false, false, 10, false),
+    LATVERIAN_VENDOR(20, 0, 1, 1.0F, 0xE6C98F, Voice.MID, false, true, 4, false),
+    DOOMBOT(80, 18, 8, 1.1F, 0x8FB89A, Voice.LOW, false, false, 1, false),
+    // 3.29: Doctor Doom on his throne in Latveria (latveria.court): the entity enhanced:doctor_doom_boss, not an
+    // Asgardian; the role is his name, his colour and his words on the talk screen. Appended.
+    DOCTOR_DOOM(500, 20, 10, 1.0F, 0x2BD957, Voice.LOW, false, false, 1, false);
 
     /** The pitch of a role's murmur ({@code npc_talk_low|mid|high}). */
     public enum Voice { LOW, MID, HIGH }
@@ -171,9 +192,27 @@ public enum Role {
         return this == AGATHA || this == NICKY || this == RIO;
     }
 
-    /** Whether the role lives in a What If universe (3.19.1: Hydra's citizens, the survivors), not in Asgard. */
+    /** Whether the role is the old Professor X of the Mutant School's study (3.25.0), who stays in his wheelchair. */
+    public boolean seatedInChair() {
+        return this == XAVIER;
+    }
+
+    /**
+     * Whether the role lives in a What If universe (3.19.1: Hydra's citizens, the survivors; 3.26: Earth-828's people;
+     * 3.29: Latveria's townsfolk and stall keepers), not in Asgard: each skin is a person with a name of his own.
+     */
     public boolean whatIf() {
-        return this == HYDRA_CITIZEN || this == SURVIVOR;
+        return this == HYDRA_CITIZEN || this == SURVIVOR || this == FUTURE_CITIZEN || this == LATVERIAN || this == LATVERIAN_VENDOR;
+    }
+
+    /** Whether the role keeps one place in Latveria (3.29): a stall's keeper behind his counter, a Doombot at his post. */
+    public boolean latverianPost() {
+        return this == LATVERIAN_VENDOR || this == DOOMBOT;
+    }
+
+    /** Whether the role is one of the Fantastic Four at home in the Baxter Building (3.26), who keep to their places. */
+    public boolean fantastic() {
+        return this == REED || this == SUE || this == JOHNNY || this == BEN || this == HERBIE;
     }
 
     /** The Warriors Three. */

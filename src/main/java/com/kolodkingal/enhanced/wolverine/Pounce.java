@@ -39,6 +39,9 @@ import java.util.UUID;
  * Leap is the long low running leap: {@link #FERAL_DISTANCE} ahead, {@link #FERAL_HEIGHT} up. No fall damage from
  * either.
  *
+ * <p>(3.23.1) Beast's Pounce is this leap too, with small changes (Yuval): his own claws' damage, no pin, and on
+ * contact he catches the prey and hurls it ({@code BeastAbilities.caught}).
+ *
  * <p>His flight follows a path: every tick his motion is set to carry him to the path's next point (the server's word
  * on a player's motion, as the Hulk's leap), so he lands where it was aimed whatever the client, the load or a test
  * does; a wall stops him and he drops from there.
@@ -61,6 +64,8 @@ public final class Pounce {
     /** A leap under way. */
     static final class Leap {
         private final boolean pounce;
+        /** (3.23.1) Beast's pounce: his claws, then his throw. */
+        private final boolean beast;
         @Nullable
         private final LivingEntity prey;
         private final Vec3 aim;
@@ -68,7 +73,12 @@ public final class Pounce {
         private boolean struck;
 
         Leap(boolean pounce, @Nullable LivingEntity prey, Vec3 aim) {
+            this(pounce, false, prey, aim);
+        }
+
+        Leap(boolean pounce, boolean beast, @Nullable LivingEntity prey, Vec3 aim) {
             this.pounce = pounce;
+            this.beast = beast;
             this.prey = prey;
             this.aim = aim;
         }
@@ -133,6 +143,37 @@ public final class Pounce {
         return true;
     }
 
+    /**
+     * (3.23.1) Beast's Pounce: Wolverine's leap onto the creature he looks at within {@code range} (or a plain leap where
+     * he looks), the cooldown his. Returns whether he leapt.
+     */
+    public static boolean beastPounce(ServerPlayer player, double range) {
+        WolverineAbilities.State state = WolverineAbilities.state(player.getUUID());
+        if (state.leap != null) {
+            return false;
+        }
+        LivingEntity prey = prey(player, range);
+        Vec3 aim = prey != null ? prey.position() : aim(player, range);
+        begin(player, state, new Leap(true, true, prey, aim));
+        return true;
+    }
+
+    /** (3.23.1) One tick of a leap of Beast's (his own tick: Wolverine's does not run for him). */
+    public static void beastTick(ServerPlayer player, PowerData data, long now) {
+        WolverineAbilities.State state = WolverineAbilities.peek(player.getUUID());
+        if (state != null && state.leap != null && state.leap.beast) {
+            tick(player, data, state, now);
+        }
+    }
+
+    /** (3.23.1) Beast's leap ends at once (his power ends). */
+    public static void beastEnd(ServerPlayer player) {
+        WolverineAbilities.State state = WolverineAbilities.peek(player.getUUID());
+        if (state != null) {
+            end(player, state);
+        }
+    }
+
     /** Sneak + V: the Feral Leap, long and low along his look. */
     public static boolean feralLeap(ServerPlayer player, PowerData data) {
         long now = player.level().getGameTime();
@@ -172,8 +213,12 @@ public final class Pounce {
     private static void launch(ServerPlayer player, Leap leap) {
         ServerLevel level = player.serverLevel();
         leap.start = player.position();
-        WolverineAbilities.sound(level, player.position(), ModSounds.WOLVERINE_POUNCE.get(), leap.pounce ? 1.1F : 0.8F,
-                leap.pounce ? 1.0F : 1.15F);
+        if (leap.beast) {
+            WolverineAbilities.sound(level, player.position(), net.minecraft.sounds.SoundEvents.RAVAGER_ATTACK, 1.0F, 1.2F);
+        } else {
+            WolverineAbilities.sound(level, player.position(), ModSounds.WOLVERINE_POUNCE.get(), leap.pounce ? 1.1F : 0.8F,
+                    leap.pounce ? 1.0F : 1.15F);
+        }
         WolverineAbilities.send(level, player, WolverineFxPayload.POUNCE, List.of(player.position(),
                 leap.destination(player)), leap.pounce ? 0 : 1);
     }
@@ -284,6 +329,21 @@ public final class Pounce {
         LivingEntity prey = leap.prey;
         leap.struck = true;
         ServerLevel level = player.serverLevel();
+        if (leap.beast) {
+            // (Beast: his claws tear it, he lands before it, and catches it up to hurl it)
+            state.leap = null;
+            state.lastStruck = true;
+            player.setDeltaMovement(Vec3.ZERO);
+            player.hurtMarked = true;
+            player.fallDistance = 0.0F;
+            state.fallGuardUntil = level.getGameTime() + 40;
+            if (prey != null) {
+                WolverineAbilities.send(level, player, WolverineFxPayload.POUNCE_HIT,
+                        List.of(prey.position().add(0, prey.getBbHeight() * 0.6, 0)), 1);
+                com.kolodkingal.enhanced.beast.BeastAbilities.caught(player, data, prey);
+            }
+            return;
+        }
         float damage = (float) WolverineAbilities.cfg(WolverineConfig.POUNCE_DAMAGE, 12.0)
                 * WolverineAbilities.rageFactor(player);
         Claws.popOut(player, data);
@@ -321,8 +381,12 @@ public final class Pounce {
         player.hurtMarked = true;
         player.fallDistance = 0.0F;
         state.fallGuardUntil = level.getGameTime() + 10;
-        WolverineAbilities.sound(level, player.position(), ModSounds.WOLVERINE_LAND.get(), 0.9F, 1.0F);
-        WolverineAbilities.sound(level, player.position(), ModSounds.ADAMANTIUM_CLANK.get(), 0.5F, 0.9F);
+        WolverineAbilities.sound(level, player.position(), ModSounds.WOLVERINE_LAND.get(), 0.9F, leap.beast ? 0.8F : 1.0F);
+        if (leap.beast) {
+            com.kolodkingal.enhanced.beast.BeastAbilities.leapEnded(player);
+        } else {
+            WolverineAbilities.sound(level, player.position(), ModSounds.ADAMANTIUM_CLANK.get(), 0.5F, 0.9F);
+        }
         if (!struck) {
             WolverineAbilities.send(level, player, WolverineFxPayload.POUNCE_HIT, List.of(player.position()), 0);
         }

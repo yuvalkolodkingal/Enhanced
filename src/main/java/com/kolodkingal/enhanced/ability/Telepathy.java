@@ -81,11 +81,24 @@ public final class Telepathy {
 
     /** Whether this mind is shut to every telepath: Magneto's helmet, or a creature of the telepathy-immune tag. */
     public static boolean isShielded(Entity entity) {
-        return entity instanceof LivingEntity living && (MagnetoAbilities.wearsHelmet(living) || living.getType().is(ModTags.TELEPATHY_IMMUNE));
+        return entity instanceof LivingEntity living && (MagnetoAbilities.wearsHelmet(living) || living.getType().is(ModTags.TELEPATHY_IMMUNE)
+                || com.kolodkingal.enhanced.doom.DoomsMind.is(living)); // (3.29) Doom's mind is shut to every telepath
+    }
+
+    /**
+     * (3.20) Whether this mind is shut to this telepath in particular: {@link #isShielded}, or Storm's mind to anyone but
+     * Ultimate Wanda and Jean Grey.
+     */
+    public static boolean isShielded(Entity telepath, Entity entity) {
+        return isShielded(entity) || com.kolodkingal.enhanced.storm.StormAbilities.shieldedFrom(telepath, entity);
     }
 
     /** What happens when {@code telepath} reaches for the mind of {@code target}. */
     public static Verdict reach(Entity telepath, Entity target) {
+        // (3.20) Storm's mind is closed to every telepath but Ultimate Wanda and Jean Grey
+        if (com.kolodkingal.enhanced.storm.StormAbilities.shieldedFrom(telepath, target)) {
+            return Verdict.SHIELDED;
+        }
         if (isShielded(target)) {
             return Verdict.SHIELDED;
         }

@@ -119,7 +119,7 @@ public final class LabBuilder {
     /** Every player tick (lane L4's {@link LabEvents}): the schools near {@code player} are recorded and begun. */
     public static void tick(ServerPlayer player) {
         if ((player.tickCount + player.getId()) % PERIOD != 0 || player.isSpectator()
-                || player.level().dimension() != Level.OVERWORLD || !enabled() || !autoBuild()) {
+                || !SchoolLabs.schoolLevel(player.level().dimension()) || !enabled() || !autoBuild()) {
             return;
         }
         ServerLevel level = player.serverLevel();
@@ -217,7 +217,7 @@ public final class LabBuilder {
 
     /** Every tick of the Overworld: the BUILDING labs go on, within the budget. */
     public static void tickLevel(ServerLevel level) {
-        if (level.dimension() != Level.OVERWORLD || !enabled()) {
+        if (!SchoolLabs.schoolLevel(level.dimension()) || !enabled()) {
             return;
         }
         SchoolLabs store = SchoolLabs.get(level);

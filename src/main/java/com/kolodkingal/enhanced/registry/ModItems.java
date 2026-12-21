@@ -19,6 +19,10 @@ import com.kolodkingal.enhanced.thanos.StoneKind;
 import com.kolodkingal.enhanced.item.GungnirItem;
 import com.kolodkingal.enhanced.item.HelaHeaddressItem;
 import com.kolodkingal.enhanced.item.HofundItem;
+import com.kolodkingal.enhanced.item.IceAxeItem;
+import com.kolodkingal.enhanced.item.IceWeaponItem;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.ArrowItem;
 import com.kolodkingal.enhanced.item.DarkholdItem;
 import com.kolodkingal.enhanced.item.EssenceItem;
 import com.kolodkingal.enhanced.item.HeroCreatorItem;
@@ -116,6 +120,14 @@ public final class ModItems {
     public static final ItemEntry<DarkholdItem> DARKHOLD = ITEMS.register("darkhold",
             () -> new DarkholdItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
 
+    // ===== the throne's court (3.29) =====
+    /** The Book of Doom: the dark book Doctor Doom gives whoever joins his court, the sign of the deal (never crafted). */
+    public static final ItemEntry<com.kolodkingal.enhanced.latveria.court.DarkBookItem> DARK_BOOK = ITEMS.register("dark_book",
+            () -> new com.kolodkingal.enhanced.latveria.court.DarkBookItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
+    /** Doom's Mask: what Doctor Doom leaves when he is beaten; whoever puts it on becomes Doom. */
+    public static final ItemEntry<com.kolodkingal.enhanced.latveria.court.DoomMaskItem> DOOM_MASK = ITEMS.register("doom_mask",
+            () -> new com.kolodkingal.enhanced.latveria.court.DoomMaskItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
+
     // The items of 3.0, in one region per hero (the // ===== lines). All stack to one, are fire-resistant and epic,
     // except the spider, which stacks to sixteen.
 
@@ -174,6 +186,21 @@ public final class ModItems {
     /** Crafted; hold right-click for two seconds to take your power away (or another player's: an operator, or with PvP on). */
     public static final ItemEntry<MutantCureItem> MUTANT_CURE = ITEMS.register("mutant_cure",
             () -> new MutantCureItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
+
+    // ===== latveria (3.29) =====
+    /** (3.29) Latveria's blocks: the sovereign's statue, the trophy hall's relics, the tapestry, the banner, the green lantern. */
+    public static final List<ItemEntry<BlockItem>> LATVERIA_BLOCK_ITEMS = List.of(
+            ITEMS.registerSimpleBlockItem(ModBlocks.SOVEREIGN_STATUE),
+            ITEMS.registerSimpleBlockItem(ModBlocks.RELIC_CONQUEROR_HELM),
+            ITEMS.registerSimpleBlockItem(ModBlocks.RELIC_FALLEN_CROWN),
+            ITEMS.registerSimpleBlockItem(ModBlocks.RELIC_CAGED_STAR),
+            ITEMS.registerSimpleBlockItem(ModBlocks.RELIC_BROKEN_ENGINE),
+            ITEMS.registerSimpleBlockItem(ModBlocks.RELIC_SHATTERED_BLADE),
+            ITEMS.registerSimpleBlockItem(ModBlocks.RELIC_CHAINED_TOME),
+            ITEMS.registerSimpleBlockItem(ModBlocks.LATVERIA_TAPESTRY),
+            ITEMS.registerSimpleBlockItem(ModBlocks.LATVERIA_BANNER),
+            ITEMS.registerSimpleBlockItem(ModBlocks.LATVERIA_LANTERN),
+            ITEMS.registerSimpleBlockItem(ModBlocks.LATVERIA_BASKET));
 
     // ===== asgard (3.5) =====
     // (The skeleton registers the three items other lanes need by name; lane L1 adds the realm's block items here.)
@@ -443,6 +470,59 @@ public final class ModItems {
      */
     public static final ItemEntry<HeroCreatorItem> HERO_CREATOR = ITEMS.register("hero_creator",
             () -> new HeroCreatorItem(new Item.Properties().durability(HeroCreatorItem.USES).fireResistant().rarity(Rarity.EPIC)));
+
+    // ===== iceman (3.21) =====
+    /**
+     * Iceman's ice weapons (N), made from his ice. (3.28.10, Yuval) Each works exactly like its netherite counterpart: the
+     * same damage and speed, durability (2031), repair with a netherite ingot, enchantments (the sword's tags and table
+     * value; the bow's), and fire and lava do not burn them. The dagger and hammer, which have none, are netherite swords
+     * with their own weight. Their one extra is the chill of a blow ({@code IcemanEvents}).
+     */
+    public static final ItemEntry<IceWeaponItem> ICE_SWORD = iceWeapon("ice_sword", IceWeaponItem.sword());
+    //#if >=1.21.11
+    //$$ /**
+    //$$  * (3.28.10, Yuval: "exactly like the netherite counterparts") From 1.21.11 there are netherite spears, so the ice spear
+    //$$  * is one in everything: its jab, its charge (the damage of a charge by speed), Lunge, its reach and its durability.
+    //$$  * The numbers are vanilla's netherite spear's ({@code Items.NETHERITE_SPEAR}), which 26.3 changed in one place.
+    //$$  */
+    //$$ public static final ItemEntry<Item> ICE_SPEAR = ITEMS.register("ice_spear",
+    //$$         () -> new Item(iceProperties().spear(net.minecraft.world.item.ToolMaterial.NETHERITE,
+    //#if >=26.3
+    //$$                 1.15F, 1.2F, 0.4F, 2.5F, 9.0F, 5.5F, 5.1F, 8.75F, 4.6F)));
+    //#else
+    //$$                 1.15F, 1.2F, 0.4F, 2.5F, 7.0F, 5.5F, 5.1F, 8.75F, 4.6F)));
+    //#endif
+    //#else
+    public static final ItemEntry<IceWeaponItem> ICE_SPEAR = iceWeapon("ice_spear", IceWeaponItem.spear());
+    //#endif
+    /** The ice axe is an axe: it chops, strips and knocks shields down like a netherite axe. */
+    public static final ItemEntry<IceAxeItem> ICE_AXE = ITEMS.register("ice_axe",
+            () -> new IceAxeItem(iceProperties().attributes(IceAxeItem.createAttributes())));
+    public static final ItemEntry<IceWeaponItem> ICE_DAGGER = iceWeapon("ice_dagger", IceWeaponItem.dagger());
+    public static final ItemEntry<IceWeaponItem> ICE_HAMMER = iceWeapon("ice_hammer", IceWeaponItem.hammer());
+    /** The ice bow: Iceman's arrows from it are ice ({@code IcemanArrows}). */
+    public static final ItemEntry<BowItem> ICE_BOW = ITEMS.register("ice_bow",
+            () -> new BowItem(new Item.Properties().stacksTo(1).durability(2031).fireResistant().rarity(Rarity.RARE)
+                    //#if >=1.21.4
+                    //$$ .enchantable(1) // (a bow's, as on 1.21.1, where BowItem gives it)
+                    //#endif
+            ));
+    /** Ice arrows: Iceman makes them (N, 64 at a time); from his bow they are ice, harder hitting, and freeze. */
+    public static final ItemEntry<ArrowItem> ICE_ARROW = ITEMS.register("ice_arrow",
+            () -> new ArrowItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+
+    /** His crystal ice and spiked ice wall, as blocks to build with (64 at a time from his ice weapons screen). */
+    public static final ItemEntry<BlockItem> ICE_CRYSTAL = ITEMS.registerSimpleBlockItem(ModBlocks.ICE_CRYSTAL);
+    public static final ItemEntry<BlockItem> ICE_SPIKES = ITEMS.registerSimpleBlockItem(ModBlocks.ICE_SPIKES);
+
+    private static ItemEntry<IceWeaponItem> iceWeapon(String name, net.minecraft.world.item.component.ItemAttributeModifiers attributes) {
+        return ITEMS.register(name, () -> new IceWeaponItem(iceProperties().attributes(attributes)));
+    }
+
+    private static Item.Properties iceProperties() {
+        // 3.28.10: like netherite in everything, lava and fire included (a netherite tool floats in lava, unburnt)
+        return new Item.Properties().stacksTo(1).durability(2031).fireResistant().rarity(Rarity.RARE);
+    }
 
     public static final ItemEntry<Item> IRON_SHRAPNEL = ITEMS.registerSimpleItem("iron_shrapnel");
     public static final ItemEntry<Item> LOKI_DAGGER = ITEMS.registerSimpleItem("loki_dagger");

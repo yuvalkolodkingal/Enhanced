@@ -39,9 +39,17 @@ public final class Multiverse {
     public static final int MAIN = 616;
     public static final int XMEN = 10005;
     public static final int ZOMBIES = 2149;
+    /** (3.26) Earth-828, the Fantastic Four's: a city of the future and the Baxter Building ({@code fantastic.world}). */
+    public static final int FANTASTIC = 828;
+    /**
+     * (3.29) Latveria, a world of its own: the snowy town round the black castle ({@code latveria.Latveria}, whose
+     * dimension key is {@code Latveria.KEY}). A number no cell ever has, as the series' three.
+     */
+    public static final int LATVERIA = 8_000_004;
 
     public static final ResourceKey<Level> XMEN_KEY = ResourceKey.create(Registries.DIMENSION, Enhanced.id("universe_10005"));
     public static final ResourceKey<Level> ZOMBIES_KEY = ResourceKey.create(Registries.DIMENSION, Enhanced.id("universe_2149"));
+    public static final ResourceKey<Level> FANTASTIC_KEY = ResourceKey.create(Registries.DIMENSION, Enhanced.id("universe_828"));
     public static final ResourceKey<Level> WHAT_IF_KEY = ResourceKey.create(Registries.DIMENSION, Enhanced.id("what_if"));
     public static final ResourceKey<Level> AMPLIFIED_KEY = ResourceKey.create(Registries.DIMENSION, Enhanced.id("what_if_amplified"));
     public static final ResourceKey<Level> ISLANDS_KEY = ResourceKey.create(Registries.DIMENSION, Enhanced.id("what_if_islands"));
@@ -61,6 +69,14 @@ public final class Multiverse {
     public static final ResourceKey<Level> GAMMA_KEY = ResourceKey.create(Registries.DIMENSION, Enhanced.id("what_if_gamma"));
     public static final ResourceKey<Level> HYDRA_KEY = ResourceKey.create(Registries.DIMENSION, Enhanced.id("what_if_hydra"));
     public static final ResourceKey<Level> ULTRON_KEY = ResourceKey.create(Registries.DIMENSION, Enhanced.id("what_if_ultron"));
+
+    /**
+     * (3.27.2) The universes every way between them offers by name, in order (then a What If of one's own): the Sling Ring,
+     * the Darkhold, Reed's bridge, Ultimate Wanda's red portals, and Wanda's and Billy's own chaos portals. A new world goes
+     * here, once, and every one of them reaches it.
+     */
+    // (3.29.5, Yuval) Latveria is no universe of its own: it lies in Earth-828, south past the city's end
+    public static final List<Integer> DESTINATIONS = List.of(MAIN, XMEN, ZOMBIES, FANTASTIC, GAMMA, HYDRA, ULTRON);
 
     /** The width of one What If universe (blocks). */
     public static final int CELL = 100_000;
@@ -82,7 +98,8 @@ public final class Multiverse {
     /** Whether the dimension is one of the multiverse's own (10005, 2149, the random ones, the series' three). */
     public static boolean isUniverseDimension(ResourceKey<Level> dimension) {
         return dimension == XMEN_KEY || dimension == ZOMBIES_KEY || isRandomDimension(dimension) || dimension == GAMMA_KEY
-                || dimension == HYDRA_KEY || dimension == ULTRON_KEY;
+                || dimension == HYDRA_KEY || dimension == ULTRON_KEY || dimension == FANTASTIC_KEY
+                || dimension == com.kolodkingal.enhanced.latveria.Latveria.KEY;
     }
 
     /** Whether the dimension is one of the seven cut into the random universes' cells. */
@@ -109,6 +126,12 @@ public final class Multiverse {
         }
         if (dimension == GAMMA_KEY) {
             return GAMMA;
+        }
+        if (dimension == FANTASTIC_KEY) {
+            return FANTASTIC;
+        }
+        if (dimension == com.kolodkingal.enhanced.latveria.Latveria.KEY) {
+            return LATVERIA;
         }
         if (dimension == HYDRA_KEY) {
             return HYDRA;
@@ -153,7 +176,7 @@ public final class Multiverse {
 
     /** Whether the number is a random universe of the cells (not 616, 10005, 2149 or one of the series' What Ifs). */
     public static boolean isWhatIf(int universe) {
-        return universe != MAIN && universe != XMEN && universe != ZOMBIES && !isThemed(universe);
+        return universe != MAIN && universe != XMEN && universe != ZOMBIES && universe != FANTASTIC && universe != LATVERIA && !isThemed(universe);
     }
 
     /**
@@ -165,9 +188,13 @@ public final class Multiverse {
         if (text.startsWith("earth-") || text.startsWith("earth ")) {
             text = text.substring(6).trim();
         }
+        if (text.equals("latveria") || text.equals("לטבריה")) {
+            // (3.29) Latveria is named by its name.
+            return LATVERIA;
+        }
         if (text.matches("\\d{1,9}")) {
             int n = Integer.parseInt(text);
-            if (n == MAIN || n == XMEN || n == ZOMBIES) {
+            if (n == MAIN || n == XMEN || n == ZOMBIES || n == FANTASTIC) {
                 return n;
             }
             return fold(n);
@@ -202,6 +229,12 @@ public final class Multiverse {
         if (universe == GAMMA) {
             return server.getLevel(GAMMA_KEY);
         }
+        if (universe == FANTASTIC) {
+            return server.getLevel(FANTASTIC_KEY);
+        }
+        if (universe == LATVERIA) {
+            return server.getLevel(com.kolodkingal.enhanced.latveria.Latveria.HOME); // (3.29.3: in Earth-828)
+        }
         if (universe == HYDRA) {
             return server.getLevel(HYDRA_KEY);
         }
@@ -217,6 +250,8 @@ public final class Multiverse {
             case MAIN -> Component.translatable("universe.enhanced.616");
             case XMEN -> Component.translatable("universe.enhanced.10005");
             case ZOMBIES -> Component.translatable("universe.enhanced.2149");
+            case FANTASTIC -> Component.translatable("universe.enhanced.828");
+            case LATVERIA -> Component.translatable("universe.enhanced.latveria");
             case GAMMA -> Component.translatable("universe.enhanced.gamma");
             case HYDRA -> Component.translatable("universe.enhanced.hydra");
             case ULTRON -> Component.translatable("universe.enhanced.ultron");

@@ -121,8 +121,10 @@ public final class ClientEvents {
         SpeedsterMusic.tick(mc);
         PowerLoopSounds.tick(mc);
         SlowMotionEffect.tick(mc);
+        ThermalVision.tick(mc); // (3.27.2: thermal vision as a thermal camera sees)
         TheNoise.tick(mc);
         HeroClients.tick(mc);
+        com.kolodkingal.enhanced.client.render.FantasticFx.tick(mc);
         com.kolodkingal.enhanced.client.render.DemiurgeFx.tick(mc.level); // (3.18.1: Billy the Demiurge's two looks)
         com.kolodkingal.enhanced.client.render.SorcererFx.tick(mc.level); // (the Sorceress Supreme's cloak, at rest and spread)
     }

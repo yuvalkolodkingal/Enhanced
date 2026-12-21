@@ -33,7 +33,7 @@ public enum HeroAbility implements CatalogEntry {
             .res(Resource.GRIP).family(Family.TELEKINESIS)),
     MAGNETO_SHRAPNEL(Power.MAGNETO, 2, "shrapnel", hold().cost(2).group(Group.ENERGY).icon("minecraft:iron_nugget")
             .res(Resource.IRON_CHARGE).on(PowerData::shrapnelActive)),
-    MAGNETO_DISARM(Power.MAGNETO, 3, "disarm", press().cost(2).group(Group.MIND).icon("minecraft:iron_sword")),
+    MAGNETO_DISARM(Power.MAGNETO, 3, "disarm", press().alt(Act.PRESS).cost(2).group(Group.MIND).icon("minecraft:iron_sword")),
     MAGNETO_SHIELD(Power.MAGNETO, 4, "shield", toggle().cost(2).group(Group.ENERGY).icon("minecraft:lodestone")
             .fixed().on(PowerData::magneticShield)),
 
@@ -115,7 +115,7 @@ public enum HeroAbility implements CatalogEntry {
             .res(Resource.WEAPON).traits(Trait.WORTHY)),
     THOR_LIGHTNING(Power.THOR, 3, "lightning", hold().cost(3).group(Group.ELEMENT).icon("minecraft:lightning_rod")
             .family(Family.BEAM).on(d -> d.is(Live.CALLING_LIGHTNING))),
-    THOR_THUNDER(Power.THOR, 4, "thunder", toggle().cost(2).group(Group.ELEMENT).icon("minecraft:trident")
+    THOR_THUNDER(Power.THOR, 4, "thunder", toggle().alt(Act.PRESS).cost(2).group(Group.ELEMENT).icon("minecraft:trident")
             .on(d -> d.toggle(Toggle.GOD_OF_THUNDER))),
     THOR_BIFROST(Power.THOR, 5, "bifrost", press().alt(Act.PRESS).cost(2).group(Group.MOVE).icon("minecraft:end_crystal").world()),
     THOR_BODY(Power.THOR, 0, "body", body().cost(1).group(Group.BODY).icon("minecraft:netherite_chestplate")
@@ -429,6 +429,118 @@ public enum HeroAbility implements CatalogEntry {
     /** His whole body burns while he flies; whoever strikes him then is set alight. */
     JIM_FLAME_BODY(Power.JIM_HAMMOND, 0, "flame_body", body().cost(1).group(Group.BODY).icon("minecraft:blaze_powder")),
 
+    // ===== storm (3.20) =====
+    // (Eilon's list: R the Lightning Blast from both hands (Sneak: a stronger bolt from the sky), V the Superstorm, B the
+    // Weather Change that makes her lightning stronger, a mind closed to every telepath but Ultimate Wanda and Jean Grey,
+    // and an ordinary human body. G is flight.)
+    STORM_LIGHTNING(Power.STORM, 1, "lightning", hold().alt(Act.PRESS).cost(3).group(Group.ELEMENT).icon("minecraft:lightning_rod")
+            .on(d -> d.is(Live.STORM_BLAST))),
+    STORM_SUPERSTORM(Power.STORM, 3, "superstorm", press().cost(3).group(Group.ELEMENT).icon("minecraft:gray_wool")),
+    STORM_WEATHER(Power.STORM, 4, "weather", toggle().cost(2).group(Group.ELEMENT).icon("minecraft:water_bucket")
+            .world().on(d -> d.is(Live.STORM_WEATHER))),
+    /** N: the Hurricane: all the wind round her flies at what she looks at, hurting it and hurling it far (3.20.1). */
+    STORM_WIND(Power.STORM, 5, "wind", press().cost(1).group(Group.ELEMENT).icon("minecraft:wind_charge")),
+    /** Her mind cannot be read or taken, except by Ultimate Wanda and Jean Grey. */
+    STORM_MIND_SHIELD(Power.STORM, 0, "mind_shield", body().cost(1).group(Group.MIND).icon("minecraft:echo_shard")
+            .fixed()),
+
+    // ===== iceman (3.21) =====
+    // (Eilon's list: R the Freeze Ray (Sneak: ice bursting from the ground), V the ice body (Sneak: the ice giant), B the
+    // great ice shield (Sneak: a dome of ice), N the ice weapons (Sneak: the ice prison), the cold that cannot touch him.
+    // G is the ice slide; Sneak + G his thermal vision.)
+    ICEMAN_FREEZE(Power.ICEMAN, 1, "freeze_ray", hold().alt(Act.PRESS).cost(2).group(Group.ELEMENT).icon("minecraft:snowball")
+            .on(d -> d.is(Live.ICEMAN_RAY))),
+    ICEMAN_ICE_BODY(Power.ICEMAN, 3, "ice_body", toggle().alt(Act.TOGGLE).cost(2).group(Group.BODY).icon("minecraft:packed_ice")
+            .on(d -> d.is(Live.ICEMAN_ICE))),
+    ICEMAN_SHIELD(Power.ICEMAN, 4, "ice_shield", toggle().alt(Act.TOGGLE).cost(2).group(Group.ELEMENT).icon("minecraft:ice")
+            .on(d -> d.is(Live.ICEMAN_SHIELD))),
+    ICEMAN_WEAPONS(Power.ICEMAN, 5, "ice_weapons", press().alt(Act.PRESS).cost(2).group(Group.ELEMENT).icon("minecraft:diamond_sword")),
+    /** Cold cannot hurt him, and fire and great blasts barely do. */
+    ICEMAN_COLD(Power.ICEMAN, 0, "cold_body", body().cost(1).group(Group.BODY).icon("minecraft:powder_snow_bucket")
+            .fixed()),
+
+    // ===== beast (3.22) =====
+    // (Eilon's list: more strength, a little faster, three hearts more, quicker healing; 1 wall climbing, 2 the pounce
+    // with the claws and the throw, 3 the nose that sees creatures and animals through walls, as Wolverine's. 3.23.1,
+    // Yuval: the bound and the roar nobody asked for are gone, B and N stay empty (3.28: B the Claw Dash, appended); the pounce is Wolverine's leap and
+    // Sneak + V tracks a scent as Wolverine does.)
+    BEAST_CLIMB(Power.BEAST, 1, "wall_climb", toggle().cost(1).group(Group.MOVE).icon("minecraft:ladder")
+            .on(d -> d.is(Live.BEAST_CLIMB))),
+    BEAST_POUNCE(Power.BEAST, 2, "pounce_throw", press().cost(2).group(Group.BODY).icon("minecraft:rabbit_foot")
+            .on(d -> d.is(Live.BEAST_POUNCING))),
+    BEAST_SCENT(Power.BEAST, 3, "scent", press().cost(2).group(Group.MIND).icon("minecraft:spyglass")
+            .on(d -> d.is(Live.BEAST_SCENT))),
+    /** Stronger, a little faster, three hearts more, and he heals four times as fast. */
+    BEAST_BODY(Power.BEAST, 0, "body", body().cost(2).group(Group.BODY).icon("minecraft:lapis_block").fixed()),
+
+    // ===== rogue (3.23) =====
+    // (Eilon: one power, one of the strongest: her touch takes the powers, the strength and the life of whoever she
+    // strikes; the more blows in a row, the longer they are hers, ten for ever. 3.23.1, Yuval: only that; her keys are
+    // the keys of the power she took.)
+    /** Every blow of hers takes a little of the life of what it strikes, and (Rogue herself) its powers. */
+    ROGUE_ABSORPTION(Power.ROGUE, 0, "absorption", body().cost(3).group(Group.MIND).icon("minecraft:nether_star").fixed()),
+
+    // ===== nightcrawler (3.24) =====
+    // (Eilon's list, in his order: 1 sight in the dark and all but invisible in it (the body), 2 teleporting where he
+    // looks in a flash of dark blue smoke (R), 3 climbing walls (G), 4 the tail's lash, stronger with a weapon given to
+    // the tail (V; Sneak: give it the weapon), 5 teleporting to places he marked, within 3000 blocks (B; Sneak: mark the
+    // place), 6 taking others along, to a place or to a player he has met within 3000 blocks, and dizzy after it (N;
+    // Sneak: choose where), 7 the teleport kick (Sneak + R).)
+    NIGHTCRAWLER_BAMF(Power.NIGHTCRAWLER, 1, "bamf", press().alt(Act.PRESS).cost(2).group(Group.MOVE).icon("minecraft:ender_pearl")),
+    NIGHTCRAWLER_CLIMB(Power.NIGHTCRAWLER, 2, "wall_climb", toggle().cost(1).group(Group.MOVE).icon("minecraft:ladder")
+            .on(d -> d.is(Live.NIGHTCRAWLER_CLIMB))),
+    NIGHTCRAWLER_TAIL(Power.NIGHTCRAWLER, 3, "tail_whip", press().alt(Act.PRESS).cost(2).group(Group.BODY).icon("minecraft:lead")),
+    NIGHTCRAWLER_PLACES(Power.NIGHTCRAWLER, 4, "marked_places", press().alt(Act.PRESS).cost(2).group(Group.MOVE)
+            .icon("minecraft:recovery_compass")),
+    NIGHTCRAWLER_CARRY(Power.NIGHTCRAWLER, 5, "teleport_people", press().alt(Act.PRESS).cost(2).group(Group.MOVE)
+            .icon("minecraft:chorus_fruit")),
+    /** He sees in the dark, and in the dark he is all but invisible: only his yellow eyes glow. */
+    NIGHTCRAWLER_SHADOWS(Power.NIGHTCRAWLER, 0, "shadows", body().cost(2).group(Group.BODY).icon("minecraft:black_dye").fixed()
+            .on(d -> d.is(Live.NIGHTCRAWLER_SHADOW))),
+
+    // ===== the fantastic four (3.26) =====
+    // (Eilon's lists, in his order. Mister Fantastic: 1 the stretching punch from far away (R), his rubber body that
+    // takes blows and blasts better (the body), 2 the ball that sends back every blow, shot and arrow (G), 3 the neck
+    // that stretches out to look from far away (V).)
+    REED_PUNCH(Power.MISTER_FANTASTIC, 1, "stretch_punch", press().cost(2).group(Group.BODY).icon("minecraft:slime_ball")
+            .on(d -> d.is(Live.REED_STRETCHING))),
+    REED_BALL(Power.MISTER_FANTASTIC, 2, "ball_form", toggle().cost(2).group(Group.BODY).icon("minecraft:slime_block")
+            .on(d -> d.is(Live.REED_BALL))),
+    REED_HEAD(Power.MISTER_FANTASTIC, 3, "head_stretch", toggle().cost(1).group(Group.MIND).icon("minecraft:spyglass")
+            .on(d -> d.is(Live.REED_HEAD))),
+    /** His body is rubber: blows, falls and blasts hurt him far less. */
+    REED_RUBBER(Power.MISTER_FANTASTIC, 0, "rubber_body", body().cost(2).group(Group.BODY).icon("minecraft:honey_block").fixed()),
+    // (The Invisible Woman: 1 invisibility (R; Sneak: a field round her that makes whoever is in it invisible, until she
+    // ends it), 2 the force push that hurls blocks and people (G), 3 the force grab that holds and hurts (V), 4 great
+    // force fields hurled far (B).)
+    SUE_INVISIBILITY(Power.INVISIBLE_WOMAN, 1, "invisibility", toggle().alt(Act.TOGGLE).cost(2).group(Group.MIND)
+            .icon("minecraft:glass").on(d -> d.is(Live.SUE_INVISIBLE))),
+    SUE_PUSH(Power.INVISIBLE_WOMAN, 2, "force_push", press().cost(2).group(Group.ENERGY).icon("minecraft:wind_charge")),
+    SUE_GRAB(Power.INVISIBLE_WOMAN, 3, "force_grab", press().cost(2).group(Group.ENERGY).icon("minecraft:light_blue_stained_glass")
+            .on(d -> d.is(Live.SUE_GRABBING))),
+    SUE_HURL(Power.INVISIBLE_WOMAN, 4, "force_hurl", press().cost(3).group(Group.ENERGY).icon("minecraft:heart_of_the_sea")),
+    // (The Human Torch: flame flight as the first Human Torch's, and all of him ablaze when his powers are on, as in the
+    // film (G; Sneak: thermal vision); 1 a great blast of fire from the hand (R); 2 fireballs (V); 3 a wall of fire (B);
+    // 4 the Supernova, a great ring of fire all round him, after which his powers rest a few seconds (N); immune to fire.)
+    TORCH_BLAST(Power.HUMAN_TORCH, 1, "fire_blast", hold().cost(2).group(Group.ELEMENT).icon("minecraft:blaze_rod")
+            .on(d -> d.is(Live.BEAM_FIRING))),
+    TORCH_FIREBALL(Power.HUMAN_TORCH, 3, "fireball", press().cost(2).group(Group.ELEMENT).icon("minecraft:fire_charge")),
+    TORCH_WALL(Power.HUMAN_TORCH, 4, "fire_wall", press().cost(2).group(Group.ELEMENT).icon("minecraft:campfire")),
+    TORCH_NOVA(Power.HUMAN_TORCH, 5, "supernova", press().cost(3).group(Group.ELEMENT).icon("minecraft:magma_block")),
+    /** Flame on: fire cannot hurt him, and while his powers burn, whoever strikes him burns. */
+    TORCH_FLAME_ON(Power.HUMAN_TORCH, 0, "flame_on", body().cost(1).group(Group.BODY).icon("minecraft:blaze_powder").fixed()
+            .on(d -> d.is(Live.JIM_FLAMING))),
+    // (The Thing: 1 giant bricks hurled at the foe (R), 2 the ground pound: blow after blow, then the ground shakes and
+    // everyone round him flies back (G), 3 the leap onto the foe with all his weight (V); his rock is as hard as diamond
+    // armour, he is far stronger, and as big as the Hulk in his Ragnarok suit.)
+    THING_BRICK(Power.THING, 1, "brick_throw", press().cost(2).group(Group.BODY).icon("minecraft:bricks")),
+    THING_POUND(Power.THING, 2, "ground_pound", press().cost(2).group(Group.BODY).icon("minecraft:cracked_stone_bricks")
+            .on(d -> d.is(Live.THING_POUNDING))),
+    THING_CRUSH(Power.THING, 3, "crushing_leap", press().cost(2).group(Group.MOVE).icon("minecraft:anvil")
+            .on(d -> d.is(Live.THING_LEAPING))),
+    /** His orange rock: as hard as a full suit of diamond armour, far stronger, and big. */
+    THING_ROCK(Power.THING, 0, "rock_body", body().cost(3).group(Group.BODY).icon("minecraft:terracotta").fixed()),
+
     // ===== variants (3.5, the creator lane) =====
     // Every Sneak variant of a built-in hero's key as a card of its own (the user: "all abilities listed, like Billy's
     // shield"). A variant row is its parent's Sneak half: picked alone it sits on any key (plain or Sneak) and presses
@@ -624,7 +736,110 @@ public enum HeroAbility implements CatalogEntry {
      * cosmic body: the meter, the strength, the netherite protection, the flight, the healing and the weakness to dark magic.
      */
     SPIDER_COSMIC(SPIDER_BLACK_EYES, "cosmic", variant(SPIDER_BLACK_EYES).cost(3).icon("minecraft:nether_star")
-            .on(d -> d.is(Live.SPIDER_COSMIC)));
+            .on(d -> d.is(Live.SPIDER_COSMIC))),
+
+    // ===== storm (3.20): appended =====
+    /** Sneak + the Lightning Blast's key: a stronger bolt falls from the sky onto what she looks at. */
+    STORM_SKY_BOLT(STORM_LIGHTNING, "sky_bolt", variant(STORM_LIGHTNING).icon("minecraft:trident")),
+
+    // ===== iceman (3.21): appended =====
+    /** Sneak + R: ice bursts from the ground in a line to where he looks, hurling what it hits. */
+    ICEMAN_ERUPTION(ICEMAN_FREEZE, "ice_eruption", variant(ICEMAN_FREEZE).icon("minecraft:blue_ice")),
+    /** Sneak + V: the ice giant, about thirty blocks tall. */
+    ICEMAN_GIANT(ICEMAN_ICE_BODY, "ice_giant", variant(ICEMAN_ICE_BODY).cost(3).icon("minecraft:snow_block")
+            .on(d -> d.is(Live.ICEMAN_GIANT))),
+    /** Sneak + B: a dome of ice all round him. */
+    ICEMAN_DOME(ICEMAN_SHIELD, "ice_dome", variant(ICEMAN_SHIELD).icon("minecraft:glass")
+            .on(d -> d.is(Live.ICEMAN_DOME))),
+    /** Sneak + N: a prison of ice round what he looks at. */
+    ICEMAN_PRISON(ICEMAN_WEAPONS, "ice_prison", variant(ICEMAN_WEAPONS).icon("minecraft:iron_bars")),
+
+    // ===== nightcrawler (3.24): appended =====
+    /** Sneak + R: the Teleport Kick: a kick hurls the foe back, he teleports behind it and kicks it again. */
+    NIGHTCRAWLER_KICK(NIGHTCRAWLER_BAMF, "teleport_kick", variant(NIGHTCRAWLER_BAMF).icon("minecraft:leather_boots")),
+    /** Sneak + V: gives the tail the weapon in his hand (its damage is added to the lash), or takes it back. */
+    NIGHTCRAWLER_TAIL_ARM(NIGHTCRAWLER_TAIL, "tail_weapon", variant(NIGHTCRAWLER_TAIL).icon("minecraft:iron_sword")),
+    /** Sneak + B: marks the place he stands on, to teleport back to it. */
+    NIGHTCRAWLER_MARK(NIGHTCRAWLER_PLACES, "mark_place", variant(NIGHTCRAWLER_PLACES).icon("minecraft:lodestone")),
+    /** Sneak + N: takes the people near him to a marked place or to a player he has met. */
+    NIGHTCRAWLER_CARRY_TO(NIGHTCRAWLER_CARRY, "carry_to", variant(NIGHTCRAWLER_CARRY).icon("minecraft:compass")),
+
+    // ===== the fantastic four (3.26): appended =====
+    /** Sneak + R: a field round where she stands; whoever is in it is invisible, until she ends it. */
+    SUE_FIELD(SUE_INVISIBILITY, "invisibility_field", variant(SUE_INVISIBILITY).icon("minecraft:tinted_glass")
+            .on(d -> d.is(Live.SUE_FIELD))),
+
+    // ===== 3.26.3 (Eilon): appended =====
+    /** N: a dome of force round her; whoever was in it is shielded with her, nobody gets in; 78 health. */
+    SUE_SHIELD(Power.INVISIBLE_WOMAN, 5, "force_shield", press().alt(Act.PRESS).cost(3).group(Group.ENERGY)
+            .icon("minecraft:shield").on(d -> d.is(Live.SUE_SHIELD))),
+    /** Sneak + N: throws the one she looks at (one who is inside her shield) out of it. */
+    SUE_SHIELD_EJECT(SUE_SHIELD, "shield_eject", variant(SUE_SHIELD).icon("minecraft:piston")),
+
+    // ===== thor and magneto (3.27): appended =====
+    /** Sneak + V: seven giant balls of scrap metal, one a second, at what he looks at. */
+    MAGNETO_SCRAP_STORM(MAGNETO_DISARM, "scrap_storm", variant(MAGNETO_DISARM).icon("minecraft:anvil")
+            .on(d -> d.is(Live.MAGNETO_SCRAP_STORM))),
+    /** Sneak + B, as the All-Father (Gungnir in his inventory): his axe and hammer charged with golden energy. */
+    THOR_GOLD_CHARGE(THOR_THUNDER, "gold_charge", variant(THOR_THUNDER).icon("minecraft:gold_block")),
+
+    // ===== mister fantastic (3.27.2, Yuval: more of his MCU powers): appended =====
+    /** B (hold): the stretch swing: his arm shoots out to the best block ahead (Web Assist's choice) and he swings on it. */
+    REED_SWING(Power.MISTER_FANTASTIC, 4, "stretch_swing", hold().alt(Act.PRESS).cost(2).group(Group.MOVE)
+            .icon("minecraft:lead").on(d -> d.is(Live.REED_SWINGING))),
+    /** Sneak + B: the stretch grab: his arm catches the nearest creature ahead and drags it to him. */
+    REED_PULL(REED_SWING, "stretch_grab", variant(REED_SWING).icon("minecraft:fishing_rod")),
+    /** N: the rubber bind: his body wraps round the creature he looks at and holds it fast, squeezing. */
+    REED_WRAP(Power.MISTER_FANTASTIC, 5, "rubber_bind", press().cost(3).group(Group.BODY)
+            .icon("minecraft:string").on(d -> d.is(Live.REED_WRAPPING))),
+
+    // ===== beast (3.28, Yuval): appended (after 3.27.5's Mister Fantastic rows) =====
+    /** B: the Claw Dash: he dashes at what he looks at and tears it with his claws (two and a half hearts). */
+    BEAST_DASH(Power.BEAST, 4, "claw_dash", press().cost(2).group(Group.BODY).icon("minecraft:iron_sword")),
+
+    // ===== doctor doom (3.29) =====
+    // (Yuval's and Eilon's list, in their order: armour as strong as netherite, more strength, a mind no telepath reads or
+    // takes (the body); 1 ten orbs of dark magic (R), 2 the Mystic Energy Barrage whose blast rots (Sneak + R), the witches
+    // (N), the power absorption of a power used on him (Y), the one-way shield where he looks (B), the Magic Throw (V), the
+    // giant shield (Sneak + B), flight (G), the magic blade on his hand (Sneak + G: no row, as Iceman's thermal vision),
+    // portals between the universes (Sneak + V) and the dark rune trap (Sneak + N).)
+    /** R: ten orbs of dark magic, green with black hearts, in a fan from his raised hand at what he looks at. */
+    DOOM_ORBS(Power.DOCTOR_DOOM, 1, "dark_orbs", press().alt(Act.PRESS).cost(2).group(Group.ENERGY).icon("minecraft:ender_eye")
+            .traits(Trait.SORCERER, Trait.DARK_MAGIC).on(d -> d.is(Live.DOOM_CASTING))),
+    /** V: the Magic Throw: he lifts the block or creature he looks at in green-black magic, and hurls it (V again). */
+    DOOM_THROW(Power.DOCTOR_DOOM, 3, "magic_throw", press().alt(Act.PRESS).cost(2).group(Group.MIND).icon("minecraft:lodestone")
+            .res(Resource.GRIP).traits(Trait.SORCERER, Trait.DARK_MAGIC)),
+    /** B (held): a curved shield of green runes before him, toward where he looks; nothing from that side gets through. */
+    DOOM_SHIELD(Power.DOCTOR_DOOM, 4, "mystic_shield", hold().alt(Act.PRESS).cost(2).group(Group.ENERGY).icon("minecraft:shield")
+            .res(Resource.SHIELD).traits(Trait.SORCERER, Trait.DARK_MAGIC).on(PowerData::chaosShieldActive)),
+    /** N: three witches of Latveria, in purple, green and orange, fight for him for a minute. */
+    DOOM_WITCHES(Power.DOCTOR_DOOM, 5, "summon_witches", press().alt(Act.PRESS).cost(3).group(Group.MIND)
+            .icon("minecraft:witch_spawn_egg").traits(Trait.SORCERER, Trait.DARK_MAGIC).on(d -> d.is(Live.DOOM_SUMMONING))),
+    /** Y: he takes the power of a hero who used it on him in the last half minute: theirs is gone a while, his magic swells. */
+    DOOM_ABSORB(Power.DOCTOR_DOOM, 6, "power_absorption", press().cost(3).group(Group.MIND).icon("minecraft:nether_star")
+            .on(d -> d.is(Live.DOOM_EMPOWERED))),
+    /** His armour, as strong as netherite, more strength, and a mind that no telepath reads or takes (a freeze still holds). */
+    DOOM_ARMOR(Power.DOCTOR_DOOM, 0, "doom_armor", body().cost(3).group(Group.BODY).icon("minecraft:netherite_chestplate").fixed()),
+    /** Sneak + R: the Mystic Energy Barrage, a roaring torrent of green and black magic; what it strikes rots. */
+    DOOM_BARRAGE(DOOM_ORBS, "mystic_barrage", variant(DOOM_ORBS).icon("minecraft:wither_rose").on(d -> d.is(Live.DOOM_BARRAGE))),
+    /** Sneak + V: a portal of green fire to another universe. */
+    DOOM_PORTAL(DOOM_THROW, "multiverse_portal", variant(DOOM_THROW).icon("minecraft:ender_pearl")),
+    /** Sneak + B: a giant dome of green magic round him, black runes turning on it. */
+    DOOM_DOME(DOOM_SHIELD, "giant_shield", variant(DOOM_SHIELD).icon("minecraft:end_crystal").on(d -> d.is(Live.DOOM_DOME))),
+    /** Sneak + N: the Dark Rune Trap: a great green circle, black runes rising from it, binds and burns what stands in it. */
+    DOOM_RUNES(DOOM_WITCHES, "dark_runes", variant(DOOM_WITCHES).icon("minecraft:sculk_catalyst")),
+    // (The witch of his court, as his Dark Book makes her: R fewer orbs than his, Sneak + R the barrage, G flight, V the
+    // shape of the creature or player she looks at, or of an animal, Sneak + V herself again.)
+    /** R: orbs of dark magic, edged in the colour of her suit. */
+    WITCH_ORBS(Power.DOOM_WITCH, 1, "dark_orbs", press().alt(Act.PRESS).cost(2).group(Group.ENERGY).icon("minecraft:ender_eye")
+            .traits(Trait.SORCERER, Trait.DARK_MAGIC).on(d -> d.is(Live.DOOM_CASTING))),
+    /** V: she takes the shape of what she looks at, or of an animal when she looks at nothing. */
+    WITCH_SHAPESHIFT(Power.DOOM_WITCH, 3, "shapeshift", press().alt(Act.PRESS).cost(2).group(Group.MIND).icon("minecraft:rabbit_hide")
+            .res(Resource.FORM).traits(Trait.SORCERER, Trait.DARK_MAGIC)),
+    /** Sneak + R: the Mystic Energy Barrage, as her master's. */
+    WITCH_BARRAGE(WITCH_ORBS, "mystic_barrage", variant(WITCH_ORBS).icon("minecraft:wither_rose").on(d -> d.is(Live.DOOM_BARRAGE))),
+    /** Sneak + V: she is herself again. */
+    WITCH_TRUE_FORM(WITCH_SHAPESHIFT, "true_form", variant(WITCH_SHAPESHIFT).icon("minecraft:armor_stand"));
 
     /** The table's short names of how a Sneak variant acts (the generic modules' kinds). */
     private static final class Act {

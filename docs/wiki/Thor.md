@@ -73,7 +73,7 @@ The first time a worthy player with no other power lifts (and so claims) a Mjoln
 From *Thor: Love and Thunder*, where Jane's Mjolnir bursts into dozens of glowing fragments that each strike an enemy, then fly back and reassemble.
 
 * **Sneak + R** with **Mjolnir** in hand. Stormbreaker doesn't shatter: Sneak + R simply throws it, as R does.
-* Mjolnir bursts into glowing, crackling fragments: **one for each enemy Thor can see within 16 blocks**, the nearest 12 at most. Enemies are hostile monsters, and any creature or player that is going after him or has just hurt him. With nobody around, a ring of twelve bursts out and comes straight back. Players that PvP rules protect, and players in Creative or Spectator mode, are never targets.
+* Mjolnir bursts into glowing, crackling fragments: **one for each creature Thor can see within 16 blocks**, 12 at most: his enemies first (hostile monsters, and any creature or player that is going after him or has just hurt him), then every other creature but his own pets. With nobody around, a ring of twelve bursts out and comes straight back. Players that PvP rules protect, and players in Creative or Spectator mode, are never targets.
 * Each fragment curves in on its enemy and **strikes it for 6 damage, with knockback**. With the God of Thunder unleashed, lightning arcs from every hit. Then the fragment flies back.
 * When the last fragment is home, **Mjolnir is whole again in his hand**, still bound to its owner (in his inventory if his hand is busy).
 * While it is in pieces Mjolnir is not in his hand, but it counts as a weapon in flight, so Thor keeps flying. **R** calls the fragments home at once.
@@ -153,6 +153,15 @@ Both are drawn big, as in the films, wherever you see them: in Thor's fist, in f
 | 5 | **N** | Bifrost | "Heimdall! Open the Bifrost!" With Mjolnir or Stormbreaker in hand: **N** opens the Bifrost screen (Asgard, home, his saved places, save this one), **Sneak + N** takes him to the spot he looks at, up to 512 blocks away. Everyone in its circle goes with him. |
 
 All of Thor's lightning is the MCU's: a white-hot core, electric blue and a deep blue halo.
+
+## Thor the All-Father (3.27)
+
+Hold **[Gungnir](Odin)**, Odin's spear, **once** as Thor and you take up the **Odin Force** for good (3.27.2): you need not keep carrying it, and it leaves you only when you stop being Thor.
+
+* **Everything is three times as strong:** his blows, his speed on foot and in the air, his armour, his health and his lightning.
+* **His powers turn gold**, the lightning, the Bifrost and Mjolnir's fragments too.
+* **Golden Charge (Sneak + B):** charges the Mjolnir and Stormbreaker he carries with golden energy for a minute. They shine, and their throws and beams strike twice as hard again.
+* [Rogue](Rogue) can't take his powers.
 
 ## The Bifrost and its saved places
 
