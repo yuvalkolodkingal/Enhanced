@@ -75,7 +75,8 @@ public final class Multiverse {
      * the Darkhold, Reed's bridge, Ultimate Wanda's red portals, and Wanda's and Billy's own chaos portals. A new world goes
      * here, once, and every one of them reaches it.
      */
-    public static final List<Integer> DESTINATIONS = List.of(MAIN, XMEN, ZOMBIES, FANTASTIC, LATVERIA, GAMMA, HYDRA, ULTRON);
+    // (3.29.5, Yuval) Latveria is no universe of its own: it lies in Earth-828, south past the city's end
+    public static final List<Integer> DESTINATIONS = List.of(MAIN, XMEN, ZOMBIES, FANTASTIC, GAMMA, HYDRA, ULTRON);
 
     /** The width of one What If universe (blocks). */
     public static final int CELL = 100_000;
