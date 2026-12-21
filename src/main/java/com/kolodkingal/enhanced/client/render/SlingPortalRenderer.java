@@ -49,6 +49,11 @@ public class SlingPortalRenderer extends EntityRenderer<SlingPortalEntity> {
     @Override
     public void render(SlingPortalEntity portal, float yaw, float partialTicks, PoseStack poseStack,
                        MultiBufferSource buffers, int light) {
+        if (portal.tear()) {
+            // (3.29.5) Doctor Doom's tear: DoomFx draws it with the rest of his magic
+            super.render(portal, yaw, partialTicks, poseStack, buffers, light);
+            return;
+        }
         float age = portal.tickCount + partialTicks;
         float open = openness(age, portal.life());
         if (open <= 0.01F) {

@@ -5,6 +5,7 @@ import com.kolodkingal.enhanced.network.UniverseScreenPayload;
 import com.kolodkingal.enhanced.platform.net.Net;
 import com.kolodkingal.enhanced.hex.HexManager;
 import com.kolodkingal.enhanced.stones.SpaceRealms;
+import com.kolodkingal.enhanced.strange.SlingPortalEntity;
 import com.kolodkingal.enhanced.strange.SlingPortals;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -418,7 +419,12 @@ public final class UniverseTravel {
         if (!chaosWitch(player)) {
             return;
         }
-        portals(player, universe, chaosColor(player));
+        int color = chaosColor(player);
+        if (com.kolodkingal.enhanced.power.Powers.get(player).power() == com.kolodkingal.enhanced.power.Power.DOCTOR_DOOM) {
+            // (3.29.5, Yuval) his portals are the tear that opened before him while he chose, not a Sling Ring
+            color |= SlingPortalEntity.TEAR;
+        }
+        portals(player, universe, color);
     }
 
     /** A pair of portals, the near one before the player and the far one in the other universe, in {@code color}. */

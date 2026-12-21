@@ -57,9 +57,22 @@ public class SlingPortalEntity extends Entity {
         builder.define(TINT, -1);
     }
 
-    /** (3.16) a custom hero's colour: the colour chosen for the ring, or -1. */
+    /**
+     * (3.29.5, Yuval) The flag on a tint that draws the pair as Doctor Doom's own tear in space and time (the one that opens
+     * before him while he chooses), not a Sling Ring. Kept in the tint so the wire stays as it was.
+     */
+    public static final int TEAR = 0x1000000;
+
+    /** (3.16) a custom hero's colour: the colour chosen for the ring (RGB), or -1. */
     public int tint() {
-        return entityData.get(TINT);
+        int raw = entityData.get(TINT);
+        return raw < 0 ? raw : raw & 0xFFFFFF;
+    }
+
+    /** (3.29.5) Whether this is Doctor Doom's tear ({@link #TEAR}), drawn by {@code DoomFx} instead of as a ring. */
+    public boolean tear() {
+        int raw = entityData.get(TINT);
+        return raw >= 0 && (raw & TEAR) != 0;
     }
 
     public void setTint(int rgb) {
