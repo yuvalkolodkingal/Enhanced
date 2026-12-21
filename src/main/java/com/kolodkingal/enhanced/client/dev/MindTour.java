@@ -253,6 +253,63 @@ public final class MindTour {
         ownCamera();
     }
 
+    /** (3.30.1, Yuval: "fix the long neck and long arm POVs, and the F5 look") his own view of his stretched neck and arm. */
+    private static void reedPov(net.minecraft.core.BlockPos[] base, int[] zombie) {
+        client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = false; }, 1);
+        camera(CameraType.FIRST_PERSON);
+        // the punch from his own eyes: wound up, flying, landed
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, false), 24);
+        shot("v01_wind_up_first", 4);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, false, false), 1);
+        freeze(true);
+        shot("v02_punch_first", 6);
+        freeze(false);
+        shot("v03_punch_first_landed", 2);
+        camera(CameraType.THIRD_PERSON_BACK);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, false), 30);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, false, false), 1);
+        freeze(true);
+        shot("v04_punch_f5", 6);
+        freeze(false);
+        camera(CameraType.FIRST_PERSON);
+        // the far reach, mining a log from his eyes
+        server(p -> aim(p, Vec3.atCenterOf(base[0].offset(4, 1, 7))), 20);
+        client(() -> Minecraft.getInstance().options.keyAttack.setDown(true), 10);
+        shot("v05_reach_first", 4);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("v06_reach_f5", 4);
+        client(() -> Minecraft.getInstance().options.keyAttack.setDown(false), 10);
+        camera(CameraType.FIRST_PERSON);
+        // the neck out: his view from his head, then F5 behind and in front of his head
+        server(p -> {
+            if (p.level().getEntity(zombie[0]) instanceof net.minecraft.world.entity.Entity z) {
+                aim(p, z.position().add(0, 1.2, 0));
+            }
+        }, 10);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 10);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(true), 14);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 4);
+        shot("v07_neck_first", 4);
+        client(() -> Minecraft.getInstance().player.setXRot(55.0F), 4);
+        shot("v08_neck_first_look_down", 4);
+        client(() -> Minecraft.getInstance().player.setYRot(Minecraft.getInstance().player.getYRot() + 160.0F), 4);
+        shot("v09_neck_first_look_back", 4);
+        client(() -> {
+            Minecraft.getInstance().player.setYRot(Minecraft.getInstance().player.getYRot() - 160.0F);
+            Minecraft.getInstance().player.setXRot(10.0F);
+        }, 4);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("v10_neck_f5_back", 6);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("v11_neck_f5_front", 6);
+        camera(CameraType.FIRST_PERSON);
+        client(() -> Minecraft.getInstance().options.keyLeft.setDown(true), 6);
+        client(() -> Minecraft.getInstance().options.keyLeft.setDown(false), 2);
+        shot("v12_neck_first_moved", 4);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 20);
+        shot("v13_neck_back_first", 4);
+    }
+
     /** (3.30) Mister Fantastic's feel: the wound-up punch, the far reach, the bounce, the glide, the ball, the throw. */
     private static void reed300() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
@@ -292,6 +349,10 @@ public final class MindTour {
             zombie[0] = z.getId();
             aim(p, z.position().add(0, 1.2, 0));
         }, 40);
+        if (Boolean.getBoolean("enhanced.mindtour.pov")) {
+            reedPov(base, zombie);
+            return;
+        }
         // the neck: out ahead, from every side (the world stands still for the pictures)
         server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 10);
         client(() -> Minecraft.getInstance().options.keyUp.setDown(true), 12);

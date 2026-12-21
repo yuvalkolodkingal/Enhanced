@@ -242,18 +242,29 @@ public final class FantasticFx {
         if (head != null && Powers.get(mc.player).is(Live.REED_HEAD)) {
             head = steer(mc, head);
             head = ReedFx.shownHead(mc.player, head, now, 1.0F);
-            if (eye == null) {
+            boolean fresh = eye == null;
+            if (fresh) {
                 eye = new ArmorStand(mc.level, head.x, head.y, head.z);
                 eye.setInvisible(true);
                 eye.setNoGravity(true);
             }
+            // (3.30.1, Yuval: "fix the long neck POV") the camera glides between ticks as the head does (it was set
+            // without its last place, so the view jumped 20 times a second)
+            double px = eye.getX();
+            double py = eye.getY();
+            double pz = eye.getZ();
             eye.setPos(head.x, head.y - eye.getEyeHeight(), head.z);
-            eye.xo = eye.getX();
-            eye.yo = eye.getY();
-            eye.zo = eye.getZ();
-            eye.xOld = eye.getX();
-            eye.yOld = eye.getY();
-            eye.zOld = eye.getZ();
+            if (fresh) {
+                px = eye.getX();
+                py = eye.getY();
+                pz = eye.getZ();
+            }
+            eye.xo = px;
+            eye.yo = py;
+            eye.zo = pz;
+            eye.xOld = px;
+            eye.yOld = py;
+            eye.zOld = pz;
             turnEye(mc);
             if (mc.getCameraEntity() != eye && !devOutsideView) {
                 mc.setCameraEntity(eye);
@@ -309,6 +320,10 @@ public final class FantasticFx {
         if (!mc.level.getBlockState(pos).getCollisionShape(mc.level, pos).isEmpty()) {
             return head;
         }
+        // (3.30.1) the whole head stays clear of blocks (not only its middle), so his view never looks into a wall
+        if (!mc.level.noCollision(net.minecraft.world.phys.AABB.ofSize(to, 0.5, 0.5, 0.5))) {
+            return head;
+        }
         HEADS.put(mc.player.getId(), to);
         ReedFx.headMoved(mc.level, mc.player, to, mc.level.getGameTime());
         com.kolodkingal.enhanced.platform.net.Net.sendToServer(new com.kolodkingal.enhanced.network.FantasticHeadPayload(to.x, to.y, to.z));
@@ -354,6 +369,11 @@ public final class FantasticFx {
         }
     }
 
+
+    /** (3.30.1) Whether this client looks out of Reed's stretched-out head now. */
+    static boolean headView(Minecraft mc) {
+        return eye != null && mc.getCameraEntity() == eye;
+    }
 
     private static void turnEye(Minecraft mc) {
         if (eye == null || mc.player == null) {
@@ -425,8 +445,12 @@ public final class FantasticFx {
                 Vec3 hf = new Vec3(-Mth.sin(yawH) * Mth.cos(pitchH), -Mth.sin(pitchH), Mth.cos(yawH) * Mth.cos(pitchH));
                 Vec3 hr = new Vec3(-Mth.cos(yawH), 0, -Mth.sin(yawH));
                 // (3.27.2) one smooth neck of his own skin, round the corners his head went round, into the bottom of his head
-                necks.add(new Object[]{reed, at, hr.cross(hf).normalize()});
-                if (!(mc.getCameraEntity() == eye && reed == mc.player) || devOutsideView) {
+                // (3.30.1, Yuval: "fix the long neck POV and the F5 look") looking out of his own head, the neck stops short
+                // of his eyes (it filled the view from inside) and the head is not drawn round them; from F5 both show
+                boolean ownEyes = mc.getCameraEntity() == eye && reed == mc.player && mc.options.getCameraType().isFirstPerson()
+                        && !devOutsideView;
+                necks.add(new Object[]{reed, at, hr.cross(hf).normalize(), ownEyes});
+                if (!ownEyes) {
                     skinHeads.add(new Object[]{reed, at, reed.getYHeadRot(), reed.getXRot(), scale});
                 }
             }
@@ -507,7 +531,7 @@ public final class FantasticFx {
             ReedFx.punchArm(level, buffers, pose, camera, (AbstractClientPlayer) a[0], (Vec3) a[1], (Vec3) a[2], (float) a[3], partialTick);
         }
         for (Object[] n : necks) {
-            ReedFx.neck(level, buffers, pose, camera, (AbstractClientPlayer) n[0], (Vec3) n[1], (Vec3) n[2], partialTick);
+            ReedFx.neck(level, buffers, pose, camera, (AbstractClientPlayer) n[0], (Vec3) n[1], (Vec3) n[2], partialTick, (Boolean) n[3]);
         }
         for (Object[] b : balled) {
             ReedFx.ball(level, buffers, pose, camera, (AbstractClientPlayer) b[0], (Vec3) b[1], (float) b[2], (float) b[3], (Vec3) b[4], t);
@@ -807,6 +831,12 @@ public final class FantasticFx {
      * one stretched, not a third arm); while his neck is out, the head on his shoulders is not drawn (it is at the neck's end).
      * Called as the model is posed; {@link #giveBackParts} puts them back before the model draws anyone else.
      */
+    /** (3.30.1) Whether his right arm is stretched out now (punch, swing, grab, bind, wind-up, far reach). */
+    static boolean rightArmOut(Player player) {
+        PowerData data = Powers.get(player);
+        return data.is(Live.REED_STRETCHING) || data.is(Live.REED_SWINGING) || data.is(Live.REED_WRAPPING) || ReedFx.armOut(player);
+    }
+
     public static void hideParts(PlayerModel<?> model, Player player) {
         PowerData data = Powers.get(player);
         boolean arm = data.is(Live.REED_STRETCHING) || data.is(Live.REED_SWINGING) || data.is(Live.REED_WRAPPING) || ReedFx.armOut(player);
