@@ -113,15 +113,18 @@ public final class ReedAbilities {
     }
 
     static void onKey(ServerPlayer player, PowerData data, int ability, boolean down, boolean alt) {
+        long now = player.level().getGameTime();
         if (!down) {
             if (ability == 4 && data.is(Live.REED_SWINGING)) {
                 endSwing(player, data);
             }
+            if (ability == 1) {
+                release(player, data, now);
+            }
             return;
         }
-        long now = player.level().getGameTime();
         switch (ability) {
-            case 1 -> punch(player, data, now);
+            case 1 -> windUp(player, data, now);
             case 2 -> ball(player, data);
             case 3 -> head(player, data);
             case 4 -> {
@@ -139,39 +142,142 @@ public final class ReedAbilities {
 
     // ---- R: the stretching punch ----
 
-    /** R: the arm stretches out to what he looks at and strikes it. Returns whether he punched. */
+    /** (3.30, Yuval: the feeling) R held: how long the arm winds up to its strongest punch, and the longest it is held. */
+    public static final int CHARGE_TICKS = 20;
+    static final int CHARGE_HOLD_MAX = 60;
+    /** A wound-up punch at its strongest: this much more damage, this much further thrown. */
+    static final float CHARGE_DAMAGE = 0.9F;
+    static final double CHARGE_PUSH = 2.0;
+
+    /** Since when each one winds up his punch (R held). */
+    private static final Map<UUID, Long> WINDS = new HashMap<>();
+
+    /** A blow on its way: the fist lands at {@code at} on tick {@code when}; {@code target} (or -1, a block) takes it. */
+    record Blow(UUID reed, int target, Vec3 at, long when, float amount, double push, float charge) {
+    }
+
+    private static final java.util.List<Blow> BLOWS = new java.util.ArrayList<>();
+
+    /** R down: he draws his arm back, winding it up (the longer he holds R, the harder the punch). */
+    static void windUp(ServerPlayer player, PowerData data, long now) {
+        if (!data.has(HeroAbility.REED_PUNCH) || !data.isReady(HeroAbility.REED_PUNCH, now) || WINDS.containsKey(player.getUUID())) {
+            return;
+        }
+        WINDS.put(player.getUUID(), now);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.PLAYERS, 0.8F, 0.7F);
+        FantasticFour.fx(player, FantasticFxPayload.WIND, player.position(), Vec3.ZERO, 1, 0);
+    }
+
+    /** How wound up his punch is, 0 (a tap) to 1 (held {@link #CHARGE_TICKS}). */
+    public static float charge(Player player, long now) {
+        Long since = WINDS.get(player.getUUID());
+        return since == null ? 0.0F : net.minecraft.util.Mth.clamp((now - since - 3) / (float) CHARGE_TICKS, 0.0F, 1.0F);
+    }
+
+    /** R up: the punch goes, as hard as he wound it. */
+    static void release(ServerPlayer player, PowerData data, long now) {
+        if (!WINDS.containsKey(player.getUUID())) {
+            return;
+        }
+        float charge = charge(player, now);
+        WINDS.remove(player.getUUID());
+        FantasticFour.fx(player, FantasticFxPayload.WIND, player.position(), Vec3.ZERO, 0, 0);
+        punch(player, data, now, charge);
+    }
+
+    /** R: the arm stretches out to what he looks at and strikes it (a tap). Returns whether he punched. */
     public static boolean punch(ServerPlayer player, PowerData data, long now) {
+        return punch(player, data, now, 0.0F);
+    }
+
+    /**
+     * The arm shoots out to what he looks at and strikes it when the fist gets there (3.30: a long punch takes a moment
+     * to arrive, then snaps back), harder and further the more it was wound up ({@code charge} 0 to 1).
+     */
+    public static boolean punch(ServerPlayer player, PowerData data, long now, float charge) {
         if (!data.has(HeroAbility.REED_PUNCH) || !data.isReady(HeroAbility.REED_PUNCH, now)) {
             return false;
         }
         data.startCooldown(HeroAbility.REED_PUNCH, now, PUNCH_COOLDOWN);
         ServerLevel level = player.serverLevel();
         Vec3 eye = player.getEyePosition();
-        EntityHitResult hit = Raycasts.entity(player, PUNCH_RANGE, 0.8,
+        EntityHitResult hit = Raycasts.entity(player, PUNCH_RANGE, 0.8 + charge * 0.4,
                 e -> e instanceof LivingEntity l && FantasticFour.mayHurt(player, l), 1.0F);
         Vec3 fist;
+        int target = -1;
         if (hit != null) {
-            LivingEntity target = (LivingEntity) hit.getEntity();
-            fist = target.position().add(0, target.getBbHeight() * 0.6, 0);
-            float amount = PUNCH_DAMAGE + (float) Math.max(0.0, player.getAttributeValue(Attributes.ATTACK_DAMAGE) - 1.0);
-            if (FantasticFour.hurt(player, target, net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK, amount, null)) {
-                FantasticFour.push(target, player.position(), 1.6, 0.45, player);
-            }
-            level.sendParticles(ParticleTypes.CRIT, fist.x, fist.y, fist.z, 12, 0.3, 0.3, 0.3, 0.2);
-            level.playSound(null, fist.x, fist.y, fist.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.2F, 0.8F);
+            LivingEntity victim = (LivingEntity) hit.getEntity();
+            fist = victim.position().add(0, victim.getBbHeight() * 0.6, 0);
+            target = victim.getId();
         } else {
             BlockHitResult block = player.level().clip(new ClipContext(eye, eye.add(player.getLookAngle().scale(PUNCH_RANGE)),
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
             fist = block.getType() == HitResult.Type.MISS ? eye.add(player.getLookAngle().scale(PUNCH_RANGE)) : block.getLocation();
-            if (block.getType() != HitResult.Type.MISS) {
-                level.sendParticles(ParticleTypes.CLOUD, fist.x, fist.y, fist.z, 6, 0.2, 0.2, 0.2, 0.02);
+            target = block.getType() == HitResult.Type.MISS ? -2 : -1;
+        }
+        // (the fist flies about ten blocks a tick: a near blow lands at once, a far one a moment later)
+        int travel = travel(eye.distanceTo(fist));
+        float amount = (PUNCH_DAMAGE + (float) Math.max(0.0, player.getAttributeValue(Attributes.ATTACK_DAMAGE) - 1.0)) * (1.0F + CHARGE_DAMAGE * charge);
+        Blow blow = new Blow(player.getUUID(), target, fist, now + travel, amount, 1.6 + CHARGE_PUSH * charge, charge);
+        if (travel == 0) {
+            land(level, blow);
+        } else {
+            BLOWS.add(blow);
+        }
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_JUMP, SoundSource.PLAYERS, 1.0F,
+                0.75F - 0.25F * charge);
+        data.set(Live.REED_STRETCHING, true);
+        int life = PUNCH_TICKS + travel * 2;
+        ARM_BACK.put(player.getUUID(), now + life);
+        FantasticFour.fx(player, FantasticFxPayload.STRETCH, fist, new Vec3(charge, 0, 0), life, travel);
+        return true;
+    }
+
+    /** How many ticks the fist takes to get {@code distance} blocks out (0: it lands now). */
+    public static int travel(double distance) {
+        return distance < 5.0 ? 0 : Math.min(3, (int) Math.ceil((distance - 5.0) / 7.0));
+    }
+
+    /** The fist gets there: the blow lands on what it was thrown at (if it is still in the way), or on the block. */
+    private static void land(ServerLevel level, Blow blow) {
+        ServerPlayer reed = (ServerPlayer) level.getPlayerByUUID(blow.reed());
+        Vec3 fist = blow.at();
+        boolean struck = false;
+        if (reed != null && blow.target() >= 0 && level.getEntity(blow.target()) instanceof LivingEntity victim && victim.isAlive()
+                && victim.getBoundingBox().inflate(1.5).contains(fist)) {
+            fist = victim.position().add(0, victim.getBbHeight() * 0.6, 0);
+            if (FantasticFour.hurt(reed, victim, DamageTypes.PLAYER_ATTACK, blow.amount(), null)) {
+                FantasticFour.push(victim, reed.position(), blow.push(), 0.45 + 0.2 * blow.charge(), reed);
+            }
+            level.sendParticles(ParticleTypes.CRIT, fist.x, fist.y, fist.z, 12 + (int) (18 * blow.charge()), 0.3, 0.3, 0.3, 0.2);
+            level.playSound(null, fist.x, fist.y, fist.z, blow.charge() > 0.6F ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_KNOCKBACK,
+                    SoundSource.PLAYERS, 1.2F, 0.8F);
+            struck = true;
+        } else if (blow.target() == -1) {
+            level.sendParticles(ParticleTypes.CLOUD, fist.x, fist.y, fist.z, 6, 0.2, 0.2, 0.2, 0.02);
+            level.playSound(null, fist.x, fist.y, fist.z, SoundEvents.SLIME_BLOCK_HIT, SoundSource.PLAYERS, 0.9F, 0.8F);
+            struck = true;
+        }
+        if (reed != null && struck) {
+            FantasticFour.fx(reed, FantasticFxPayload.IMPACT, fist, Vec3.ZERO, Math.round(100 * (0.35F + 0.65F * blow.charge())),
+                    blow.target() >= 0 ? 1 : 0);
+        }
+    }
+
+    private static void blowsTick(ServerPlayer player, long now) {
+        ServerLevel level = player.serverLevel();
+        java.util.Iterator<Blow> it = BLOWS.iterator();
+        java.util.List<Blow> due = new java.util.ArrayList<>();
+        while (it.hasNext()) {
+            Blow b = it.next();
+            if (b.reed().equals(player.getUUID()) && now >= b.when()) {
+                it.remove();
+                due.add(b);
             }
         }
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_JUMP, SoundSource.PLAYERS, 1.0F, 0.6F);
-        data.set(Live.REED_STRETCHING, true);
-        ARM_BACK.put(player.getUUID(), now + PUNCH_TICKS);
-        FantasticFour.fx(player, FantasticFxPayload.STRETCH, fist, Vec3.ZERO, PUNCH_TICKS, 0);
-        return true;
+        for (Blow b : due) {
+            land(level, b);
+        }
     }
 
     // ---- G: the ball ----
@@ -491,7 +597,7 @@ public final class ReedAbilities {
             return false;
         }
         if (data.is(Live.REED_WRAPPING)) {
-            endWrap(player, data, now);
+            fling(player, data, now);
             return true;
         }
         if (!data.isReady(HeroAbility.REED_WRAP, now)) {
@@ -517,6 +623,134 @@ public final class ReedAbilities {
         data.startCooldown(HeroAbility.REED_WRAP, now, WRAP_COOLDOWN);
         FantasticFour.fx(player, FantasticFxPayload.WRAP, wrap == null ? player.position() : wrap.hold(), Vec3.ZERO,
                 wrap == null ? -1 : wrap.target(), 0);
+    }
+
+    /** (3.30) How hard N again throws what he held bound; what it takes when it hits something. */
+    public static final double FLING_SPEED = 1.9;
+    static final float FLING_DAMAGE = 6.0F;
+    static final int FLING_TICKS = 40;
+
+    /** A creature thrown: by whom, since when. */
+    record Fling(UUID reed, long since) {
+    }
+
+    private static final Map<Integer, Fling> FLUNG = new HashMap<>();
+
+    /**
+     * (3.30, Yuval: as interactive as possible) N again while he holds a creature bound: he swings it round and throws it
+     * where he looks; it is hurt when it strikes the ground or a wall.
+     */
+    static void fling(ServerPlayer player, PowerData data, long now) {
+        Wrap wrap = WRAPS.get(player.getUUID());
+        Entity e = wrap == null ? null : player.level().getEntity(wrap.target());
+        endWrap(player, data, now);
+        if (!(e instanceof LivingEntity target) || !target.isAlive()) {
+            return;
+        }
+        Vec3 look = player.getLookAngle();
+        Vec3 v = look.scale(FLING_SPEED).add(0, 0.35, 0);
+        target.setDeltaMovement(v);
+        target.hurtMarked = true;
+        target.hasImpulse = true;
+        FLUNG.put(target.getId(), new Fling(player.getUUID(), now));
+        player.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SLIME_JUMP, SoundSource.PLAYERS, 1.3F, 0.5F);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0F, 0.7F);
+        FantasticFour.fx(player, FantasticFxPayload.FLING, target.position(), v, target.getId(), 8);
+    }
+
+    /** Whether a creature is flying, thrown by Reed (the tests'). */
+    public static boolean flung(Entity entity) {
+        return FLUNG.containsKey(entity.getId());
+    }
+
+    private static void flingTick(ServerPlayer player, long now) {
+        java.util.Iterator<Map.Entry<Integer, Fling>> it = FLUNG.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<Integer, Fling> e = it.next();
+            if (!e.getValue().reed().equals(player.getUUID())) {
+                continue;
+            }
+            long age = now - e.getValue().since();
+            Entity target = player.level().getEntity(e.getKey());
+            if (!(target instanceof LivingEntity living) || !living.isAlive() || age > FLING_TICKS) {
+                it.remove();
+                continue;
+            }
+            if (age > 2 && (living.horizontalCollision || living.onGround() || living.isInWater())) {
+                it.remove();
+                if (!living.isInWater()) {
+                    FantasticFour.hurt(player, living, DamageTypes.PLAYER_ATTACK, FLING_DAMAGE, null);
+                    player.serverLevel().sendParticles(ParticleTypes.EXPLOSION, living.getX(), living.getY() + 0.5, living.getZ(), 1, 0, 0, 0, 0);
+                    player.level().playSound(null, living.getX(), living.getY(), living.getZ(), SoundEvents.GENERIC_SMALL_FALL,
+                            SoundSource.PLAYERS, 1.2F, 0.6F);
+                }
+                living.fallDistance = 0.0F;
+            }
+        }
+    }
+
+    // ---- 3.30: the rubber body moving him (his own client moves him; the server tells the others) ----
+
+    /** Who glides spread out like a parachute (the fall does not count meanwhile). */
+    private static final java.util.Set<UUID> GLIDERS = new java.util.HashSet<>();
+    /** When each creature was last struck by his rolling ball. */
+    private static final Map<Integer, Long> RAMMED = new HashMap<>();
+    static final float RAM_DAMAGE = 3.0F;
+
+    /** His client glided or bounced him ({@link com.kolodkingal.enhanced.network.ReedMovePayload}). */
+    public static void moved(ServerPlayer player, int kind, int value) {
+        PowerData data = Powers.get(player);
+        if (!data.has(HeroAbility.REED_RUBBER)) {
+            return;
+        }
+        if (kind == com.kolodkingal.enhanced.network.ReedMovePayload.GLIDE) {
+            boolean on = value == 1 && !player.onGround();
+            if (on ? GLIDERS.add(player.getUUID()) : GLIDERS.remove(player.getUUID())) {
+                player.fallDistance = 0.0F;
+                if (on) {
+                    player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ELYTRA_FLYING,
+                            SoundSource.PLAYERS, 0.25F, 1.6F);
+                }
+                FantasticFour.fx(player, FantasticFxPayload.BOUNCE, player.position(), Vec3.ZERO, on ? -1 : -2, 0);
+            }
+        } else if (kind == com.kolodkingal.enhanced.network.ReedMovePayload.BOUNCE) {
+            int strength = net.minecraft.util.Mth.clamp(value, 0, 100);
+            player.fallDistance = 0.0F;
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_JUMP_SMALL,
+                    SoundSource.PLAYERS, 0.6F + strength / 100.0F, 1.3F - strength / 250.0F);
+            player.serverLevel().sendParticles(ParticleTypes.ITEM_SLIME, player.getX(), player.getY() + 0.1, player.getZ(),
+                    4 + strength / 8, 0.4, 0.05, 0.4, 0.1);
+            FantasticFour.fx(player, FantasticFxPayload.BOUNCE, player.position(), Vec3.ZERO, strength, 0);
+        }
+    }
+
+    /** Whether he glides spread out (the tests'). */
+    public static boolean gliding(Player player) {
+        return GLIDERS.contains(player.getUUID());
+    }
+
+    /** (3.30) His ball rolling fast into a creature knocks it over. */
+    private static void ramTick(ServerPlayer player, long now) {
+        Vec3 v = player.position().subtract(player.xo, player.yo, player.zo);
+        double speed = Math.sqrt(v.x * v.x + v.z * v.z);
+        if (speed < 0.28) {
+            return;
+        }
+        for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(0.35).expandTowards(v),
+                e -> e != player && e.isAlive() && FantasticFour.mayHurt(player, e))) {
+            Long last = RAMMED.get(e.getId());
+            if (last != null && now - last < 15) {
+                continue;
+            }
+            RAMMED.put(e.getId(), now);
+            FantasticFour.hurt(player, e, DamageTypes.PLAYER_ATTACK, RAM_DAMAGE + (float) (speed * 6.0), null);
+            FantasticFour.push(e, player.position(), 0.8 + speed * 2.0, 0.35, player);
+            player.level().playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.SLIME_BLOCK_HIT, SoundSource.PLAYERS, 1.2F, 0.7F);
+            player.serverLevel().sendParticles(ParticleTypes.ITEM_SLIME, e.getX(), e.getY() + 0.5, e.getZ(), 8, 0.3, 0.3, 0.3, 0.1);
+        }
+        if (RAMMED.size() > 64) {
+            RAMMED.values().removeIf(t -> now - t > 40);
+        }
     }
 
     /** The creature he holds bound (the tests'), or -1. */
@@ -553,9 +787,16 @@ public final class ReedAbilities {
 
     // ---- his body ----
 
+    /** (3.30) How much further his stretching arms reach to mine, build, open and strike by hand. */
+    public static final double REACH_BONUS = 6.0;
+    private static final ResourceLocation BLOCK_REACH = Enhanced.id("reed_block_reach");
+    private static final ResourceLocation ENTITY_REACH = Enhanced.id("reed_entity_reach");
+
     static void applyBody(ServerPlayer player, PowerData data) {
         boolean body = data.has(HeroAbility.REED_RUBBER);
         FantasticFour.setModifier(player, Attributes.MAX_HEALTH, BODY_HEALTH, 6.0, body);
+        FantasticFour.setModifier(player, Attributes.BLOCK_INTERACTION_RANGE, BLOCK_REACH, REACH_BONUS, body);
+        FantasticFour.setModifier(player, Attributes.ENTITY_INTERACTION_RANGE, ENTITY_REACH, REACH_BONUS * 0.5, body);
         if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
         }
@@ -583,6 +824,13 @@ public final class ReedAbilities {
 
     static void tick(ServerPlayer player, PowerData data) {
         long now = player.level().getGameTime();
+        if (!BLOWS.isEmpty()) {
+            blowsTick(player, now);
+        }
+        Long wind = WINDS.get(player.getUUID());
+        if (wind != null && now - wind > CHARGE_HOLD_MAX) {
+            release(player, data, now);
+        }
         Long back = ARM_BACK.get(player.getUUID());
         if (back != null && now >= back) {
             ARM_BACK.remove(player.getUUID());
@@ -592,6 +840,16 @@ public final class ReedAbilities {
         FantasticFour.setModifier(player, Attributes.MOVEMENT_SPEED, BALL_SPEED, 0.5, ball, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         if (ball) {
             player.fallDistance = 0.0F;
+            ramTick(player, now);
+        }
+        if (!FLUNG.isEmpty()) {
+            flingTick(player, now);
+        }
+        if (GLIDERS.contains(player.getUUID())) {
+            player.fallDistance = 0.0F;
+            if (player.onGround() || player.isInWater() || data.is(Live.REED_BALL)) {
+                moved(player, com.kolodkingal.enhanced.network.ReedMovePayload.GLIDE, 0);
+            }
         }
         if (data.is(Live.REED_SWINGING)) {
             swingTick(player, data, now);
@@ -628,11 +886,17 @@ public final class ReedAbilities {
         data.set(Live.REED_STRETCHING, false);
         FantasticFour.setModifier(player, Attributes.MOVEMENT_SPEED, BALL_SPEED, 0, false);
         FantasticFour.setModifier(player, Attributes.MAX_HEALTH, BODY_HEALTH, 0, false);
+        FantasticFour.setModifier(player, Attributes.BLOCK_INTERACTION_RANGE, BLOCK_REACH, 0, false);
+        FantasticFour.setModifier(player, Attributes.ENTITY_INTERACTION_RANGE, ENTITY_REACH, 0, false);
         forget(player.getUUID());
         player.refreshDimensions();
     }
 
     static void forget(UUID player) {
+        WINDS.remove(player);
+        GLIDERS.remove(player);
+        FLUNG.values().removeIf(f -> f.reed().equals(player));
+        BLOWS.removeIf(b -> b.reed().equals(player));
         HEADS.remove(player);
         ARM_BACK.remove(player);
         SWINGS.remove(player);
@@ -641,6 +905,11 @@ public final class ReedAbilities {
     }
 
     static void clear() {
+        WINDS.clear();
+        GLIDERS.clear();
+        FLUNG.clear();
+        RAMMED.clear();
+        BLOWS.clear();
         HEADS.clear();
         ARM_BACK.clear();
         SWINGS.clear();

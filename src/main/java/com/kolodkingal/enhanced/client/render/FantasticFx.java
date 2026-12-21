@@ -85,7 +85,12 @@ public final class FantasticFx {
         }
         long now = mc.level.getGameTime();
         switch (p.kind()) {
-            case FantasticFxPayload.STRETCH -> MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), p.b(), p.arg(), 0, now, Math.max(2, p.arg())));
+            case FantasticFxPayload.STRETCH -> {
+                if (Boolean.getBoolean("enhanced.mindtour")) {
+                    com.kolodkingal.enhanced.Enhanced.LOGGER.info("reed punch fx: at {} life {} travel {} now {}", p.a(), p.arg(), p.arg2(), now);
+                }
+                MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), p.b(), p.arg(), p.arg2(), now, Math.max(2, p.arg())));
+            }
             case FantasticFxPayload.HEAD -> {
                 if (p.arg() == 1) {
                     if (mc.player != null && p.entityId() == mc.player.getId() && HEADS.containsKey(p.entityId())) {
@@ -147,7 +152,8 @@ public final class FantasticFx {
                             Math.cos(a) * speed, up, Math.sin(a) * speed);
                 }
             }
-            case FantasticFxPayload.SWING, FantasticFxPayload.WRAP, FantasticFxPayload.PULL -> ReedFx.onPayload(mc, p, now);
+            case FantasticFxPayload.SWING, FantasticFxPayload.WRAP, FantasticFxPayload.PULL, FantasticFxPayload.WIND,
+                 FantasticFxPayload.IMPACT, FantasticFxPayload.BOUNCE, FantasticFxPayload.FLING -> ReedFx.onPayload(mc, p, now);
             case FantasticFxPayload.QUAKE -> MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), Vec3.ZERO, p.arg(), p.arg2(), now,
                     p.arg2() == 1 ? 16 : 8));
             default -> {
@@ -195,6 +201,9 @@ public final class FantasticFx {
         ReedFx.tick(mc);
         rocketCamera(mc);
         long now = mc.level.getGameTime();
+        if (Boolean.getBoolean("enhanced.mindtour") && !MOMENTS.isEmpty()) {
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("fx tick: {} moments, now {}, first start {}", MOMENTS.size(), now, MOMENTS.get(0).start());
+        }
         MOMENTS.removeIf(m -> now - m.start() > m.life());
         HURLS.values().removeIf(m -> now - m.start() > m.life());
         // Sue's fields go with her (3.26.1)
@@ -377,6 +386,9 @@ public final class FantasticFx {
 
     public static void render(Minecraft mc, ClientLevel level, MultiBufferSource.BufferSource buffers, Matrix4f pose, Vec3 camera,
                               float partialTick, float time) {
+        if (Boolean.getBoolean("enhanced.mindtour") && !MOMENTS.isEmpty()) {
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("fx render entry: {} moments, t {}", MOMENTS.size(), time);
+        }
         boolean any = ReedFx.any() || !MOMENTS.isEmpty() || !HEADS.isEmpty() || !FIELDS.isEmpty() || !SHIELDS.isEmpty() || !GRABS.isEmpty() || !HURLS.isEmpty();
         List<AbstractClientPlayer> balls = new ArrayList<>();
         List<AbstractClientPlayer> torches = new ArrayList<>();
@@ -392,6 +404,12 @@ public final class FantasticFx {
         turnEye(mc);
         long now = level.getGameTime();
         float t = now + partialTick;
+        if (Boolean.getBoolean("enhanced.mindtour") && !MOMENTS.isEmpty() && mc.player != null && mc.player.tickCount % 3 == 0) {
+            for (Moment m : MOMENTS) {
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("fx moment kind {} entity {} -> {} start {} t {}", m.kind(), m.entityId(),
+                        level.getEntity(m.entityId()), m.start(), t);
+            }
+        }
         VertexConsumer vc = buffers.getBuffer(EnhancedRenderTypes.ENERGY_VEIL);
         // Reed: his arm (the arm itself, stretched: the model's own right arm is hidden meanwhile), his neck with his own head at its
         // end (the head on his shoulders is hidden), his ball with the 4 on it and his head on top
@@ -401,16 +419,19 @@ public final class FantasticFx {
         List<Object[]> balled = new ArrayList<>();
         for (Moment m : MOMENTS) {
             if (m.kind() == FantasticFxPayload.STRETCH && level.getEntity(m.entityId()) instanceof AbstractClientPlayer reed) {
-                float k = (t - m.start()) / m.life();
-                float out = k < 0.5F ? k * 2 : (1 - k) * 2;
-                out = Mth.clamp(out * 1.4F, 0, 1);
+                // (3.30, the feeling) out fast to the target (overshooting a hair), a beat there, then a rubbery snap back
+                float out = ReedFx.punchOut(t - m.start(), m.life(), m.arg2());
                 Vec3 shoulder = shoulder(reed, partialTick);
                 Vec3 fist = shoulder.add(m.a().subtract(shoulder).scale(Math.max(0.12F, out)));
+                out = Mth.clamp(out, 0, 1);
                 float scale = (float) reed.getScale();
                 Vec3 sa = shoulder.subtract(camera);
                 Vec3 fa = fist.subtract(camera);
                 // (3.27.2) his own arm, stretched: smooth, round, in his skin's own colours
                 stretched.add(new Object[]{reed, shoulder, fist, out});
+                if (Boolean.getBoolean("enhanced.mindtour") && reed.tickCount % 2 == 0) {
+                    com.kolodkingal.enhanced.Enhanced.LOGGER.info("reed punch arm: out {} fist {} shoulder {}", out, fist, shoulder);
+                }
             }
         }
         for (Map.Entry<Integer, Vec3> head : HEADS.entrySet()) {
@@ -510,6 +531,7 @@ public final class FantasticFx {
             ReedFx.ball(level, buffers, pose, camera, (AbstractClientPlayer) b[0], (Vec3) b[1], (float) b[2], (float) b[3], (Vec3) b[4], t);
         }
         ReedFx.swings(mc, level, buffers, pose, camera, partialTick);
+        ReedFx.winds(mc, level, buffers, pose, camera, partialTick);
         for (Object[] h : skinHeads) {
             skinHead(level, buffers, pose, (AbstractClientPlayer) h[0], ((Vec3) h[1]).subtract(camera), (Vec3) h[1], (float) h[2],
                     (float) h[3], (float) h[4]);
@@ -919,7 +941,7 @@ public final class FantasticFx {
     }
 
     /** His right shoulder, as the body turns. */
-    private static Vec3 shoulder(AbstractClientPlayer player, float partialTick) {
+    static Vec3 shoulder(AbstractClientPlayer player, float partialTick) {
         Vec3 tracked = HandTracker.shoulder(player, HumanoidArm.RIGHT, partialTick);
         if (tracked != null) {
             return tracked.add(0, -0.12 * player.getScale(), 0);

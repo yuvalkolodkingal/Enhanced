@@ -175,6 +175,242 @@ public final class MindTour {
      * (3.27.3) Yuval's Mister Fantastic and Human Torch: the arm and neck in the skin's own colours, smooth, the neck round a
      * wall and into his head, the ball, the swing on a pillar, the grab and the bind; the Torch's body of fire; thermal vision.
      */
+    /** Stops (or starts again) the world's clock, for a still picture of a moment. */
+    private static void freeze(boolean on) {
+        server(p -> p.getServer().tickRateManager().setFrozen(on), 2);
+    }
+
+    /** Points his eyes at {@code at}. */
+    private static void aim(ServerPlayer p, Vec3 at) {
+        Vec3 d = at.subtract(p.getEyePosition());
+        p.setYRot((float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90.0F);
+        p.setXRot((float) -(Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG));
+        p.setYHeadRot(p.getYRot());
+        float yaw = p.getYRot();
+        float pitch = p.getXRot();
+        // (his own client turns him: the turn is set there too)
+        Minecraft.getInstance().execute(() -> {
+            var me = Minecraft.getInstance().player;
+            if (me != null) {
+                me.setYRot(yaw);
+                me.setXRot(pitch);
+                me.yRotO = yaw;
+                me.xRotO = pitch;
+                me.setYHeadRot(yaw);
+            }
+        });
+    }
+
+    /** Turns him (his own client) to a yaw and pitch. */
+    private static void turn(ServerPlayer p, float yaw, float pitch) {
+        aim(p, p.getEyePosition().add(Vec3.directionFromRotation(pitch, yaw)));
+    }
+
+    /** (3.30) The Human Torch and Jim Hammond flying flat out: their flames from behind, the side and ahead. */
+    private static void torch300() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        for (String who : new String[]{"torch", "jim"}) {
+            server(p -> {
+                p.setGameMode(GameType.CREATIVE);
+                { net.minecraft.server.level.ServerLevel level = p.getServer().overworld(); level.setDayTime(6000); level.setWeatherParameters(24000, 0, false, false); }
+                if (who.equals("torch")) {
+                    Powers.awaken(p, Power.HUMAN_TORCH, "first_steps", false);
+                } else {
+                    Powers.awaken(p, Power.JIM_HAMMOND);
+                }
+                p.teleportTo(p.getX(), p.getY() + 12.0, p.getZ());
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+                p.setYRot(-90.0F);
+                p.setXRot(0.0F);
+            }, 30);
+            client(() -> {
+                Minecraft mc = Minecraft.getInstance();
+                mc.player.setYRot(-90.0F);
+                mc.player.setXRot(0.0F);
+                mc.options.hideGui = true;
+                mc.options.keySprint.setDown(true);
+                mc.options.keyUp.setDown(true);
+            }, 30);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot(who + "01_flat_behind", 6);
+            client(() -> Minecraft.getInstance().player.setXRot(25.0F), 4);
+            shot(who + "02_dive_behind", 6);
+            client(() -> Minecraft.getInstance().player.setXRot(0.0F), 4);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot(who + "03_flat_front", 6);
+            camera(CameraType.THIRD_PERSON_BACK);
+            client(() -> Minecraft.getInstance().player.setYRot(-50.0F), 3);
+            shot(who + "04_flat_turning", 3);
+            client(() -> {
+                Minecraft mc = Minecraft.getInstance();
+                mc.options.keySprint.setDown(false);
+                mc.options.keyUp.setDown(false);
+                mc.player.setYRot(-90.0F);
+            }, 30);
+            shot(who + "05_hover", 4);
+        }
+        ownCamera();
+    }
+
+    /** (3.30) Mister Fantastic's feel: the wound-up punch, the far reach, the bounce, the glide, the ball, the throw. */
+    private static void reed300() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        final net.minecraft.core.BlockPos[] base = new net.minecraft.core.BlockPos[1];
+        final int[] zombie = new int[1];
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            { net.minecraft.server.level.ServerLevel level = p.getServer().overworld(); level.setDayTime(6000); level.setWeatherParameters(24000, 0, false, false); }
+            Powers.awaken(p, Power.MISTER_FANTASTIC, "first_steps", false);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 20000, 4, true, false));
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 20000, 2, true, false));
+            surface(p, p.getX() + 60, p.getZ());
+            base[0] = p.blockPosition();
+            for (int x = -12; x <= 12; x++) {
+                for (int z = -6; z <= 24; z++) {
+                    p.level().setBlockAndUpdate(base[0].offset(x, -1, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+                    for (int y = 0; y <= 40; y++) {
+                        p.level().setBlockAndUpdate(base[0].offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    }
+                }
+            }
+            // a wall to the east (the ball bounces off it) and a block to mine far off
+            for (int z = -2; z <= 6; z++) {
+                for (int y = 0; y <= 2; y++) {
+                    p.level().setBlockAndUpdate(base[0].offset(-9, y, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+                }
+            }
+            p.level().setBlockAndUpdate(base[0].offset(4, 1, 7), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState());
+            p.teleportTo(base[0].getX() + 0.5, base[0].getY(), base[0].getZ() + 0.5);
+            net.minecraft.world.entity.monster.Husk z = net.minecraft.world.entity.EntityType.HUSK.create(p.level());
+            z.moveTo(base[0].getX() + 0.5, base[0].getY(), base[0].getZ() + 14.5, 180, 0);
+            z.setNoAi(true);
+            z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
+            z.setHealth(500);
+            z.setPersistenceRequired();
+            p.level().addFreshEntity(z);
+            zombie[0] = z.getId();
+            aim(p, z.position().add(0, 1.2, 0));
+        }, 40);
+        // the neck: out ahead, from every side (the world stands still for the pictures)
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 10);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(true), 12);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 1);
+        client(() -> Minecraft.getInstance().options.keyRight.setDown(true), 6);
+        client(() -> Minecraft.getInstance().options.keyRight.setDown(false), 1);
+        client(() -> com.kolodkingal.enhanced.client.render.FantasticFx.devOutsideView = true, 10);
+        freeze(true);
+        sideCamera(4.0, 1.8, 2.0, 120.0F, 15.0F);
+        shot("n01_neck_side", 10);
+        sideCamera(-3.0, 2.5, -3.0, -45.0F, 20.0F);
+        shot("n02_neck_behind", 10);
+        sideCamera(1.0, 5.0, 3.0, 160.0F, 55.0F);
+        shot("n03_neck_above", 10);
+        sideCamera(1.6, 2.3, 2.6, 150.0F, 25.0F);
+        shot("n04_neck_collar", 10);
+        freeze(false);
+        client(() -> com.kolodkingal.enhanced.client.render.FantasticFx.devOutsideView = false, 2);
+        ownCamera();
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 10);
+        server(p -> {
+            if (p.level().getEntity(zombie[0]) instanceof net.minecraft.world.entity.Entity z) {
+                aim(p, z.position().add(0, 1.2, 0));
+            }
+        }, 10);
+        // the wind-up: R held, his arm drawn back and trembling
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, false), 24);
+        freeze(true);
+        sideCamera(7.0, 1.6, 6.0, 90.0F, 5.0F);
+        shot("p01_wind_up", 10);
+        sideCamera(2.2, 1.5, 0.8, 110.0F, 15.0F);
+        shot("p01b_wind_up_close", 10);
+        sideCamera(7.0, 1.6, 6.0, 90.0F, 5.0F);
+        freeze(false);
+        // let go: the fist flies, lands, and snaps back
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, false, false), 1);
+        freeze(true);
+        shot("p02_fist_flies", 10);
+        sideCamera(1.8, 1.6, -0.8, 40.0F, 10.0F);
+        shot("p02b_arm_from_shoulder", 10);
+        sideCamera(-2.5, 1.8, 1.0, -110.0F, 10.0F);
+        shot("p02c_arm_other_side", 10);
+        sideCamera(7.0, 1.6, 6.0, 90.0F, 5.0F);
+        freeze(false);
+        shot("p03_fist_lands", 2);
+        shot("p04_snap_back", 4);
+        ownCamera();
+        if (Boolean.getBoolean("enhanced.mindtour.punchonly")) {
+            return;
+        }
+        // the far reach: he mines a log 8 blocks off, his arm stretched to it
+        server(p -> aim(p, Vec3.atCenterOf(base[0].offset(4, 1, 7))), 30);
+        camera(CameraType.THIRD_PERSON_BACK);
+        client(() -> Minecraft.getInstance().options.keyAttack.setDown(true), 4);
+        shot("r01_reach_mining", 12);
+        client(() -> Minecraft.getInstance().options.keyAttack.setDown(false), 2);
+        // the bounce: dropped from 14 blocks, he bounces back up, squashed then stretched
+        server(p -> {
+            p.teleportTo(base[0].getX() + 0.5, base[0].getY() + 14, base[0].getZ() - 3.5);
+            p.setXRot(10.0F);
+            turn(p, 0.0F, 10.0F);
+        }, 10);
+        sideCamera(6.0, -10.0, 0.0, 90.0F, -5.0F);
+        shot("b01_falling", 20);
+        shot("b02", 6);
+        shot("b03", 3);
+        shot("b04", 3);
+        shot("b05", 3);
+        shot("b06", 4);
+        shot("b07", 6);
+        ownCamera();
+        // the glide: from high up, jump held: spread out like a parachute
+        server(p -> {
+            p.teleportTo(base[0].getX() + 0.5, base[0].getY() + 36, base[0].getZ() - 3.5);
+            turn(p, 0.0F, 20.0F);
+        }, 30);
+        camera(CameraType.THIRD_PERSON_BACK);
+        client(() -> Minecraft.getInstance().options.keyJump.setDown(true), 8);
+        shot("g01_glide_back", 12);
+        sideCamera(5.0, -1.5, 3.0, 120.0F, -15.0F);
+        shot("g02_glide_side", 1);
+        ownCamera();
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("g03_glide_later", 20);
+        client(() -> Minecraft.getInstance().options.keyJump.setDown(false), 2);
+        // the ball: rolled hard at the wall, it bounces back off it
+        server(p -> {
+            p.teleportTo(base[0].getX() + 0.5, base[0].getY(), base[0].getZ() + 2.5);
+            turn(p, 90.0F, 15.0F);
+        }, 40);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false), 10);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(true), 2);
+        shot("c01_ball_rolls", 10);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 6);
+        shot("c02_ball_off_wall", 2);
+        shot("c03_ball_rolls_on", 6);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false), 20);
+        // the bind and the throw
+        server(p -> {
+            p.teleportTo(base[0].getX() + 0.5, base[0].getY(), base[0].getZ() + 0.5);
+            if (p.level().getEntity(zombie[0]) instanceof net.minecraft.world.entity.Mob z) {
+                z.teleportTo(base[0].getX() + 0.5, base[0].getY(), base[0].getZ() + 8.5);
+                z.setNoAi(false); // (a creature with no will of its own cannot be thrown: it does not move at all)
+                aim(p, z.position().add(0, 1.0, 0));
+            }
+        }, 20);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, true, false), 10);
+        sideCamera(9.0, 3.0, 4.0, 90.0F, 10.0F);
+        shot("f01_bound", 10);
+        server(p -> {
+            turn(p, 60.0F, -15.0F);
+        }, 4);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 5, true, false), 3);
+        shot("f02_thrown", 3);
+        shot("f03_flying", 5);
+        shot("f04_landed", 25);
+        ownCamera();
+    }
+
     private static void reed273() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
         server(p -> {
@@ -1698,6 +1934,14 @@ public final class MindTour {
         }
         if ("reed273".equals(System.getProperty("enhanced.mindtour.mode"))) {
             reed273();
+            return;
+        }
+        if ("reed300".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            reed300();
+            return;
+        }
+        if ("torch300".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            torch300();
             return;
         }
         if ("ff261".equals(System.getProperty("enhanced.mindtour.mode"))) {
