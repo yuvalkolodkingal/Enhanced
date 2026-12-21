@@ -1155,7 +1155,7 @@ Hold **N**. Not a Spectator, ability 5 rested, not already charging and at least
 | After | Weakness I and Slowness I for `burstDrainTicks`, none in Creative | 100 ticks |
 
 * **The wave** is a sphere that grows at `burstWaveSpeed` (1 block a tick) from where she hovered, ticked on `LevelTickEvent.Post`; each creature is hurt once. **The damage type** is `enhanced:phoenix_burst`: it goes through armour (`bypasses_armor`), is **not** fire (a Blaze takes it), is not `bypasses_invulnerability` (a phased Vision takes nothing) and is a member of `enhanced:mind_power`, so it is Phoenix mind power.
-* **Who.** The wave is an unaimed area attack: whoever the shared rule `AreaTargets.mayHurt` allows (hostile creatures, creatures after her or her team, the bosses, players with PvP on), and passive creatures (villagers, golems, animals, other players' pets) only with `burstHurtsPassives` (false). Never herself, her pets, her team, her hosts, Creative or Spectator players.
+* **Who.** The wave is an unaimed area attack: whoever the shared rule `AreaTargets.mayHurt` allows (since 3.29.7 every creature, players with PvP on), or with `burstHurtsEveryCreature` false only foes (`AreaTargets.mayHunt`). Never herself, her pets, her team, her hosts, Creative or Spectator players.
 * **Blocks.** Never broken. With `mobGriefing` and `burstSetsFire`, up to `burstMaxFireBlocks` (40) fires on flammable ground where the wave passes, never where `BossFights.protects`, spawn protection, a claim or the world border says no.
 * **Cleansing.** On release she loses `SPELLBOUND`, `CONFUSED`, Nausea, Slowness, Blindness and Darkness. Wanda's Chaos Shield is worn down by it (the rest passes through), like an explosion.
 * A creature it kills leaves a puff of golden ash.

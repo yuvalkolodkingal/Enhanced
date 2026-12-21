@@ -510,7 +510,7 @@ public final class AgathaTests {
     }
 
     @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 160)
-    public static void theRunesBindAndBurnTheHostileOnly(GameTestHelper helper) {
+    public static void theRunesBindAndBurnEveryCreatureInTheCircle(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer player = agatha(f, 10.5, 2.5);
         Zombie zombie = zombie(helper, 10.5, 12.5);
@@ -522,13 +522,13 @@ public final class AgathaTests {
             PowerTicker.tick(player);
             if (t == 2) {
                 check(zombie.hasEffect(ModEffects.SPELLBOUND), "a zombie in the circle is bound");
-                check(!pig.hasEffect(ModEffects.SPELLBOUND) && !outside.hasEffect(ModEffects.SPELLBOUND), "not the pig, not the zombie outside");
+                check(pig.hasEffect(ModEffects.SPELLBOUND) && !outside.hasEffect(ModEffects.SPELLBOUND), "the pig too, not the zombie outside");
             }
             if (t == 30) {
                 DamageSource last = zombie.getLastDamageSource();
                 check(zombie.getHealth() < zombie.getMaxHealth() && last != null && last.is(ModDamageTypes.AGATHA_RUNES)
                         && last.is(ModTags.DARK_MAGIC), "and burned by dark magic: " + last);
-                check(pig.getHealth() == pig.getMaxHealth(), "the pig is not burned");
+                check(pig.getHealth() < pig.getMaxHealth(), "the pig is burned too");
             }
             if (t == ticks + 4) {
                 check(AgathaAbilities.trapOf(player) == null, "the runes go out after runeTicks");

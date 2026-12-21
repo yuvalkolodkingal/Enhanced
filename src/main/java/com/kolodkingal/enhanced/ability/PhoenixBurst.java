@@ -38,7 +38,7 @@ import java.util.UUID;
  * <p>The damage type is {@code enhanced:phoenix_burst}: it goes through armour (so a Netherite zombie takes all of it)
  * and is not fire (so a Blaze takes it), is Phoenix mind power (it breaks Apocalypse's shield) and does not go through
  * a phased Vision. Who it may hurt is the shared rule of area attacks ({@link AreaTargets#mayHurt}): hostile creatures,
- * creatures after her, the bosses, and players with PvP on; the others only if {@code burstHurtsPassives} says so. Never
+ * creatures after her, the bosses, and players with PvP on; the others only if {@code burstHurtsEveryCreature} says so. Never
  * herself, her pets, her team, her hosts, Creative or Spectator players.
  */
 public final class PhoenixBurst {
@@ -134,7 +134,8 @@ public final class PhoenixBurst {
         inside.sort(Comparator.comparingDouble(e -> bodyCentre(e).distanceToSqr(wave.centre)));
         for (LivingEntity target : inside) {
             wave.hit.add(target.getId());
-            if (!PhoenixAbilities.isHers(owner, target) && AreaTargets.mayHurt(owner, target, PhoenixConfig.BURST_HURTS_PASSIVES.get())) {
+            if (!PhoenixAbilities.isHers(owner, target) && (PhoenixConfig.BURST_HURTS_PASSIVES.get()
+                    ? AreaTargets.mayHurt(owner, target, false) : AreaTargets.mayHunt(owner, target))) {
                 burn(level, owner, wave, target);
             }
         }

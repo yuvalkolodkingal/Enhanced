@@ -573,7 +573,7 @@ public final class UltronTests {
             assertNear(flier.getDeltaMovement().y, -1.2, 0.01, "what flies is slammed into the ground");
             MobEffectInstance slow = close.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
             check(slow != null && slow.getAmplifier() == 0 && slow.getDuration() > 50, "Slowness I for three seconds");
-            check(pig.getHealth() == pig.getMaxHealth(), "a pig is none of his business (the area rule)");
+            check(pig.getHealth() < pig.getMaxHealth(), "a pig is hurt too (the area rule)");
             check(creative.getHealth() == 20.0F && player.getHealth() == playerHealth, "not a Creative player, nor one with PvP off");
             check(drone.getHealth() == drone.getMaxHealth() && drone.getDeltaMovement().length() == 0.0, "and not his drones");
             hero.setShiftKeyDown(false);

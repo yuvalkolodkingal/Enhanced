@@ -187,33 +187,39 @@ public final class MjolnirShatter {
     }
 
     /**
-     * The enemies Thor can see within {@link #RANGE} blocks, the nearest {@link #MAX_FRAGMENTS} of them, nearest first.
+     * Whom the fragments strike: the creatures Thor can see within {@link #RANGE} blocks, at most {@link #MAX_FRAGMENTS};
+     * his enemies first, then every other creature (3.29.7), each nearest first.
      */
     public static List<LivingEntity> enemies(ServerPlayer thor) {
         List<LivingEntity> found = new ArrayList<>(thor.level().getEntitiesOfClass(LivingEntity.class, thor.getBoundingBox().inflate(RANGE),
-                e -> isEnemy(thor, e)));
-        found.sort(Comparator.comparingDouble(e -> e.distanceToSqr(thor)));
+                e -> isTarget(thor, e)));
+        found.sort(Comparator.<LivingEntity, Boolean>comparing(e -> !isEnemy(thor, e)).thenComparingDouble(e -> e.distanceToSqr(thor)));
         return found.size() > MAX_FRAGMENTS ? new ArrayList<>(found.subList(0, MAX_FRAGMENTS)) : found;
     }
 
     /**
-     * A hostile monster, or a creature or player going after Thor right now or who hurt him lately, that he can see.
-     * Not players who are in Creative or Spectator mode, or whom PvP rules out, and not his own pets.
+     * A creature or player the fragments may strike, that he can see. Not players who are in Creative or Spectator mode,
+     * or whom PvP rules out, and not his own pets.
      */
-    private static boolean isEnemy(ServerPlayer thor, LivingEntity e) {
+    private static boolean isTarget(ServerPlayer thor, LivingEntity e) {
         if (e == thor || !e.isAlive() || e.isSpectator() || e instanceof ArmorStand || e.distanceToSqr(thor) > RANGE * RANGE) {
             return false;
         }
         if (e instanceof Player player && (player.isCreative() || !thor.canHarmPlayer(player))) {
             return false;
         }
-        if (e instanceof TamableAnimal pet && pet.isOwnedBy(thor)) {
-            return false;
-        }
+        // (a player only if he is after Thor: the hammer does not break the peace between two heroes by itself)
+        boolean his = e instanceof TamableAnimal pet && pet.isOwnedBy(thor);
+        boolean target = !his && (isEnemy(thor, e) || !(e instanceof Player) && AreaTargets.mayHurt(thor, e, false));
+        return target && thor.hasLineOfSight(e);
+    }
+
+    /** A hostile monster, or a creature or player going after Thor right now or who hurt him lately. */
+    private static boolean isEnemy(ServerPlayer thor, LivingEntity e) {
         boolean hostile = e instanceof Enemy;
         boolean goingAfterHim = e instanceof Mob mob && mob.getTarget() == thor;
         boolean hurtHim = thor.getLastHurtByMob() == e && thor.tickCount - thor.getLastHurtByMobTimestamp() <= ATTACKER_MEMORY;
-        return (hostile || goingAfterHim || hurtHim) && thor.hasLineOfSight(e);
+        return hostile || goingAfterHim || hurtHim;
     }
 
     /** R while the hammer is in pieces: every fragment turns home at once. Returns false if it is not shattered. */

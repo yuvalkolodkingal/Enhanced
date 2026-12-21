@@ -73,7 +73,7 @@ The first time a worthy player with no other power lifts (and so claims) a Mjoln
 From *Thor: Love and Thunder*, where Jane's Mjolnir bursts into dozens of glowing fragments that each strike an enemy, then fly back and reassemble.
 
 * **Sneak + R** with **Mjolnir** in hand. Stormbreaker doesn't shatter: Sneak + R simply throws it, as R does.
-* Mjolnir bursts into glowing, crackling fragments: **one for each enemy Thor can see within 16 blocks**, the nearest 12 at most. Enemies are hostile monsters, and any creature or player that is going after him or has just hurt him. With nobody around, a ring of twelve bursts out and comes straight back. Players that PvP rules protect, and players in Creative or Spectator mode, are never targets.
+* Mjolnir bursts into glowing, crackling fragments: **one for each creature Thor can see within 16 blocks**, 12 at most: his enemies first (hostile monsters, and any creature or player that is going after him or has just hurt him), then every other creature but his own pets. With nobody around, a ring of twelve bursts out and comes straight back. Players that PvP rules protect, and players in Creative or Spectator mode, are never targets.
 * Each fragment curves in on its enemy and **strikes it for 6 damage, with knockback**. With the God of Thunder unleashed, lightning arcs from every hit. Then the fragment flies back.
 * When the last fragment is home, **Mjolnir is whole again in his hand**, still bound to its owner (in his inventory if his hand is busy).
 * While it is in pieces Mjolnir is not in his hand, but it counts as a weapon in flight, so Thor keeps flying. **R** calls the fragments home at once.

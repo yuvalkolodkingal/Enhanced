@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
  * (straight, but for lane L4's homing), and at the first creature or block: its {@link #damage()} to the creature it
  * struck and a small boom (to the others near, never breaking a block unless the server allows it). It pops in the air
  * after {@link #maxLife} ticks. Whom it hits is the heroes' rule ({@link AreaTargets#mayHurt}): it passes through his
- * pets, villagers and players when PvP is off.
+ * pets, and through players when PvP is off.
  *
  * <p>A flare of the Mark 3 ({@link #decoy}) draws a missile that is not its own to it.
  */

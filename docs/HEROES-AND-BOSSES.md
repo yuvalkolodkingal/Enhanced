@@ -48,7 +48,7 @@ and Hebrew together.
 Every method defaults to doing nothing. The client plug-ins are in `client/render/` (not `client/hero/` as the plan said)
 because what their animation hooks work on (`PoseContext`, `HeroAnimator.start`, `FirstPersonArms.Offset`, the helpers
 of `FlightEffects`) is package-private there. Also shared and finished: `EntityGlow` (who glows through walls and in what
-colour: register a source in `ClientSetup`, never edit the two mixins), `AreaTargets.mayHurt` (who an area attack may
+colour: register a source in `ClientSetup`, never edit the two mixins), `AreaTargets.mayHunt` (whom a helper may pick by itself), `AreaTargets.mayHurt` (who an area attack may
 hurt), `AwakeningItem` (the hold-to-use items), `ScepterRituals` (the table of what Loki's Scepter and the Tesseract do),
 `ShieldCost` (the interface a projectile implements for Wanda's shield), `BossHooks` (implemented by boss and minion
 entities), `BossFights` and the rest of the `boss/` package (the boss framework: section 7), `BossConfig` (`[boss]`).

@@ -95,6 +95,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Zombie;
@@ -1054,14 +1055,27 @@ public final class SkeletonTests {
 
         check(AreaTargets.mayHurt(owner, zombie, false), "a hostile creature is hurt");
         check(!AreaTargets.mayHurt(owner, owner, true), "the caster never is");
-        check(!AreaTargets.mayHurt(owner, villager, false) && !AreaTargets.mayHurt(owner, golem, false) && !AreaTargets.mayHurt(owner, cow, false),
-                "villagers, golems and animals are spared by default");
-        check(AreaTargets.mayHurt(owner, villager, true) && AreaTargets.mayHurt(owner, cow, true), "unless the hero's option says otherwise");
+        check(AreaTargets.mayHurt(owner, villager, false) && AreaTargets.mayHurt(owner, golem, false) && AreaTargets.mayHurt(owner, cow, false),
+                "a hero's attack hurts villagers, golems and animals too");
+        check(AreaTargets.mayHunt(owner, zombie) && !AreaTargets.mayHunt(owner, villager) && !AreaTargets.mayHunt(owner, golem)
+                && !AreaTargets.mayHunt(owner, cow), "his helpers go for the hostile one only by themselves");
+        check(!AreaTargets.mayHurt(zombie, villager, false) && AreaTargets.mayHurt(zombie, villager, true), "a monster's or boss's only where it says so");
+        Horse steed = TestKit.spawnWithNoFreeWill(helper, EntityType.HORSE, new Vec3(6.5, FLOOR, 12.5));
+        check(AreaTargets.mayHurt(owner, steed, false), "a wild horse is hurt");
+        steed.tameWithName(owner);
+        check(!AreaTargets.mayHurt(owner, steed, false), "the caster's own horse is not");
+        ServerPlayer neighbour = f.player(4.5, FLOOR, 4.5);
+        steed.setOwnerUUID(neighbour.getUUID());
+        f.pvp(false);
+        check(!AreaTargets.mayHurt(owner, steed, false), "nor another player's, with PvP off");
+        f.pvp(true);
+        check(AreaTargets.mayHurt(owner, steed, false), "with PvP on it is");
+        f.pvp(false);
         check(!AreaTargets.mayHurt(owner, stand, true), "an armour stand never is");
         check(!AreaTargets.mayHurt(owner, pet, true), "the caster's own pet never is");
-        check(!AreaTargets.mayHurt(owner, stray, false), "a wolf that minds its business is spared");
+        check(AreaTargets.mayHurt(owner, stray, false) && !AreaTargets.mayHunt(owner, stray), "a wolf that minds its business is hurt, but not hunted");
         stray.setTarget(owner);
-        check(AreaTargets.mayHurt(owner, stray, false), "a creature going after the caster is not");
+        check(AreaTargets.mayHunt(owner, stray), "a creature going after the caster is hunted too");
         helper.succeed();
     }
 

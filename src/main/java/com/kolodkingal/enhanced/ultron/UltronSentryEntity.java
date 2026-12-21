@@ -603,7 +603,7 @@ public class UltronSentryEntity extends PathfinderMob implements OwnableEntity, 
      * neutral one at peace.
      */
     private boolean hostile(ServerPlayer master, Mob mob) {
-        return fair(master, mob, false) && AreaTargets.mayHurt(master, mob, false)
+        return fair(master, mob, false) && AreaTargets.mayHunt(master, mob)
                 && !(mob instanceof UltronSentryEntity sentry && sentry.isDrone())
                 && !(mob instanceof NeutralMob neutral && !neutral.isAngryAt(master));
     }

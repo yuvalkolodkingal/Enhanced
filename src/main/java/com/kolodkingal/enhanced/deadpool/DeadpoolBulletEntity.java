@@ -36,8 +36,8 @@ import java.util.List;
 /**
  * One of Deadpool's cartoon bullets (3.7): a bright gold tracer, no gravity, never slows, never breaks or burns a block
  * (it ends in a spark). A projectile ({@code #minecraft:is_projectile} through its damage type), so the Reality Stone
- * bubbles it and shields stop it. Whom it hits is the heroes' rule ({@link AreaTargets#mayHurt}: monsters, those after
- * him, players only with PvP; never his pets, villagers or animals: the round passes them by).
+ * bubbles it and shields stop it. Whom it hits is the heroes' rule ({@link AreaTargets#mayHurt}: any creature,
+ * players only with PvP; never his own pets: the round passes them by).
  *
  * <p>The Trick Shot's round ({@link #trick}) bounces once: off the first block it meets, toward the nearest creature he
  * may hurt within {@code trickShotSeek} of the bounce that the bounce point can see (a ricochet's spark and ping), or,

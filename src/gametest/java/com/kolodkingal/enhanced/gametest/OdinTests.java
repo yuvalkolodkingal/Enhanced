@@ -62,6 +62,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.monster.Zombie;
@@ -460,7 +461,7 @@ public final class OdinTests {
         helper.succeed();
     }
 
-    /** V: a monster is banished (gone, nothing left); a named one resists and is hurt; a cow is spared and costs nothing. */
+    /** V: a monster is banished (gone, nothing left); a cow too; a named one resists and is hurt; a pet is spared and costs nothing. */
     @EnhancedTest(template = ARENA, batch = "odin_fight")
     public static void banishRemovesAMonsterButNotANamedOne(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
@@ -468,9 +469,15 @@ public final class OdinTests {
         PowerData data = Powers.get(odin);
         Cow cow = TestKit.spawnWithNoFreeWill(helper, EntityType.COW, new Vec3(9.5, FLOOR, 10.5));
         lookAt(odin, cow);
-        check(OdinAbilities.banish(odin, data) == OdinAbilities.Banished.NONE && cow.isAlive(), "a cow means no harm: spared");
+        Wolf pet = TestKit.spawnWithNoFreeWill(helper, EntityType.WOLF, new Vec3(3.5, FLOOR, 16.5));
+        pet.tame(odin);
+        lookAt(odin, pet);
+        check(OdinAbilities.banish(odin, data) == OdinAbilities.Banished.NONE && pet.isAlive(), "his wolf is an ally: spared");
         check(data.isReady(HeroAbility.ODIN_BANISH, now(odin)), "and that costs nothing");
-        cow.discard();
+        pet.discard();
+        ServerPlayer third = odin(f, 3.5, 15.5);
+        lookAt(third, cow);
+        check(OdinAbilities.banish(third, Powers.get(third)) == OdinAbilities.Banished.GONE && cow.isRemoved(), "a cow is banished like anything else");
 
         Zombie zombie = TestKit.spawnWithNoFreeWill(helper, EntityType.ZOMBIE, new Vec3(9.5, FLOOR, 10.5));
         lookAt(odin, zombie);

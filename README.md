@@ -72,6 +72,13 @@ on the [Releases](../../releases) page. The newest build is always marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.29.7
+
+* **Every hero's attacks hit every creature, not only hostile ones.** Villagers, Iron Golems, animals and other peaceful creatures used to be spared by most area attacks, shots, blades, dashes and roars. Now they are hit like a monster is, by every built-in hero, every custom hero and every spell. Still safe: your own pets, your horse, your summons, your team, and other players and their pets while PvP is off.
+* **What attacks by itself still picks only enemies** (Ultron's and Iron Man's drones on guard, Loki's fighting doubles, the Iron Spider's legs), so walking through a village with them out starts no massacre. Order Ultron's drones at a creature, or hit it yourself with the doubles or the legs out, and they go for it too.
+* **Odin's Banish works on any creature**, not only monsters. Allies, named creatures and bosses are as before.
+* The Phoenix Burst's server option is now `phoenix.burstHurtsEveryCreature` (`true`), in place of `burstHurtsPassives` (which was `false`).
+
 ## What's new in 3.29.4
 
 * **The people of the other worlds are no longer all called "Asgardian".** Latverians, the citizens of Earth-828, the survivors of 2149 and the Gamma world and the Hydra city's citizens show their own names (the What If people each have a name of their own) in Jean's Mind Reading, Odin's ravens' report, the danger sense and the shapeshift message.

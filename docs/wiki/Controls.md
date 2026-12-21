@@ -202,7 +202,7 @@ Sneak is the usual Minecraft sneak key (Shift by default).
 | Sneak + **R** as the Phoenix | **Mind Sense**: a ring of violet light finds every mind within 48 blocks through the walls and they glow on your screen for 6 seconds. |
 | Sneak + **V** as the Phoenix | Sets what you hold with telekinesis down gently. **When V isn't holding anything: tears out the block you look at**, even past a creature or a boss. |
 | Sneak + **B** as the Phoenix | The **Psionic Field**: everything living within 16 blocks, through walls, is held still for 3 seconds. |
-| Sneak + **R** as Spider-Man | The **Web Burst**: 24 strands fly out in every direction and wrap the hostile creatures near you (12 second cooldown). |
+| Sneak + **R** as Spider-Man | The **Web Burst**: 24 strands fly out in every direction and wrap the creatures near you (12 second cooldown). |
 | Sneak + **G** as Spider-Man, and keep holding **G** | The **Web Swing**: you swing on a web from the block you look at until you let go. |
 | Sneak + **V** as Spider-Man | Switches **Spider-Sense** on or off (Wall Crawl stays on). |
 | Sneak + **B** as the Iron Spider, then **B** again within 3 seconds | **Instant Kill**. |
@@ -320,7 +320,7 @@ With telekinesis, pressing the key again **launches** what you hold.
 
 1. Look at a creature or a block, up to 24 blocks away, and press **R**. A silver strand flies from your wrist and a splat sticks to the wall.
 2. A creature is wrapped for 6 seconds: it can barely move and can't jump. A block gets a patch of web in front of it. The web blocks vanish by themselves after 10 seconds.
-3. **Sneak + R** is the Web Burst: 24 strands fly out in every direction, wrapping the hostile creatures near you (villagers, animals and pets are spared), and then you wait 12 seconds. You can't be webbed yourself.
+3. **Sneak + R** is the Web Burst: 24 strands fly out in every direction, wrapping the creatures near you (your own pets are spared), and then you wait 12 seconds. You can't be webbed yourself.
 
 **Zipping and swinging (G)**
 
