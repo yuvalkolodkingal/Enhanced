@@ -86,7 +86,7 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Climbing redone** for Spider-Man, Beast and Nightcrawler, ceilings too.
 * **The Scarlet Witch and Billy open portals to every universe** with their own magic.
 * **Every hero's attacks hit every creature**, not only hostile ones, so watch out near villages. Your own pets, your summons and your team are safe.
-* **Mister Fantastic feels like rubber :** hold R to wind the punch up, he bounces where he lands (Sneak to land still), glides while you hold Jump as he falls, reaches further, and throws whoever he has wrapped (N again). His arms and neck are redrawn, and so is his own view while they stretch.
+* **Mister Fantastic feels like rubber:** hold R to wind the punch up, he bounces where he lands (Sneak to land still), glides while you hold Jump as he falls, reaches further, and throws whoever he has wrapped (N again). His arms and neck are redrawn, and so is his own view while they stretch.
 * The Human Torch's and Jim Hammond's flames stay whole when they fly flat.
 * **Known issue:** Mister Fantastic's neck and arms can still look wrong when they stretch. Send a screenshot in the Discord.
 
