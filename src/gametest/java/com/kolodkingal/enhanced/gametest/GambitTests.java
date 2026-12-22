@@ -2,6 +2,7 @@ package com.kolodkingal.enhanced.gametest;
 
 import com.kolodkingal.enhanced.ability.AbilityHandler;
 import com.kolodkingal.enhanced.ability.HeroLifecycle;
+import com.kolodkingal.enhanced.config.PhoenixConfig;
 import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.gambit.ChargeSize;
 import com.kolodkingal.enhanced.gambit.ChargedItemEntity;
@@ -9,11 +10,13 @@ import com.kolodkingal.enhanced.gambit.GambitAbilities;
 import com.kolodkingal.enhanced.gambit.GambitStaff;
 import com.kolodkingal.enhanced.platform.test.EnhancedTest;
 import com.kolodkingal.enhanced.power.Power;
+import com.kolodkingal.enhanced.registry.ModEffects;
 import com.kolodkingal.enhanced.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Husk;
@@ -255,6 +258,24 @@ public final class GambitTests {
             check(remy.getHealth() >= 12.0F, "he heals: " + remy.getHealth());
             helper.succeed();
         }, remy);
+    }
+
+    /** Jean's Psionic Field, the real thing: Gambit is held half as long as the one beside him. */
+    @EnhancedTest(template = ARENA, batch = "solo_gambit_in_jeans_field")
+    public static void jeansFieldHoldsHimHalfAsLong(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        f.config(PhoenixConfig.PSIONIC_RADIUS, 8);
+        f.config(PhoenixConfig.PSIONIC_TICKS, 60);
+        ServerPlayer jean = PhoenixTests.jean(f, 5.5, 5.5);
+        ServerPlayer remy = gambit(f, 8.5, 5.5);
+        ServerPlayer other = f.player(5.5, FLOOR, 8.5, Power.BEAST);
+        f.pvp(true);
+        PhoenixTests.sneakPress(jean, 4);
+        MobEffectInstance his = remy.getEffect(ModEffects.SPELLBOUND);
+        MobEffectInstance theirs = other.getEffect(ModEffects.SPELLBOUND);
+        check(theirs != null && theirs.getDuration() == 60, "another is held for all of it: " + theirs);
+        check(his != null && his.getDuration() == 30, "and he for half: " + his);
+        helper.succeed();
     }
 
     /** 1 paper = 64 cards (the recipe is there, and gives a full stack). */

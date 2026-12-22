@@ -844,7 +844,7 @@ public final class PhoenixAbilities {
             if (!fieldHolds(player, e)) {
                 continue;
             }
-            if (!e.addEffect(new MobEffectInstance(ModEffects.SPELLBOUND, ticks, 0, false, false, true), player)) {
+            if (!e.addEffect(new MobEffectInstance(ModEffects.SPELLBOUND, com.kolodkingal.enhanced.gambit.GambitAbilities.telepathTicks(e, ticks), 0, false, false, true), player)) {
                 continue;
             }
             held++;
