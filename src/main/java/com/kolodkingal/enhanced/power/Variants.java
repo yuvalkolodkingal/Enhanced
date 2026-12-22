@@ -257,6 +257,8 @@ public final class Variants {
         // The skin Eilon chose, as it is: the brown trench coat over the magenta breastplate, the black headband.
         add(Power.GAMBIT,
                 new Variant("classic", Power.GAMBIT, Variant.suit("gambit_classic"), null, false, 0xE04BD8, 0xFFE3FB),
+                // (3.31.1, Eilon: the comics' Gambit; a skin with slim arms)
+                new Variant("comics", Power.GAMBIT, Variant.suit("gambit_comics"), null, true, 0xE04BD8, 0xFFE3FB),
                 own(Power.GAMBIT));
     }
 

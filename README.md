@@ -75,11 +75,11 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
-## What's new in 3.31.0
+## What's new in 3.31.1
 
-The server and every player need 3.31.0 (network protocol 57).
+The server and every player need 3.31.1 (network protocol 57).
 
-* **[Gambit](docs/wiki/Gambit.md) is a hero** (Choose a Hero in the Hero Creator). R charges the thing in his hand with pink energy and throws it, and it explodes where it lands: the bigger it is, the longer the charge and the bigger the blast. G calls his steel staff, which strikes and guards (right click); B wraps it in his energy. V: his touch blows up an enemy, or a wall three seconds later. Armour as gold, a little faster, heals faster, and telepaths hold him half as long.
+* **[Gambit](docs/wiki/Gambit.md) is a hero** (Choose a Hero in the Hero Creator). R charges the thing in his hand with pink energy and throws it, and it explodes where it lands: the bigger it is, the longer the charge and the bigger the blast. G calls his steel staff, which strikes and guards (right click); B wraps it in his energy. V: his touch blows up an enemy, or a wall three seconds later. Armour as gold, a little faster, heals faster, and telepaths hold him half as long. Two looks: classic and comics.
 * **Playing cards:** one paper makes 64, Gambit's quickest throw.
 
 ## What's new in 3.30.3
