@@ -1079,6 +1079,24 @@ def m_doom_shapeshift(p):
     p.disc(72, 57, 3, DOOM_BLACK)
 
 
+def m_mystique_shift(p):
+    """Mystique's change of shape (3.32): one face, half hers with a yellow eye and scales, half a cat's."""
+    hers, cat = p.accent, p.light
+    p.d.chord([P(22, 22), P(78, 82)], 90, 270, fill=hers)
+    p.d.chord([P(22, 22), P(78, 82)], 270, 90, fill=cat)
+    p.poly([(53, 26), (74, 12), (76, 42)], cat)
+    for x, y in ((30, 34), (38, 28), (28, 60), (36, 68), (44, 74), (44, 34)):
+        p.disc(x, y, 3.2, p.dark)
+    p.poly([(27, 50), (36, 43), (46, 50), (36, 56)], (246, 224, 74))
+    p.disc(37, 50, 3, p.dark)
+    p.poly([(55, 50), (64, 43), (73, 50), (64, 56)], p.dark)
+    p.line([(64, 45), (64, 54)], 3, cat)
+    p.poly([(50, 60), (57, 60), (50, 67)], p.dark)
+    for y in (60, 67):
+        p.line([(66, y), (86, y - 4 + (y - 60))], 3, cat)
+    p.line([(50, 20), (50, 84)], 3, p.dark)
+
+
 MOTIFS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("m_") and callable(fn)}
 
 

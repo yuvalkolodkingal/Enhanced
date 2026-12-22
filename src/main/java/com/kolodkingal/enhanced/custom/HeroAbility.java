@@ -848,7 +848,16 @@ public enum HeroAbility implements CatalogEntry {
     GAMBIT_TOUCH(Power.GAMBIT, 3, "charged_touch", press().cost(2).group(Group.ENERGY).icon("minecraft:tnt")),
     GAMBIT_STAFF_CHARGE(Power.GAMBIT, 4, "charged_staff", press().cost(2).group(Group.ENERGY).icon("minecraft:blaze_rod").fixed()),
     /** Armour as gold, a little faster, heals faster, half the time in a telepath's grip. */
-    GAMBIT_BODY(Power.GAMBIT, 0, "body", body().cost(2).group(Group.BODY).icon("minecraft:golden_chestplate"));
+    GAMBIT_BODY(Power.GAMBIT, 0, "body", body().cost(2).group(Group.BODY).icon("minecraft:golden_chestplate")),
+
+    // ===== mystique (3.32) =====
+    /** R: a random animal; Sneak + R: {@link #MYSTIQUE_COPY}. */
+    MYSTIQUE_SHAPESHIFT(Power.MYSTIQUE, 1, "shapeshift", press().alt(Act.PRESS).cost(2).group(Group.BODY).icon("minecraft:rabbit_foot")
+            .res(Resource.FORM)),
+    /** Two more hearts, faster, stronger. */
+    MYSTIQUE_BODY(Power.MYSTIQUE, 0, "body", body().cost(2).group(Group.BODY).icon("minecraft:lapis_lazuli")),
+    /** Sneak + R: the very creature or player she looks at; at nothing, her own shape again. */
+    MYSTIQUE_COPY(MYSTIQUE_SHAPESHIFT, "copy", variant(MYSTIQUE_SHAPESHIFT).icon("minecraft:ender_eye"));
 
     /** The table's short names of how a Sneak variant acts (the generic modules' kinds). */
     private static final class Act {

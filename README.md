@@ -19,7 +19,7 @@ with six suits; and in the End, **Eternity** grants one wish, which can make you
 and the **Stone Locator** points the way to them. In the woods, **Agatha**, her son **Nicky** and **Rio, the Green Witch**,
 live happily together, and when you die, Rio lets you choose where to start again. In Creative mode the **Hero Creator**
 turns you into any hero, or into a hero of your own.
-From the X-Men come **Storm**, **Iceman**, **Beast**, **Rogue**, **Nightcrawler** and **Gambit**; in **Earth-828** a rocket makes you one of the
+From the X-Men come **Storm**, **Iceman**, **Beast**, **Rogue**, **Nightcrawler**, **Gambit** and **Mystique**; in **Earth-828** a rocket makes you one of the
 **Fantastic Four** (**Mister Fantastic**, the **Invisible Woman**, the **Human Torch**, **the Thing**); and in **Latveria** you can beat
 **Doctor Doom** to become him, or take his deal and become one of his witches.
 Three villains are bosses, and their powers are won only by beating them: **Thanos**, the Mad Titan,
@@ -74,6 +74,12 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Minecraft** 1.21.1, 1.21.4, 1.21.11 or 26.3 (the same jar)
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
+
+## What's new in 3.32.0
+
+The server and every player need 3.32.0 (network protocol 58).
+
+* **[Mystique](docs/wiki/Mystique.md) is a hero** (Choose a Hero in the Hero Creator). R turns her into a random animal, another one each time; Sneak + R into the very creature or player she looks at, or back into herself. She has two more hearts, runs faster and hits harder. Three looks: Avengers: Doomsday, the X-Men comics, and Days of Future Past.
 
 ## What's new in 3.31.0
 
@@ -472,7 +478,7 @@ Every hero was put through every ability key (alone and with Sneak) and every lo
 | **Falcon** | Take the **Falcon Exo-Wings** from the tower's observation deck (its highest room), then use the serum with the wings in your bag and choose **Falcon** (locked without them). Wear the wings on your chest: **Wrist Blasters** (Sneak: Wrist Rocket), flight (Sneak: Glide), the **Dive** (Sneak: Boost Climb), the **Wing Shield** (Sneak: Wing Slash), **Redwing** (Sneak: Redwing Strike). |
 | **Iron Man** | On Tony's desk in the tower's Iron Man workshop, take an **Arc Reactor** and **hold right-click for 2 seconds** (or wear the **Nano Arc Reactor**): any hero is replaced. Take the suits from the workshop's displays (one of each per player) and press **H** to suit up: each suit has its own moves on **R G V B N**. |
 | **Love** | In the End, find the **Shrine of the Cosmic Entities**, right-click **Eternity's altar** holding a key of the Bifrost (Stormbreaker, your Mjolnir, Hofund or your Gungnir), and in Eternity's realm wish to **become Love**: any hero is replaced, and you get a Stormbreaker. The **Axe Throw** (Sneak: Thunder Strike), flight with the axe, **Lightning**, the **Eye Laser**, the **Bifrost**. |
-| **Storm**, **Iceman**, **Rogue**, **Nightcrawler**, **Gambit** | **Choose a Hero** in the **Hero Creator** (Creative or operator). |
+| **Storm**, **Iceman**, **Rogue**, **Nightcrawler**, **Gambit**, **Mystique** | **Choose a Hero** in the **Hero Creator** (Creative or operator). |
 | **Beast** | In the study of the **Mutant School** (the X-Men's universe), talk to the old **Professor X** and bring him 10 different potions, each at its highest level. |
 | **Mister Fantastic**, the **Invisible Woman**, the **Human Torch**, **the Thing** | In **Earth-828**, board the **rocket** by the Baxter Building and choose when the cosmic rays strike. |
 | **Doctor Doom** | In **Latveria**, refuse his deal, beat him, and use **Doom's Mask**. |

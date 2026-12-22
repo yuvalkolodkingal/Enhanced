@@ -155,6 +155,9 @@ public final class HeroAbilityAnims {
         row(HeroAbility.GAMBIT_TOUCH);
         row(HeroAbility.GAMBIT_STAFF_CHARGE);
         row(HeroAbility.GAMBIT_BODY);
+        // ===== mystique (3.32) =====
+        row(HeroAbility.MYSTIQUE_SHAPESHIFT);
+        row(HeroAbility.MYSTIQUE_BODY);
         // ===== billy =====
         // (The Hex Beam begins with the bolt's cast, and with billy.beam off R is the single bolt, told by its cooldown.)
         row(HeroAbility.BILLY_HEX_BEAM).mainCd(GestureId.BILLY_BOLT).stances(Stance.BEAM_HAND);

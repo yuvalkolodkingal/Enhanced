@@ -119,7 +119,8 @@ public final class Shapeshifts {
     public static boolean changesSkin(Player player) {
         PowerData data = Powers.get(player);
         return data.has(HeroAbility.LOKI_SHAPESHIFT) || data.has(HeroAbility.LOKI_FROST_GIANT)
-                || data.has(HeroAbility.WITCH_SHAPESHIFT); // (3.29: a witch of Latveria's change of shape)
+                || data.has(HeroAbility.WITCH_SHAPESHIFT) // (3.29: a witch of Latveria's change of shape)
+                || data.has(HeroAbility.MYSTIQUE_SHAPESHIFT); // (3.32: and Mystique's)
     }
 
     /**
@@ -148,7 +149,8 @@ public final class Shapeshifts {
     @Nullable
     private static LokiForm playerForm(Player player) {
         PowerData data = Powers.get(player);
-        if (!data.has(HeroAbility.LOKI_SHAPESHIFT) && !data.has(HeroAbility.WITCH_SHAPESHIFT) || data.form().isEmpty()) {
+        if (!data.has(HeroAbility.LOKI_SHAPESHIFT) && !data.has(HeroAbility.WITCH_SHAPESHIFT)
+                && !data.has(HeroAbility.MYSTIQUE_SHAPESHIFT) || data.form().isEmpty()) {
             return null;
         }
         return LokiForm.of(data).filter(LokiForm::isPlayer).orElse(null);
@@ -159,8 +161,9 @@ public final class Shapeshifts {
     private static LivingEntity body(Player player) {
         PowerData data = Powers.get(player);
         // (3.3: a custom hero's Shapeshifting "creature" takes a shape the same way.)
-        // (3.29: and a witch of Latveria's, Power.DOOM_WITCH)
-        LokiForm form = (data.power() == Power.LOKI || data.power() == Power.CUSTOM || data.power() == Power.DOOM_WITCH)
+        // (3.29: and a witch of Latveria's, Power.DOOM_WITCH; 3.32: and Mystique's, also when Rogue has absorbed her power)
+        LokiForm form = (data.power() == Power.LOKI || data.power() == Power.CUSTOM || data.power() == Power.DOOM_WITCH
+                || data.has(HeroAbility.MYSTIQUE_SHAPESHIFT))
                 && !data.form().isEmpty() ? LokiForm.of(data).orElse(null) : null;
         if (form == null || form.isPlayer() || BROKEN.contains(form.type())) {
             return null;

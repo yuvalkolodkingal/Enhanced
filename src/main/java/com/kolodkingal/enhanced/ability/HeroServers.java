@@ -61,6 +61,8 @@ public final class HeroServers {
         com.kolodkingal.enhanced.fantastic.FantasticServers.all().forEach(HeroServers::register);
         // 3.31: Gambit.
         register(new com.kolodkingal.enhanced.gambit.GambitServer());
+        // 3.32: Mystique.
+        register(new com.kolodkingal.enhanced.mystique.MystiqueServer());
         // 3.29: Doctor Doom and his witch.
         com.kolodkingal.enhanced.doom.DoomServers.all().forEach(HeroServers::register);
     }

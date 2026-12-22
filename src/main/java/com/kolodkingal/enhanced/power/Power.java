@@ -102,7 +102,10 @@ public enum Power implements StringRepresentable {
     DOOM_WITCH(0x34C76A, 0xC4FFD6),
     // The hero of 3.31, appended after DOOM_WITCH: Gambit (Remy LeBeau) of the X-Men: the hot pink of his kinetic energy,
     // white at its heart.
-    GAMBIT(0xE04BD8, 0xFFE3FB);
+    GAMBIT(0xE04BD8, 0xFFE3FB),
+    // The hero of 3.32, appended after GAMBIT: Mystique (Raven Darkhölme) of the X-Men: the blue of her scales, pale where
+    // the light catches them.
+    MYSTIQUE(0x2F6FD6, 0xCFE4FF);
 
     /**
      * By name. A name this version does not know (a hero it no longer has) reads as {@link #NONE} instead of
@@ -170,6 +173,7 @@ public enum Power implements StringRepresentable {
             case DOCTOR_DOOM -> 0x3FE06A;
             case DOOM_WITCH -> 0x5FD98A;
             case GAMBIT -> 0xF06BE6;
+            case MYSTIQUE -> 0x5C9BF5;
             default -> color;
         };
     }
@@ -218,7 +222,7 @@ public enum Power implements StringRepresentable {
             case MAGNETO, SCARLET_WITCH, VISION, BILLY, THOR, PHOENIX, ULTRON, APOCALYPSE, AGATHA, CUSTOM,
                     DOCTOR_STRANGE, IRON_MAN, FALCON, LOVE, JIM_HAMMOND, STORM, ICEMAN, ROGUE, HUMAN_TORCH, DOCTOR_DOOM, DOOM_WITCH -> true;
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, HEIMDALL, ODIN, HELA,
-                    HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST, GAMBIT, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN,
+                    HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST, GAMBIT, MYSTIQUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN,
                     THING -> false;
         };
     }
@@ -252,7 +256,7 @@ public enum Power implements StringRepresentable {
             case DOCTOR_DOOM, DOOM_WITCH -> AgathaConfig.FLIGHT_SPEED.get().floatValue();
             case ROGUE -> 0.05F; // (3.23.1: she flies only with a flier's power, at his speed: PowerTicker asks RogueAbilities)
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, HEIMDALL, ODIN, HELA,
-                    HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST, GAMBIT, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN,
+                    HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST, GAMBIT, MYSTIQUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN,
                     THING -> 0.05F;
         };
     }
@@ -266,7 +270,7 @@ public enum Power implements StringRepresentable {
             // (A custom hero's Flight is on whichever key its player put it; 3.6: all five of the Hulk's keys are
             // rows; 3.7: and Wolverine's and Deadpool's; 3.8: and Captain America's and Red Hulk's.)
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN, HELA,
-                    HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST, GAMBIT, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN,
+                    HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST, GAMBIT, MYSTIQUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN,
                     THING -> -1;
             // (3.23.1: Rogue flies only on the flight key of the flier whose power is on her keys)
             case ROGUE -> -1;

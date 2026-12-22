@@ -1888,7 +1888,8 @@ public class ThanosEntity extends Monster implements BossHooks {
         for (ServerPlayer player : level.players()) {
             if (player.isAlive() && !player.isSpectator() && distanceToSqr(player) <= radius * radius
                     && (player.isInvisible() || LokiAbilities.isHidden(player)
-                    || Powers.get(player).has(HeroAbility.LOKI_SHAPESHIFT) && !Powers.get(player).form().isEmpty())) {
+                    || (Powers.get(player).has(HeroAbility.LOKI_SHAPESHIFT) || Powers.get(player).has(HeroAbility.MYSTIQUE_SHAPESHIFT))
+                    && !Powers.get(player).form().isEmpty())) {
                 return true;
             }
         }

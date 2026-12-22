@@ -2050,7 +2050,66 @@ public final class MindTour {
         shot(name + "_own_eyes_blast", 60);
     }
 
+    /**
+     * (3.32) -Denhanced.mindtour.mode=mystique: her three looks from the front and the back, random animals, the shape of
+     * the villager she looks at, and the change itself.
+     */
+    private static void mystique() {
+        client(() -> Minecraft.getInstance().options.fov().set(60), 1);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(4000);
+            BlockPos.betweenClosed(-8, 149, -8, 8, 149, 24).forEach(b -> level.setBlockAndUpdate(b,
+                    net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState()));
+            p.setGameMode(GameType.SURVIVAL);
+            Powers.awaken(p, Power.MYSTIQUE);
+            p.teleportTo(0.5, 150, 0.5);
+            aim(p, new Vec3(0.5, 151.5, 14.0));
+        }, 100);
+        for (String look : new String[]{"doomsday", "classic", "film"}) {
+            server(p -> Powers.setVariant(p, com.kolodkingal.enhanced.power.Variants.get(Power.MYSTIQUE, look)), 20);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("m1_" + look + "_front", 10);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("m2_" + look + "_back", 10);
+        }
+        camera(CameraType.THIRD_PERSON_FRONT);
+        for (int i = 0; i < 4; i++) {
+            mystiqueKey(false);
+            shot("m3_animal_" + i + "_change", 3);
+            shot("m3_animal_" + i, 40);
+        }
+        server(p -> {
+            var villager = net.minecraft.world.entity.EntityType.VILLAGER.create(p.level());
+            if (villager != null) {
+                villager.moveTo(1.5, 150, 5.5, 180.0F, 0.0F);
+                villager.setNoAi(true);
+                p.level().addFreshEntity(villager);
+                aim(p, new Vec3(1.5, 151.0, 5.5));
+            }
+        }, 20);
+        mystiqueKey(true);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("m4_copies_villager", 40);
+        server(p -> aim(p, new Vec3(-20.0, 175.0, 0.5)), 10);
+        mystiqueKey(true);
+        shot("m5_herself_again", 6);
+    }
+
+    private static void mystiqueKey(boolean sneak) {
+        server(p -> {
+            p.setShiftKeyDown(sneak);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, false);
+            p.setShiftKeyDown(false);
+        }, 1);
+    }
+
     private static void script() {
+        if ("mystique".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            mystique();
+            return;
+        }
         if ("gambit".equals(System.getProperty("enhanced.mindtour.mode"))) {
             gambit();
             return;

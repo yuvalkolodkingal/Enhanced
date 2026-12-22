@@ -573,6 +573,8 @@ public final class GestureRoutes {
             // ===== gambit (3.31) =====
             case GAMBIT -> "none: the charge is a stance (BEAM_HAND) while the thing glows in his hand, the throw and the touch are"
                     + " the gesture GAMBIT_THROW, played by the state GAMBIT_THROWING; the staff is an item he swings and guards with";
+            // ===== mystique (3.32) =====
+            case MYSTIQUE -> "none: her change of shape is drawn by Shapeshifts, in the ripple of her scales (particles)";
             // ===== doctor doom (3.29) =====
             // (His casts are stances of DoomClients, told by his Live states; what flies and stands is its own entity.)
             case DOCTOR_DOOM -> ability == 2 ? "flight"

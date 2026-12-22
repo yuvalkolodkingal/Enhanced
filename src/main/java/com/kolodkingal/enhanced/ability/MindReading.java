@@ -282,7 +282,7 @@ public final class MindReading {
     private static String extra(LivingEntity target) {
         if (target instanceof Player player) {
             PowerData data = Powers.get(player);
-            if ((data.power() == Power.LOKI || data.power() == Power.CUSTOM) && !data.form().isEmpty()) {
+            if ((data.power() == Power.LOKI || data.power() == Power.CUSTOM || data.power() == Power.MYSTIQUE) && !data.form().isEmpty()) {
                 return "shaped:" + data.form();
             }
             if (data.has(HeroAbility.VISION_DISGUISE) && data.disguise()) {
