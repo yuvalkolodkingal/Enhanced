@@ -90,11 +90,11 @@ public final class GambitBlast {
 
     private static void show(ServerLevel level, Vec3 at, double radius) {
         double spread = radius * 0.22;
-        int many = (int) (14 + radius * 14);
-        level.sendParticles(new EnergyParticleOptions(PINK, 1.6F), at.x, at.y, at.z, many, spread, spread, spread, 0.12 * radius);
-        level.sendParticles(new EnergyParticleOptions(VIOLET, 1.4F), at.x, at.y, at.z, many * 2 / 3, spread, spread, spread, 0.1 * radius);
+        int many = (int) (16 + radius * 22);
+        level.sendParticles(new EnergyParticleOptions(PINK, 1.4F + 0.35F * (float) radius), at.x, at.y, at.z, many, spread, spread, spread, 0.12 * radius);
+        level.sendParticles(new EnergyParticleOptions(VIOLET, 1.2F + 0.3F * (float) radius), at.x, at.y, at.z, many * 2 / 3, spread, spread, spread, 0.1 * radius);
         level.sendParticles(new EnergyParticleOptions(WHITE, 1.1F), at.x, at.y, at.z, many / 3, spread * 0.5, spread * 0.5, spread * 0.5, 0.07 * radius);
-        level.sendParticles(radius >= 3.0 ? ParticleTypes.EXPLOSION_EMITTER : ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+        level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
         float big = (float) Math.min(1.0, radius / 4.0);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.6F + 1.2F * big, 1.7F - 0.8F * big);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.0F, 0.7F);

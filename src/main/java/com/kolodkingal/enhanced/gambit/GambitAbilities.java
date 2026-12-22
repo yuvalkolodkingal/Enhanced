@@ -235,10 +235,13 @@ public final class GambitAbilities {
         ItemStack thing = held.copyWithCount(1);
         stopCharge(data, state);
         ChargedItemEntity body = new ChargedItemEntity(level, player, thing, !keeps);
+        // (from beside his head, where the hand lets go, to what he looks at)
         Vec3 look = player.getLookAngle();
-        Vec3 from = player.getEyePosition().add(look.scale(0.4)).add(0.0, -0.15, 0.0);
+        double yaw = Math.toRadians(player.getYRot());
+        Vec3 from = player.getEyePosition().add(look.scale(0.4)).add(-Math.cos(yaw) * 0.3, -0.25, -Math.sin(yaw) * 0.3);
+        Vec3 way = player.getEyePosition().add(look.scale(20.0)).subtract(from).normalize();
         body.setPos(from);
-        body.shoot(look.x, look.y, look.z, (float) size.speed, 0.0F);
+        body.shoot(way.x, way.y, way.z, (float) size.speed, 0.0F);
         level.addFreshEntity(body);
         if (!keeps) {
             held.shrink(1);

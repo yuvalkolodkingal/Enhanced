@@ -1955,7 +1955,106 @@ public final class MindTour {
         client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = false; }, 2);
     }
 
+    /**
+     * (3.31) -Denhanced.mindtour.mode=gambit: Gambit from the front, a card, a sword and a block charged, thrown and
+     * exploding, his staff plain, charged and guarding, and his touch on a creature and a wall.
+     */
+    private static void gambit() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(4000);
+            BlockPos.betweenClosed(-8, 149, -8, 8, 149, 24).forEach(b -> level.setBlockAndUpdate(b,
+                    net.minecraft.world.level.block.Blocks.GRAY_CONCRETE.defaultBlockState()));
+            BlockPos.betweenClosed(-5, 150, 14, 5, 154, 14).forEach(b -> level.setBlockAndUpdate(b,
+                    net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState()));
+            p.setGameMode(GameType.SURVIVAL);
+            Powers.awaken(p, Power.GAMBIT);
+            p.teleportTo(0.5, 150, 0.5);
+            aim(p, new Vec3(0.5, 151.5, 14.0));
+        }, 100);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("g01_front", 20);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("g02_back", 20);
+        gambitThrow(new net.minecraft.world.item.ItemStack(com.kolodkingal.enhanced.registry.ModItems.PLAYING_CARD.get(), 64), "g1_card", 6, 5);
+        gambitThrow(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD), "g2_sword", 18, 6);
+        gambitThrow(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOOKSHELF, 8), "g3_block", 36, 7);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+        server(p -> p.getInventory().clearContent(), 5);
+        gambitKey(2);
+        shot("g40_staff_first_person", 20);
+        client(() -> Minecraft.getInstance().options.keyUse.setDown(true), 12);
+        shot("g41_guard_first_person", 4);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("g42_guard_front", 10);
+        client(() -> Minecraft.getInstance().options.keyUse.setDown(false), 10);
+        shot("g43_staff_front", 10);
+        gambitKey(4);
+        shot("g44_charged_front", 20);
+        camera(CameraType.FIRST_PERSON);
+        shot("g45_charged_first_person", 10);
+        server(p -> {
+            net.minecraft.world.entity.monster.Husk husk = net.minecraft.world.entity.EntityType.HUSK.create(p.level());
+            if (husk != null) {
+                husk.moveTo(0.5, 150, 3.5, 180.0F, 0.0F);
+                husk.setNoAi(true);
+                p.level().addFreshEntity(husk);
+            }
+        }, 20);
+        gambitKey(3);
+        shot("g50_touch_creature", 6);
+        shot("g51_touch_blast", 2);
+        client(() -> { }, 80);
+        server(p -> {
+            p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(30))
+                    .forEach(net.minecraft.world.entity.Entity::discard);
+            p.teleportTo(-3.5, 150, 10.5);
+            aim(p, new Vec3(-3.5, 151.6, 14.0));
+        }, 20);
+        gambitKey(3);
+        client(() -> { }, 45);
+        shot("g52_touch_wall", 14);
+        shot("g53_wall_blast", 30);
+        shot("g54_wall_after", 5);
+    }
+
+    private static void gambitKey(int key) {
+        server(p -> {
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, key, true);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, key, false);
+        }, 1);
+    }
+
+    /** He charges the thing (seen from his side and by himself) and throws it at the wall. */
+    private static void gambitThrow(net.minecraft.world.item.ItemStack thing, String name, int charge, int flight) {
+        sideCamera(4.0, 0.4, 2.5, 100.0F, 5.0F);
+        server(p -> {
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, thing.copy());
+            aim(p, new Vec3(0.5, 151.5, 14.0));
+        }, 10);
+        gambitKey(1);
+        client(() -> { }, charge);
+        shot(name + "_charge", 4);
+        shot(name + "_throw", 2);
+        shot(name + "_flight", flight);
+        client(() -> { }, 60);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+        server(p -> p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, thing.copy()), 10);
+        gambitKey(1);
+        client(() -> { }, charge);
+        shot(name + "_own_eyes", 5);
+        shot(name + "_own_eyes_flight", flight);
+        shot(name + "_own_eyes_blast", 60);
+    }
+
     private static void script() {
+        if ("gambit".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            gambit();
+            return;
+        }
         if ("config".equals(System.getProperty("enhanced.mindtour.mode"))) {
             // (3.16.1) the settings screen and its client section, in a world (a player's report: an empty screen)
             STEPS.add(new Step(40, () -> Minecraft.getInstance().setScreen(

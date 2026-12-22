@@ -38,7 +38,7 @@ public final class GambitGuardView {
         float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
         PoseStack ps = event.getPoseStack();
         ps.pushPose();
-        ps.translate(side * (X - 0.14142136F), Y + 0.08F, Z + 0.14142136F);
+        ps.translate(side * (X - 0.14142136F - 0.25F), Y + 0.08F + 0.25F, Z + 0.14142136F);
         ps.mulPose(Axis.XP.rotationDegrees(-102.25F));
         ps.mulPose(Axis.YP.rotationDegrees(side * 13.365F));
         ps.mulPose(Axis.ZP.rotationDegrees(side * 78.05F));

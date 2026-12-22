@@ -38,7 +38,9 @@ public class ChargedItemEntity extends ThrowableItemProjectile {
     }
 
     public ChargedItemEntity(Level level, LivingEntity thrower, ItemStack thing, boolean returns) {
-        super(ModEntities.CHARGED_ITEM.get(), thrower, level);
+        this(ModEntities.CHARGED_ITEM.get(), level);
+        setOwner(thrower);
+        setPos(thrower.getX(), thrower.getEyeY() - 0.1, thrower.getZ());
         setItem(thing);
         this.returns = returns && thing.getMaxStackSize() == 1;
     }

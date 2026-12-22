@@ -31,8 +31,8 @@ public class ChargedItemRenderer extends EntityRenderer<ChargedItemEntity> {
 
     @Override
     public void render(ChargedItemEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        // Not in the thrower's face on the tick it leaves his hand.
-        if (entity.tickCount < 2 && entityRenderDispatcher.camera.getEntity().distanceToSqr(entity) < 12.25) {
+        // Not on the tick it leaves his hand: the glow would hide his face.
+        if (entity.tickCount < 1 || entity.tickCount < 2 && entityRenderDispatcher.camera.getEntity().distanceToSqr(entity) < 12.25) {
             return;
         }
         ChargeSize size = entity.size();
