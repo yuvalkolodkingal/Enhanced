@@ -263,7 +263,8 @@ public final class MindLink {
         boolean player = target instanceof Player;
         // (3.19: Ultimate Wanda's link has no end of its own)
         int ticks = supreme ? Integer.MAX_VALUE : player ? XavierConfig.LINK_PLAYER_TICKS.get() : XavierConfig.LINK_CREATURE_TICKS.get();
-        Link link = new Link(xavier.getUUID(), target.getUUID(), player, level.dimension(), supreme ? Long.MAX_VALUE : now + ticks,
+        ticks = com.kolodkingal.enhanced.gambit.GambitAbilities.telepathTicks(target, ticks); // (3.31: Gambit shakes it off sooner)
+        Link link = new Link(xavier.getUUID(), target.getUUID(), player, level.dimension(), ticks == Integer.MAX_VALUE ? Long.MAX_VALUE : now + ticks,
                 xavier.getYRot(), xavier.getXRot());
         BY_XAVIER.put(link.xavier, link);
         BY_HOST.put(link.host, link);

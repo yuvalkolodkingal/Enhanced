@@ -341,6 +341,11 @@ public enum Live {
     DOOM_SUMMONING,
     /** Doctor Doom holds a power he absorbed (Y): his magic is stronger, a green-black aura round him. */
     DOOM_EMPOWERED,
+    // ===== gambit (3.31) =====
+    /** Gambit charges the thing in his hand (R): it glows, the arm held out. */
+    GAMBIT_CHARGING,
+    /** Gambit throws what he charged, or thrusts his charged touch (V): a moment. */
+    GAMBIT_THROWING,
     ;
 
     /** The states that fit in one word of {@link PowerData}: the first word holds ordinals 0-63, the second 64-127. */

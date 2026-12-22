@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper"
+  ],
+  "result": {
+    "id": "enhanced:playing_card",
+    "count": 64
+  }
+}

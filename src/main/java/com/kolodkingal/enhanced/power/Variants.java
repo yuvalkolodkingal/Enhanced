@@ -249,6 +249,15 @@ public final class Variants {
         rogue();
         fantasticFour();
         doctorDoom();
+        gambit();
+    }
+
+    private static void gambit() {
+        // ===== gambit (3.31) =====
+        // The skin Eilon chose, as it is: the brown trench coat over the magenta breastplate, the black headband.
+        add(Power.GAMBIT,
+                new Variant("classic", Power.GAMBIT, Variant.suit("gambit_classic"), null, false, 0xE04BD8, 0xFFE3FB),
+                own(Power.GAMBIT));
     }
 
     private static void doctorDoom() {

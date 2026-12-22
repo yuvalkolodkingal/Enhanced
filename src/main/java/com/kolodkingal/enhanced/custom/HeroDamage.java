@@ -127,6 +127,7 @@ public final class HeroDamage {
         first(ModDamageTypes.REDWING_LASER, HeroAbility.FALCON_REDWING);
         first(ModDamageTypes.LOVE_EYE_LASER, HeroAbility.LOVE_EYE_LASER);
         first(ModDamageTypes.LOVE_LIGHTNING, HeroAbility.LOVE_THUNDER_STRIKE);
+        first(ModDamageTypes.GAMBIT_BLAST, HeroAbility.GAMBIT_CHARGE, HeroAbility.GAMBIT_TOUCH); // (3.31)
     }
 
     private static void first(ResourceKey<DamageType> type, CatalogEntry... rows) {

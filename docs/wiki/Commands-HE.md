@@ -198,6 +198,7 @@
 | `beast` | [ביסט](Beast-HE) (3.22) |
 | `rogue` | [רוג](Rogue-HE) (3.23) |
 | `nightcrawler` | [נייטקרולר](Nightcrawler-HE) (3.24) |
+| `gambit` | [גמביט](Gambit-HE) (3.31) |
 | `mister_fantastic` | [מיסטר פנטסטיק](Fantastic-Four-HE) (3.26) |
 | `invisible_woman` | [האישה הבלתי נראית](Fantastic-Four-HE) (3.26) |
 | `human_torch` | [הלפיד האנושי](Fantastic-Four-HE) (3.26) |

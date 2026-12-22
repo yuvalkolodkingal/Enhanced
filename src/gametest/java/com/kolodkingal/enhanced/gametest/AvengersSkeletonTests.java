@@ -146,16 +146,17 @@ public final class AvengersSkeletonTests {
     public static void theFiveHeroesComeAfterDeadpool(GameTestHelper helper) {
         Power[] all = Power.values();
         int d = Power.DEADPOOL.ordinal();
-        check(d == 24 && all.length == d + 18, "…DEADPOOL, five more, (3.17) Jim Hammond, (3.20) Storm, (3.21) Iceman, (3.22) Beast, (3.23) Rogue, (3.24) Nightcrawler, (3.26) the Fantastic Four and (3.29) Doctor Doom and his witch (the stream sends the ordinal)");
-        check(all[all.length - 12] == Power.JIM_HAMMOND, "Jim Hammond twelfth from last");
-        check(all[all.length - 11] == Power.STORM, "then Storm");
-        check(all[all.length - 10] == Power.ICEMAN, "then Iceman");
-        check(all[all.length - 9] == Power.BEAST, "then Beast");
-        check(all[all.length - 8] == Power.ROGUE, "then Rogue");
-        check(all[all.length - 7] == Power.NIGHTCRAWLER, "Nightcrawler before the Fantastic Four");
-        check(all[all.length - 6] == Power.MISTER_FANTASTIC && all[all.length - 5] == Power.INVISIBLE_WOMAN
-                && all[all.length - 4] == Power.HUMAN_TORCH && all[all.length - 3] == Power.THING, "3.26: the Fantastic Four");
-        check(all[all.length - 2] == Power.DOCTOR_DOOM && all[all.length - 1] == Power.DOOM_WITCH, "3.29: Doctor Doom and his witch last");
+        check(d == 24 && all.length == d + 19, "…DEADPOOL, five more, (3.17) Jim Hammond, (3.20) Storm, (3.21) Iceman, (3.22) Beast, (3.23) Rogue, (3.24) Nightcrawler, (3.26) the Fantastic Four and (3.29) Doctor Doom and his witch, (3.31) Gambit (the stream sends the ordinal)");
+        check(all[all.length - 13] == Power.JIM_HAMMOND, "Jim Hammond twelfth from last");
+        check(all[all.length - 12] == Power.STORM, "then Storm");
+        check(all[all.length - 11] == Power.ICEMAN, "then Iceman");
+        check(all[all.length - 10] == Power.BEAST, "then Beast");
+        check(all[all.length - 9] == Power.ROGUE, "then Rogue");
+        check(all[all.length - 8] == Power.NIGHTCRAWLER, "Nightcrawler before the Fantastic Four");
+        check(all[all.length - 7] == Power.MISTER_FANTASTIC && all[all.length - 6] == Power.INVISIBLE_WOMAN
+                && all[all.length - 5] == Power.HUMAN_TORCH && all[all.length - 4] == Power.THING, "3.26: the Fantastic Four");
+        check(all[all.length - 3] == Power.DOCTOR_DOOM && all[all.length - 2] == Power.DOOM_WITCH, "3.29: Doctor Doom and his witch");
+        check(all[all.length - 1] == Power.GAMBIT, "3.31: Gambit last");
         for (int i = 0; i < HEROES.size(); i++) {
             check(all[d + 1 + i] == HEROES.get(i), HEROES.get(i) + " in its place");
         }
@@ -213,8 +214,8 @@ public final class AvengersSkeletonTests {
 
     @EnhancedTest(template = ARENA, batch = BATCH)
     public static void theBitsFitAndTheProtocolIsTwelve(GameTestHelper helper) {
-        check(ModNetwork.PROTOCOL_VERSION.equals("56"), "protocol 56 (3.30: Mister Fantastic's rubber body moves him, the wound-up punch; 3.29.1: the Multiverse screen holds Latveria and the What If; 3.29: Doctor Doom, his witch, Latveria; 3.28.13: thermal like a real camera; 3.28.12: Iceman's ice weapons like netherite; 3.28.11: the car and rocket keep their place on the clients; 3.28.7: the climbers' hands on the wall; 3.28.4: 3.28.2 with 3.28.3, Wanda and Billy's portals; 3.28.2: thermal shapes, the ball knocked away; 3.28.1: 3.28's Claw Dash and ceilings with 3.27.6; 3.27.6: ability effects over water; 3.27.5: Mister Fantastic swings, grabs and binds; 3.27.4: the driver's game flies the car; 3.27.1: the cars fly from the server; 3.27: the All-Father and the Scrap Storm; 3.26.3: Sue's shield, HERBIE; 3.26.2: the cars to fly; 3.26.1: Mister Fantastic steers his head; 3.26: the Fantastic Four, the elevator and the rocket; 3.25: the study's Professor X, a new talking role; 3.24: Nightcrawler's bamf, screen and state; 3.23: Rogue's absorbed powers in the power data; 3.22: Beast; 3.19: Ultimate Wanda's red sky; 3.19.1: a universe's name, Hydra's sky; 3.20: Storm's bolts and Superstorm; 3.21: Iceman's ice and weapons)");
-        check(Live.values().length == 123 && Live.values().length <= 127, "Live: 58 + 2 + 6 + 6 + 3 + 3 (3.16 Solar Jewel) + 2 (3.17 charged beam) + 5 (3.17 Jim) + 1 (3.18 Cosmic Spider-Man) + 1 (3.18.1 Billy the Demiurge) + 1 (3.19 Ultimate Wanda) + 1 (3.19.2 Ultimate Wanda's Eye) + 1 (3.19.2 Jean's force field) + 3 (3.20 Storm) + 6 (3.21 Iceman) + 3 (3.22 Beast) + 2 (3.24 Nightcrawler) + 8 (3.26 Fantastic Four) + 1 (3.26.3 Sue's shield) + 2 (3.27 the All-Father, the Scrap Storm) + 2 (3.27.5 Reed swinging, binding) = 117: "
+        check(ModNetwork.PROTOCOL_VERSION.equals("57"), "protocol 57 (3.31: Gambit; 3.30: Mister Fantastic's rubber body moves him, the wound-up punch; 3.29.1: the Multiverse screen holds Latveria and the What If; 3.29: Doctor Doom, his witch, Latveria; 3.28.13: thermal like a real camera; 3.28.12: Iceman's ice weapons like netherite; 3.28.11: the car and rocket keep their place on the clients; 3.28.7: the climbers' hands on the wall; 3.28.4: 3.28.2 with 3.28.3, Wanda and Billy's portals; 3.28.2: thermal shapes, the ball knocked away; 3.28.1: 3.28's Claw Dash and ceilings with 3.27.6; 3.27.6: ability effects over water; 3.27.5: Mister Fantastic swings, grabs and binds; 3.27.4: the driver's game flies the car; 3.27.1: the cars fly from the server; 3.27: the All-Father and the Scrap Storm; 3.26.3: Sue's shield, HERBIE; 3.26.2: the cars to fly; 3.26.1: Mister Fantastic steers his head; 3.26: the Fantastic Four, the elevator and the rocket; 3.25: the study's Professor X, a new talking role; 3.24: Nightcrawler's bamf, screen and state; 3.23: Rogue's absorbed powers in the power data; 3.22: Beast; 3.19: Ultimate Wanda's red sky; 3.19.1: a universe's name, Hydra's sky; 3.20: Storm's bolts and Superstorm; 3.21: Iceman's ice and weapons)");
+        check(Live.values().length == 125 && Live.values().length <= 127, "Live: 58 + 2 + 6 + 6 + 3 + 3 (3.16 Solar Jewel) + 2 (3.17 charged beam) + 5 (3.17 Jim) + 1 (3.18 Cosmic Spider-Man) + 1 (3.18.1 Billy the Demiurge) + 1 (3.19 Ultimate Wanda) + 1 (3.19.2 Ultimate Wanda's Eye) + 1 (3.19.2 Jean's force field) + 3 (3.20 Storm) + 6 (3.21 Iceman) + 3 (3.22 Beast) + 2 (3.24 Nightcrawler) + 8 (3.26 Fantastic Four) + 1 (3.26.3 Sue's shield) + 2 (3.27 the All-Father, the Scrap Storm) + 2 (3.27.5 Reed swinging, binding) = 117: "
                 + Live.values().length);
         check(Toggle.values().length == 28 && Toggle.values().length <= 32, "Toggle: 22 + 2 + 1 (3.18 Cosmic Spider-Man's look) + 1 (3.19 Ultimate Wanda's hair) + 1 (3.22 Beast's climb) + 1 (3.24 Nightcrawler's climb) = 28: "
                 + Toggle.values().length);
@@ -348,8 +349,8 @@ public final class AvengersSkeletonTests {
 
     @EnhancedTest(template = ARENA, batch = BATCH)
     public static void theRowsAre221(GameTestHelper helper) throws IOException {
-        check(HeroAbility.values().length == 316, "176 + 27 + 18 rows, 3.12's Mind Palace, 3.17's Jim Hammond (7), 3.17's 16"
-                + " passives, 3.18's Cosmic Spider-Man, 3.20's Storm (5 + her Sneak variant) 3.21's Iceman (5 + 4 Sneak variants), 3.22's Beast (4 since 3.23.1), 3.23's Rogue (1 since 3.23.1) 3.24's Nightcrawler (6 + 4 Sneak variants) and 3.26's Fantastic Four (17 + Sue's field) and 3.26.3's shield (2) and 3.27's Scrap Storm and Golden Charge and 3.27.3's Reed swing, grab and bind, 3.28's Claw Dash: " + HeroAbility.values().length);
+        check(HeroAbility.values().length == 321, "176 + 27 + 18 rows, 3.12's Mind Palace, 3.17's Jim Hammond (7), 3.17's 16"
+                + " passives, 3.18's Cosmic Spider-Man, 3.20's Storm (5 + her Sneak variant) 3.21's Iceman (5 + 4 Sneak variants), 3.22's Beast (4 since 3.23.1), 3.23's Rogue (1 since 3.23.1) 3.24's Nightcrawler (6 + 4 Sneak variants) and 3.26's Fantastic Four (17 + Sue's field) and 3.26.3's shield (2) and 3.27's Scrap Storm and Golden Charge and 3.27.3's Reed swing, grab and bind, 3.28's Claw Dash, 3.31's Gambit (5): " + HeroAbility.values().length);
         check(HeroAbility.values()[HeroAbility.CAPTAIN_SHIELD_THROW.ordinal() - 1] == HeroAbility.DEADPOOL_BODY,
                 "Captain America after Deadpool");
         check(HeroAbility.values()[HeroAbility.CAPTAIN_RICOCHET.ordinal() - 1] == HeroAbility.DEADPOOL_SMOKE,
@@ -358,20 +359,20 @@ public final class AvengersSkeletonTests {
                 "and they come last (but for the regions appended after them)");
         check(HeroAbility.values()[HeroAbility.WANDA_STONE_BEARER.ordinal() - 1] == HeroAbility.VISION_MIND_PALACE, "3.12 appends");
         check(HeroAbility.values()[HeroAbility.SPIDER_COSMIC.ordinal() - 1] == HeroAbility.JIM_FAST_HEALING
-                && HeroAbility.SPIDER_COSMIC.ordinal() == HeroAbility.values().length - 33, "3.18 appends Cosmic Spider-Man after the passives");
-        check(HeroAbility.STORM_SKY_BOLT.ordinal() == HeroAbility.values().length - 32, "and 3.20 Storm's bolt from the sky after him");
-        check(HeroAbility.ICEMAN_PRISON.ordinal() == HeroAbility.values().length - 28, "and 3.21 Iceman's four Sneak variants");
-        check(HeroAbility.NIGHTCRAWLER_CARRY_TO.ordinal() == HeroAbility.values().length - 24
-                && HeroAbility.NIGHTCRAWLER_KICK.ordinal() == HeroAbility.values().length - 27, "and 3.24 Nightcrawler's four");
-        check(HeroAbility.SUE_FIELD.ordinal() == HeroAbility.values().length - 23, "and 3.26 the Invisible Woman's field");
-        check(HeroAbility.SUE_SHIELD_EJECT.ordinal() == HeroAbility.values().length - 21, "and 3.26.3 her shield");
-        check(HeroAbility.MAGNETO_SCRAP_STORM.ordinal() == HeroAbility.values().length - 20
-                && HeroAbility.THOR_GOLD_CHARGE.ordinal() == HeroAbility.values().length - 19, "and 3.27 the Scrap Storm and the Golden Charge");
-        check(HeroAbility.REED_SWING.ordinal() == HeroAbility.values().length - 18
-                && HeroAbility.REED_WRAP.ordinal() == HeroAbility.values().length - 16, "and 3.27.3 Mister Fantastic's swing, grab and bind");
-        check(HeroAbility.BEAST_DASH.ordinal() == HeroAbility.values().length - 15, "and 3.28 Beast's Claw Dash");
-        check(HeroAbility.DOOM_ORBS.ordinal() == HeroAbility.values().length - 14
-                && HeroAbility.WITCH_TRUE_FORM.ordinal() == HeroAbility.values().length - 1, "and 3.29 Doctor Doom and his witch last");
+                && HeroAbility.SPIDER_COSMIC.ordinal() == HeroAbility.values().length - 38, "3.18 appends Cosmic Spider-Man after the passives");
+        check(HeroAbility.STORM_SKY_BOLT.ordinal() == HeroAbility.values().length - 37, "and 3.20 Storm's bolt from the sky after him");
+        check(HeroAbility.ICEMAN_PRISON.ordinal() == HeroAbility.values().length - 33, "and 3.21 Iceman's four Sneak variants");
+        check(HeroAbility.NIGHTCRAWLER_CARRY_TO.ordinal() == HeroAbility.values().length - 29
+                && HeroAbility.NIGHTCRAWLER_KICK.ordinal() == HeroAbility.values().length - 32, "and 3.24 Nightcrawler's four");
+        check(HeroAbility.SUE_FIELD.ordinal() == HeroAbility.values().length - 28, "and 3.26 the Invisible Woman's field");
+        check(HeroAbility.SUE_SHIELD_EJECT.ordinal() == HeroAbility.values().length - 26, "and 3.26.3 her shield");
+        check(HeroAbility.MAGNETO_SCRAP_STORM.ordinal() == HeroAbility.values().length - 25
+                && HeroAbility.THOR_GOLD_CHARGE.ordinal() == HeroAbility.values().length - 24, "and 3.27 the Scrap Storm and the Golden Charge");
+        check(HeroAbility.REED_SWING.ordinal() == HeroAbility.values().length - 23
+                && HeroAbility.REED_WRAP.ordinal() == HeroAbility.values().length - 21, "and 3.27.3 Mister Fantastic's swing, grab and bind");
+        check(HeroAbility.BEAST_DASH.ordinal() == HeroAbility.values().length - 20, "and 3.28 Beast's Claw Dash");
+        check(HeroAbility.DOOM_ORBS.ordinal() == HeroAbility.values().length - 19
+                && HeroAbility.WITCH_TRUE_FORM.ordinal() == HeroAbility.values().length - 6, "and 3.29 Doctor Doom and his witch last");
         for (int i = HeroAbility.WANDA_STONE_BEARER.ordinal(); i < HeroAbility.SPIDER_COSMIC.ordinal(); i++) {
             HeroAbility pick = HeroAbility.values()[i];
             // (the Scarlet Witch has no body row: her Stone-Bearer pick is the only passive of hers)

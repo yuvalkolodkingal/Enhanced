@@ -114,6 +114,7 @@ Choosing a hero also gives you **the items that becoming him the usual way leave
 | Thanos | **Thanos's Gauntlet** (the Titan's Infinity Gauntlet) |
 | Doctor Strange (3.6) | An **Eye of Agamotto**, already **his**, and a **Sling Ring** |
 | Deadpool (3.7) | **Three chimichangas** (for his Chimichanga Break) |
+| Gambit (3.31) | **64 playing cards** |
 | Ultron | **Ultron's Core** |
 | Professor X | **Professor X's Wheelchair** |
 | Agatha | The **Darkhold** |

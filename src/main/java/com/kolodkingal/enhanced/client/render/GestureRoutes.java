@@ -570,6 +570,9 @@ public final class GestureRoutes {
             case HUMAN_TORCH -> ability == 2 ? "flight" : "none: the Torch's fire is JimFlameLayer's and FantasticFx's, as Jim Hammond's";
             case THING -> ability == 3 ? "none: the crushing leap is the Hulk's Super Leap, acted as his"
                     : "none: the brick is its own entity and the pound's quakes are FantasticFx's";
+            // ===== gambit (3.31) =====
+            case GAMBIT -> "none: the charge is a stance (BEAM_HAND) while the thing glows in his hand, the throw and the touch are"
+                    + " the gesture GAMBIT_THROW, played by the state GAMBIT_THROWING; the staff is an item he swings and guards with";
             // ===== doctor doom (3.29) =====
             // (His casts are stances of DoomClients, told by his Live states; what flies and stands is its own entity.)
             case DOCTOR_DOOM -> ability == 2 ? "flight"
@@ -749,6 +752,9 @@ public final class GestureRoutes {
             case DOOM_BLADE -> "drawn, not acted: the long blade of magic round his right hand (DoomLayer)";
             case DOOM_SUMMONING -> "a stance (APOC_STORM) from DoomClients: his arms flung wide as his witches arrive";
             case DOOM_EMPOWERED -> "drawn, not acted: the green-black aura of the powers he took (DoomFx)";
+            // ===== gambit (3.31) =====
+            case GAMBIT_CHARGING -> "a stance (BEAM_HAND) from GambitClient: the arm held out, the thing in the hand glowing (particles)";
+            case GAMBIT_THROWING -> "the gesture GAMBIT_THROW, from GambitClient.liveGesture";
         };
     }
 

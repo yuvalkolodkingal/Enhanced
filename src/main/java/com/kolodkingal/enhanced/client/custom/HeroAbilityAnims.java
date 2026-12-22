@@ -149,6 +149,12 @@ public final class HeroAbilityAnims {
         row(HeroAbility.DOOM_ARMOR);
         row(HeroAbility.WITCH_ORBS).stances(Stance.BEAM_HAND, Stance.ULTRON_FIRE);
         row(HeroAbility.WITCH_SHAPESHIFT);
+        // ===== gambit (3.31) =====
+        row(HeroAbility.GAMBIT_CHARGE).stances(Stance.BEAM_HAND);
+        row(HeroAbility.GAMBIT_STAFF);
+        row(HeroAbility.GAMBIT_TOUCH);
+        row(HeroAbility.GAMBIT_STAFF_CHARGE);
+        row(HeroAbility.GAMBIT_BODY);
         // ===== billy =====
         // (The Hex Beam begins with the bolt's cast, and with billy.beam off R is the single bolt, told by its cooldown.)
         row(HeroAbility.BILLY_HEX_BEAM).mainCd(GestureId.BILLY_BOLT).stances(Stance.BEAM_HAND);
@@ -471,6 +477,8 @@ public final class HeroAbilityAnims {
         live(Live.DOOM_CASTING, HeroAbility.DOOM_ORBS, HeroAbility.DOOM_ABSORB, HeroAbility.WITCH_ORBS);
         live(Live.DOOM_BARRAGE, HeroAbility.DOOM_ORBS, HeroAbility.WITCH_ORBS);
         live(Live.DOOM_SUMMONING, HeroAbility.DOOM_WITCHES);
+        live(Live.GAMBIT_CHARGING, HeroAbility.GAMBIT_CHARGE);
+        live(Live.GAMBIT_THROWING, HeroAbility.GAMBIT_CHARGE, HeroAbility.GAMBIT_TOUCH);
         // (PINNED, LIFTED and MIND_CONTROLLED are what is done to a player, not what he does: no ability owns them.)
         toggle(Toggle.FROST_GIANT, HeroAbility.LOKI_FROST_GIANT);
         toggle(Toggle.GOD_OF_THUNDER, HeroAbility.THOR_THUNDER);

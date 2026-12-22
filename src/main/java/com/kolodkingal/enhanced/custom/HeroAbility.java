@@ -839,7 +839,16 @@ public enum HeroAbility implements CatalogEntry {
     /** Sneak + R: the Mystic Energy Barrage, as her master's. */
     WITCH_BARRAGE(WITCH_ORBS, "mystic_barrage", variant(WITCH_ORBS).icon("minecraft:wither_rose").on(d -> d.is(Live.DOOM_BARRAGE))),
     /** Sneak + V: she is herself again. */
-    WITCH_TRUE_FORM(WITCH_SHAPESHIFT, "true_form", variant(WITCH_SHAPESHIFT).icon("minecraft:armor_stand"));
+    WITCH_TRUE_FORM(WITCH_SHAPESHIFT, "true_form", variant(WITCH_SHAPESHIFT).icon("minecraft:armor_stand")),
+
+    // ===== gambit (3.31) =====
+    GAMBIT_CHARGE(Power.GAMBIT, 1, "kinetic_charge", hold().cost(2).group(Group.ENERGY).icon("minecraft:fire_charge")
+            .on(d -> d.is(Live.GAMBIT_CHARGING))),
+    GAMBIT_STAFF(Power.GAMBIT, 2, "steel_staff", press().cost(1).group(Group.BODY).icon("minecraft:stick").fixed()),
+    GAMBIT_TOUCH(Power.GAMBIT, 3, "charged_touch", press().cost(2).group(Group.ENERGY).icon("minecraft:tnt")),
+    GAMBIT_STAFF_CHARGE(Power.GAMBIT, 4, "charged_staff", press().cost(2).group(Group.ENERGY).icon("minecraft:blaze_rod").fixed()),
+    /** Armour as gold, a little faster, heals faster, half the time in a telepath's grip. */
+    GAMBIT_BODY(Power.GAMBIT, 0, "body", body().cost(2).group(Group.BODY).icon("minecraft:golden_chestplate"));
 
     /** The table's short names of how a Sneak variant acts (the generic modules' kinds). */
     private static final class Act {

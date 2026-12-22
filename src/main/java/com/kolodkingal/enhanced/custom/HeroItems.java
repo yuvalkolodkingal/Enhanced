@@ -62,6 +62,8 @@ public final class HeroItems {
             case IRON_MAN -> List.of(ModItems.ARC_REACTOR.get(), ModItems.IRON_MAN_MARK_3.get());
             case FALCON -> List.of(ModItems.FALCON_EXO_WINGS.get());
             case LOVE -> List.of(ModItems.STORMBREAKER.get());
+            // 3.31: Gambit gets a deck of his playing cards (64).
+            case GAMBIT -> List.of(ModItems.PLAYING_CARD.get());
             default -> List.of();
         };
     }
@@ -91,7 +93,7 @@ public final class HeroItems {
                 continue;
             }
             // (3.7: Deadpool's chimichangas come three at a time.)
-            ItemStack stack = new ItemStack(item, item == ModItems.CHIMICHANGA.get() ? 3 : 1);
+            ItemStack stack = new ItemStack(item, item == ModItems.CHIMICHANGA.get() ? 3 : item == ModItems.PLAYING_CARD.get() ? 64 : 1);
             if (item == ModItems.MJOLNIR.get()) {
                 // Claimed, as the worthy one who lifted it to awaken.
                 stack.set(ModDataComponents.OWNER.get(), MjolnirOwner.of(player));

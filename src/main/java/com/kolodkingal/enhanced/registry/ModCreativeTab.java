@@ -56,6 +56,7 @@ public final class ModCreativeTab {
                         // 3.5
                         output.accept(ModItems.HOFUND.get());
                         // 3.21: Iceman's ice weapons
+                        output.accept(ModItems.PLAYING_CARD.get());
                         output.accept(ModItems.ICE_SWORD.get());
                         output.accept(ModItems.ICE_SPEAR.get());
                         output.accept(ModItems.ICE_AXE.get());

@@ -132,6 +132,16 @@ public final class ModEntities {
     // a ritual or by /enhanced boss start), and none but a Sentry is saved with the world: a fight does not survive a
     // restart.
 
+    /** 3.31: a thing Gambit charged, in flight until it explodes. */
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.gambit.ChargedItemEntity>> CHARGED_ITEM =
+            ENTITIES.register("charged_item", () -> EntityType.Builder.<com.kolodkingal.enhanced.gambit.ChargedItemEntity>of(
+                    com.kolodkingal.enhanced.gambit.ChargedItemEntity::new, MobCategory.MISC)
+                    .sized(0.4F, 0.4F)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .noSummon()
+                    .build("charged_item"));
+
     // ===== thanos =====
     public static final RegEntry<EntityType<?>, EntityType<ThanosEntity>> THANOS = ENTITIES.register("thanos",
             () -> EntityType.Builder.<ThanosEntity>of(ThanosEntity::new, MobCategory.MONSTER)

@@ -556,7 +556,8 @@ public final class PhoenixAbilities {
             return;
         } else if (target instanceof ServerPlayer other) {
             // Their controls are theirs: all she can do is hold them still while their mind goes blank.
-            if (!other.addEffect(new MobEffectInstance(ModEffects.SPELLBOUND, PhoenixConfig.MIND_CONTROL_PLAYER_TICKS.get(), 0, false, false, true), player)) {
+            if (!other.addEffect(new MobEffectInstance(ModEffects.SPELLBOUND, com.kolodkingal.enhanced.gambit.GambitAbilities.telepathTicks(other,
+                    PhoenixConfig.MIND_CONTROL_PLAYER_TICKS.get()), 0, false, false, true), player)) {
                 player.displayClientMessage(Component.translatable("message.enhanced.mind_control.cannot"), true);
                 return;
             }

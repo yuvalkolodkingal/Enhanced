@@ -524,6 +524,18 @@ public final class ModItems {
         return new Item.Properties().stacksTo(1).durability(2031).fireResistant().rarity(Rarity.RARE);
     }
 
+    // ===== gambit (3.31) =====
+    /** Gambit's playing cards: 64 from one paper; his quickest charge. */
+    public static final ItemEntry<Item> PLAYING_CARD = ITEMS.registerSimpleItem("playing_card");
+    /** His steel staff (G), and the staff in his energy (B): called, never crafted, and gone when dropped. */
+    public static final ItemEntry<com.kolodkingal.enhanced.gambit.GambitStaffItem> GAMBIT_STAFF = gambitStaff("gambit_staff", false);
+    public static final ItemEntry<com.kolodkingal.enhanced.gambit.GambitStaffItem> GAMBIT_STAFF_CHARGED = gambitStaff("gambit_staff_charged", true);
+
+    private static ItemEntry<com.kolodkingal.enhanced.gambit.GambitStaffItem> gambitStaff(String name, boolean charged) {
+        return ITEMS.register(name, () -> new com.kolodkingal.enhanced.gambit.GambitStaffItem(charged, new Item.Properties().stacksTo(1)
+                .fireResistant().rarity(Rarity.RARE).attributes(com.kolodkingal.enhanced.gambit.GambitStaffItem.attributes())));
+    }
+
     public static final ItemEntry<Item> IRON_SHRAPNEL = ITEMS.registerSimpleItem("iron_shrapnel");
     public static final ItemEntry<Item> LOKI_DAGGER = ITEMS.registerSimpleItem("loki_dagger");
 
