@@ -1,6 +1,6 @@
-"""Gambit's art (3.31): his skin (the one Eilon sent, as it is, in RGBA), the playing card and the two staffs.
+"""Gambit's art (3.31): his skins (the ones Eilon sent, as they are, in RGBA), the playing card and the two staffs.
 
-    python3 tools/gen_gambit.py [skin.png]     (without a skin only the items are drawn)
+    python3 tools/gen_gambit.py [classic.png [comics.png]]     (without a skin only the items are drawn)
 """
 import json
 import random
@@ -109,10 +109,10 @@ def staff_model(name, charged):
 
 
 def main():
-    if len(sys.argv) > 1:
-        skin = Image.open(sys.argv[1]).convert("RGBA")
+    for path, look in zip(sys.argv[1:], ("classic", "comics")):
+        skin = Image.open(path).convert("RGBA")
         assert skin.size == (64, 64)
-        skin.save(ASSETS / "textures/entity/suit/gambit_classic.png")
+        skin.save(ASSETS / f"textures/entity/suit/gambit_{look}.png")
     card().save(ITEMS / "playing_card.png")
     (MODELS / "playing_card.json").write_text(json.dumps(
         {"parent": "minecraft:item/generated", "textures": {"layer0": "enhanced:item/playing_card"}}, indent=2) + "\n")

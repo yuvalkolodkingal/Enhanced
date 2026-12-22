@@ -37,4 +37,5 @@ What stacks is used up by the explosion (not in Creative). His own blasts never 
 
 ## Looks
 - **Classic**: the brown trench coat over the magenta suit, with the black headband.
+- **Comics**: the tan coat over the pink and blue suit, with a dark red cowl.
 - Your own skin.

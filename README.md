@@ -81,11 +81,11 @@ The server and every player need 3.32.0 (network protocol 58).
 
 * **[Mystique](docs/wiki/Mystique.md) is a hero** (Choose a Hero in the Hero Creator). R turns her into a random animal, another one each time; Sneak + R into the very creature or player she looks at, or back into herself. She has two more hearts, runs faster and hits harder. Three looks: Avengers: Doomsday, the X-Men comics, and Days of Future Past.
 
-## What's new in 3.31.0
+## What's new in 3.31.1
 
-The server and every player need 3.31.0 (network protocol 57).
+The server and every player need 3.31.1 (network protocol 57).
 
-* **[Gambit](docs/wiki/Gambit.md) is a hero** (Choose a Hero in the Hero Creator). R charges the thing in his hand with pink energy and throws it, and it explodes where it lands: the bigger it is, the longer the charge and the bigger the blast. G calls his steel staff, which strikes and guards (right click); B wraps it in his energy. V: his touch blows up an enemy, or a wall three seconds later. Armour as gold, a little faster, heals faster, and telepaths hold him half as long.
+* **[Gambit](docs/wiki/Gambit.md) is a hero** (Choose a Hero in the Hero Creator). R charges the thing in his hand with pink energy and throws it, and it explodes where it lands: the bigger it is, the longer the charge and the bigger the blast. G calls his steel staff, which strikes and guards (right click); B wraps it in his energy. V: his touch blows up an enemy, or a wall three seconds later. Armour as gold, a little faster, heals faster, and telepaths hold him half as long. Two looks: classic and comics.
 * **Playing cards:** one paper makes 64, Gambit's quickest throw.
 
 ## What's new in 3.30.3
