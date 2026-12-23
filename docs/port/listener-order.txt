@@ -228,6 +228,7 @@ event net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent -> co
     LOWEST rc com.kolodkingal.enhanced.event.AgathaEvents#onMagicOnHer
     LOWEST rc com.kolodkingal.enhanced.darkhold.DarkholdEvents#onMagicOnHolder
     LOWEST - com.kolodkingal.enhanced.boss.BossEvents#onLightning
+    LOWEST - com.kolodkingal.enhanced.ability.JimEvents#onLanding
 event net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent -> com.kolodkingal.enhanced.platform.event.LivingKnockBackEvent
     NORMAL - com.kolodkingal.enhanced.event.CommonEvents#onKnockBack
 event net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent -> com.kolodkingal.enhanced.platform.event.LivingShieldBlockEvent
@@ -1019,6 +1020,7 @@ event net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent -> co
     LOWEST rc com.kolodkingal.enhanced.event.AgathaEvents#onMagicOnHer
     LOWEST rc com.kolodkingal.enhanced.darkhold.DarkholdEvents#onMagicOnHolder
     LOWEST - com.kolodkingal.enhanced.boss.BossEvents#onLightning
+    LOWEST - com.kolodkingal.enhanced.ability.JimEvents#onLanding
 event net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent -> com.kolodkingal.enhanced.platform.event.LivingKnockBackEvent
     NORMAL - com.kolodkingal.enhanced.event.CommonEvents#onKnockBack
 event net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent -> com.kolodkingal.enhanced.platform.event.LivingShieldBlockEvent
