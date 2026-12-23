@@ -96,9 +96,30 @@ public final class ShieldTests {
         }, johnny);
     }
 
-    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 200)
+    @EnhancedTest(template = ARENA, batch = "shields_pvp_doom", timeoutTicks = 200)
+    public static void doomsDomeEndsTheTorchsBlast(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        f.pvp(true);
+        ServerPlayer doom = FantasticTests.hero(f, 12.5, 10.5, Power.DOCTOR_DOOM);
+        ServerPlayer johnny = FantasticTests.hero(f, 2.5, 10.5, Power.HUMAN_TORCH);
+        WolverineTests.press(doom, 4, true);
+        check(com.kolodkingal.enhanced.doom.DoomMagic.domeUp(doom), "his dome is up");
+        TestKit.look(johnny, TestKit.EAST, 0.0F);
+        AbilityHandler.onKey(johnny, 1, true);
+        WolverineTests.step(helper, 12, () -> {
+            Vec3 end = FireStops.streamEnd(johnny, 40.0, 1.0F);
+            AbilityHandler.onKey(johnny, 1, false);
+            check(end.distanceTo(johnny.getEyePosition()) < 4.0, "the blast ends at the dome: " + end.distanceTo(johnny.getEyePosition()));
+            check(doom.getHealth() == doom.getMaxHealth() && doom.getRemainingFireTicks() <= 0, "Doom is not touched");
+            com.kolodkingal.enhanced.doom.DoomMagic.endDome(doom);
+            helper.succeed();
+        }, johnny, doom);
+    }
+
+    @EnhancedTest(template = ARENA, batch = "shields_pvp_sue", timeoutTicks = 200)
     public static void suesDomeStopsTheTorchsFireAndWearsDown(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
+        f.pvp(true);
         ServerPlayer sue = FantasticTests.hero(f, 14.5, 10.5, Power.INVISIBLE_WOMAN);
         ServerPlayer johnny = FantasticTests.hero(f, 4.5, 10.5, Power.HUMAN_TORCH);
         Husk friend = FantasticTests.husk(helper, 12.5, 10.5);
