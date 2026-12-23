@@ -972,20 +972,39 @@ public final class MindTour {
         server(p -> Powers.awaken(p, Power.DOOM_WITCH), 20);
         sideCamera(5.0, 0.6, 6.0, 90.0F, 5.0F);
         witchKey(1, true);
-        shot("o1_doom_witch_orbs", 8);
+        for (int i = 0; i < 5; i++) {
+            shot("o1_doom_witch_orbs_" + i, 3);
+        }
         witchKey(1, false);
-        server(p -> new net.minecraft.world.item.ItemStack(com.kolodkingal.enhanced.registry.ModItems.BOOK_OF_ETHEREAL_WITCHCRAFT.get())
-                .use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND), 30);
+        server(p -> {
+            Powers.setPower(p, Power.NONE);
+            net.minecraft.world.item.Item book = com.kolodkingal.enhanced.registry.ModItems.BOOK_OF_ETHEREAL_WITCHCRAFT.get();
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(book));
+            book.use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            p.getInventory().clearContent();
+        }, 60);
         server(p -> com.kolodkingal.enhanced.spellbook.WitchLevels.setLevel(p, com.kolodkingal.enhanced.spellbook.Spellbook.ETHEREAL.id, 5), 5);
-        witchKey(3, true);
-        shot("o2_ethereal_orb", 4);
-        witchKey(3, false);
+        for (String when : new String[]{"night", "day"}) {
+            server(p -> {
+                ServerLevel level = p.serverLevel();
+                level.setDayTime("day".equals(when) ? 6000 : 13500);
+            }, 80);
+            witchKey(3, true);
+            for (int i = 0; i < 6; i++) {
+                shot("o2_ethereal_orb_" + when + "_" + i, 2);
+            }
+            witchKey(3, false);
+        }
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(13500);
+        }, 5);
         client(() -> {}, 60);
         // the hands of each witch: her beam from the side and in first person
         Power[] witches = {Power.SCARLET_WITCH, Power.BILLY, Power.AGATHA};
         for (Power witch : witches) {
             String name = witch.name().toLowerCase(java.util.Locale.ROOT);
-            server(p -> Powers.awaken(p, witch), 20);
+            server(p -> Powers.awaken(p, witch), 100);
             sideCamera(2.6, 0.3, 0.6, 90.0F, 5.0F);
             witchKey(1, true);
             shot("w_" + name + "_beam_side", 12);
@@ -1002,7 +1021,7 @@ public final class MindTour {
             p.getAbilities().flying = true;
             p.onUpdateAbilities();
             Powers.get(p).setFlying(true);
-        }, 20);
+        }, 100);
         ownCamera();
         camera(CameraType.THIRD_PERSON_FRONT);
         shot("w_scarlet_witch_flying", 20);

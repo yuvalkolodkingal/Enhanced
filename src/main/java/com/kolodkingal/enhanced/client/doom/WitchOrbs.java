@@ -40,7 +40,7 @@ public final class WitchOrbs {
     /** An orb the server has not spoken of for this long is gone (it flew out of hearing). */
     private static final int SILENT_TICKS = 40;
     private static final float FLYING_RADIUS = 0.36F;
-    private static final float HAND_RADIUS = 0.15F;
+    private static final float HAND_RADIUS = 0.19F;
 
     private static final class Flying {
         Vec3 before;
@@ -147,8 +147,15 @@ public final class WitchOrbs {
 
     /** The crackling ball in the hand a witch's beam pours out of ({@code hand}: camera-relative), in the beam's own colours. */
     public static void casting(Matrix4f pose, VertexConsumer vc, Vec3 hand, int tint, int core, int id, float t) {
-        // (smaller the closer it is to the camera, so it never hides what she aims at in first person)
-        DoomFx.crackle(pose, vc, hand, tint, core, id, t, (float) Mth.clamp(hand.length() / 2.5, 0.25, 1.0));
+        float near = (float) (hand.length() / 2.5);
+        if (near < 0.5F) {
+            // her own hand in first person: a small ball with short lightning, so it never hides what she aims at
+            float r = HAND_RADIUS * near;
+            DoomFx.orb(pose, vc, hand, r, 0.18F, pulse(t, id), tint, core, 1.0F);
+            DoomFx.arcs(pose, vc, hand, r, 4, near * 0.2F, near * 0.35F, near * 0.025F, tint, core, 1.0F, id * 7919L + (long) (t / 2.0F));
+            return;
+        }
+        DoomFx.crackle(pose, vc, hand, tint, core, id, t, Math.min(1.0F, near));
     }
 
     private static float pulse(float t, int seed) {
