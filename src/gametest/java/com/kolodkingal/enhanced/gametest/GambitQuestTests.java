@@ -84,12 +84,12 @@ public final class GambitQuestTests {
         helper.succeed();
     }
 
-    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 200)
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 1200)
     public static void theThievesHouseHasItsVaultAndItsGuards(GameTestHelper helper) {
         house(helper, Guild.THIEVES, ModBlocks.THIEVES_GUILD_VAULT.get(), new BlockPos(101_000, 90, 101_000));
     }
 
-    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 200)
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 1200)
     public static void theAssassinsHouseHasItsVaultAndItsGuards(GameTestHelper helper) {
         house(helper, Guild.ASSASSINS, ModBlocks.ASSASSINS_GUILD_VAULT.get(), new BlockPos(101_096, 90, 101_000));
     }
@@ -101,7 +101,7 @@ public final class GambitQuestTests {
         AABB all = new AABB(corner).expandTowards(house.getSize().getX(), house.getSize().getY(), house.getSize().getZ()).inflate(2.0);
         force(level, all, true);
         StructurePlaceSettings settings = new StructurePlaceSettings();
-        helper.runAfterDelay(20, () -> {
+        whenLoaded(helper, all, () -> {
             level.getEntitiesOfClass(GuildGuardEntity.class, all).forEach(GuildGuardEntity::discard); // (a run before this one)
             house.placeInWorld(level, corner, corner, settings, RandomSource.create(4L), 2);
             List<StructureTemplate.StructureBlockInfo> vaults = house.filterBlocks(corner, settings, vault);
@@ -120,6 +120,25 @@ public final class GambitQuestTests {
             guards.forEach(GuildGuardEntity::discard);
             force(level, all, false);
             helper.succeed();
+        });
+    }
+
+    /** Once every chunk of the box is awake (a chunk still loading hides the creatures put in it). */
+    private static void whenLoaded(GameTestHelper helper, AABB box, Runnable then) {
+        ServerLevel level = helper.getLevel();
+        helper.runAfterDelay(5, () -> {
+            boolean ready = true;
+            for (int x = (int) box.minX >> 4; x <= (int) box.maxX >> 4; x++) {
+                for (int z = (int) box.minZ >> 4; z <= (int) box.maxZ >> 4; z++) {
+                    BlockPos in = new BlockPos((x << 4) + 8, (int) box.minY, (z << 4) + 8);
+                    ready &= level.isPositionEntityTicking(in) && level.areEntitiesLoaded(new net.minecraft.world.level.ChunkPos(in).toLong());
+                }
+            }
+            if (ready) {
+                then.run();
+            } else {
+                whenLoaded(helper, box, then);
+            }
         });
     }
 
