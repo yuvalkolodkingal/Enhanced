@@ -348,7 +348,7 @@ public final class MindTour {
                         String.format("%.1f", me.getZ() - base[0].getZ()), String.format("%.1f", me.getY() - base[0].getY()),
                         String.format("%.2f", me.getDeltaMovement().length()), com.kolodkingal.enhanced.client.render.ReedFx.swinging());
             }, 10);
-            if (i == 2 || i == 5) {
+            if (i == 0 || i == 1 || i == 3 || i == 5) {
                 shot("s0" + i + "_swing", 1);
             }
         }
@@ -369,7 +369,7 @@ public final class MindTour {
                         String.format("%.1f", me.getX() - base[0].getX()), String.format("%.1f", me.getY() - base[0].getY()),
                         String.format("%.1f", me.getZ() - base[0].getZ()));
             }, 6);
-            if (i == 1) {
+            if (i == 0) {
                 shot("g01_grapple", 1);
             }
         }

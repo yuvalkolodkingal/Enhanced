@@ -603,7 +603,18 @@ public final class ReedAbilities {
             }
             return;
         }
-        if (age > SWING_MAX_TICKS || centre.distanceTo(swing.anchor()) > SWING_RANGE * 1.5 + 4.0 || (player.onGround() && age > 12)) {
+        if (player.onGround() && age > 12) {
+            // (3.34.3, Yuval: "so you could actually move around with it") back on the ground with B still held, he
+            // springs off on the next hold ahead, as Spider-Man's next web goes out; only with none does the swing end
+            SwingAssist.Anchor next = anchorFor(player, player.getLookAngle().scale(0.4));
+            if (next != null) {
+                hold(player, next, now);
+            } else {
+                endSwing(player, data);
+            }
+            return;
+        }
+        if (age > SWING_MAX_TICKS || centre.distanceTo(swing.anchor()) > SWING_RANGE * 1.5 + 4.0) {
             endSwing(player, data);
             return;
         }

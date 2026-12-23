@@ -261,12 +261,13 @@ public final class ReedFx {
         if (myPivot == null) {
             myAge = 0;
             myLast = player.position();
-            if (player.onGround()) {
-                Vec3 look = player.getLookAngle();
-                player.setDeltaMovement(SwingAssist.hop(player.getDeltaMovement(), player.position(), pivot, look, 0.35, 0.3));
-            }
         } else {
             myAge = Math.min(myAge, 2); // (the next hold of a chain: the swing goes on from here)
+        }
+        if (player.onGround()) {
+            // (3.34.3) off the ground at every hold taken there, the first and the next of a chain
+            Vec3 look = player.getLookAngle();
+            player.setDeltaMovement(SwingAssist.hop(player.getDeltaMovement(), player.position(), pivot, look, 0.35, 0.3));
         }
         myPivot = pivot;
         myRope = Math.max(SwingAssist.MIN_ROPE, centre.distanceTo(pivot));
