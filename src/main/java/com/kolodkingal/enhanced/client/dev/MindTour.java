@@ -2180,6 +2180,165 @@ public final class MindTour {
     }
 
     /**
+     * (3.34) -Denhanced.mindtour.mode=gambit: pictures of Gambit's powers to share, in a street of the Thieves' Guild at
+     * dusk, the world slowed down for each: both looks, the cards, a sword and a block thrown, the staff, its guard and
+     * its charge, and the touch on an assassin and on a wall.
+     */
+    private static void gambitPowers() {
+        client(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.options.fov().set(50);
+            mc.options.gamma().set(1.0);
+            mc.options.hideGui = true;
+        }, 1);
+        var card = new net.minecraft.world.item.ItemStack[1];
+        server(p -> card[0] = new net.minecraft.world.item.ItemStack(com.kolodkingal.enhanced.registry.ModItems.PLAYING_CARD.get(), 64), 10);
+        for (String look : new String[]{"classic", "comics"}) {
+            gambitStage(look, 0, 0.5, 8.5, 180.0F, () -> net.minecraft.world.item.ItemStack.EMPTY);
+            gambitKey(2, true, 20);
+            gambitCamera(-0.8, -0.3, -2.7, 0.1, 1.15, 0.0);
+            gambitBurst("g0_" + look + "_staff", 2, 6);
+            gambitKey(2, true, 10);
+            server(p -> p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, card[0].copy()), 5);
+            gambitKey(1, true, 0);
+            gambitBurst("g1_" + look + "_card_charge", 8, 1);
+            gambitKey(1, false, 40);
+        }
+        // the cards: one after another at three assassins
+        gambitStage("classic", 3, -1.5, 8.5, -90.0F, () -> card[0].copy());
+        gambitCamera(-2.4, 0.3, -1.7, 5.0, 0.9, 0.5);
+        gambitKey(1, true, 0);
+        gambitBurst("g2_cards_behind", 34, 1);
+        gambitKey(1, false, 30);
+        gambitStage("comics", 3, -1.5, 8.5, -90.0F, () -> card[0].copy());
+        gambitCamera(4.2, -0.2, -4.4, 2.5, 1.2, 0.0);
+        gambitKey(1, true, 0);
+        gambitBurst("g3_cards_side", 30, 1);
+        gambitKey(1, false, 30);
+        // a sword, then a block of iron
+        gambitStage("comics", 2, -1.5, 8.5, -90.0F, () -> new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        gambitCamera(3.6, -0.3, -4.6, 2.6, 1.2, 0.0);
+        gambitKey(1, true, 22);
+        gambitBurst("g4_sword_full", 2, 2);
+        gambitKey(1, false, 0);
+        gambitBurst("g4_sword_thrown", 20, 1);
+        gambitStage("classic", 3, -1.5, 8.5, -90.0F, () -> new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.AMETHYST_BLOCK));
+        gambitCamera(-2.4, 0.5, -1.9, 5.0, 0.9, 0.5);
+        gambitKey(1, true, 42);
+        gambitBurst("g5_block_full", 2, 2);
+        gambitKey(1, false, 0);
+        gambitBurst("g5_block_thrown", 24, 1);
+        // the staff: on guard, then in his energy and swung
+        gambitStage("comics", 0, 0.5, 8.5, 180.0F, () -> net.minecraft.world.item.ItemStack.EMPTY);
+        gambitKey(2, true, 20);
+        client(() -> Minecraft.getInstance().options.keyUse.setDown(true), 8);
+        gambitCamera(-1.3, -0.3, -2.5, 0.0, 1.15, 0.0);
+        gambitBurst("g6_guard", 3, 4);
+        client(() -> Minecraft.getInstance().options.keyUse.setDown(false), 5);
+        gambitStage("classic", 2, 1.8, 8.5, -90.0F, () -> net.minecraft.world.item.ItemStack.EMPTY);
+        gambitKey(2, true, 10);
+        gambitKey(4, true, 20);
+        gambitCamera(2.0, -0.2, -3.5, 1.1, 1.1, 0.0);
+        gambitBurst("g7_charged_staff", 3, 3);
+        server(p -> {
+            p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+            p.serverLevel().getEntitiesOfClass(com.kolodkingal.enhanced.gambit.guild.GuildGuardEntity.class, p.getBoundingBox().inflate(3.5))
+                    .stream().findFirst().ifPresent(p::attack);
+        }, 0);
+        gambitBurst("g7_charged_staff_blow", 14, 1);
+        // the touch: on an assassin, and on a wall
+        gambitStage("classic", 1, 2.6, 8.5, -90.0F, () -> net.minecraft.world.item.ItemStack.EMPTY);
+        gambitCamera(1.9, -0.2, -3.7, 1.0, 1.2, 0.0);
+        gambitKey(3, true, 0);
+        gambitBurst("g8_touch", 18, 1);
+        gambitStage("comics", 0, -2.5, 8.5, -90.0F, () -> net.minecraft.world.item.ItemStack.EMPTY);
+        server(p -> {
+            for (BlockPos b : BlockPos.betweenClosed(0, 150, 5, 1, 154, 12)) {
+                p.serverLevel().setBlockAndUpdate(b, ((b.getX() * 7 + b.getY() * 3 + b.getZ() * 5) % 4 == 0
+                        ? net.minecraft.world.level.block.Blocks.CRACKED_STONE_BRICKS : net.minecraft.world.level.block.Blocks.STONE_BRICKS).defaultBlockState());
+            }
+        }, 20);
+        gambitCamera(-2.0, 0.2, -4.2, 1.5, 1.3, 0.0);
+        gambitKey(3, true, 0);
+        gambitBurst("g9_wall", 38, 2);
+    }
+
+    /** The street made new, him in it in this look with this in his hand, and so many assassins eight blocks before him. */
+    private static void gambitStage(String look, int foes, double x, double z, float yaw,
+                                    java.util.function.Supplier<net.minecraft.world.item.ItemStack> held) {
+        client(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.setCameraEntity(mc.player);
+        }, 1);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            p.getServer().tickRateManager().setTickRate(20.0F);
+            level.setDayTime(11600);
+            level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(-30, 140, -20, 30, 175, 50),
+                    e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(net.minecraft.world.entity.Entity::discard);
+            BlockPos.betweenClosed(-22, 150, -8, 22, 158, 13).forEach(b -> level.setBlock(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2));
+            BlockPos.betweenClosed(-22, 149, -8, 22, 149, 13).forEach(b -> level.setBlock(b, (Math.floorMod(b.getX() * 31 + b.getZ() * 17, 5) == 0
+                    ? net.minecraft.world.level.block.Blocks.ANDESITE : Math.floorMod(b.getX() * 13 + b.getZ() * 7, 3) == 0
+                    ? net.minecraft.world.level.block.Blocks.COBBLESTONE : net.minecraft.world.level.block.Blocks.STONE_BRICKS).defaultBlockState(), 2));
+            BlockPos.betweenClosed(-22, 148, -8, 22, 148, 13).forEach(b -> level.setBlock(b, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2));
+            BlockPos corner = new BlockPos(-12, 143, 12);
+            level.getStructureManager().getOrCreate(com.kolodkingal.enhanced.Enhanced.id("gambit/thieves_guild")).placeInWorld(level, corner, corner,
+                    new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setIgnoreEntities(true), level.random, 2);
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            p.getInventory().clearContent();
+            if (Powers.power(p) != Power.GAMBIT) {
+                Powers.awaken(p, Power.GAMBIT);
+            }
+            Powers.setVariant(p, com.kolodkingal.enhanced.power.Variants.get(Power.GAMBIT, look));
+            p.getInventory().clearContent();
+            p.teleportTo(level, x, 150, z, yaw, 0.0F);
+            for (int i = 0; i < foes; i++) {
+                var foe = com.kolodkingal.enhanced.registry.ModEntities.ASSASSINS_GUILD_GUARD.get().create(level);
+                if (foe != null) {
+                    foe.moveTo(4.5 + (i == 0 ? 0.0 : 1.2), 150, z + (i == 0 ? 0.0 : i == 1 ? 1.7 : -1.5), 90.0F, 0.0F);
+                    foe.setYHeadRot(90.0F);
+                    foe.setYBodyRot(90.0F);
+                    foe.goalSelector.removeAllGoals(goal -> true);
+                    foe.targetSelector.removeAllGoals(goal -> true);
+                    level.addFreshEntity(foe);
+                }
+            }
+        }, 60);
+        server(p -> p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held.get()), 5);
+        client(() -> {
+            var me = Minecraft.getInstance().player;
+            me.setYRot(yaw);
+            me.setXRot(0.0F);
+            me.setYHeadRot(yaw);
+            me.setYBodyRot(yaw);
+        }, 10);
+    }
+
+    private static void gambitKey(int ability, boolean down, int wait) {
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, ability, down), wait);
+    }
+
+    /** A camera so far from him, looking at a point so far from him (heights over the ground he stands on). */
+    private static void gambitCamera(double x, double y, double z, double toX, double toY, double toZ) {
+        double dx = toX - x;
+        double dy = toY - (y + 1.78);
+        double dz = toZ - z;
+        sideCamera(x, y, z, (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F,
+                (float) -(Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG));
+    }
+
+    /** So many pictures, one every {@code every} ticks, the world slowed down so that none is missed. */
+    private static void gambitBurst(String name, int count, int every) {
+        server(p -> p.getServer().tickRateManager().setTickRate(5.0F), 0);
+        for (int i = 0; i < count; i++) {
+            shot(String.format(java.util.Locale.ROOT, "%s_%02d", name, i), every);
+        }
+        server(p -> p.getServer().tickRateManager().setTickRate(20.0F), 2);
+    }
+
+    /**
      * (3.34) -Denhanced.mindtour.mode=gambitquest: the items of Gambit's quest and the prophecy's pages, then the temple
      * and both guilds where the X-Men's universe built them: from outside, at the altar or the vault, a guard close by,
      * a vault cracked open; and the Amulet of Union held until he is Gambit.
@@ -2292,6 +2451,10 @@ public final class MindTour {
     }
 
     private static void script() {
+        if ("gambit".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            gambitPowers();
+            return;
+        }
         if ("gambitquest".equals(System.getProperty("enhanced.mindtour.mode"))) {
             gambitQuest();
             return;
