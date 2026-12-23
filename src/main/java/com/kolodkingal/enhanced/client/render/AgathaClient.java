@@ -161,11 +161,13 @@ public final class AgathaClient implements HeroClient {
     @Override
     public void tick(Minecraft mc) {
         AgathaFx.tick(mc);
+        com.kolodkingal.enhanced.client.doom.WitchOrbs.tick(mc);
     }
 
     @Override
     public void clear() {
         AgathaFx.clear();
+        com.kolodkingal.enhanced.client.doom.WitchOrbs.clear();
         AgathaActing.clear();
     }
 }

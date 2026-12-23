@@ -177,6 +177,8 @@ public final class WorldEffectsRenderer {
         FantasticFx.render(mc, level, buffers, pose, camera, partialTick, time);
         // (3.29) Doctor Doom: his bolts, runes, dome, shield, blade slashes, portals and the rot.
         com.kolodkingal.enhanced.client.doom.DoomFx.render(mc, level, buffers, pose, camera, partialTick, time);
+        // (3.34.6) the other witches' orbs: in the hands of Wanda, Billy and Agatha, and the Ethereal Orb in flight.
+        com.kolodkingal.enhanced.client.doom.WitchOrbs.render(level, buffers, pose, camera, partialTick);
         // The Magnetic Pull: its pulse and lines of force, then the items flying to his hand (it ends its own batches).
         MagnetStreams.render(mc, level, buffers, camera, partialTick, level.getGameTime());
     }
@@ -189,8 +191,11 @@ public final class WorldEffectsRenderer {
             JimFx.trail(mc, player, pose, beams, camera, partialTick, time);
         }
         if (data.has(HeroAbility.WANDA_CHAOS_BEAM) && data.beamActive()) {
-            renderBeam(mc, player, handPosition(mc, player, partialTick), CHAOS.of(player, HeroAbility.WANDA_CHAOS_BEAM),
-                    WandaAbilities.beamTargets(player), pose, beams, camera, partialTick, time);
+            Palette chaos = CHAOS.of(player, HeroAbility.WANDA_CHAOS_BEAM);
+            Vec3 hand = handPosition(mc, player, partialTick);
+            renderBeam(mc, player, hand, chaos, WandaAbilities.beamTargets(player), pose, beams, camera, partialTick, time);
+            com.kolodkingal.enhanced.client.doom.WitchOrbs.casting(pose, beams, hand.subtract(camera), chaos.glow(), chaos.core(),
+                    player.getId(), time);
         }
         // (3.17) a charged beam: the build-up and the shot (Vision's B; from the Solar Jewel in his Source Code look)
         if (data.has(HeroAbility.VISION_CHARGED_BEAM) && (data.is(com.kolodkingal.enhanced.power.Live.BEAM_CHARGING)

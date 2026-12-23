@@ -75,6 +75,12 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.34.6
+
+The server and every player need 3.34 (network protocol 60).
+
+* **The witches' orbs look like those of Doctor Doom's witches**, without the dark part: a glowing ball with a bright rim, a trail and crackling lightning, each in its own colour. The Scarlet Witch's in flight; the hand the Scarlet Witch, Billy and Agatha pour their beam from; and the Ethereal Orb. Their damage and everything else they do are the same.
+
 ## What's new in 3.34.0
 
 **Two new X-Men, Gambit and Mystique, and shields that really stop powers.** The server and every player need 3.34.0 (network protocol 60).

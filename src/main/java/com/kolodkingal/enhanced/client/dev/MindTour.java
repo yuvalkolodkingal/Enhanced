@@ -950,6 +950,71 @@ public final class MindTour {
      * (3.29) -Denhanced.mindtour.mode=doom: Latveria (the gate, the town, Castle Doom, the throne hall, the tapestry), then
      * Doctor Doom's cape and every one of his powers, and his witch.
      */
+    /**
+     * (3.34.6) -Denhanced.mindtour.mode=witchorbs: the orbs of Wanda, Billy and Agatha (in flight, casting) and the Ethereal
+     * Orb, with an orb of Doctor Doom's witch to compare them with.
+     */
+    private static void witchOrbs() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(13500);
+            surface(p, p.getX(), p.getZ());
+            p.setYRot(0.0F);
+            p.setXRot(0.0F);
+        }, 40);
+        client(() -> {
+            Minecraft.getInstance().player.setYRot(0.0F);
+            Minecraft.getInstance().player.setXRot(0.0F);
+        }, 5);
+        // the flying orbs, seen from the side
+        server(p -> Powers.awaken(p, Power.DOOM_WITCH), 20);
+        sideCamera(5.0, 0.6, 6.0, 90.0F, 5.0F);
+        witchKey(1, true);
+        shot("o1_doom_witch_orbs", 8);
+        witchKey(1, false);
+        server(p -> new net.minecraft.world.item.ItemStack(com.kolodkingal.enhanced.registry.ModItems.BOOK_OF_ETHEREAL_WITCHCRAFT.get())
+                .use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND), 30);
+        server(p -> com.kolodkingal.enhanced.spellbook.WitchLevels.setLevel(p, com.kolodkingal.enhanced.spellbook.Spellbook.ETHEREAL.id, 5), 5);
+        witchKey(3, true);
+        shot("o2_ethereal_orb", 4);
+        witchKey(3, false);
+        client(() -> {}, 60);
+        // the hands of each witch: her beam from the side and in first person
+        Power[] witches = {Power.SCARLET_WITCH, Power.BILLY, Power.AGATHA};
+        for (Power witch : witches) {
+            String name = witch.name().toLowerCase(java.util.Locale.ROOT);
+            server(p -> Powers.awaken(p, witch), 20);
+            sideCamera(2.6, 0.3, 0.6, 90.0F, 5.0F);
+            witchKey(1, true);
+            shot("w_" + name + "_beam_side", 12);
+            ownCamera();
+            shot("w_" + name + "_beam_first", 8);
+            witchKey(1, false);
+            client(() -> {}, 20);
+        }
+        // the Scarlet Witch in flight
+        server(p -> {
+            Powers.awaken(p, Power.SCARLET_WITCH);
+            p.teleportTo(p.getX(), p.getY() + 4.0, p.getZ());
+            p.getAbilities().mayfly = true;
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            Powers.get(p).setFlying(true);
+        }, 20);
+        ownCamera();
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("w_scarlet_witch_flying", 20);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("w_scarlet_witch_flying_back", 10);
+        camera(CameraType.FIRST_PERSON);
+    }
+
+    private static void witchKey(int ability, boolean down) {
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, ability, down, false), 1);
+    }
+
     private static void doomTour() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
         server(p -> {
@@ -2583,6 +2648,10 @@ public final class MindTour {
         }
         if ("reed2905".equals(System.getProperty("enhanced.mindtour.mode"))) {
             reed2905();
+            return;
+        }
+        if ("witchorbs".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            witchOrbs();
             return;
         }
         if ("doom".equals(System.getProperty("enhanced.mindtour.mode"))) {

@@ -24,10 +24,13 @@ import net.minecraft.world.phys.Vec3;
  *     entity id</td><td>ticks the stream flows</td><td>1 if a player's power was drained, 0 for a creature's life</td></tr>
  *     <tr><td>{@link #SHIELD_BREAK}</td><td>Agatha's entity id</td><td>the centre of the shield</td><td>0</td>
  *     <td>radius x 10</td><td>0</td></tr>
+ *     <tr><td>{@link #ORB}</td><td>the orb's own number</td><td>where it is now</td><td>0</td><td>its colour</td>
+ *     <td>the colour of its heart</td></tr>
+ *     <tr><td>{@link #ORB_END}</td><td>the orb's own number</td><td>where it ended</td><td>0</td><td>0</td><td>0</td></tr>
  * </table>
  *
  * @param kind  what to draw (one of the constants of this record)
- * @param id    Agatha's entity id
+ * @param id    Agatha's entity id (an orb: its own number)
  * @param a     a position (see the table)
  * @param other a second entity id, or 0
  * @param c     the first number
@@ -42,6 +45,10 @@ public record AgathaFxPayload(byte kind, int id, Vec3 a, int other, int c, int d
     public static final byte DRAIN = 3;
     /** Her shield shatters into violet shards. */
     public static final byte SHIELD_BREAK = 4;
+    /** (3.34.6) A witch's thrown orb (the Ethereal Orb) is here now: sent every tick it flies. */
+    public static final byte ORB = 5;
+    /** (3.34.6) That orb struck something or faded. */
+    public static final byte ORB_END = 6;
 
     public static final Type<AgathaFxPayload> TYPE = new Type<>(Enhanced.id("agatha_fx"));
 
