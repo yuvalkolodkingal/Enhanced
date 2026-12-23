@@ -63,6 +63,9 @@ public final class LocatorClient {
     /** From the client setup (ClientSetup's finders region). */
     public static void setup() {
         ItemProperties.register(ModItems.STONE_LOCATOR.get(), ANGLE, LocatorClient::angle);
+        ItemProperties.register(ModItems.THIEVES_GUILD_COMPASS.get(), ANGLE, LocatorClient::angle);
+        ItemProperties.register(ModItems.ASSASSINS_GUILD_COMPASS.get(), ANGLE, LocatorClient::angle);
+        com.kolodkingal.enhanced.gambit.guild.WhiteDevilProphecyItem.reader = com.kolodkingal.enhanced.client.screen.BookPagesScreen::openProphecy;
         StoneFx.register(StoneFxPayload.LOCATOR_TRAIL, LocatorClient::trail);
         LabFx.register(LabFxPayload.CONSOLE_ON, p -> CerebroSphere.console(p.pos(), true));
         LabFx.register(LabFxPayload.CONSOLE_OFF, p -> CerebroSphere.console(p.pos(), false));

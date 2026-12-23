@@ -1,6 +1,7 @@
 package com.kolodkingal.enhanced.gambit;
 
 import com.kolodkingal.enhanced.ability.HeroServer;
+import com.kolodkingal.enhanced.gambit.guild.VaultCracking;
 import com.kolodkingal.enhanced.power.Live;
 import com.kolodkingal.enhanced.power.Power;
 import com.kolodkingal.enhanced.power.PowerData;
@@ -26,6 +27,7 @@ public final class GambitServer implements HeroServer {
     @Override
     public void everyPlayerTick(ServerPlayer player, PowerData data) {
         GambitStaff.everyPlayerTick(player, data);
+        VaultCracking.tick(player);
     }
 
     @Override
@@ -47,6 +49,7 @@ public final class GambitServer implements HeroServer {
     @Override
     public void onLogout(ServerPlayer player) {
         GambitAbilities.forget(player.getUUID());
+        VaultCracking.forget(player.getUUID());
     }
 
     @Override
@@ -57,5 +60,6 @@ public final class GambitServer implements HeroServer {
     @Override
     public void onServerStopped() {
         GambitAbilities.clear();
+        VaultCracking.clear();
     }
 }

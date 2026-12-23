@@ -2179,7 +2179,123 @@ public final class MindTour {
         }, 1);
     }
 
+    /**
+     * (3.34) -Denhanced.mindtour.mode=gambitquest: the items of Gambit's quest and the prophecy's pages, then the temple
+     * and both guilds where the X-Men's universe built them: from outside, at the altar or the vault, a guard close by,
+     * a vault cracked open; and the Amulet of Union held until he is Gambit.
+     */
+    private static void gambitQuest() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            var items = List.of(com.kolodkingal.enhanced.registry.ModItems.WHITE_DEVIL_PROPHECY.get(),
+                    com.kolodkingal.enhanced.registry.ModItems.THIEVES_GUILD_COMPASS.get(),
+                    com.kolodkingal.enhanced.registry.ModItems.ASSASSINS_GUILD_COMPASS.get(),
+                    com.kolodkingal.enhanced.registry.ModItems.THIEVES_GUILD_EMBLEM.get(),
+                    com.kolodkingal.enhanced.registry.ModItems.ASSASSINS_GUILD_EMBLEM.get(),
+                    com.kolodkingal.enhanced.registry.ModItems.UNION_AMULET.get(),
+                    com.kolodkingal.enhanced.registry.ModItems.THIEVES_GUILD_VAULT.get(),
+                    com.kolodkingal.enhanced.registry.ModItems.ASSASSINS_GUILD_VAULT.get());
+            for (int i = 0; i < items.size(); i++) {
+                p.getInventory().setItem(i, new net.minecraft.world.item.ItemStack(items.get(i)));
+            }
+        }, 20);
+        client(() -> {
+            Minecraft.getInstance().player.getInventory().selected = 0;
+        }, 10);
+        client(() -> com.kolodkingal.enhanced.gambit.guild.WhiteDevilProphecyItem.reader.run(), 10);
+        shot("q0_prophecy", 5);
+        client(() -> Minecraft.getInstance().setScreen(null), 5);
+        gambitSite("thieves_temple", net.minecraft.world.level.block.Blocks.CHEST);
+        gambitSite("thieves_guild", com.kolodkingal.enhanced.registry.ModBlocks.THIEVES_GUILD_VAULT.get());
+        gambitSite("assassins_guild", com.kolodkingal.enhanced.registry.ModBlocks.ASSASSINS_GUILD_VAULT.get());
+        client(() -> {
+            Minecraft.getInstance().player.getInventory().selected = 1;
+        }, 60);
+        client(() -> Minecraft.getInstance().gameMode.useItem(Minecraft.getInstance().player, net.minecraft.world.InteractionHand.MAIN_HAND), 10);
+        shot("q5_compass", 5);
+        client(() -> {
+            Minecraft.getInstance().player.getInventory().selected = 5;
+        }, 10);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        client(() -> Minecraft.getInstance().options.keyUse.setDown(true), 45);
+        shot("q6_amulet_held", 40);
+        client(() -> Minecraft.getInstance().options.keyUse.setDown(false), 20);
+        shot("q7_gambit", 10);
+    }
+
+    /** Where the X-Men's universe built it: from two corners outside, before its altar or vault, and one of its guards. */
+    private static void gambitSite(String name, net.minecraft.world.level.block.Block heart) {
+        net.minecraft.world.level.levelgen.structure.BoundingBox[] box = {null};
+        server(p -> {
+            ServerLevel x = p.getServer().getLevel(com.kolodkingal.enhanced.multiverse.Multiverse.XMEN_KEY);
+            var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE,
+                    com.kolodkingal.enhanced.Enhanced.id(name));
+            var holder = x.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getHolderOrThrow(key);
+            var found = x.getChunkSource().getGenerator().findNearestMapStructure(x, net.minecraft.core.HolderSet.direct(holder),
+                    BlockPos.ZERO, 100, false);
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("GAMBITQUEST {} found {}", name, found == null ? null : found.getFirst());
+            if (found == null) {
+                return;
+            }
+            ServerLevel level = x;
+            level.setDayTime(3000);
+            var start = x.getChunk(found.getFirst()).getStartForStructure(holder.value());
+            box[0] = start.getBoundingBox();
+            BlockPos c = box[0].getCenter();
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(x, c.getX() - 26, box[0].maxY() + 6, c.getZ() - 26, -45.0F, 28.0F);
+        }, 260);
+        server(p -> aim(p, Vec3.atCenterOf(box[0].getCenter())), 20);
+        shot("q1_" + name + "_a", 5);
+        server(p -> {
+            BlockPos c = box[0].getCenter();
+            p.teleportTo(p.serverLevel(), c.getX() + 26, box[0].maxY() + 1, c.getZ() + 20, 135.0F, 20.0F);
+            aim(p, Vec3.atCenterOf(c));
+        }, 60);
+        shot("q2_" + name + "_b", 5);
+        server(p -> {
+            for (BlockPos at : BlockPos.betweenClosed(box[0].minX(), box[0].minY(), box[0].minZ(), box[0].maxX(), box[0].maxY(), box[0].maxZ())) {
+                var state = p.serverLevel().getBlockState(at);
+                if (state.is(heart) && state.hasProperty(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING)
+                        && (heart != net.minecraft.world.level.block.Blocks.CHEST || p.serverLevel().getBlockEntity(at) != null)) {
+                    var facing = state.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING);
+                    Vec3 stand = Vec3.atBottomCenterOf(at.relative(facing, 4)).subtract(0.0, heart == net.minecraft.world.level.block.Blocks.CHEST ? 0.0 : 1.0, 0.0);
+                    p.teleportTo(p.serverLevel(), stand.x, stand.y, stand.z, facing.getOpposite().toYRot(), 5.0F);
+                    BlockPos vault = at.immutable();
+                    aim(p, Vec3.atCenterOf(vault));
+                    if (state.getBlock() instanceof com.kolodkingal.enhanced.gambit.guild.GuildVaultBlock) {
+                        state.useWithoutItem(p.serverLevel(), p, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(vault), facing, vault, false));
+                    }
+                    return;
+                }
+            }
+        }, 60);
+        shot("q3_" + name + "_heart", 110);
+        client(() -> { }, 10);
+        shot("q3_" + name + "_heart_open", 5);
+        server(p -> {
+            var guards = p.serverLevel().getEntitiesOfClass(com.kolodkingal.enhanced.gambit.guild.GuildGuardEntity.class, p.getBoundingBox().inflate(40.0));
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("GAMBITQUEST {} guards {}", name, guards.size());
+            if (!guards.isEmpty()) {
+                var guard = guards.get(0);
+                guard.setNoAi(true);
+                guard.setYRot(p.getYRot() + 180.0F);
+                guard.setYBodyRot(p.getYRot() + 180.0F);
+                guard.setYHeadRot(p.getYRot() + 180.0F);
+                Vec3 look = Vec3.directionFromRotation(0.0F, p.getYRot());
+                guard.moveTo(p.getX() + look.x * 2.2, p.getY(), p.getZ() + look.z * 2.2, p.getYRot() + 180.0F, 0.0F);
+            }
+        }, 20);
+        shot("q4_" + name + "_guard", 5);
+    }
+
     private static void script() {
+        if ("gambitquest".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            gambitQuest();
+            return;
+        }
         if ("mystique".equals(System.getProperty("enhanced.mindtour.mode"))) {
             mystique();
             return;

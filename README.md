@@ -75,6 +75,15 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.34.0
+
+The server and every player need 3.34.0 (network protocol 60).
+
+* **You can become [Gambit](docs/wiki/Gambit.md#becoming-gambit) in survival**, by a quest in the X-Men's universe (Earth-10005). Find the **abandoned temple of the Thieves' Guild**: its chest holds the **Prophecy of the White Devil**, a book to open and read, and two **compasses**, one to the Thieves' Guild and one to the Assassins' Guild.
+* **The two guilds** are guarded, one by thieves and one by assassins. Each has a **vault** in its cellar: right-click it and stay close for eight seconds while the guards come at you, and its **emblem** is yours.
+* **The Amulet of Union:** in the crafting table, an emblem on each side and the prophecy in the middle. It is Gambit's eye, red with a black dot. Hold right-click for three seconds and you are Gambit.
+* The buildings appear in parts of the X-Men's universe that nobody has been to yet.
+
 ## What's new in 3.33.0
 
 The server and every player need 3.33.0 (network protocol 59).
@@ -495,7 +504,8 @@ Every hero was put through every ability key (alone and with Sneak) and every lo
 | **Falcon** | Take the **Falcon Exo-Wings** from the tower's observation deck (its highest room), then use the serum with the wings in your bag and choose **Falcon** (locked without them). Wear the wings on your chest: **Wrist Blasters** (Sneak: Wrist Rocket), flight (Sneak: Glide), the **Dive** (Sneak: Boost Climb), the **Wing Shield** (Sneak: Wing Slash), **Redwing** (Sneak: Redwing Strike). |
 | **Iron Man** | On Tony's desk in the tower's Iron Man workshop, take an **Arc Reactor** and **hold right-click for 2 seconds** (or wear the **Nano Arc Reactor**): any hero is replaced. Take the suits from the workshop's displays (one of each per player) and press **H** to suit up: each suit has its own moves on **R G V B N**. |
 | **Love** | In the End, find the **Shrine of the Cosmic Entities**, right-click **Eternity's altar** holding a key of the Bifrost (Stormbreaker, your Mjolnir, Hofund or your Gungnir), and in Eternity's realm wish to **become Love**: any hero is replaced, and you get a Stormbreaker. The **Axe Throw** (Sneak: Thunder Strike), flight with the axe, **Lightning**, the **Eye Laser**, the **Bifrost**. |
-| **Storm**, **Iceman**, **Rogue**, **Nightcrawler**, **Gambit**, **Mystique** | **Choose a Hero** in the **Hero Creator** (Creative or operator). |
+| **Storm**, **Iceman**, **Rogue**, **Nightcrawler**, **Mystique** | **Choose a Hero** in the **Hero Creator** (Creative or operator). |
+| **Gambit** | In the X-Men's universe, find the thieves' temple, break into the vaults of both guilds, craft the **Amulet of Union** and hold it. |
 | **Beast** | In the study of the **Mutant School** (the X-Men's universe), talk to the old **Professor X** and bring him 10 different potions, each at its highest level. |
 | **Mister Fantastic**, the **Invisible Woman**, the **Human Torch**, **the Thing** | In **Earth-828**, board the **rocket** by the Baxter Building and choose when the cosmic rays strike. |
 | **Doctor Doom** | In **Latveria**, refuse his deal, beat him, and use **Doom's Mask**. |

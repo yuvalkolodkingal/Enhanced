@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TPA"
+  ],
+  "key": {
+    "T": {
+      "item": "enhanced:thieves_guild_emblem"
+    },
+    "P": {
+      "item": "enhanced:white_devil_prophecy"
+    },
+    "A": {
+      "item": "enhanced:assassins_guild_emblem"
+    }
+  },
+  "result": {
+    "id": "enhanced:union_amulet",
+    "count": 1
+  }
+}

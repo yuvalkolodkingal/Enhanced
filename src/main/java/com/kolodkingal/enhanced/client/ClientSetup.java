@@ -351,6 +351,8 @@ public final class ClientSetup {
         // ===== vision's mind (3.12) =====
         registrar.entityRenderer(ModEntities.NANO_ULTRON, com.kolodkingal.enhanced.client.nano.NanoUltronRenderer::new);
         registrar.entityRenderer(ModEntities.NANO_INFECTED, com.kolodkingal.enhanced.client.nano.NanoInfectedRenderer::new);
+        registrar.entityRenderer(ModEntities.THIEVES_GUILD_GUARD, com.kolodkingal.enhanced.client.gambit.GuildGuardRenderer::new);
+        registrar.entityRenderer(ModEntities.ASSASSINS_GUILD_GUARD, com.kolodkingal.enhanced.client.gambit.GuildGuardRenderer::new);
         registrar.entityRenderer(ModEntities.MIND_NPC, com.kolodkingal.enhanced.client.mind.MindNpcRenderer::new);
         // (3.29) Doctor Doom: his bolts and spells are drawn by DoomFx in the world pass; his witches have their own renderer.
         registrar.entityRenderer(ModEntities.DOOM_BOLT, NoopRenderer::new);

@@ -18,6 +18,8 @@ Hebrew: [עברית](Structures-HE)
 | Hydra outpost | Taigas (every kind), snowy plains, grove, forest, birch forests, plains, meadow, windswept forest | 36 / 12 |
 | Mjolnir's crater | Desert, badlands (every kind), savannas (every kind), plains, sunflower plains | 32 / 10 |
 | Mutant School | Plains, sunflower plains, meadow | 40 / 14 |
+| Temple of the Thieves' Guild (3.34) | **Earth-10005** only: any dry land but mountains and mushroom fields | 24 / 8 |
+| Thieves' Guild, Assassins' Guild (3.34) | **Earth-10005** only: the same | 30 / 12 each |
 | Bifrost site (3.5) | Plains, meadow, snowy plains, taiga, windswept hills, badlands | 48 / 16 |
 | Sanctum Sanctorum (3.6) | Plains, sunflower plains, meadow, forest, birch forest, cherry grove, taiga | 48 / 16 (6 chunks from a Hydra outpost) |
 | Avengers Tower (3.6) | Plains, sunflower plains, forest, birch forest, meadow | 64 / 24 (8 chunks from a Sanctum) |
@@ -62,6 +64,10 @@ Inside are the entrance hall (double height, a red carpet, a grand staircase, a 
 **A school built before 3.3.1** still has a hole round its front door (3.3.1 fixed the door for new schools). An operator can mend it in place: stand near the school and run **`/enhanced structure repair_school`** (3.5). It changes only the 76 blocks of the door and the tower that 3.3.1 changed, in the school's own stone (mossy and cracked bricks too, as in a new school); a block a player has changed there is left alone and counted. It finds the nearest school within 128 blocks (or the radius you give, 16 to 256), and you can run it again any time: it says when the school is whole. See [Commands](Commands#structures-enhanced-structure).
 
 An operator can also build or check a school's lower lab: **`/enhanced structure school_lab`** (`force`, `status`), see [The X-Men lower lab](Mutant-School-Lab#for-operators).
+
+## The thieves' temple and the two guilds (3.34)
+
+In the X-Men's universe (Earth-10005) only: the **abandoned temple of the Thieves' Guild**, with the prophecy and the two compasses on its altar, the **Thieves' Guild**, a brick town house with iron galleries, and the **Assassins' Guild**, a black keep behind a wall with four towers. Each guild is guarded and has a vault in its cellar. The whole story is on [Gambit](Gambit#becoming-gambit).
 
 ## The Bifrost Rune Stones
 

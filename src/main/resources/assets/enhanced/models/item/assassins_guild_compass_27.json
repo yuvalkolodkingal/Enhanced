@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "enhanced:item/assassins_guild_compass",
+    "layer1": "enhanced:item/stone_locator_needle_27"
+  }
+}

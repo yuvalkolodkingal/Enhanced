@@ -57,6 +57,14 @@ public final class ModCreativeTab {
                         output.accept(ModItems.HOFUND.get());
                         // 3.21: Iceman's ice weapons
                         output.accept(ModItems.PLAYING_CARD.get());
+                        output.accept(ModItems.WHITE_DEVIL_PROPHECY.get());
+                        output.accept(ModItems.THIEVES_GUILD_COMPASS.get());
+                        output.accept(ModItems.ASSASSINS_GUILD_COMPASS.get());
+                        output.accept(ModItems.THIEVES_GUILD_EMBLEM.get());
+                        output.accept(ModItems.ASSASSINS_GUILD_EMBLEM.get());
+                        output.accept(ModItems.UNION_AMULET.get());
+                        output.accept(ModItems.THIEVES_GUILD_VAULT.get());
+                        output.accept(ModItems.ASSASSINS_GUILD_VAULT.get());
                         output.accept(ModItems.ICE_SWORD.get());
                         output.accept(ModItems.ICE_SPEAR.get());
                         output.accept(ModItems.ICE_AXE.get());

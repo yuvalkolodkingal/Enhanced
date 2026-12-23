@@ -6,7 +6,18 @@ Remy LeBeau, the Ragin' Cajun of the X-Men (3.31). He fills things with pink kin
 
 ## Becoming Gambit
 
-Pick him under **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator). He comes with a deck of 64 playing cards. Operators: `/enhanced power set <player> gambit`. There is no item or place for him in survival yet.
+Pick him under **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator). He comes with a deck of 64 playing cards. Operators: `/enhanced power set <player> gambit`.
+
+### In survival (3.34)
+The whole quest is in the X-Men's universe, **Earth-10005** ([how to get there](Multiverse)). Its buildings stand only in land nobody has been to yet.
+
+1. **Find the abandoned temple of the Thieves' Guild**: white columns, moss and webs, and a roof fallen in. No one guards it. The chest on its altar always holds the **Prophecy of the White Devil** (right-click it to read), the **Compass to the Thieves' Guild** and the **Compass to the Assassins' Guild**. (`/locate structure enhanced:thieves_temple` finds one.)
+2. **Follow each compass.** Hold it: it searches a moment, then points to that house for good. Right-click tells how far it is.
+3. **Break into both vaults**, in the cellar of each house. Thieves guard the brick town house, assassins the black keep. Right-click the vault and stay within four blocks for **8 seconds**; the alarm calls the guards. Walk off and you start again. The vault gives the guild's **emblem**, then locks again, so every player can win one.
+4. **Craft the Amulet of Union**: in one row, an emblem on each side and the prophecy in the middle.
+5. With no power, **hold right-click on the amulet for 3 seconds**. You are Gambit.
+
+The guards of both guilds leave Gambit alone unless he strikes first.
 
 ## Playing cards
 One **paper** in the crafting table makes **64 playing cards**. They are Gambit's best throw: under half a second each, fast and straight.

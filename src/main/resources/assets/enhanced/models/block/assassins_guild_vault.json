@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "enhanced:block/assassins_guild_vault_front",
+    "side": "enhanced:block/assassins_guild_vault_side",
+    "top": "enhanced:block/assassins_guild_vault_side"
+  }
+}
