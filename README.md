@@ -75,6 +75,16 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.33.0
+
+The server and every player need 3.33.0 (network protocol 59).
+
+* **[Mystique](docs/wiki/Mystique.md)'s scales flip over** in a wave from her eyes down as she changes shape, as in the films.
+* **An animal's shape gives her what the animal can do**: a bat flies, a horse runs, a goat jumps, a turtle has its shell, a fish breathes under water. A person's, a mutant's or a player's shape gives only the looks.
+* **No creature, monster or boss attacks her in an animal's shape** until she attacks it.
+* **G grows wings on her back**, and poison does nothing to her. Her Days of Future Past look has the face of the X-Men one.
+* **Every shapeshifter's fish swims like a fish** (Mystique, Loki, the witches, custom heroes): upright, tail beating, nose where it goes, instead of lying on its side.
+
 ## What's new in 3.32.1
 
 The server and every player need 3.32.1 (network protocol 58).
@@ -86,7 +96,7 @@ The server and every player need 3.32.1 (network protocol 58).
 
 The server and every player need 3.32.0 (network protocol 58).
 
-* **[Mystique](docs/wiki/Mystique.md) is a hero** (Choose a Hero in the Hero Creator). R turns her into a random animal, another one each time; Sneak + R into the very creature or player she looks at, or back into herself. Her scales flip over in a wave as she changes, an animal's shape gives her what the animal can do (a bat flies, a horse runs, a fish swims), and no creature, monster or boss attacks her in one until she attacks it. G grows wings on her back. She has two more hearts, runs faster, hits harder, and poison does nothing to her. Three looks: Avengers: Doomsday, the X-Men comics, and Days of Future Past.
+* **[Mystique](docs/wiki/Mystique.md) is a hero** (Choose a Hero in the Hero Creator). R turns her into a random animal, another one each time; Sneak + R into the very creature or player she looks at, or back into herself. She has two more hearts, runs faster and hits harder. Three looks: Avengers: Doomsday, the X-Men comics, and Days of Future Past.
 
 ## What's new in 3.31.1
 

@@ -147,17 +147,17 @@ public final class MystiqueTests {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer raven = FantasticTests.hero(f, 4.5, 4.5, Power.MYSTIQUE);
         PowerData data = Powers.get(raven);
-        check(!raven.getAbilities().mayfly, "no wings, no flight");
+        check(!raven.mayFly(), "no wings, no flight");
         WolverineTests.press(raven, 2, false);
-        check(data.is(Live.MYSTIQUE_WINGS) && raven.getAbilities().mayfly, "G: wings, and they carry her");
+        check(data.is(Live.MYSTIQUE_WINGS) && raven.mayFly(), "G: wings, and they carry her");
         WolverineTests.press(raven, 2, false);
-        check(!data.is(Live.MYSTIQUE_WINGS) && !raven.getAbilities().mayfly, "G again: folded away");
+        check(!data.is(Live.MYSTIQUE_WINGS) && !raven.mayFly(), "G again: folded away");
         WolverineTests.press(raven, 2, false);
         WolverineTests.press(raven, 1, false);
         check(!data.is(Live.MYSTIQUE_WINGS), "an animal has no wings of hers");
         shape(raven, EntityType.HORSE);
         WolverineTests.press(raven, 2, false);
-        check(!data.is(Live.MYSTIQUE_WINGS) && !raven.getAbilities().mayfly, "nor can a horse grow them");
+        check(!data.is(Live.MYSTIQUE_WINGS) && !raven.mayFly(), "nor can a horse grow them");
         helper.succeed();
     }
 
@@ -168,9 +168,9 @@ public final class MystiqueTests {
         double walk = raven.getAttributeValue(Attributes.MOVEMENT_SPEED);
         double jump = raven.getAttributeValue(Attributes.JUMP_STRENGTH);
         shape(raven, EntityType.BAT);
-        check(raven.getAbilities().mayfly, "a bat flies");
+        check(raven.mayFly(), "a bat flies");
         shape(raven, EntityType.HORSE);
-        check(!raven.getAbilities().mayfly && raven.getAttributeValue(Attributes.MOVEMENT_SPEED) > walk * 1.3, "a horse runs, and doesn't fly");
+        check(!raven.mayFly() && raven.getAttributeValue(Attributes.MOVEMENT_SPEED) > walk * 1.3, "a horse runs, and doesn't fly");
         shape(raven, EntityType.GOAT);
         check(raven.getAttributeValue(Attributes.JUMP_STRENGTH) > jump + 0.3, "a goat jumps");
         shape(raven, EntityType.TURTLE);
@@ -178,11 +178,11 @@ public final class MystiqueTests {
         shape(raven, EntityType.SPIDER);
         check(MystiqueAbilities.climbs(Powers.get(raven)), "a spider climbs");
         shape(raven, com.kolodkingal.enhanced.registry.ModEntities.ASGARDIAN.get());
-        check(raven.getAttributeValue(Attributes.MOVEMENT_SPEED) == walk && !raven.getAbilities().mayfly, "a person's shape gives nothing");
+        check(raven.getAttributeValue(Attributes.MOVEMENT_SPEED) == walk && !raven.mayFly(), "a person's shape gives nothing");
         ServerPlayer other = f.player(6.5, FLOOR, 6.5, Power.FALCON);
         Powers.get(raven).setForm(LokiForm.player(other.getUUID(), "x").serialize());
         PowerTicker.applyPassives(raven, Powers.get(raven));
-        check(raven.getAttributeValue(Attributes.MOVEMENT_SPEED) == walk && !raven.getAbilities().mayfly, "nor a hero's");
+        check(raven.getAttributeValue(Attributes.MOVEMENT_SPEED) == walk && !raven.mayFly(), "nor a hero's");
         shape(raven, null);
         check(raven.getAttributeValue(Attributes.JUMP_STRENGTH) == jump, "and all of it goes with the shape");
         helper.succeed();
