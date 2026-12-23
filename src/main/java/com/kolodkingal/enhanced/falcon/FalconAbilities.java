@@ -205,6 +205,15 @@ public final class FalconAbilities {
             }
             case 2 -> {
                 // (Falcon's own G: a custom hero's flight is his Flight card's.)
+                // (3.34.5: but for the glide, a card of its own)
+                if (data.power() != Power.FALCON && alt && data.has(HeroAbility.FALCON_GLIDE)) {
+                    if (FalconWings.wornUsable(player)) {
+                        FalconWings.toggleGlide(player, data);
+                    } else {
+                        say(player, "message.enhanced.falcon.needs_wings"); // (the glide is the worn wings', as an elytra's)
+                    }
+                    return;
+                }
                 if (data.power() != Power.FALCON || !FalconWings.ready(player, data, true)) {
                     return;
                 }

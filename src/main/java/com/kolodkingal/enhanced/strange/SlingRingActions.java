@@ -83,9 +83,10 @@ public final class SlingRingActions {
     public static void handle(ServerPlayer player, int action, int index, String name) {
         // (3.18) Cosmic Spider-Man's portal screen keeps the same places, and needs no ring: the Enigma Force opens his portals.
         com.kolodkingal.enhanced.power.PowerData data = com.kolodkingal.enhanced.power.Powers.get(player);
-        boolean cosmic = com.kolodkingal.enhanced.ability.CosmicSpider.cosmicKeys(data);
+        boolean cosmic = com.kolodkingal.enhanced.ability.CosmicSpider.portals(data);
         // (3.19.2) Ultimate Wanda's red portals: the same places, and a row of universes and the Nexus; no ring needed
-        if (!cosmic && com.kolodkingal.enhanced.ability.UltimateWanda.is(data)) {
+        if (!cosmic && com.kolodkingal.enhanced.ability.UltimateWanda.mayUse(player,
+                com.kolodkingal.enhanced.custom.HeroAbility.WANDA_RED_PORTALS)) {
             switch (action) {
                 case SlingRingActionPayload.TRAVEL -> com.kolodkingal.enhanced.nexus.WandaPortals.place(player, index, name);
                 case SlingRingActionPayload.SAVE -> save(player, name);

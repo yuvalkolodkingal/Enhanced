@@ -56,7 +56,14 @@ public final class IronEvents {
 
     @Subscribe
     public static void onDamage(LivingIncomingDamageEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || Powers.power(player) != Power.IRON_MAN) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (Powers.power(player) == Power.CUSTOM && Mark1Moves.bracing(player)) {
+            event.setAmount(Mark1Moves.braced(event.getAmount())); // (3.34.5)
+            return;
+        }
+        if (Powers.power(player) != Power.IRON_MAN) {
             return;
         }
         float amount = SuitPhases.protect(player, event.getAmount());

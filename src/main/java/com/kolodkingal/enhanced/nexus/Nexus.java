@@ -187,7 +187,7 @@ public final class Nexus {
                 }
             }
         }
-        if (wanda == null || !UltimateWanda.is(wanda)) {
+        if (wanda == null || !UltimateWanda.is(wanda) && !WandaPortals.opens(wanda)) {
             refused(player);
             return false;
         }

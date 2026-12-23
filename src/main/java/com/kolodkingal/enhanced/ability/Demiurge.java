@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.ability;
 
+import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.EnhancedConfig;
 import com.kolodkingal.enhanced.config.DemiurgeConfig;
@@ -107,7 +108,21 @@ public final class Demiurge {
 
     /** Whether he is the Demiurge right now (both sides). */
     public static boolean is(PowerData data) {
+        return data.is(Live.BILLY_DEMIURGE) && maybe(data);
+    }
+
+    /** (3.34.5) Whether this is Billy, or a custom hero who picked the Demiurge. */
+    private static boolean maybe(PowerData data) {
+        return data.power() == Power.BILLY || data.power() == Power.CUSTOM && data.has(HeroAbility.BILLY_DEMIURGE);
+    }
+
+    /** (3.34.5) Whether this is Billy himself as the Demiurge: his looks, his keys and his magic types (a custom hero has his own). */
+    public static boolean himself(PowerData data) {
         return data.power() == Power.BILLY && data.is(Live.BILLY_DEMIURGE);
+    }
+
+    public static boolean himself(@Nullable Entity entity) {
+        return entity instanceof Player player && himself(Powers.get(player));
     }
 
     public static boolean is(@Nullable Entity entity) {
@@ -125,12 +140,12 @@ public final class Demiurge {
         if (data.power() == Power.ROGUE && data.borrowed() != Power.NONE) {
             return data.borrowed(); // (3.23: the power Rogue has put on her keys)
         }
-        return is(data) ? MAGIC_TYPES.get(type(data)) : data.power();
+        return himself(data) ? MAGIC_TYPES.get(type(data)) : data.power();
     }
 
     /** The witch or sorcerer whose magic he has taken on, or {@link Power#NONE} (his own, or not the Demiurge). */
     public static Power borrowed(PowerData data) {
-        if (!is(data)) {
+        if (!himself(data)) {
             return Power.NONE;
         }
         Power p = MAGIC_TYPES.get(type(data));
@@ -172,7 +187,7 @@ public final class Demiurge {
 
     /** He becomes Billy the Demiurge (Ultimate is not checked: the key does). */
     public static void enter(ServerPlayer player, PowerData data) {
-        if (data.power() != Power.BILLY) {
+        if (!maybe(data)) {
             return;
         }
         data.set(Live.BILLY_DEMIURGE, true);
@@ -215,7 +230,7 @@ public final class Demiurge {
 
     /** H (+1) or Sneak + H (-1) as the Demiurge: the next (or the last) magic type. False when he is not the Demiurge. */
     public static boolean cycle(ServerPlayer player, PowerData data, int step) {
-        if (!is(data)) {
+        if (!himself(data)) {
             return false;
         }
         if (!Ultimate.allowed(player) || !enabled()) {
@@ -271,7 +286,7 @@ public final class Demiurge {
         if (!data.is(Live.BILLY_DEMIURGE)) {
             return;
         }
-        if (data.power() != Power.BILLY) {
+        if (!maybe(data)) {
             data.set(Live.BILLY_DEMIURGE, false);
             return;
         }

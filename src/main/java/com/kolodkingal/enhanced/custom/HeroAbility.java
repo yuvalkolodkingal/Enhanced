@@ -68,7 +68,7 @@ public enum HeroAbility implements CatalogEntry {
      * custom hero that picked {@code vision.density} gets this one ({@link #byId}).
      */
     VISION_CHARGED_BEAM(Power.VISION, 4, "charged_beam", hold().cost(2).group(Group.ENERGY).icon("minecraft:end_rod")
-            .on(d -> d.is(Live.BEAM_CHARGING))),
+            .res(Resource.CHARGED_BEAM).on(d -> d.is(Live.BEAM_CHARGING))),
     VISION_DISGUISE(Power.VISION, 5, "disguise", toggle().alt(Act.PRESS).cost(1).group(Group.BODY).icon("minecraft:leather_chestplate")
             .fixed().on(PowerData::disguise)),
     /** Vision's synthetic body (L2): more health and armour, never hungry nor out of breath, metal (Magneto may lift it). */
@@ -203,7 +203,7 @@ public enum HeroAbility implements CatalogEntry {
     XAVIER_THOUGHTS(Power.PROFESSOR_X, 2, "thoughts", toggle().cost(1).group(Group.MIND).icon("minecraft:sculk")
             .fixed().traits(Trait.TELEPATH).family(Family.MIND).on(d -> d.toggle(Toggle.HEAR_THOUGHTS))),
     XAVIER_TAKE_OVER(Power.PROFESSOR_X, 3, "take_over", press().cost(3).group(Group.MIND).icon("minecraft:player_head")
-            .traits(Trait.TELEPATH).world().on(d -> d.is(Live.MIND_LINKED))),
+            .res(Resource.MIND_LINK).traits(Trait.TELEPATH).world().on(d -> d.is(Live.MIND_LINKED))),
     XAVIER_FREEZE_MINDS(Power.PROFESSOR_X, 4, "freeze_minds", press().cost(3).group(Group.MIND).icon("minecraft:snowball")
             .traits(Trait.TELEPATH)),
     XAVIER_CEREBRO(Power.PROFESSOR_X, 5, "cerebro", press().cost(2).group(Group.MIND).icon("minecraft:conduit")
@@ -413,7 +413,7 @@ public enum HeroAbility implements CatalogEntry {
     // ===== jim_hammond (3.17) =====
     // (The designer's six: R the Fire Beam, the fire immunity, the durable body that heals fast, V fireballs, B the Nova
     // Flame, the burning body in flight. G is flight, N the human disguise.)
-    JIM_BEAM(Power.JIM_HAMMOND, 1, "fire_beam", hold().cost(2).group(Group.ENERGY).icon("minecraft:blaze_rod")
+    JIM_BEAM(Power.JIM_HAMMOND, 1, "fire_beam", hold().cost(2).group(Group.ENERGY).icon("minecraft:blaze_rod").res(Resource.CHARGED_BEAM)
             .on(d -> d.is(Live.BEAM_FIRING))),
     JIM_FIREBALL(Power.JIM_HAMMOND, 3, "fireball", press().cost(2).group(Group.ENERGY).icon("minecraft:fire_charge")),
     JIM_NOVA(Power.JIM_HAMMOND, 4, "nova_flame", hold().cost(3).group(Group.ENERGY).icon("minecraft:magma_block")
@@ -468,7 +468,7 @@ public enum HeroAbility implements CatalogEntry {
             .on(d -> d.is(Live.BEAST_CLIMB))),
     BEAST_POUNCE(Power.BEAST, 2, "pounce_throw", press().cost(2).group(Group.BODY).icon("minecraft:rabbit_foot")
             .on(d -> d.is(Live.BEAST_POUNCING))),
-    BEAST_SCENT(Power.BEAST, 3, "scent", press().cost(2).group(Group.MIND).icon("minecraft:spyglass")
+    BEAST_SCENT(Power.BEAST, 3, "scent", press().alt(Act.TOGGLE).cost(2).group(Group.MIND).icon("minecraft:spyglass")
             .on(d -> d.is(Live.BEAST_SCENT))),
     /** Stronger, a little faster, three hearts more, and he heals four times as fast. */
     BEAST_BODY(Power.BEAST, 0, "body", body().cost(2).group(Group.BODY).icon("minecraft:lapis_block").fixed()),
@@ -522,7 +522,7 @@ public enum HeroAbility implements CatalogEntry {
     // (The Human Torch: flame flight as the first Human Torch's, and all of him ablaze when his powers are on, as in the
     // film (G; Sneak: thermal vision); 1 a great blast of fire from the hand (R); 2 fireballs (V); 3 a wall of fire (B);
     // 4 the Supernova, a great ring of fire all round him, after which his powers rest a few seconds (N); immune to fire.)
-    TORCH_BLAST(Power.HUMAN_TORCH, 1, "fire_blast", hold().cost(2).group(Group.ELEMENT).icon("minecraft:blaze_rod")
+    TORCH_BLAST(Power.HUMAN_TORCH, 1, "fire_blast", hold().cost(2).group(Group.ELEMENT).icon("minecraft:blaze_rod").res(Resource.CHARGED_BEAM)
             .on(d -> d.is(Live.BEAM_FIRING))),
     TORCH_FIREBALL(Power.HUMAN_TORCH, 3, "fireball", press().cost(2).group(Group.ELEMENT).icon("minecraft:fire_charge")),
     TORCH_WALL(Power.HUMAN_TORCH, 4, "fire_wall", press().cost(2).group(Group.ELEMENT).icon("minecraft:campfire")),
@@ -860,7 +860,125 @@ public enum HeroAbility implements CatalogEntry {
     /** Two more hearts, faster, stronger, no poison works on her. */
     MYSTIQUE_BODY(Power.MYSTIQUE, 0, "body", body().cost(2).group(Group.BODY).icon("minecraft:lapis_lazuli")),
     /** Sneak + R: the very creature or player she looks at; at nothing, her own shape again. */
-    MYSTIQUE_COPY(MYSTIQUE_SHAPESHIFT, "copy", variant(MYSTIQUE_SHAPESHIFT).icon("minecraft:ender_eye"));
+    MYSTIQUE_COPY(MYSTIQUE_SHAPESHIFT, "copy", variant(MYSTIQUE_SHAPESHIFT).icon("minecraft:ender_eye")),
+
+    // ===== every ability of every hero (3.34.5): appended =====
+    // (Yuval: "All of the abilities from every hero should be in the hero creator." First the Sneak halves of the gods of
+    // Asgard and Beast's tracking, which had no card of their own.)
+    HEIMDALL_LUNGE(HEIMDALL_HOFUND, "lunge", variant(HEIMDALL_HOFUND).icon("minecraft:iron_sword")),
+    HEIMDALL_FAR_SIGHT(HEIMDALL_SIGHT, "far_sight", variant(HEIMDALL_SIGHT).icon("minecraft:spyglass")),
+    HEIMDALL_BIFROST_LOOK(HEIMDALL_BIFROST, "bifrost_look", variant(HEIMDALL_BIFROST).icon("minecraft:ender_pearl")),
+    HEIMDALL_CALL(HEIMDALL_WARD, "gatekeepers_call", variant(HEIMDALL_WARD).icon("minecraft:goat_horn")),
+    HEIMDALL_SEND(HEIMDALL_STRIKE, "bifrost_friend", variant(HEIMDALL_STRIKE).icon("minecraft:player_head")),
+    ODIN_THROW(ODIN_GUNGNIR, "spear_throw", variant(ODIN_GUNGNIR).icon("minecraft:trident")),
+    ODIN_HEAL(ODIN_ODINFORCE, "heal", variant(ODIN_ODINFORCE).icon("minecraft:golden_apple")),
+    ODIN_WAVE(ODIN_BANISH, "odinforce_wave", variant(ODIN_BANISH).icon("minecraft:wind_charge")),
+    ODIN_REPORT(ODIN_RAVENS, "ravens_report", variant(ODIN_RAVENS).icon("minecraft:map")),
+    ODIN_SLEEP(ODIN_COMMAND, "odinsleep", variant(ODIN_COMMAND).icon("minecraft:yellow_bed")
+            .on(d -> d.toggle(Toggle.ODINSLEEP))),
+    HELA_BLADE_RAIN(HELA_NECROSWORDS, "blade_rain", variant(HELA_NECROSWORDS).icon("minecraft:pointed_dripstone")),
+    HELA_BLADE_BURST(HELA_BLADE_WALL, "blade_burst", variant(HELA_BLADE_WALL).icon("minecraft:iron_bars")),
+    HELA_DEATH_DASH(HELA_GODDESS, "death_dash", variant(HELA_GODDESS).icon("minecraft:wither_rose")),
+    HELA_FENRIS(HELA_ARMY, "fenris", variant(HELA_ARMY).icon("minecraft:bone")),
+    BEAST_TRACK(BEAST_SCENT, "track", variant(BEAST_SCENT).icon("minecraft:lead").on(d -> d.toggle(Toggle.SCENT_TRACK))),
+
+    // (The Sneak halves of the fliers' flight key and of a key whose plain half is nothing: rows of their own.)
+    /** Doctor Doom's magic blade (Sneak + G): his blows are its slashes. */
+    DOOM_BLADE(Power.DOCTOR_DOOM, 2, "magic_blade", toggle().sneak().cost(2).group(Group.BODY).icon("minecraft:netherite_sword")
+            .traits(Trait.SORCERER, Trait.DARK_MAGIC).on(d -> d.is(Live.DOOM_BLADE))),
+    /** Iceman's thermal vision (Sneak + G). */
+    ICEMAN_THERMAL(Power.ICEMAN, 2, "thermal_vision", toggle().sneak().fixed().cost(1).group(Group.MIND).icon("minecraft:spyglass")
+            .on(d -> d.is(Live.ICEMAN_THERMAL))),
+    /** The Human Torch's (Sneak + G). */
+    TORCH_THERMAL(Power.HUMAN_TORCH, 2, "thermal_vision", toggle().sneak().fixed().cost(1).group(Group.MIND).icon("minecraft:spyglass")
+            .on(d -> d.is(Live.ICEMAN_THERMAL))),
+    /** Jean Grey's force field (Sneak + G). */
+    PHOENIX_FORCE_FIELD(Power.PHOENIX, 2, "force_field", toggle().sneak().fixed().cost(2).group(Group.ENERGY)
+            .icon("minecraft:orange_stained_glass").on(d -> d.is(Live.PHOENIX_SHIELD))),
+    /** Jean Grey's Matter Manipulation (Sneak + N). */
+    PHOENIX_MATTER(Power.PHOENIX, 5, "matter", press().sneak().fixed().cost(2).group(Group.ELEMENT).icon("minecraft:clay_ball")),
+    /** Falcon's glide on his wings (G). */
+    FALCON_GLIDE(Power.FALCON, 2, "glide", toggle().sneak().fixed().cost(1).group(Group.MOVE).icon("minecraft:elytra")
+            .on(d -> d.is(Live.FALCON_GLIDING))),
+
+    // (What a hero's other forms and menus give: {@code ability.HeroExtras} presses them. With {@code ultimate()} they need
+    // Ultimate to be used, as in the heroes' own hands.)
+    WANDA_ULTIMATE(Power.SCARLET_WITCH, 2, "ultimate_form", toggle().extra().ultimate().fixed().cost(4).group(Group.BODY)
+            .icon("minecraft:nether_star").res(Resource.ULTIMATE_FORM).traits(Trait.SORCERER, Trait.TELEPATH_STRONG)
+            .on(d -> d.is(Live.WANDA_ULTIMATE))),
+    WANDA_CHAOS_CANNON(Power.SCARLET_WITCH, 1, "chaos_cannon", hold().extra().ultimate().cost(3).group(Group.ENERGY)
+            .icon("minecraft:red_concrete").res(Resource.CHARGED_BEAM).traits(Trait.SORCERER, Trait.TELEPATH_STRONG).world()
+            .family(Family.BEAM).on(d -> d.is(Live.BEAM_CHARGING))),
+    WANDA_UNIVERSE(Power.SCARLET_WITCH, 1, "take_universe", toggle().alt(Act.PRESS).extra().ultimate().fixed().cost(3).group(Group.MIND)
+            .icon("minecraft:end_portal_frame").traits(Trait.SORCERER, Trait.TELEPATH_STRONG).world()),
+    WANDA_RELEASE_UNIVERSES(WANDA_UNIVERSE, "release_universes", variant(WANDA_UNIVERSE).icon("minecraft:light_blue_dye")
+            .requires("wanda.take_universe")),
+    WANDA_SKY_RUNES(Power.SCARLET_WITCH, 4, "sky_runes", toggle().extra().ultimate().fixed().cost(3).group(Group.MIND)
+            .icon("minecraft:enchanting_table").traits(Trait.SORCERER, Trait.TELEPATH_STRONG).world().requires("wanda.take_universe")),
+    WANDA_EYE_LIGHT(Power.SCARLET_WITCH, 5, "eye_light", press().extra().ultimate().cost(2).group(Group.ENERGY)
+            .icon("minecraft:ender_eye").traits(Trait.SORCERER, Trait.TELEPATH_STRONG)),
+    WANDA_EYE_SIGHT(Power.SCARLET_WITCH, 5, "eye_sight", press().extra().ultimate().fixed().cost(1).group(Group.MIND)
+            .icon("minecraft:spyglass").traits(Trait.SORCERER, Trait.TELEPATH_STRONG)),
+    WANDA_TAKE_OVER(Power.SCARLET_WITCH, 3, "take_over", press().extra().ultimate().fixed().cost(3).group(Group.MIND)
+            .icon("minecraft:player_head").res(Resource.MIND_LINK).traits(Trait.SORCERER, Trait.TELEPATH_STRONG).world()
+            .on(d -> d.is(Live.MIND_LINKED))),
+    WANDA_BANISH(Power.SCARLET_WITCH, 1, "banish", press().extra().ultimate().fixed().cost(3).group(Group.MIND)
+            .icon("minecraft:ender_pearl").traits(Trait.SORCERER, Trait.TELEPATH_STRONG).world()),
+    WANDA_NEXUS_PORTAL(Power.SCARLET_WITCH, 1, "nexus_portal", press().extra().ultimate().fixed().cost(2).group(Group.MOVE)
+            .icon("minecraft:crying_obsidian").traits(Trait.SORCERER, Trait.TELEPATH_STRONG).world()),
+    /** (Its key opens her screen of portals on the client.) */
+    WANDA_RED_PORTALS(Power.SCARLET_WITCH, 3, "red_portals", press().extra().ultimate().fixed().cost(3).group(Group.MOVE)
+            .icon("minecraft:recovery_compass").res(Resource.PORTAL_SCREEN).traits(Trait.SORCERER, Trait.TELEPATH_STRONG).world()),
+    WANDA_ERUPTION(Power.SCARLET_WITCH, 4, "chaos_eruption", press().extra().ultimate().cost(3).group(Group.ENERGY)
+            .icon("minecraft:magma_block").traits(Trait.SORCERER, Trait.TELEPATH_STRONG)),
+    WANDA_CHAOS_PORTAL(Power.SCARLET_WITCH, 3, "chaos_portal", press().extra().fixed().cost(2).group(Group.MOVE)
+            .icon("minecraft:end_crystal").traits(Trait.SORCERER, Trait.TELEPATH_STRONG)),
+    BILLY_CHAOS_PORTAL(Power.BILLY, 3, "chaos_portal", press().extra().fixed().cost(2).group(Group.MOVE)
+            .icon("minecraft:end_crystal").traits(Trait.SORCERER, Trait.TELEPATH_STRONG)),
+    BILLY_DEMIURGE(Power.BILLY, 5, "demiurge", toggle().extra().ultimate().fixed().cost(4).group(Group.BODY)
+            .icon("minecraft:nether_star").res(Resource.ULTIMATE_FORM).traits(Trait.SORCERER, Trait.TELEPATH_STRONG)
+            .on(d -> d.is(Live.BILLY_DEMIURGE))),
+    /** (Its key opens the Demiurge's screen of gifts on the client.) */
+    BILLY_GIFT(Power.BILLY, 2, "gift_of_magic", press().extra().ultimate().fixed().cost(1).group(Group.MIND)
+            .icon("minecraft:enchanted_book").traits(Trait.SORCERER, Trait.TELEPATH_STRONG).requires("billy.demiurge")),
+    PHOENIX_TAKE_OVER(Power.PHOENIX, 4, "take_over", press().extra().fixed().cost(3).group(Group.MIND).icon("minecraft:player_head")
+            .res(Resource.MIND_LINK).traits(Trait.TELEPATH_STRONG).world().on(d -> d.is(Live.MIND_LINKED))),
+    VISION_SOLAR_BEAM(Power.VISION, 1, "solar_beam", hold().extra().cost(3).group(Group.ENERGY).icon("minecraft:sunflower")
+            .res(Resource.BEAM_FLAG, Resource.IRON_CHARGE).family(Family.BEAM).on(d -> d.is(Live.SOLAR_BEAM))),
+    VISION_SOLAR_OVERLOAD(Power.VISION, 5, "solar_overload", press().extra().cost(3).group(Group.ENERGY).icon("minecraft:glowstone")
+            .res(Resource.BEAM_FLAG, Resource.IRON_CHARGE).on(d -> d.is(Live.SOLAR_GATHERING) || d.is(Live.SOLAR_OVERLOAD))),
+    VISION_SOLAR_EYES(Power.VISION, 4, "solar_eyes", hold().extra().cost(2).group(Group.ENERGY).icon("minecraft:blaze_powder")
+            .res(Resource.BEAM_FLAG, Resource.IRON_CHARGE).family(Family.BEAM).on(d -> d.is(Live.SOLAR_EYES))),
+    SPIDER_COSMIC_BLAST(Power.SPIDER_MAN, 1, "cosmic_blast", hold().extra().ultimate().cost(3).group(Group.ENERGY)
+            .icon("minecraft:amethyst_shard").res(Resource.CONT_BEAM).family(Family.BEAM).requires("spider.cosmic")),
+    SPIDER_COSMIC_EYES(Power.SPIDER_MAN, 4, "cosmic_eye_beams", hold().extra().ultimate().cost(3).group(Group.ENERGY)
+            .icon("minecraft:end_rod").res(Resource.CONT_BEAM).family(Family.BEAM).requires("spider.cosmic")),
+    /** (Its key opens his screen of portals on the client.) */
+    SPIDER_COSMIC_PORTALS(Power.SPIDER_MAN, 5, "cosmic_portals", press().extra().ultimate().fixed().cost(2).group(Group.MOVE)
+            .icon("minecraft:recovery_compass").res(Resource.PORTAL_SCREEN).requires("spider.cosmic")),
+    SPIDER_COSMIC_WORLD(Power.SPIDER_MAN, 5, "world_portal", press().extra().ultimate().fixed().cost(2).group(Group.MOVE)
+            .icon("minecraft:ender_pearl").requires("spider.cosmic")),
+    /** Gungnir in his hand makes him the All-Father: gold lightning, everything three times as strong. */
+    THOR_ALLFATHER(Power.THOR, 0, "all_father", body().fixed().cost(3).group(Group.BODY).icon("minecraft:golden_helmet")
+            .on(d -> d.is(Live.THOR_ALLFATHER))),
+
+    // (Iron Man's other suits: the moves of the Mark 1, 3, 5, 50 and of the Hulkbuster; the rows above are the Mark 85's.)
+    IRON_MARK1_FLAMETHROWER(Power.IRON_MAN, 1, "mark1_flamethrower", hold().extra().cost(2).group(Group.ELEMENT).icon("minecraft:campfire")),
+    IRON_MARK1_BOOST(Power.IRON_MAN, 2, "mark1_rocket_boost", press().extra().cost(1).group(Group.MOVE).icon("minecraft:firework_rocket")),
+    IRON_MARK1_ROCKET(Power.IRON_MAN, 3, "mark1_arm_rocket", press().extra().cost(2).group(Group.ENERGY).icon("minecraft:fire_charge")),
+    IRON_MARK1_BRACE(Power.IRON_MAN, 4, "mark1_brace", hold().extra().fixed().cost(1).group(Group.BODY).icon("minecraft:iron_block")),
+    IRON_MARK1_PUNCH(Power.IRON_MAN, 5, "mark1_heavy_punch", press().extra().cost(2).group(Group.BODY).icon("minecraft:anvil")),
+    IRON_MARK3_DOUBLE_BLAST(Power.IRON_MAN, 1, "mark3_double_blast", press().extra().cost(2).group(Group.ENERGY).icon("minecraft:light_blue_dye")),
+    IRON_MARK3_FLARES(Power.IRON_MAN, 4, "mark3_flares", press().extra().fixed().cost(1).group(Group.ENERGY).icon("minecraft:firework_star")),
+    IRON_MARK3_MISSILES(Power.IRON_MAN, 5, "mark3_missiles", press().extra().cost(2).group(Group.ENERGY).icon("minecraft:tnt")),
+    IRON_MARK5_DASH(Power.IRON_MAN, 4, "mark5_dash_punch", press().extra().cost(2).group(Group.MOVE).icon("minecraft:sugar")
+            .on(d -> d.is(Live.IRON_DASHING))),
+    IRON_MARK5_LASER(Power.IRON_MAN, 5, "mark5_laser_burst", press().extra().cost(2).group(Group.ENERGY).icon("minecraft:redstone_torch")),
+    IRON_NANO_BLADE(Power.IRON_MAN, 1, "nano_blade", press().extra().cost(2).group(Group.BODY).icon("minecraft:iron_sword")),
+    IRON_NANO_CANNON(Power.IRON_MAN, 5, "nano_cannon", hold().extra().cost(3).group(Group.ENERGY).icon("minecraft:dispenser")),
+    HULKBUSTER_PUNCH(Power.IRON_MAN, 1, "hulkbuster_punch", press().extra().cost(3).group(Group.BODY).icon("minecraft:piston")),
+    HULKBUSTER_GRAB(Power.IRON_MAN, 4, "hulkbuster_grab", press().extra().cost(3).group(Group.BODY).icon("minecraft:sticky_piston")),
+    HULKBUSTER_ARM(Power.IRON_MAN, 5, "veronica_arm", press().extra().cost(2).group(Group.BODY).icon("minecraft:smithing_table"));
 
     /** The table's short names of how a Sneak variant acts (the generic modules' kinds). */
     private static final class Act {
@@ -921,6 +1039,12 @@ public enum HeroAbility implements CatalogEntry {
     /** 3.5: the row whose Sneak variant this row is, or null for a row of its own. */
     @Nullable
     private final HeroAbility parent;
+    /** (3.34.5) Its key is the Sneak half of the hero's {@link #home} key (a flier's G flies, Sneak + G is this row). */
+    public final boolean sneakOnly;
+    /** (3.34.5) It is on no plain key of the hero (another form's, another menu's, another suit's): {@code ability.HeroExtras} presses it. */
+    public final boolean extra;
+    /** (3.34.5) Only a player with Ultimate may use it ({@code ultimate.Ultimate}); anyone may put it in a hero. */
+    public final boolean ultimate;
 
     /** A variant row (3.5): its parent's Sneak half, on its parent's hero and key. */
     HeroAbility(HeroAbility parent, String name, Spec spec) {
@@ -949,6 +1073,9 @@ public enum HeroAbility implements CatalogEntry {
         this.on = spec.on;
         this.family = spec.family;
         this.parent = spec.parent;
+        this.sneakOnly = spec.sneakOnly;
+        this.extra = spec.extra;
+        this.ultimate = spec.ultimate;
     }
 
     // ---- CatalogEntry ----
@@ -1166,11 +1293,14 @@ public enum HeroAbility implements CatalogEntry {
         return list;
     }
 
-    /** The row of a hero's key {@code home} (1-5; 0 is his body), or null (a flight key, or none). */
+    /**
+     * The row of a hero's key {@code home} (1-5; 0 is his body), or null (a flight key, or none). (3.34.5: never a row that
+     * is only the key's Sneak half, nor one of another form or suit.)
+     */
     @Nullable
     public static HeroAbility at(Power hero, int home) {
         for (HeroAbility a : values()) {
-            if (a.hero == hero && a.home == home) {
+            if (a.hero == hero && a.home == home && !a.sneakOnly && !a.extra) {
                 return a;
             }
         }
@@ -1206,6 +1336,8 @@ public enum HeroAbility implements CatalogEntry {
         spec.traits.addAll(parent.traits);
         spec.scales = parent.scales.isEmpty() ? EnumSet.noneOf(Scales.class) : EnumSet.copyOf(parent.scales);
         spec.world = parent.world;
+        spec.extra = parent.extra;
+        spec.ultimate = parent.ultimate;
         return spec;
     }
 
@@ -1236,6 +1368,9 @@ public enum HeroAbility implements CatalogEntry {
         Predicate<PowerData> on;
         Family family;
         HeroAbility parent;
+        boolean sneakOnly;
+        boolean extra;
+        boolean ultimate;
 
         Spec(PowerModule.Act act) {
             this.act = act;
@@ -1305,6 +1440,24 @@ public enum HeroAbility implements CatalogEntry {
 
         Spec family(Family family) {
             this.family = family;
+            return this;
+        }
+
+        /** (3.34.5) The Sneak half of its home key, whose plain half is not a row (flight, mostly). */
+        Spec sneak() {
+            this.sneakOnly = true;
+            return this;
+        }
+
+        /** (3.34.5) Of another form, menu or suit of the hero: pressed by {@code ability.HeroExtras}. */
+        Spec extra() {
+            this.extra = true;
+            return this;
+        }
+
+        /** (3.34.5) Needs Ultimate to be used. */
+        Spec ultimate() {
+            this.ultimate = true;
             return this;
         }
 

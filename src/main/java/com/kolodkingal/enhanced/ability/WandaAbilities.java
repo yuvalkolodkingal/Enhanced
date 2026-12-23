@@ -151,6 +151,7 @@ public final class WandaAbilities {
         if (data.power() != Power.CUSTOM) {
             return; // (the Scarlet Witch losing her power: Powers.setPower, as before)
         }
+        UltimateWanda.customEnd(player, data); // (3.34.5)
         if (data.has(HeroAbility.WANDA_CHAOS_BEAM)) {
             data.setBeamActive(false);
         }

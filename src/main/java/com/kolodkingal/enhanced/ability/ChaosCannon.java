@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.ability;
 
+import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.particle.EnergyParticleOptions;
 import com.kolodkingal.enhanced.power.Live;
 import com.kolodkingal.enhanced.power.PowerData;
@@ -101,7 +102,7 @@ public final class ChaosCannon {
         Long start = CHARGING.get(id);
         if (start != null) {
             long held = now - start;
-            if (!UltimateWanda.is(data) || !player.isAlive() || player.isSpectator()) {
+            if (!UltimateWanda.can(data, HeroAbility.WANDA_CHAOS_CANNON) || !player.isAlive() || player.isSpectator()) {
                 CHARGING.remove(id);
                 data.set(Live.BEAM_CHARGING, false);
             } else if (held > CHARGE_TICKS + OVER_HOLD) {

@@ -706,6 +706,7 @@ public final class GestureRoutes {
             case JIM_THROW -> "the throw gesture JIM_THROW (the arm wound back and hurled forward), from JimClient.liveGesture; the flare is JimFx's, the ball in flight its own entity (JimFireballRenderer)";
             case JIM_FIREBALL_CHARGING -> "a stance (BEAM_HAND, the arm out with the ball growing in the hand); the ball is JimFx's";
             case JIM_FLAMING -> "drawn, not acted: the flames are JimFlameLayer's (the model again, in fire) and JimFx's (the sparks)";
+            case SOLAR_BEAM -> "a stance (VISION_BEAM, the arm out along the look); the golden beam is SolarJewelFx's";
             case SOLAR_EYES, SOLAR_GATHERING, SOLAR_OVERLOAD -> "stances (SOLAR_EYES, SOLAR_GATHER, SOLAR_OVERLOAD); the light is SolarJewelFx's";
             // (3.18) the transformation plays the surge's gesture, SPIDER_SURGE_ON, from SpiderClient.liveGesture
             case SPIDER_COSMIC -> null;

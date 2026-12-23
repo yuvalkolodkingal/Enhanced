@@ -56,7 +56,7 @@ public final class BeastTests {
         check(looks.get(0).id().equals("classic") && looks.get(1).id().equals("film") && looks.get(2).id().equals("lab"),
                 "in Eilon's order");
         check(!Power.BEAST.canFly() && Power.BEAST.flightAbility() == -1, "he does not fly");
-        check(HeroAbility.of(Power.BEAST).size() == 5, "4 keys (3.28: the Claw Dash) and his body: " + HeroAbility.of(Power.BEAST).size());
+        check(HeroAbility.of(Power.BEAST).size() == 6, "4 keys (3.28: the Claw Dash), his body and (3.34.5) his Track: " + HeroAbility.of(Power.BEAST).size());
         for (int key = 1; key <= 3; key++) {
             check(HeroAbility.at(Power.BEAST, key) != null, "key " + key + " has a row");
         }

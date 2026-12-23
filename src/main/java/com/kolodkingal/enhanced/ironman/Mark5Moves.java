@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.ironman;
 
+import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.ability.WandaAbilities;
 import com.kolodkingal.enhanced.config.IronManConfig;
 import com.kolodkingal.enhanced.ironman.nano.NanoTech;
@@ -102,11 +103,11 @@ public final class Mark5Moves implements SuitMoves {
     // ---- B: the Dash Punch ----
 
     private static void dash(ServerPlayer player, PowerData data, long now) {
-        if (DASHES.containsKey(player.getUUID()) || !IronManAbilities.ready(data, 4, now)
+        if (DASHES.containsKey(player.getUUID()) || !IronManAbilities.ready(data, HeroAbility.IRON_MARK5_DASH, now)
                 || !SuitEnergy.spend(player, IronManAbilities.cfg(IronManConfig.MARK5_DASH_ENERGY, 10.0))) {
             return;
         }
-        IronManAbilities.cooldown(data, 4, now, IronManAbilities.cfg(IronManConfig.MARK5_DASH_COOLDOWN, 60));
+        IronManAbilities.cooldown(data, HeroAbility.IRON_MARK5_DASH, now, IronManAbilities.cfg(IronManConfig.MARK5_DASH_COOLDOWN, 60));
         Vec3 look = player.getLookAngle();
         Vec3 flat = new Vec3(look.x, Math.max(-0.4, Math.min(0.4, look.y)), look.z).normalize();
         double distance = IronManAbilities.cfg(IronManConfig.MARK5_DASH_DISTANCE, 6.0);
@@ -185,11 +186,11 @@ public final class Mark5Moves implements SuitMoves {
     // ---- N: the Laser Burst ----
 
     private static void laserBurst(ServerPlayer player, PowerData data, long now) {
-        if (!IronManAbilities.ready(data, 5, now)
+        if (!IronManAbilities.ready(data, HeroAbility.IRON_MARK5_LASER, now)
                 || !SuitEnergy.spend(player, IronManAbilities.cfg(IronManConfig.MARK5_LASER_BURST_ENERGY, 20.0))) {
             return;
         }
-        IronManAbilities.cooldown(data, 5, now, IronManAbilities.cfg(IronManConfig.MARK5_LASER_BURST_COOLDOWN, 200));
+        IronManAbilities.cooldown(data, HeroAbility.IRON_MARK5_LASER, now, IronManAbilities.cfg(IronManConfig.MARK5_LASER_BURST_COOLDOWN, 200));
         ServerLevel level = player.serverLevel();
         double radius = IronManAbilities.cfg(IronManConfig.MARK5_LASER_BURST_RADIUS, 6.0);
         double damage = IronManAbilities.cfg(IronManConfig.MARK5_LASER_BURST_DAMAGE, 6.0);

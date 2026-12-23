@@ -138,7 +138,9 @@ public final class DemiurgeGifts {
     /** A witch's or sorcerer's ability that may be given: not on the Y key, not Build Magic, not the stone bearer's nature. */
     private static boolean magic(HeroAbility a) {
         return a.home != com.kolodkingal.enhanced.custom.HeroKeys.Y && !a.resources(HeroAbility.BOTH).contains(Resource.BUILD)
-                && a != HeroAbility.WANDA_STONE_BEARER;
+                && a != HeroAbility.WANDA_STONE_BEARER
+                // (3.34.5: nor what the witches' other forms do: those need Ultimate, or a form of their own)
+                && !a.extra && (a.parent() == null || !a.parent().extra);
     }
 
     private DemiurgeGifts() {

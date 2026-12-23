@@ -63,6 +63,9 @@ public final class CreatorCatalogTests {
      * switches, bodies, flight): what it is, and its card. (Heimdall, Odin and Hela are 3.5's own lanes.)
      */
     static final Map<Power, List<Item>> AUDIT = new EnumMap<>(Power.class);
+    /** The fliers of after 3.4 whose way of flying is a style (3.34.5). */
+    private static final Set<Power> FLIGHT_STYLES_SINCE = Set.of(Power.ICEMAN, Power.HUMAN_TORCH, Power.JIM_HAMMOND, Power.STORM,
+            Power.LOVE, Power.FALCON, Power.IRON_MAN, Power.DOCTOR_DOOM, Power.MYSTIQUE);
 
     static {
         hero(Power.MAGNETO, "metal control: grab and throw metal", "magneto.metal",
@@ -72,7 +75,13 @@ public final class CreatorCatalogTests {
                 "telekinesis (tear a block, set down)", "wanda.telekinesis", "Chaos Shield", "wanda.chaos_shield",
                 "the Hex and Hex Control", "wanda.hex", "dissolve the Hex", "wanda.hex_dissolve",
                 "Build Magic with Instant", "wanda.build_magic", "flight", "flight",
-                "a Bearer of every Infinity Stone and the Gauntlet", "wanda.stone_bearer");
+                "a Bearer of every Infinity Stone and the Gauntlet", "wanda.stone_bearer",
+                // 3.34.5
+                "Ultimate Wanda herself", "wanda.ultimate_form", "her giant chaos beam", "wanda.chaos_cannon",
+                "her taking of a universe", "wanda.take_universe", "letting them go", "wanda.release_universes",
+                "her runes in the sky", "wanda.sky_runes", "her Eye's light", "wanda.eye_light", "her Eye's sight", "wanda.eye_sight",
+                "her taking of a body", "wanda.take_over", "banishment", "wanda.banish", "the portal to the Nexus", "wanda.nexus_portal",
+                "her red portals", "wanda.red_portals", "the Chaos Eruption", "wanda.chaos_eruption", "the Chaos Portal", "wanda.chaos_portal");
         hero(Power.QUICKSILVER, "Quicksilver Time", "quicksilver.time", "Walkman", "quicksilver.walkman",
                 "Super Speed", "quicksilver.speed", "Dash Strike", "quicksilver.dash",
                 "Speed Blitz", "quicksilver.blitz", "Pickpocket", "quicksilver.pickpocket",
@@ -80,10 +89,14 @@ public final class CreatorCatalogTests {
         hero(Power.VISION, "Mind Stone beam", "vision.mind_beam", "Phase", "vision.phase", "Charged Beam", "vision.charged_beam",
                 "Disguise", "vision.disguise", "Mind Palace", "vision.mind_palace", "synthetic body", "vision.body", "flight", "flight",
                 "never hungry (body)", "vision.no_hunger", "water breathing (body)", "vision.water_breathing",
-                "Source Code Vision's burning beams", "vision.burning_beams");
+                "Source Code Vision's burning beams", "vision.burning_beams",
+                // 3.34.5
+                "the Solar Jewel's beam", "vision.solar_beam", "its overload", "vision.solar_overload", "his eyes of heat", "vision.solar_eyes");
         hero(Power.BILLY, "Hex Beam (or Hex Bolt)", "billy.hex_beam", "telekinesis", "billy.telekinesis",
                 "Freeze", "billy.freeze", "Hex Barrier", "billy.hex_barrier", "The Noise", "billy.noise",
-                "Build Magic (Y)", "billy.build_magic", "flight", "flight");
+                "Build Magic (Y)", "billy.build_magic", "flight", "flight",
+                // 3.34.5
+                "the Chaos Portal", "billy.chaos_portal", "the Demiurge", "billy.demiurge", "his gift of magic", "billy.gift_of_magic");
         hero(Power.TOMMY, "Slow Time", "tommy.time", "wall, ceiling and water running", "tommy.wall_run",
                 "Super Speed", "tommy.speed", "Dash Strike", "tommy.dash", "Whirlwind", "tommy.whirlwind",
                 "Sonic Boom", "tommy.sonic_boom", "Vibrate", "tommy.vibrate", "Disarm Blitz", "tommy.disarm_blitz",
@@ -93,17 +106,25 @@ public final class CreatorCatalogTests {
         hero(Power.THOR, "throw and recall the hammer, pin", "thor.hammer", "Mjolnir shatter", "thor.shatter",
                 "lightning", "thor.lightning", "God of Thunder", "thor.thunder", "the All-Father's Golden Charge", "thor.gold_charge",
                 "Bifrost home and saved places", "thor.bifrost", "Bifrost to where you look", "thor.bifrost_look",
-                "Asgardian body", "thor.body", "flight", "flight");
+                "Asgardian body", "thor.body", "flight", "flight",
+                // 3.34.5
+                "the All-Father with Gungnir", "thor.all_father");
         hero(Power.PHOENIX, "mind reading", "phoenix.mind", "Mind Sense", "phoenix.mind_sense",
                 "telekinesis", "phoenix.telekinesis", "mind control", "phoenix.control",
                 "Psionic Field", "phoenix.psionic_field", "Phoenix Burst", "phoenix.burst",
                 "the Phoenix's fire (body)", "phoenix.body", "flight", "flight",
-                "clear sight in lava", "phoenix.lava_sight");
+                "clear sight in lava", "phoenix.lava_sight",
+                // 3.34.5
+                "the force field (Sneak + G)", "phoenix.force_field", "Matter Manipulation (Sneak + N)", "phoenix.matter",
+                "her taking of a body", "phoenix.take_over");
         hero(Power.SPIDER_MAN, "Web Shot", "spider.web", "Web Burst", "spider.web_burst",
                 "web zip and Web Assist (J)", "spider.zip", "web swing", "spider.web_swing",
                 "wall crawling", "spider.crawl", "Spider-Sense", "spider.sense", "Iron Spider legs", "spider.legs",
                 "Instant Kill", "spider.instant_kill", "Black Eyes", "spider.black_eyes", "spider body", "spider.body",
-                "Cosmic Spider-Man (3.18)", "spider.cosmic");
+                "Cosmic Spider-Man (3.18)", "spider.cosmic",
+                // 3.34.5
+                "his cosmic blast", "spider.cosmic_blast", "his cosmic eye beams", "spider.cosmic_eye_beams",
+                "his portals", "spider.cosmic_portals", "his world portal", "spider.world_portal");
         hero(Power.THANOS, "Power Stone blast", "thanos.power", "Titan Slam", "thanos.titan_slam",
                 "Space Stone step", "thanos.space", "Space Pull", "thanos.space_pull",
                 "Reality Stone transmute", "thanos.reality", "Reality Veil", "thanos.reality_veil",
@@ -133,6 +154,36 @@ public final class CreatorCatalogTests {
                 "Cerebro", "xavier.cerebro");
     }
 
+    static {
+        // (3.34.5, Yuval: "All of the abilities from every hero should be in the hero creator") the heroes after 3.4 that had
+        // abilities with no card: every row they have is here, the Sneak halves too
+        rows(Power.HEIMDALL);
+        rows(Power.ODIN);
+        rows(Power.HELA);
+        rows(Power.BEAST);
+        rows(Power.ICEMAN);
+        rows(Power.HUMAN_TORCH);
+        rows(Power.JIM_HAMMOND);
+        rows(Power.STORM);
+        rows(Power.LOVE);
+        rows(Power.FALCON);
+        rows(Power.IRON_MAN);
+        rows(Power.DOCTOR_DOOM);
+        rows(Power.MYSTIQUE);
+    }
+
+    /** A hero whose table is its rows (every Sneak half must still be a card: {@link #everySneakVariantIsACardOfItsOwn}), and the flight. */
+    private static void rows(Power hero) {
+        List<Item> items = new ArrayList<>();
+        for (HeroAbility a : HeroAbility.of(hero)) {
+            items.add(new Item(a.name(), a.id()));
+        }
+        if (FLIGHT_STYLES_SINCE.contains(hero)) {
+            items.add(new Item("flight", "flight"));
+        }
+        AUDIT.put(hero, items);
+    }
+
     private static void hero(Power hero, String... pairs) {
         List<Item> items = new ArrayList<>();
         for (int i = 0; i + 1 < pairs.length; i += 2) {
@@ -154,6 +205,9 @@ public final class CreatorCatalogTests {
         FLIGHT_STYLE.put(Power.ULTRON, "ultron");
         FLIGHT_STYLE.put(Power.APOCALYPSE, "apocalypse");
         FLIGHT_STYLE.put(Power.AGATHA, "agatha");
+        for (Power flier : FLIGHT_STYLES_SINCE) {
+            FLIGHT_STYLE.put(flier, flier.getSerializedName()); // 3.34.5
+        }
     }
 
     static Map<String, String> lang(String name) throws IOException {

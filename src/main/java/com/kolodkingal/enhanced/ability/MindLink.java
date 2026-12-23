@@ -93,6 +93,8 @@ public final class MindLink {
 
     /** One link: Professor X, the body he steers, and the wish of his last message. */
     static final class Link {
+        /** The game time of its last tick. */
+        long ticked = Long.MIN_VALUE;
         final UUID xavier;
         final UUID host;
         final boolean player;
@@ -402,7 +404,7 @@ public final class MindLink {
      * Wanda's (3.19) and Jean Grey's (3.19.3).
      */
     public static boolean boundless(ServerPlayer xavier) {
-        return UltimateWanda.is(xavier) || PhoenixBody.is(xavier);
+        return UltimateWanda.can(Powers.get(xavier), HeroAbility.WANDA_TAKE_OVER) || PhoenixBody.is(xavier);
     }
 
     /**
@@ -462,6 +464,12 @@ public final class MindLink {
         if (link == null) {
             return;
         }
+        // (3.34.5) once a tick, however many telepaths a custom hero is made of
+        long now = xavier.serverLevel().getGameTime();
+        if (link.ticked == now && Powers.get(xavier).power() == Power.CUSTOM) {
+            return;
+        }
+        link.ticked = now;
         End why = check(xavier, link);
         if (why != null) {
             end(xavier.server, xavier.getUUID(), why);
@@ -481,7 +489,7 @@ public final class MindLink {
     /** Why the link must end now, or null. */
     @Nullable
     private static End check(ServerPlayer xavier, Link link) {
-        if (!Powers.get(xavier).has(HeroAbility.XAVIER_TAKE_OVER) && !PhoenixBody.is(xavier)) {
+        if (!Powers.get(xavier).has(HeroAbility.XAVIER_TAKE_OVER) && !boundless(xavier)) {
             return End.POWER_LOST; // (3.4: or a custom hero who no longer has the ability)
         }
         if (xavier.serverLevel().getGameTime() >= link.until) {
@@ -664,7 +672,7 @@ public final class MindLink {
             return false;
         }
         PowerData own = Powers.get(xavier);
-        if (ability == (PhoenixBody.is(own) ? PhoenixBody.KEY : own.slot(HeroAbility.XAVIER_TAKE_OVER))) {
+        if (ability == ownKey(own)) {
             return false; // (3.19.3: Jean's B brings her back)
         }
         if (!(find(xavier.server, link.host) instanceof ServerPlayer host) || !host.isAlive()) {
@@ -678,6 +686,18 @@ public final class MindLink {
         }
         Powers.syncIfDirty(host);
         return true;
+    }
+
+    /** (3.34.5) The key that takes a body over and lets it go: Professor X's, Jean Grey's, Ultimate Wanda's, or a custom hero's own column. */
+    public static int ownKey(PowerData own) {
+        if (own.power() == Power.PHOENIX) {
+            return PhoenixBody.KEY;
+        }
+        if (own.power() == Power.CUSTOM) {
+            return own.slot(own.has(HeroAbility.PHOENIX_TAKE_OVER) ? HeroAbility.PHOENIX_TAKE_OVER
+                    : own.has(HeroAbility.WANDA_TAKE_OVER) ? HeroAbility.WANDA_TAKE_OVER : HeroAbility.XAVIER_TAKE_OVER);
+        }
+        return own.slot(HeroAbility.XAVIER_TAKE_OVER);
     }
 
     static void steerPlayer(ServerPlayer host, Link link) {

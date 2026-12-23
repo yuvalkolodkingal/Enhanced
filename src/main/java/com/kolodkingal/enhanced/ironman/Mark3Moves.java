@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.ironman;
 
+import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.ability.Raycasts;
 import com.kolodkingal.enhanced.beam.AvengersBeams;
 import com.kolodkingal.enhanced.beam.BeamSpec;
@@ -108,11 +109,11 @@ public final class Mark3Moves implements SuitMoves {
     }
 
     private static void doubleBlast(ServerPlayer player, PowerData data, long now) {
-        if (!IronManAbilities.ready(data, 1, now)
+        if (!IronManAbilities.ready(data, HeroAbility.IRON_MARK3_DOUBLE_BLAST, now)
                 || !SuitEnergy.spend(player, IronManAbilities.cfg(IronManConfig.MARK3_DOUBLE_BLAST_ENERGY, 8.0))) {
             return;
         }
-        IronManAbilities.cooldown(data, 1, now, IronManAbilities.cfg(IronManConfig.MARK3_DOUBLE_BLAST_COOLDOWN, 40));
+        IronManAbilities.cooldown(data, HeroAbility.IRON_MARK3_DOUBLE_BLAST, now, IronManAbilities.cfg(IronManConfig.MARK3_DOUBLE_BLAST_COOLDOWN, 40));
         blast(player, IronManAbilities.cfg(IronManConfig.MARK3_DOUBLE_BLAST_DAMAGE, 10.0),
                 IronManAbilities.cfg(IronManConfig.MARK3_DOUBLE_BLAST_POWER, 1.2), true);
         IronManAbilities.sound(player.serverLevel(), player.position(), ModSounds.DOUBLE_BLAST.get(), 1.0F, 1.0F);
@@ -203,11 +204,11 @@ public final class Mark3Moves implements SuitMoves {
     // ---- B: the Flares ----
 
     private static void flares(ServerPlayer player, PowerData data, long now) {
-        if (!IronManAbilities.ready(data, 4, now)
+        if (!IronManAbilities.ready(data, HeroAbility.IRON_MARK3_FLARES, now)
                 || !SuitEnergy.spend(player, IronManAbilities.cfg(IronManConfig.MARK3_FLARE_ENERGY, 10.0))) {
             return;
         }
-        IronManAbilities.cooldown(data, 4, now, IronManAbilities.cfg(IronManConfig.MARK3_FLARE_COOLDOWN, 300));
+        IronManAbilities.cooldown(data, HeroAbility.IRON_MARK3_FLARES, now, IronManAbilities.cfg(IronManConfig.MARK3_FLARE_COOLDOWN, 300));
         ServerLevel level = player.serverLevel();
         double radius = IronManAbilities.cfg(IronManConfig.MARK3_FLARE_RADIUS, 16.0);
         int ticks = IronManAbilities.cfg(IronManConfig.MARK3_FLARE_TICKS, 100);
@@ -257,11 +258,11 @@ public final class Mark3Moves implements SuitMoves {
     // ---- N: the Shoulder Mini-Missiles ----
 
     private static void missiles(ServerPlayer player, PowerData data, long now) {
-        if (!IronManAbilities.ready(data, 5, now)
+        if (!IronManAbilities.ready(data, HeroAbility.IRON_MARK3_MISSILES, now)
                 || !SuitEnergy.spend(player, IronManAbilities.cfg(IronManConfig.MARK3_MISSILE_ENERGY, 12.0))) {
             return;
         }
-        IronManAbilities.cooldown(data, 5, now, IronManAbilities.cfg(IronManConfig.MARK3_MISSILE_COOLDOWN, 100));
+        IronManAbilities.cooldown(data, HeroAbility.IRON_MARK3_MISSILES, now, IronManAbilities.cfg(IronManConfig.MARK3_MISSILE_COOLDOWN, 100));
         int count = IronManAbilities.cfg(IronManConfig.MARK3_MISSILE_COUNT, 4);
         float damage = (float) IronManAbilities.cfg(IronManConfig.MARK3_MISSILE_DAMAGE, 3.0);
         float power = (float) IronManAbilities.cfg(IronManConfig.MARK3_MISSILE_POWER, 0.6);

@@ -42,7 +42,9 @@ public final class AnimCatalog {
             // 3.6
             "doctor_strange",
             // 3.8 (lanes L3, L5)
-            "iron_man", "falcon");
+            "iron_man", "falcon",
+            // 3.34.5: every flier ("iceman" is his ice slide; only when it is chosen, never by itself)
+            "storm", "iceman", "jim_hammond", "human_torch", "love", "doctor_doom", "mystique");
 
     /** Run characters (how the walk and sprint look). */
     public static final List<String> RUN_CHARACTERS = List.of(

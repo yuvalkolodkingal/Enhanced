@@ -452,6 +452,9 @@ public final class BillyAbilities {
             }
             data.set(Live.BEAMING, false);
         }
+        if (data.power() == Power.CUSTOM) {
+            Demiurge.revert(player, data, null); // (3.34.5)
+        }
         if (BillyBarrier.owns(data)) {
             BillyBarrier.endAll(player, data);
         }

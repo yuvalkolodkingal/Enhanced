@@ -53,5 +53,17 @@ public enum Resource {
     SOUL_CHAIN,
     // (3.8, the skeleton) ----
     /** Iron Man's suit energy ({@code IronManState.energy}): one meter, one owner. */
-    SUIT_ENERGY
+    SUIT_ENERGY,
+    // (3.34.5, every ability of every hero) ----
+    /** One ultimate form at a time: Ultimate Wanda's or the Demiurge's (each makes every power many times as strong). */
+    ULTIMATE_FORM,
+    /**
+     * {@code Live.BEAM_CHARGING} and {@code BEAM_FIRING}: Vision's Charged Beam, Ultimate Wanda's giant chaos beam, or the fire
+     * beam of one of the two Human Torches.
+     */
+    CHARGED_BEAM,
+    /** The link of his mind to another body ({@code MindLink}): one telepath's way of it at a time. */
+    MIND_LINK,
+    /** The screen of saved portals a key opens: Ultimate Wanda's red ones, or Cosmic Spider-Man's. */
+    PORTAL_SCREEN
 }

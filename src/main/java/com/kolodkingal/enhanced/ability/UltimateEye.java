@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.ability;
 
+import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.particle.EnergyParticleOptions;
 import com.kolodkingal.enhanced.power.Live;
 import com.kolodkingal.enhanced.power.PowerData;
@@ -155,7 +156,8 @@ public final class UltimateEye {
     /** Every tick of an Ultimate Wanda (or one who was): the Eye closes again when its time is up. */
     public static void tick(ServerPlayer player) {
         Long until = OPEN_UNTIL.get(player.getUUID());
-        if (until == null || player.level().getGameTime() < until && UltimateWanda.is(player)) {
+        if (until == null || player.level().getGameTime() < until && (UltimateWanda.is(player)
+                || UltimateWanda.can(Powers.get(player), HeroAbility.WANDA_EYE_LIGHT) || UltimateWanda.can(Powers.get(player), HeroAbility.WANDA_EYE_SIGHT))) {
             return;
         }
         OPEN_UNTIL.remove(player.getUUID());

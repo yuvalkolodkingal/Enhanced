@@ -54,7 +54,8 @@ public final class SolarJewelFx {
                        Vec3 camera, float partialTick, float time) {
         Vec3 jewel = WorldEffectsRenderer.jewelPosition(mc, player, partialTick);
         Vec3 look = player.getViewVector(partialTick);
-        if (data.beamActive() && !data.visionPhased()) {
+        if (data.beamActive() && !data.visionPhased() && (data.power() != com.kolodkingal.enhanced.power.Power.CUSTOM
+                || data.is(Live.SOLAR_BEAM))) {
             solarBeam(mc, player, jewel, look, pose, vc, camera, partialTick, time);
         }
         if (data.is(Live.SOLAR_EYES)) {

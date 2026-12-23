@@ -235,7 +235,7 @@ public final class FantasticFx {
                 }
             }
             // the Torch's blast throws flames and embers along its stream
-            if (data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH && data.is(Live.BEAM_FIRING)) {
+            if (data.has(com.kolodkingal.enhanced.custom.HeroAbility.TORCH_BLAST) && data.is(Live.BEAM_FIRING)) {
                 Vec3 from = p.getEyePosition();
                 Vec3 look = p.getLookAngle();
                 // (3.32.1) none beyond the shield that ends it (they drift 3 blocks or so on)

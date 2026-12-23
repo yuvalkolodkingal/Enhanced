@@ -86,7 +86,7 @@ public class BillyCrownLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         }
         // (3.18.1) Billy the Demiurge wears the same crown, brighter and bluer, small stars of energy alive
         // in it; whatever his look (the Demiurge's suit has no crown painted on it).
-        boolean demiurge = com.kolodkingal.enhanced.ability.Demiurge.is(player);
+        boolean demiurge = com.kolodkingal.enhanced.ability.Demiurge.himself(player);
         boolean shown = demiurge
                 ? data.is(Live.CROWNED) && !player.isInvisible()
                         && player.getItemBySlot(EquipmentSlot.HEAD).isEmpty()

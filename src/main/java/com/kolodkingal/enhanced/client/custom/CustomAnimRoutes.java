@@ -220,7 +220,8 @@ public final class CustomAnimRoutes {
     /** The heroes whose flight a custom hero with one of their abilities flies with when his style is {@code auto}. */
     private static final List<Power> FLIERS = List.of(Power.THOR, Power.SCARLET_WITCH, Power.VISION, Power.MAGNETO, Power.BILLY,
             Power.PHOENIX, Power.ULTRON, Power.APOCALYPSE, Power.AGATHA, Power.DOCTOR_STRANGE,
-            Power.IRON_MAN, Power.FALCON); // (3.8)
+            Power.IRON_MAN, Power.FALCON, // (3.8)
+            Power.STORM, Power.JIM_HAMMOND, Power.HUMAN_TORCH, Power.LOVE, Power.DOCTOR_DOOM); // (3.34.5)
 
     /**
      * His flight style ({@code AnimCatalog.FLIGHT_STYLES}): his choice; on {@code auto} the flier one of his abilities
@@ -272,6 +273,14 @@ public final class CustomAnimRoutes {
             case "doctor_strange" -> Power.DOCTOR_STRANGE;
             case "iron_man" -> Power.IRON_MAN; // (3.8)
             case "falcon" -> Power.FALCON; // (3.8)
+            // 3.34.5
+            case "storm" -> Power.STORM;
+            case "iceman" -> Power.ICEMAN;
+            case "jim_hammond" -> Power.JIM_HAMMOND;
+            case "human_torch" -> Power.HUMAN_TORCH;
+            case "love" -> Power.LOVE;
+            case "doctor_doom" -> Power.DOCTOR_DOOM;
+            case "mystique" -> Power.MYSTIQUE;
             default -> Power.NONE;
         };
     }

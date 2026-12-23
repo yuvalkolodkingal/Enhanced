@@ -75,6 +75,15 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.34.5
+
+**Every ability of every hero is in the Hero Creator.** The server and every player need 3.34.5.
+
+* **61 new cards, 386 in all** ([the list](docs/wiki/Hero-Abilities.md#every-ability-of-every-hero-3345)): the Scarlet Witch's and Wiccan's Ultimate powers, Cosmic Spider-Man's, Solar Jewel Vision's, Thor the All-Father, the moves of Iron Man's other suits and of the Hulkbuster, Doctor Doom's magic blade, and every Sneak variant that was missing.
+* Powers that did little or nothing in a hero of your own, such as Doctor Doom's and the Human Torch's, now work and look as they do for the hero himself.
+* **New flight styles**: Storm, Iceman, Jim Hammond, the Human Torch, Love, Doctor Doom and Mystique.
+* Cards that need **Ultimate** work only for players who have it.
+
 ## What's new in 3.34.4
 
 **Fixes players asked for.** The network protocol stays 60.

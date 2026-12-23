@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.ability;
 
+import com.kolodkingal.enhanced.power.Live;
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.EnhancedConfig;
 import com.kolodkingal.enhanced.custom.AbilityColors;
@@ -54,7 +55,7 @@ public final class VisionAbilities {
      */
     static void onKey(ServerPlayer player, PowerData data, int ability, boolean down, boolean alt) {
         // (3.16) Solar Jewel Vision: the jewel's beam and Overload on R, the eye beams on N
-        boolean solar = SolarJewel.solar(data);
+        boolean solar = data.power() == Power.VISION && SolarJewel.solar(data);
         if (solar && ability == 1 && SolarJewel.onBeamKey(player, data, down, alt)) {
             return;
         }
@@ -124,10 +125,21 @@ public final class VisionAbilities {
         } else {
             SolarJewel.end(player, data);
         }
-        if (data.beamActive() && data.has(HeroAbility.VISION_MIND_BEAM)) {
+        // (3.34.5) a custom hero's solar beam says that it is one (the beam's flag is the Mind Stone's too)
+        boolean gold = data.is(Live.SOLAR_BEAM);
+        if (gold && (!data.beamActive() || !solar)) {
+            data.set(Live.SOLAR_BEAM, false);
+        }
+        if (data.beamActive() && gold && solar) {
             if (phased) {
                 data.setBeamActive(false);
-            } else if (solar) {
+            } else {
+                SolarJewel.beamTick(player, data);
+            }
+        } else if (data.beamActive() && data.has(HeroAbility.VISION_MIND_BEAM)) {
+            if (phased) {
+                data.setBeamActive(false);
+            } else if (solar && data.power() == Power.VISION) {
                 SolarJewel.beamTick(player, data);
             } else {
                 beamTick(player);
@@ -135,6 +147,18 @@ public final class VisionAbilities {
         }
         if (data.has(HeroAbility.VISION_CHARGED_BEAM)) {
             ChargedBeam.tick(player, data, ChargedBeam.visionProfile(data), HeroAbility.VISION_CHARGED_BEAM);
+        }
+    }
+
+    /** (3.34.5) A custom hero loses the Solar Jewel's attacks: they end. (Vision himself: Powers.setPower, as before.) */
+    static void endAll(ServerPlayer player, PowerData data) {
+        if (data.power() != Power.CUSTOM) {
+            return;
+        }
+        SolarJewel.end(player, data);
+        if (data.is(Live.SOLAR_BEAM)) {
+            data.set(Live.SOLAR_BEAM, false);
+            data.setBeamActive(false);
         }
     }
 

@@ -44,7 +44,7 @@ public final class AbilityColors {
             // (the client lays small stars in it: DemiurgeStars)
             // (3.19) Ultimate Wanda: what she borrows of Professor X and Jean Grey (taking a body, reading a mind) is her red
             return com.kolodkingal.enhanced.ability.Demiurge.is(data) ? com.kolodkingal.enhanced.ability.Demiurge.BLUE
-                    : com.kolodkingal.enhanced.ability.UltimateWanda.is(data) && (row == HeroAbility.XAVIER_TAKE_OVER || row == HeroAbility.PHOENIX_MIND)
+                    : com.kolodkingal.enhanced.ability.UltimateWanda.herself(data) && (row == HeroAbility.XAVIER_TAKE_OVER || row == HeroAbility.PHOENIX_MIND)
                     ? com.kolodkingal.enhanced.ability.UltimateWanda.RED
                     : data.power() == Power.PHOENIX && (row == HeroAbility.XAVIER_TAKE_OVER || row == HeroAbility.WANDA_BUILD_MAGIC
                     || row == HeroAbility.BILLY_BUILD_MAGIC)

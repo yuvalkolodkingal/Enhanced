@@ -44,7 +44,7 @@ public final class HeroDamage {
     private static final Map<ResourceKey<DamageType>, Rule> TYPES = new LinkedHashMap<>();
 
     static {
-        first(ModDamageTypes.CHAOS_BEAM, HeroAbility.WANDA_CHAOS_BEAM);
+        first(ModDamageTypes.CHAOS_BEAM, HeroAbility.WANDA_CHAOS_BEAM, HeroAbility.WANDA_CHAOS_CANNON, HeroAbility.WANDA_EYE_LIGHT);
         first(ModDamageTypes.SHRAPNEL, HeroAbility.MAGNETO_SHRAPNEL);
         first(ModDamageTypes.TELEKINETIC_SLAM, HeroAbility.MAGNETO_METAL, HeroAbility.WANDA_TELEKINESIS, HeroAbility.BILLY_TELEKINESIS,
                 HeroAbility.PHOENIX_TELEKINESIS);
@@ -108,18 +108,19 @@ public final class HeroDamage {
         first(ModDamageTypes.WOLVERINE_POUNCE, HeroAbility.WOLVERINE_POUNCE);
         first(ModDamageTypes.DEADPOOL_KATANA, HeroAbility.DEADPOOL_KATANAS, HeroAbility.DEADPOOL_DROP_IN);
         first(ModDamageTypes.DEADPOOL_BULLET, HeroAbility.DEADPOOL_PISTOLS, HeroAbility.DEADPOOL_TRICK_SHOT);
-        // 3.8 (the skeleton): Captain America, Red Hulk, Iron Man, Falcon and Love (the suits' own moves, the Mark 1's
-        // flame and the Hulkbuster's punches, are no rows: PLAN 11.1).
+        // 3.8 (the skeleton): Captain America, Red Hulk, Iron Man (3.34.5: the other suits' moves too), Falcon and Love.
         first(ModDamageTypes.CAP_SHIELD, HeroAbility.CAPTAIN_SHIELD_THROW, HeroAbility.CAPTAIN_RICOCHET);
         first(ModDamageTypes.CAP_SLAM, HeroAbility.CAPTAIN_SHIELD_SLAM, HeroAbility.CAPTAIN_SHIELD_CHARGE);
         // (3.8.1: his fists and kicks have their own type now, so that a custom hero's strength scales them.)
         first(ModDamageTypes.CAP_COMBO, HeroAbility.CAPTAIN_COMBO, HeroAbility.CAPTAIN_FLIP_KICK);
         first(ModDamageTypes.RED_HULK_SMASH, HeroAbility.RED_HULK_SMASH);
         first(ModDamageTypes.RED_HULK_BURST, HeroAbility.RED_HULK_BURST, HeroAbility.RED_HULK_HEAT_WAVE);
-        first(ModDamageTypes.REPULSOR, HeroAbility.IRON_MAN_REPULSOR);
-        first(ModDamageTypes.IRON_BLADE, HeroAbility.IRON_MAN_ENERGY_BLADES);
-        first(ModDamageTypes.UNIBEAM, HeroAbility.IRON_MAN_UNIBEAM);
-        first(ModDamageTypes.IRON_MISSILE, HeroAbility.IRON_MAN_MISSILES);
+        first(ModDamageTypes.REPULSOR, HeroAbility.IRON_MAN_REPULSOR, HeroAbility.IRON_MARK3_DOUBLE_BLAST, HeroAbility.IRON_NANO_CANNON);
+        first(ModDamageTypes.IRON_BLADE, HeroAbility.IRON_MAN_ENERGY_BLADES, HeroAbility.IRON_NANO_BLADE);
+        first(ModDamageTypes.UNIBEAM, HeroAbility.IRON_MAN_UNIBEAM, HeroAbility.IRON_MARK5_LASER);
+        first(ModDamageTypes.IRON_MISSILE, HeroAbility.IRON_MAN_MISSILES, HeroAbility.IRON_MARK3_MISSILES, HeroAbility.IRON_MARK1_ROCKET);
+        first(ModDamageTypes.IRON_FLAME, HeroAbility.IRON_MARK1_FLAMETHROWER);
+        first(ModDamageTypes.HULKBUSTER_PUNCH, HeroAbility.HULKBUSTER_PUNCH, HeroAbility.HULKBUSTER_GRAB);
         first(ModDamageTypes.REFOCUSER_LIGHTNING, HeroAbility.IRON_MAN_LIGHTNING_REFOCUSER);
         first(ModDamageTypes.DRONE_LASER, HeroAbility.IRON_MAN_DRONES);
         first(ModDamageTypes.FALCON_DART, HeroAbility.FALCON_BLASTERS);
@@ -128,6 +129,11 @@ public final class HeroDamage {
         first(ModDamageTypes.LOVE_EYE_LASER, HeroAbility.LOVE_EYE_LASER);
         first(ModDamageTypes.LOVE_LIGHTNING, HeroAbility.LOVE_THUNDER_STRIKE);
         first(ModDamageTypes.GAMBIT_BLAST, HeroAbility.GAMBIT_CHARGE, HeroAbility.GAMBIT_TOUCH); // (3.31)
+        // 3.34.5: the other forms' attacks
+        first(ModDamageTypes.CHAOS_ERUPTION, HeroAbility.WANDA_ERUPTION);
+        TYPES.put(ModDamageTypes.SOLAR_BEAM, new Rule(List.<CatalogEntry>of(HeroAbility.VISION_SOLAR_BEAM,
+                HeroAbility.VISION_SOLAR_OVERLOAD, HeroAbility.VISION_SOLAR_EYES), true));
+        first(ModDamageTypes.COSMIC_BLAST, HeroAbility.SPIDER_COSMIC_BLAST, HeroAbility.SPIDER_COSMIC_EYES);
     }
 
     private static void first(ResourceKey<DamageType> type, CatalogEntry... rows) {

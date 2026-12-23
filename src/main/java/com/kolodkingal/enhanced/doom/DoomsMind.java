@@ -20,7 +20,8 @@ public interface DoomsMind {
         if (e instanceof DoomsMind) {
             return true;
         }
-        return e instanceof Player player && Powers.get(player).power() == Power.DOCTOR_DOOM;
+        return e instanceof Player player && (Powers.get(player).power() == Power.DOCTOR_DOOM
+                || Powers.get(player).has(com.kolodkingal.enhanced.custom.HeroAbility.DOOM_ARMOR));
     }
 
     /**

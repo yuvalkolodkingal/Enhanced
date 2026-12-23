@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.client;
 
+import com.kolodkingal.enhanced.power.Powers;
 import com.kolodkingal.enhanced.custom.AbilityColors;
 import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.network.CerebroPayload;
@@ -69,7 +70,7 @@ public class XavierOverlay implements LayeredDraw.Layer {
                         // (3.19: Ultimate Wanda's link never runs out)
                         XavierControl.ticksLeft() > 1_000_000L ? "\u221E" : String.format(Locale.ROOT, "%.0f", XavierControl.ticksLeft() / 20.0),
                         // (3.19.3: Jean Grey's B brings her back, and her words are in her fire)
-                        KeyBindings.ability(jean ? com.kolodkingal.enhanced.ability.PhoenixBody.KEY : 3).getTranslatedKeyMessage());
+                        KeyBindings.ability(Math.max(1, com.kolodkingal.enhanced.ability.MindLink.ownKey(Powers.get(mc.player)))).getTranslatedKeyMessage());
                 int words = jean ? com.kolodkingal.enhanced.ability.PhoenixAbilities.FIRE_GOLD : Power.PROFESSOR_X.glow;
                 graphics.drawCenteredString(font, line.copy().withStyle(s -> s.withColor(words)), w / 2, h - 96, 0xFFFFFF);
                 if (host instanceof LivingEntity living) {
