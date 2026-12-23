@@ -141,6 +141,22 @@ public class DoomSpellEntity extends Entity {
         return out;
     }
 
+    /** (3.32.1) The domes a line from {@code from} to {@code to} may meet. Both sides. */
+    public static List<DoomSpellEntity> domesAcross(Level level, Vec3 from, Vec3 to) {
+        return level.getEntitiesOfClass(DoomSpellEntity.class, new AABB(from, to).inflate(DOME_RADIUS + 1.0), e -> e.kind() == DOME && !e.isRemoved());
+    }
+
+    /** (3.32.1) The dome {@code id} takes a beam that ended on it at {@code at}. Server. */
+    public static void payDome(java.util.UUID id, Vec3 at, float amount) {
+        for (DoomSpellEntity spell : LIVE.values()) {
+            if (spell.kind() == DOME && spell.getUUID().equals(id) && spell.level() instanceof ServerLevel level) {
+                DoomMagic.fx(level, spell.casterId(), com.kolodkingal.enhanced.network.DoomFxPayload.SHIELD_HIT, at, spell.position(), 0, spell.tint());
+                spell.hurtDome(amount);
+                return;
+            }
+        }
+    }
+
     /** The grip takes hold of {@code target}: it hangs where it is, lifted a little, until the grip lets go. */
     void hold(LivingEntity target) {
         held = target;

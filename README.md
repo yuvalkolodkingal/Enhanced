@@ -75,6 +75,13 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.32.1
+
+The server and every player need 3.32.1 (network protocol 58).
+
+* **Shields stop the Human Torch's fire.** His Fire Blast, fireballs, Wall of Fire and Supernova (and Jim Hammond's fire) no longer hurt or burn someone who holds a shield up to them, and the blast ends at the shield instead of going on through it. Domes stop it too: the Invisible Woman's, Doctor Doom's, the Scarlet Witch's.
+* **The Invisible Woman's Force Shield works like a shield.** Powers, beams, shots, explosions, lightning, effects and pushes from outside all stop at the dome, nobody inside is set on fire through it, and no block inside is broken from outside. What it stops takes from its 78 health.
+
 ## What's new in 3.32.0
 
 The server and every player need 3.32.0 (network protocol 58).

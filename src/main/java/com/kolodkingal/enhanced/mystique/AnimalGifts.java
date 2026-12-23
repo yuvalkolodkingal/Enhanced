@@ -282,7 +282,7 @@ public final class AnimalGifts {
             target.addEffect(new MobEffectInstance(MobEffects.POISON, STING_TICKS, 0), player);
         }
         if (gift.is(Trait.RAM)) {
-            target.sturdy(RAM_PUSH, player.getX() - target.getX(), player.getZ() - target.getZ());
+            target.knockback(RAM_PUSH, player.getX() - target.getX(), player.getZ() - target.getZ());
         }
     }
 

@@ -121,7 +121,12 @@ public final class BlockRights {
      * an absent caster stands nowhere near: it is outside.
      */
     public static boolean behindTheWall(ServerPlayer player, ServerLevel level, BlockPos pos) {
-        return inAStrangersHex(player, level, pos, false);
+        if (inAStrangersHex(player, level, pos, false)) {
+            return true;
+        }
+        // (3.32.1) nor any block in the Invisible Woman's force shield, from outside it
+        return player.level() == level && com.kolodkingal.enhanced.protect.Shelters.forceAgainst(level,
+                com.kolodkingal.enhanced.protect.Shelters.middle(player), Vec3.atCenterOf(pos)) != null;
     }
 
     /**

@@ -3,6 +3,7 @@ package com.kolodkingal.enhanced.ability;
 import com.kolodkingal.enhanced.config.JimConfig;
 import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.platform.event.LivingIncomingDamageEvent;
+import com.kolodkingal.enhanced.platform.event.Priority;
 import com.kolodkingal.enhanced.platform.event.Subscribe;
 import com.kolodkingal.enhanced.platform.event.Subscriber;
 import com.kolodkingal.enhanced.power.Live;
@@ -31,14 +32,20 @@ public final class JimEvents {
         boolean fire = source.is(com.kolodkingal.enhanced.registry.ModDamageTypes.SOLAR_BEAM);
         boolean jimsHand = source.getEntity() instanceof ServerPlayer shooter && source.getDirectEntity() == shooter
                 && Powers.get(shooter).power() == com.kolodkingal.enhanced.power.Power.JIM_HAMMOND;
-        if ((fire || jimsHand) && event.getEntity() != source.getEntity()) {
+        if ((fire || jimsHand) && event.getEntity() != source.getEntity() && !PhoenixShield.guarded(event.getEntity())
+                && (source.getSourcePosition() == null || !FireStops.heldUp(event.getEntity(), source.getSourcePosition()))) {
             event.getEntity().igniteForSeconds(1.0F);
         }
     }
 
+    /** (3.32.1) Last, so a blow a shield or any other defence stopped sets nobody alight. */
+    @Subscribe(priority = Priority.LOWEST)
+    public static void onLanding(LivingIncomingDamageEvent event) {
+        cookWhatTheyKill(event);
+    }
+
     @Subscribe
     public static void onHurt(LivingIncomingDamageEvent event) {
-        cookWhatTheyKill(event);
         if (!(event.getEntity() instanceof ServerPlayer jim) || !Powers.get(jim).has(HeroAbility.JIM_FLAME_BODY)
                 || !Powers.get(jim).is(Live.JIM_FLAMING)) {
             return;

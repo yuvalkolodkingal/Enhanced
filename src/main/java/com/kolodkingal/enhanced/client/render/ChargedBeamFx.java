@@ -73,7 +73,7 @@ public final class ChargedBeamFx {
         Float since = HELD_SINCE.computeIfAbsent(player.getId(), k -> time);
         float strength = Mth.clamp((time - since) / 3.0F, 0.0F, 1.0F);
         double range = EnhancedConfig.SPEC.isLoaded() ? com.kolodkingal.enhanced.config.JimConfig.BEAM_RANGE.get() : 40;
-        Vec3 end = Raycasts.block(player, range, partialTick).getLocation();
+        Vec3 end = com.kolodkingal.enhanced.ability.FireStops.streamEnd(player, range, partialTick);
         Vec3 a = origin.subtract(camera);
         Vec3 b = end.subtract(camera);
         boolean first = player == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson();

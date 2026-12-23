@@ -61,7 +61,7 @@ public final class FantasticFx {
     /** Reed's heads out: player id → where. */
     private static final Map<Integer, Vec3> HEADS = new HashMap<>();
     /** Sue's fields of invisibility: her id → (center, radius). */
-    /** (3.26.3) Sue's force shields: her id to {x, y, z, radius, health}. */
+    /** (3.26.3) Sue's force shields: her id to {x, y, z, radius, health, struck at, raised at, last told of}. */
     private static final Map<Integer, double[]> SHIELDS = new java.util.HashMap<>();
     private static final Map<Integer, double[]> FIELDS = new HashMap<>();
     /** Sue's grabs: target id → her id. */
@@ -132,9 +132,11 @@ public final class FantasticFx {
                 if (p.arg2() > 0) {
                     double[] old = SHIELDS.get(p.entityId());
                     SHIELDS.put(p.entityId(), new double[] {p.a().x, p.a().y, p.a().z, p.arg() / 10.0, p.arg2(),
-                            old != null && old[4] > p.arg2() ? now : old != null ? old[5] : -100, old != null ? old[6] : now});
+                            old != null && old[4] > p.arg2() ? now : old != null ? old[5] : -100, old != null ? old[6] : now, now});
+                    com.kolodkingal.enhanced.fantastic.SueShield.clientDome(mc.level, p.entityId(), p.a(), p.arg() / 10.0);
                 } else {
                     SHIELDS.remove(p.entityId());
+                    com.kolodkingal.enhanced.fantastic.SueShield.clientDome(mc.level, p.entityId(), p.a(), 0);
                 }
             }
             case FantasticFxPayload.COSMIC -> MOMENTS.add(new Moment(p.kind(), p.entityId(), p.a(), Vec3.ZERO, p.arg(), 0, now, 60));
@@ -189,6 +191,7 @@ public final class FantasticFx {
             HEADS.clear();
             FIELDS.clear();
             SHIELDS.clear();
+            com.kolodkingal.enhanced.fantastic.SueShield.clearClient();
             GRABS.clear();
             HURLS.clear();
             dropEye(mc);
@@ -200,6 +203,14 @@ public final class FantasticFx {
         long now = mc.level.getGameTime();
         MOMENTS.removeIf(m -> now - m.start() > m.life());
         HURLS.values().removeIf(m -> now - m.start() > m.life());
+        // (3.32.1) a force shield the server has said nothing of for three seconds is gone (it came down while we were far away)
+        SHIELDS.entrySet().removeIf(s -> {
+            boolean gone = Math.abs(now - s.getValue()[7]) > 60;
+            if (gone) {
+                com.kolodkingal.enhanced.fantastic.SueShield.clientDome(mc.level, s.getKey(), Vec3.ZERO, 0);
+            }
+            return gone;
+        });
         // Sue's fields go with her (3.26.1)
         for (Map.Entry<Integer, double[]> f : FIELDS.entrySet()) {
             if (mc.level.getEntity(f.getKey()) instanceof Player sue) {
@@ -883,7 +894,7 @@ public final class FantasticFx {
         Float since = BLAST_SINCE.computeIfAbsent(player.getId(), k -> time);
         float strength = Mth.clamp((time - since) / 4.0F, 0.0F, 1.0F);
         double range = com.kolodkingal.enhanced.EnhancedConfig.SPEC.isLoaded() ? com.kolodkingal.enhanced.config.JimConfig.BEAM_RANGE.get() : 40;
-        Vec3 end = com.kolodkingal.enhanced.ability.Raycasts.block(player, range, partialTick).getLocation();
+        Vec3 end = com.kolodkingal.enhanced.ability.FireStops.streamEnd(player, range, partialTick); // (3.32.1) it ends at a shield
         boolean first = player == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson();
         Vec3 look = player.getViewVector(partialTick);
         Vec3 hand = first ? null : HandTracker.hand(player, player.getMainArm(), partialTick);
@@ -1021,6 +1032,7 @@ public final class FantasticFx {
         HEADS.clear();
         FIELDS.clear();
         SHIELDS.clear();
+        com.kolodkingal.enhanced.fantastic.SueShield.clearClient();
         GRABS.clear();
         HURLS.clear();
         ROLL.clear();
