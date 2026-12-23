@@ -275,3 +275,14 @@ GameProfileArgument\.getGameProfiles\(ctx, "player"\)\) => GameProfileArgument.g
 \.enhanced\$getChunks\(\) => .enhanced\$chunkMap().values()
 \.enhanced\$getEquipmentDropChance\((\w+)\) => .enhanced\$dropChances().byEquipment($1)
 (enhanced\$renderPlayerArm\(ps, |enhanced\$renderArmWithItem\([^;]*?ps,\s*)event\.getMultiBufferSource\(\) => $1com.kolodkingal.enhanced.compat.ItemDraw.collector(event.getMultiBufferSource())
+
+# ---- the animals of ShapeMoves (3.34.2) ----
+@in(/ShapeMoves\.java) \bnet\.minecraft\.world\.entity\.animal\.Cat\b => net.minecraft.world.entity.animal.feline.Cat
+@in(/ShapeMoves\.java) \bnet\.minecraft\.world\.entity\.animal\.Ocelot\b => net.minecraft.world.entity.animal.feline.Ocelot
+@in(/ShapeMoves\.java) \bnet\.minecraft\.world\.entity\.animal\.Fox\b => net.minecraft.world.entity.animal.fox.Fox
+@in(/ShapeMoves\.java) \bnet\.minecraft\.world\.entity\.animal\.Panda\b => net.minecraft.world.entity.animal.panda.Panda
+@in(/ShapeMoves\.java) \bnet\.minecraft\.world\.entity\.animal\.PolarBear\b => net.minecraft.world.entity.animal.polarbear.PolarBear
+@in(/ShapeMoves\.java) \bnet\.minecraft\.world\.entity\.animal\.horse\.Llama\b => net.minecraft.world.entity.animal.equine.Llama
+@in(/ShapeMoves\.java) \bnet\.minecraft\.world\.entity\.animal\.Sheep\b => net.minecraft.world.entity.animal.sheep.Sheep
+@in(/ShapeMoves\.java) horse\.setStanding\(true\) => horse.setStanding(20)
+@in(/ShapeMoves\.java) horse\.setStanding\(false\) => horse.clearStanding()

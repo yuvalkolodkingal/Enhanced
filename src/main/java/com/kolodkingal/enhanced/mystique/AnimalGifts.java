@@ -94,6 +94,8 @@ public final class AnimalGifts {
     private static final ResourceLocation STEP = Enhanced.id("mystique_shape_step");
     private static final ResourceLocation FALL = Enhanced.id("mystique_shape_fall");
 
+    private static final ResourceLocation LOCATOR = Enhanced.id("mystique_unseen_on_locator_bar");
+
     private static final int EFFECT_TICKS = 40;
     /** (night vision flickers in its last ten seconds) */
     private static final int NIGHT_TICKS = 260;
@@ -195,6 +197,11 @@ public final class AnimalGifts {
         attribute(player, Attributes.STEP_HEIGHT, STEP, gift.step(), Operation.ADD_VALUE);
         attribute(player, Attributes.FALL_DAMAGE_MULTIPLIER, FALL, gift.is(Trait.SOFT_FALL) || gift.is(Trait.CLIMB) ? -1.0 : 0.0,
                 Operation.ADD_MULTIPLIED_TOTAL);
+        //#if >=1.21.11
+        //$$ // (3.34.2, Yuval) an animal is not a player on anyone's locator bar
+        //$$ attribute(player, Attributes.WAYPOINT_TRANSMIT_RANGE, LOCATOR, MystiqueAbilities.inCreatureShape(data) ? -1.0 : 0.0,
+        //$$         Operation.ADD_MULTIPLIED_TOTAL);
+        //#endif
     }
 
     private static void attribute(ServerPlayer player, Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,

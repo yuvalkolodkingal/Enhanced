@@ -24,7 +24,9 @@ In every shape: two more hearts, 25% faster, and her blows do 4 more damage. Poi
 | G | **Wings** (3.33): grows wings on her back, or folds them away. Double-tap Space to fly. In the shape of an animal that flies it takes off or lands. |
 | V, B, N | Empty. |
 
-- Everyone sees the animal, or the other player's skin and name.
+- Everyone sees the animal, or the other player's skin and name. Over an animal there is no name, and it is not on the players' locator bar (3.34.2; the bar is in Minecraft 1.21.11 and later).
+- You are as big as the animal, hitbox and eyes (3.34.2). Where there is no room for a big one you grow once there is.
+- The animal moves like itself (3.34.2): jump, strike, sprint, or sneak on the spot to see what it does. A rabbit hops, a camel dashes and lies down, a horse rears and grazes, a frog leaps and shoots its tongue, a wolf sits.
 - Her scales stand up and turn over in a wave from her eyes down as she changes (3.33).
 - In an animal's shape no creature, monster or boss attacks you until you attack it (3.33). One you attacked knows you until you change again; attack one of the mod's own people or bosses and its whole army does.
 - A player's shape gives only the looks, and so does the shape of a person or a mutant.

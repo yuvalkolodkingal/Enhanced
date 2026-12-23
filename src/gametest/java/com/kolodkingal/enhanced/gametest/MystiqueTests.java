@@ -122,6 +122,40 @@ public final class MystiqueTests {
         helper.succeed();
     }
 
+    /** (3.34.2, Yuval) every shapeshifter is as big as the creature they turned into. */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void aShapeshifterIsAsBigAsTheirShape(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        for (Power power : new Power[]{Power.MYSTIQUE, Power.LOKI}) {
+            ServerPlayer player = FantasticTests.hero(f, 4.5, 4.5, power);
+            float width = player.getBbWidth();
+            float height = player.getBbHeight();
+            for (EntityType<?> type : new EntityType<?>[]{EntityType.RABBIT, EntityType.HORSE, EntityType.COD, EntityType.IRON_GOLEM}) {
+                shape(player, type);
+                player.doTick();
+                check(player.getBbWidth() == type.getWidth() && player.getBbHeight() == type.getHeight(),
+                        power + " as " + type + ": " + player.getBbWidth() + " x " + player.getBbHeight());
+                check(player.getEyeHeight() <= player.getBbHeight(), "eyes inside it: " + player.getEyeHeight());
+            }
+            // a roof one block up: no room for a horse, so she stays a rabbit's size until there is
+            shape(player, EntityType.RABBIT);
+            player.doTick();
+            net.minecraft.core.BlockPos roof = player.blockPosition().above();
+            player.level().setBlockAndUpdate(roof, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            shape(player, EntityType.HORSE);
+            player.doTick();
+            check(player.getBbHeight() == EntityType.RABBIT.getHeight(), "no room for a horse: " + player.getBbHeight());
+            player.level().setBlockAndUpdate(roof, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            player.doTick();
+            check(player.getBbHeight() == EntityType.HORSE.getHeight(), "and now there is: " + player.getBbHeight());
+            shape(player, null);
+            player.doTick();
+            check(player.getBbWidth() == width && player.getBbHeight() == height, "their own size again");
+            player.discard();
+        }
+        helper.succeed();
+    }
+
     private static void shape(ServerPlayer player, EntityType<?> type) {
         PowerData data = Powers.get(player);
         data.setForm(type == null ? "" : LokiForm.creature(type).serialize());

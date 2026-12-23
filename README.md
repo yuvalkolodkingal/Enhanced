@@ -75,6 +75,14 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.34.2
+
+The server and every player need 3.34.2 (network protocol 60).
+
+* **A shapeshifter's animal moves like the animal** ([Mystique](docs/wiki/Mystique.md), Loki, the witches, custom heroes). A rabbit and a slime hop, a frog leaps, a camel dashes, a horse rears up, a fox pounces, a panda rolls, and wings beat in the air. A blow is a goat's lowered horns, a bear on its hind legs or a frog's tongue. Sneak on the spot and a wolf or a cat sits, a camel lies down, a horse and a sheep graze, an armadillo curls up and a sniffer digs.
+* **A shapeshifter is as big as the creature.** The hitbox and the eyes are the animal's: a rabbit fits through a hole one block high, and a horse needs a horse's room (with no room, you grow once there is).
+* **No name over an animal's head**, and Mystique in an animal's shape is not on the other players' locator bar (Minecraft 1.21.11 and later).
+
 ## What's new in 3.34.0
 
 **Two new X-Men, Gambit and Mystique, and shields that really stop powers.** The server and every player need 3.34.0 (network protocol 60).
