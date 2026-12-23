@@ -75,6 +75,12 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.34.6
+
+The server and every player need 3.34 (network protocol 60).
+
+* **The Ethereal Witch's orb looks like the orbs of Doctor Doom's witches**, without the dark part: a glowing ball with a bright rim, a trail and crackling lightning, in her own colour. A custom hero's Magic orb too. Its damage and everything else it does are the same.
+
 ## What's new in 3.34.5
 
 **Every ability of every hero is in the Hero Creator.** The server and every player need 3.34.5.

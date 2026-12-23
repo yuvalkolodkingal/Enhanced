@@ -1068,6 +1068,61 @@ public final class MindTour {
      * (3.29) -Denhanced.mindtour.mode=doom: Latveria (the gate, the town, Castle Doom, the throne hall, the tapestry), then
      * Doctor Doom's cape and every one of his powers, and his witch.
      */
+    /**
+     * (3.34.6) -Denhanced.mindtour.mode=witchorbs: the Ethereal Orb by night and by day, with the orbs of Doctor
+     * Doom's witch to compare it with.
+     */
+    private static void witchOrbs() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(13500);
+            surface(p, p.getX(), p.getZ());
+            p.setYRot(0.0F);
+            p.setXRot(0.0F);
+        }, 40);
+        client(() -> {
+            Minecraft.getInstance().player.setYRot(0.0F);
+            Minecraft.getInstance().player.setXRot(0.0F);
+        }, 5);
+        // the flying orbs, seen from the side
+        server(p -> Powers.awaken(p, Power.DOOM_WITCH), 20);
+        sideCamera(5.0, 0.6, 6.0, 90.0F, 5.0F);
+        witchKey(1, true);
+        for (int i = 0; i < 5; i++) {
+            shot("o1_doom_witch_orbs_" + i, 3);
+        }
+        witchKey(1, false);
+        server(p -> {
+            Powers.setPower(p, Power.NONE);
+            net.minecraft.world.item.Item book = com.kolodkingal.enhanced.registry.ModItems.BOOK_OF_ETHEREAL_WITCHCRAFT.get();
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(book));
+            book.use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            p.getInventory().clearContent();
+        }, 60);
+        server(p -> com.kolodkingal.enhanced.spellbook.WitchLevels.setLevel(p, com.kolodkingal.enhanced.spellbook.Spellbook.ETHEREAL.id, 5), 5);
+        for (String when : new String[]{"night", "day"}) {
+            server(p -> {
+                ServerLevel level = p.serverLevel();
+                int time = "day".equals(when) ? 6000 : 13500;
+                level.setDayTime(time);
+            }, 80);
+            witchKey(3, true);
+            for (int i = 0; i < 6; i++) {
+                shot("o2_ethereal_orb_" + when + "_" + i, 2);
+            }
+            witchKey(3, false);
+        }
+        client(() -> {}, 60);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+    }
+
+    private static void witchKey(int ability, boolean down) {
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, ability, down, false), 1);
+    }
+
     private static void doomTour() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
         server(p -> {
@@ -2810,6 +2865,10 @@ public final class MindTour {
         }
         if ("reed2905".equals(System.getProperty("enhanced.mindtour.mode"))) {
             reed2905();
+            return;
+        }
+        if ("witchorbs".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            witchOrbs();
             return;
         }
         if ("doom".equals(System.getProperty("enhanced.mindtour.mode"))) {

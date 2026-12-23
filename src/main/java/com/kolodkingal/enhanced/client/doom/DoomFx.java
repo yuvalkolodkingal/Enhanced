@@ -354,11 +354,7 @@ public final class DoomFx {
         boolean big = bolt.barrage();
         float pulse = 0.85F + 0.15F * Mth.sin(t * 1.7F + bolt.getId());
         float r = big ? 0.55F : 0.27F;
-        // the halo, the body of light, its bright rim
-        DoomDraw.glow(pose, vc, c, r * 3.6F * pulse, DoomDraw.argb(tint, big ? 0.22F : 0.18F));
-        DoomDraw.glow(pose, vc, c, r * 2.0F, DoomDraw.argb(tint, 0.55F));
-        EnergyGeometry.veil(pose, vc, c, r, 12, 8, tint, 0.25F, 0.95F);
-        EnergyGeometry.veil(pose, vc, c, r * 0.82F, 10, 6, CORE, 0.05F, 0.6F);
+        orb(pose, vc, c, r, big ? 0.22F : 0.18F, pulse, tint, CORE, 1.0F);
         if (big) {
             DoomDraw.glow(pose, vc, c, r * 0.9F, DoomDraw.argb(CORE, 0.85F));
         }
@@ -367,15 +363,7 @@ public final class DoomFx {
         if (trail != null && trail.size() > 1) {
             List<Vec3> points = new ArrayList<>(trail);
             points.set(0, c.add(camera));
-            float width = big ? 1.1F : 0.42F;
-            for (int i = 1; i < points.size(); i++) {
-                float k0 = 1.0F - (float) (i - 1) / (points.size() - 1);
-                float k1 = 1.0F - (float) i / (points.size() - 1);
-                Vec3 a = points.get(i - 1).subtract(camera);
-                Vec3 b = points.get(i).subtract(camera);
-                DoomDraw.ribbon(pose, vc, a, b, width * k0, width * k1, DoomDraw.argb(tint, 0.55F * k0), DoomDraw.argb(tint, 0.55F * k1));
-                DoomDraw.ribbon(pose, vc, a, b, width * 0.35F * k0, width * 0.35F * k1, DoomDraw.argb(CORE, 0.7F * k0), DoomDraw.argb(CORE, 0.7F * k1));
-            }
+            trail(pose, vc, points, camera, big ? 1.1F : 0.42F, tint, CORE);
             if (big) {
                 // the swirling strands of the torrent round its path
                 Vec3 axis = points.get(0).subtract(points.get(points.size() - 1));
@@ -398,15 +386,39 @@ public final class DoomFx {
                 }
             }
         }
-        // the crackle round it
-        long seed = bolt.getId() * 7919L + (long) (t / 2.0F);
+        arcs(pose, vc, c, r, big ? 5 : 3, big ? 0.9F : 0.4F, big ? 0.8F : 0.35F, big ? 0.05F : 0.03F, tint, CORE, 1.0F,
+                bolt.getId() * 7919L + (long) (t / 2.0F));
+    }
+
+    /** A ball of light at {@code c}: its halo, its body, its bright rim ({@code core}: the pale colour of its heart). */
+    static void orb(Matrix4f pose, VertexConsumer vc, Vec3 c, float r, float halo, float pulse, int tint, int core, float alpha) {
+        DoomDraw.glow(pose, vc, c, r * 3.6F * pulse, DoomDraw.argb(tint, halo * alpha));
+        DoomDraw.glow(pose, vc, c, r * 2.0F, DoomDraw.argb(tint, 0.55F * alpha));
+        EnergyGeometry.veil(pose, vc, c, r, 12, 8, tint, 0.25F * alpha, 0.95F * alpha);
+        EnergyGeometry.veil(pose, vc, c, r * 0.82F, 10, 6, core, 0.05F * alpha, 0.6F * alpha);
+    }
+
+    /** The tapering trail of light through {@code points} (in the world, newest first). */
+    static void trail(Matrix4f pose, VertexConsumer vc, List<Vec3> points, Vec3 camera, float width, int tint, int core) {
+        for (int i = 1; i < points.size(); i++) {
+            float k0 = 1.0F - (float) (i - 1) / (points.size() - 1);
+            float k1 = 1.0F - (float) i / (points.size() - 1);
+            Vec3 a = points.get(i - 1).subtract(camera);
+            Vec3 b = points.get(i).subtract(camera);
+            DoomDraw.ribbon(pose, vc, a, b, width * k0, width * k1, DoomDraw.argb(tint, 0.55F * k0), DoomDraw.argb(tint, 0.55F * k1));
+            DoomDraw.ribbon(pose, vc, a, b, width * 0.35F * k0, width * 0.35F * k1, DoomDraw.argb(core, 0.7F * k0), DoomDraw.argb(core, 0.7F * k1));
+        }
+    }
+
+    /** Lightning crackling out of a ball of light: {@code count} arcs, each {@code min} to {@code min + more} long. */
+    static void arcs(Matrix4f pose, VertexConsumer vc, Vec3 c, float r, int count, float min, float more, float width, int tint, int core,
+                     float alpha, long seed) {
         RandomSource rs = RandomSource.create(seed);
-        int arcs = big ? 5 : 3;
-        for (int i = 0; i < arcs; i++) {
+        for (int i = 0; i < count; i++) {
             Vec3 dir = new Vec3(rs.nextGaussian(), rs.nextGaussian(), rs.nextGaussian()).normalize();
-            float len = (big ? 0.9F : 0.4F) + rs.nextFloat() * (big ? 0.8F : 0.35F);
-            EnergyGeometry.bolt(pose, vc, c.add(dir.scale(r * 0.6)), c.add(dir.scale(r + len)), big ? 0.05F : 0.03F, 0.25F,
-                    DoomDraw.argb(i % 2 == 0 ? CORE : tint, 0.9F), seed + i * 31L);
+            float len = min + rs.nextFloat() * more;
+            EnergyGeometry.bolt(pose, vc, c.add(dir.scale(r * 0.6)), c.add(dir.scale(r + len)), width, 0.25F,
+                    DoomDraw.argb(i % 2 == 0 ? core : tint, 0.9F * alpha), seed + i * 31L);
         }
     }
 

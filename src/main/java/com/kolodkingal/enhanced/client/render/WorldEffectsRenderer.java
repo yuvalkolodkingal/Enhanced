@@ -177,6 +177,8 @@ public final class WorldEffectsRenderer {
         FantasticFx.render(mc, level, buffers, pose, camera, partialTick, time);
         // (3.29) Doctor Doom: his bolts, runes, dome, shield, blade slashes, portals and the rot.
         com.kolodkingal.enhanced.client.doom.DoomFx.render(mc, level, buffers, pose, camera, partialTick, time);
+        // (3.34.6) the witches' Ethereal Orbs in flight.
+        com.kolodkingal.enhanced.client.doom.WitchOrbs.render(level, buffers, pose, camera, partialTick);
         // The Magnetic Pull: its pulse and lines of force, then the items flying to his hand (it ends its own batches).
         MagnetStreams.render(mc, level, buffers, camera, partialTick, level.getGameTime());
     }

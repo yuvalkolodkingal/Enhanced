@@ -1,9 +1,11 @@
 package com.kolodkingal.enhanced.spellbook;
 
+import com.kolodkingal.enhanced.ability.AgathaAbilities;
 import com.kolodkingal.enhanced.ability.AreaTargets;
 import com.kolodkingal.enhanced.ability.Raycasts;
 import com.kolodkingal.enhanced.ability.WandaAbilities;
 import com.kolodkingal.enhanced.custom.Shots;
+import com.kolodkingal.enhanced.network.AgathaFxPayload;
 import com.kolodkingal.enhanced.particle.EnergyParticleOptions;
 import com.kolodkingal.enhanced.registry.ModDamageTypes;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -32,7 +34,8 @@ import java.util.UUID;
  * The spellbooks' two thrown spells: the Ethereal Orb (the Book of Ethereal Witchcraft, the Magic power's "orb": a slow
  * ball of purple energy that bursts where it strikes and hurts what stands round that point) and the clod of earth (the
  * Book of Green Witchcraft, the Earth power's "throw": it strikes the first creature in its way and knocks it back).
- * Each flies on the server as Jim Hammond's fireballs do: a point with a velocity, drawn by the particles the server sends,
+ * Each flies on the server as Jim Hammond's fireballs do: a point with a velocity, drawn by the particles the server sends
+ * (3.34.6: the orb by {@code client.doom.WitchOrbs}, like the orbs of Doctor Doom's witches; the server says where it is),
  * stopped by the first block or creature, by a Hex wall or a Chaos Shield. Neither changes a block.
  */
 public final class SpellShots {
@@ -48,6 +51,10 @@ public final class SpellShots {
      * @param reach  the orb: the radius of its burst; the clod: how hard it knocks back
      */
     private static final class Shot {
+        /** Its number, for the clients that draw it. */
+        final int id = ++lastId;
+        /** Where it flies. */
+        final ServerLevel level;
         final Kind kind;
         Vec3 pos;
         Vec3 velocity;
@@ -57,7 +64,8 @@ public final class SpellShots {
         final int color;
         final int glow;
 
-        Shot(Kind kind, Vec3 pos, Vec3 velocity, float power, double reach, int color, int glow) {
+        Shot(ServerLevel level, Kind kind, Vec3 pos, Vec3 velocity, float power, double reach, int color, int glow) {
+            this.level = level;
             this.kind = kind;
             this.pos = pos;
             this.velocity = velocity;
@@ -77,6 +85,7 @@ public final class SpellShots {
     public static final double CLOD_GRAVITY = 0.035;
 
     private static final Map<UUID, List<Shot>> SHOTS = new HashMap<>();
+    private static int lastId;
 
     private SpellShots() {
     }
@@ -90,9 +99,11 @@ public final class SpellShots {
         if (kind == Kind.CLOD) {
             velocity = velocity.add(0, 0.08, 0); // (thrown a little upwards, as a hand throws)
         }
-        SHOTS.computeIfAbsent(player.getUUID(), u -> new ArrayList<>()).add(new Shot(kind, from, velocity, power, reach, color, glow));
         ServerLevel level = player.serverLevel();
+        Shot shot = new Shot(level, kind, from, velocity, power, reach, color, glow);
+        SHOTS.computeIfAbsent(player.getUUID(), u -> new ArrayList<>()).add(shot);
         if (kind == Kind.ORB) {
+            show(level, shot);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 0.9F, 1.4F);
         } else {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, 1.2F, 0.7F);
@@ -175,13 +186,11 @@ public final class SpellShots {
     private static void draw(ServerLevel level, Shot shot) {
         Vec3 p = shot.pos;
         if (shot.kind == Kind.ORB) {
-            // (a dense ball, drawn at both halves of the tick's flight so it reads as one glowing orb, not a dotted line)
+            // (3.34.6: the clients draw the ball itself, its trail and its lightning; these are the sparks it sheds)
+            show(level, shot);
             Vec3 back = p.subtract(shot.velocity.scale(0.5));
-            for (Vec3 at : new Vec3[]{back, p}) {
-                level.sendParticles(new EnergyParticleOptions(shot.color, 2.8F), at.x, at.y, at.z, 8, 0.14, 0.14, 0.14, 0.0);
-                level.sendParticles(new EnergyParticleOptions(shot.glow, 1.6F), at.x, at.y, at.z, 3, 0.05, 0.05, 0.05, 0.0);
-            }
-            level.sendParticles(ParticleTypes.WITCH, p.x, p.y, p.z, 1, 0.15, 0.15, 0.15, 0.0);
+            level.sendParticles(new EnergyParticleOptions(shot.color, 0.5F), back.x, back.y, back.z, 3, 0.12, 0.12, 0.12, 0.03);
+            level.sendParticles(new EnergyParticleOptions(shot.glow, 0.4F), back.x, back.y, back.z, 1, 0.08, 0.08, 0.08, 0.03);
         } else {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), p.x, p.y, p.z,
                     6, 0.15, 0.15, 0.15, 0.05);
@@ -191,12 +200,25 @@ public final class SpellShots {
         }
     }
 
+    /** The clients near are told where the orb is now. */
+    private static void show(ServerLevel level, Shot shot) {
+        AgathaAbilities.send(level, new AgathaFxPayload(AgathaFxPayload.ORB, shot.id, shot.pos, 0, shot.color & 0xFFFFFF, shot.glow & 0xFFFFFF));
+    }
+
+    /** The clients near stop drawing the orb. */
+    private static void hide(ServerLevel level, Shot shot, Vec3 at) {
+        if (shot.kind == Kind.ORB) {
+            AgathaAbilities.send(level, new AgathaFxPayload(AgathaFxPayload.ORB_END, shot.id, at, 0, 0, 0));
+        }
+    }
+
     /**
      * The spell strikes at {@code at} ({@code target}: the creature it hit, or null). The orb hurts the creature it hit in
      * full and what stands round the point a little less; the clod hurts the one it hit and throws it back.
      * {@code real}: it struck something (not a fade at the end of its range, a shield or a Hex wall).
      */
     private static void burst(ServerPlayer player, ServerLevel level, Shot shot, Vec3 at, Entity target, boolean real) {
+        hide(level, shot, at);
         if (shot.kind == Kind.ORB) {
             if (real) {
                 if (target instanceof LivingEntity living && AreaTargets.mayHurt(player, living, true)) {
@@ -239,7 +261,13 @@ public final class SpellShots {
     public static void forget(UUID player, Kind kind) {
         List<Shot> list = SHOTS.get(player);
         if (list != null) {
-            list.removeIf(s -> s.kind == kind);
+            list.removeIf(s -> {
+                if (s.kind != kind) {
+                    return false;
+                }
+                hide(s.level, s, s.pos);
+                return true;
+            });
             if (list.isEmpty()) {
                 SHOTS.remove(player);
             }
@@ -248,7 +276,10 @@ public final class SpellShots {
 
     /** The caster left: none of his spells is left. */
     public static void forget(UUID player) {
-        SHOTS.remove(player);
+        List<Shot> list = SHOTS.remove(player);
+        if (list != null) {
+            list.forEach(s -> hide(s.level, s, s.pos));
+        }
     }
 
     /** The server stopped. */
