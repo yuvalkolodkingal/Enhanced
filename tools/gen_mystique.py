@@ -219,6 +219,16 @@ def wings():
                     level -= 1
             img.putpixel((px, py), blue(level))
     img.save(SUITS.parent / "mystique_wings.png")
+    # (the arm and the fingers: Nightcrawler's tail in her blues)
+    tail = Image.open(SUITS.parent / "nightcrawler_tail.png").convert("RGBA")
+    light = tail.convert("L")
+    low, high = light.getextrema()
+    bone = Image.new("RGBA", tail.size)
+    for y in range(tail.height):
+        for x in range(tail.width):
+            level = 1 + round(4 * (light.getpixel((x, y)) - low) / max(1, high - low))
+            bone.putpixel((x, y), blue(level)[:3] + (tail.getpixel((x, y))[3],))
+    bone.save(SUITS.parent / "mystique_wing_bone.png")
 
 
 def from_line(x, y, a, b):

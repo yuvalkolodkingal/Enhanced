@@ -33,6 +33,7 @@ import java.util.WeakHashMap;
  */
 public class MystiqueWingsLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private static final ResourceLocation TEXTURE = Enhanced.id("textures/entity/mystique_wings.png");
+    private static final ResourceLocation BONE = Enhanced.id("textures/entity/mystique_wing_bone.png");
     /** The picture's span (body pixels) and how far above the shoulder it begins. */
     private static final float SPAN = 32.0F;
     private static final float ABOVE = 14.0F;
@@ -111,7 +112,7 @@ public class MystiqueWingsLayer extends RenderLayer<AbstractClientPlayer, Player
                 skin(skin, poseStack.last(), at, piece, light, overlay);
             }
         }
-        VertexConsumer bone = buffers.getBuffer(RenderType.entityCutoutNoCull(NightcrawlerLayer.TAIL));
+        VertexConsumer bone = buffers.getBuffer(RenderType.entityCutoutNoCull(BONE));
         for (int side = -1; side <= 1; side += 2) {
             for (int b = 0; b < BONES.length; b++) {
                 Vec3[] ends = new Vec3[2];

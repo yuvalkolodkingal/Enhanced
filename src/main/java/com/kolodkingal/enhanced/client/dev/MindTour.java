@@ -2084,6 +2084,7 @@ public final class MindTour {
         for (int i = 0; i < 5; i++) {
             shot("m7_wings_grow_" + i, i == 0 ? 3 : 4);
         }
+        client(() -> Minecraft.getInstance().player.setYBodyRot(Minecraft.getInstance().player.getYRot()), 3);
         shot("m7_wings_ground", 30);
         client(() -> {
             Minecraft.getInstance().player.jumpFromGround();
