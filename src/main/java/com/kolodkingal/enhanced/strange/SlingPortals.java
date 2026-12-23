@@ -66,6 +66,12 @@ public final class SlingPortals {
 
     private static final Map<UUID, Pair> PAIRS = new HashMap<>();
     private static final Map<UUID, UUID> BY_OWNER = new HashMap<>();
+    /**
+     * (3.34.4) The rings themselves. A level finds an entity by its id only once its chunk is awake, and the far side of a
+     * portal to a place nobody has been to takes a while to wake (seconds, in a new universe): one walked through the near
+     * ring and nothing happened. Whoever crosses passes at once now, and wakes the far side himself.
+     */
+    private static final Map<UUID, SlingPortalEntity> RINGS = new HashMap<>();
     /** Passer -> the game time it may pass a ring again. */
     private static final Map<UUID, Long> NO_RETURN = new HashMap<>();
 
@@ -199,6 +205,8 @@ public final class SlingPortals {
         Pair pair = new Pair(id, owner.getUUID(), near.getUUID(), nearLevel.dimension(), far.getUUID(),
                 farLevel.dimension(), chunk, nearLevel.getGameTime() + life);
         PAIRS.put(id, pair);
+        RINGS.put(near.getUUID(), near);
+        RINGS.put(far.getUUID(), far);
         BY_OWNER.put(owner.getUUID(), id);
         nearLevel.addFreshEntity(near);
         farLevel.addFreshEntity(far);
@@ -240,6 +248,8 @@ public final class SlingPortals {
             return;
         }
         BY_OWNER.remove(pair.owner(), id);
+        RINGS.remove(pair.near());
+        RINGS.remove(pair.far());
         List<Vec3> where = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
             ServerLevel level = server.getLevel(i == 0 ? pair.nearDimension() : pair.farDimension());
@@ -292,9 +302,13 @@ public final class SlingPortals {
         }
         boolean isNear = ring.getUUID().equals(pair.near());
         ServerLevel twinLevel = level.getServer().getLevel(isNear ? pair.farDimension() : pair.nearDimension());
-        Entity twin = twinLevel == null ? null : twinLevel.getEntity(isNear ? pair.far() : pair.near());
-        if (!(twin instanceof SlingPortalEntity other)) {
-            return; // (its twin is not loaded yet)
+        UUID twinId = isNear ? pair.far() : pair.near();
+        Entity twin = twinLevel == null ? null : twinLevel.getEntity(twinId);
+        if (twin == null && twinLevel != null) {
+            twin = RINGS.get(twinId); // (its chunk is not awake yet)
+        }
+        if (!(twin instanceof SlingPortalEntity other) || other.isRemoved()) {
+            return;
         }
         Vec3 center = ring.center();
         Vec3 normal = ring.normal();
@@ -440,6 +454,7 @@ public final class SlingPortals {
     static void clear() {
         PAIRS.clear();
         BY_OWNER.clear();
+        RINGS.clear();
         NO_RETURN.clear();
     }
 
