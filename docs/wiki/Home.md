@@ -64,7 +64,13 @@ Hebrew: [עברית, דף הבית](Home-HE)
 
 How each hero is unlocked, step by step, is on [Becoming a Hero](Becoming-a-Hero). Every key is on [Controls](Controls), and the heroes with several looks (Vision, Tommy, Billy, Loki, Thor, the Phoenix, Spider-Man, Thanos, Ultron, Apocalypse, Agatha, Cyclops, Professor X, Heimdall, Odin, Hela, Doctor Strange, the Hulk, Wolverine, Deadpool, Captain America, Falcon, Red Hulk and Love) are on [Looks](Looks).
 
-## What's new since 3.19 (3.30 beta)
+## What's new in 3.34
+
+* **[Gambit](Gambit):** cards, swords and blocks that explode, and [a quest in the X-Men's universe](Gambit#becoming-gambit) to become him.
+* **[Mystique](Mystique):** she becomes an animal, a creature or another player, with what the animal can do, and grows wings.
+* **Shields stop the Human Torch's fire**, and the [Invisible Woman's](Fantastic-Four#the-invisible-woman-sue-storm) Force Shield blocks everything from outside until it breaks.
+
+## What's new in 3.30
 
 * **[Doctor Doom](Doctor-Doom) and [Latveria](Latveria):** fight him on his throne to become him, or take his deal and become one of his witches.
 * **[The Fantastic Four](Fantastic-Four)** and their world, Earth-828: the Baxter Building, flying cars, and the rocket that makes you one of the four.
@@ -74,7 +80,7 @@ How each hero is unlocked, step by step, is on [Becoming a Hero](Becoming-a-Hero
 * **Climbing redone** for Spider-Man, Beast and Nightcrawler, ceilings too.
 * **[The Multiverse](Multiverse):** the Scarlet Witch and Billy open portals to every universe with their own magic.
 * **Every hero's attacks hit every creature**, not only hostile ones: watch out near villages and farms. Your pets and your team are safe.
-* This is a **beta**. Known issue: Mister Fantastic's neck and arms can still look wrong when they stretch.
+* Known issue: Mister Fantastic's neck and arms can still look wrong when they stretch.
 
 ## What's new in 3.19
 

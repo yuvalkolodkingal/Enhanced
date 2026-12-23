@@ -2,6 +2,8 @@
 
 Hebrew: [עברית](Mystique-HE)
 
+![Mystique's scales turn over as she changes](images/122-mystique-scales.png)
+
 Raven Darkhölme of the X-Men (3.32). She can look like anyone.
 
 ## Becoming Mystique
@@ -12,6 +14,9 @@ Pick her under **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative o
 In every shape: two more hearts, 25% faster, and her blows do 4 more damage. Poison does nothing to her.
 
 ## Keys
+
+![Mystique's wings](images/123-mystique-wings.png)
+
 | Key | Ability |
 | --- | --- |
 | R | **Shapeshift**: a random animal, another one each time. |

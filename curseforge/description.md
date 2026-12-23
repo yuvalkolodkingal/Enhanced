@@ -4,15 +4,21 @@
 
 **Become a hero of the Marvel films and shows, in Minecraft.** More than 40 heroes, each with their own powers, looks and way to unlock them, bosses to beat, and a multiverse to explore.
 
-## New: Doctor Doom, the Fantastic Four and the X-Men (beta)
+## New: Gambit and Mystique
+
+* **Gambit**: charge playing cards, swords and blocks with pink energy, throw them, and watch them explode. To become him, find the Thieves' Guild temple in the X-Men's universe, rob two guild vaults and craft the **Amulet of Union**.
+* **Mystique**: turn into an animal, a creature or another player. As an animal you get its powers, and mobs and bosses leave you alone until you attack. She grows wings too.
+* **Shields work against powers**: they stop the Human Torch's fire, and the Invisible Woman's force shield blocks everything until it breaks.
+
+## Also recent
 
 * **Doctor Doom** waits on his throne in **Latveria**. Beat him and wear his mask, or take his deal and become one of his witches.
 * **The Fantastic Four**: board the rocket in **Earth-828**, let the cosmic rays hit, and choose who you become.
-* **Five new X-Men**: Storm, Iceman, Beast, Rogue and Nightcrawler.
+* **Five more X-Men**: Storm, Iceman, Beast, Rogue and Nightcrawler.
 
 ## The heroes
 
-* **The X-Men**: **Magneto**, **Professor X**, **Cyclops**, **Jean Grey, the Phoenix**, **Quicksilver**, **Wolverine**, **Deadpool**, **Storm**, **Iceman**, **Beast**, **Rogue** and **Nightcrawler**
+* **The X-Men**: **Magneto**, **Professor X**, **Cyclops**, **Jean Grey, the Phoenix**, **Quicksilver**, **Wolverine**, **Deadpool**, **Storm**, **Iceman**, **Beast**, **Rogue**, **Nightcrawler**, **Gambit** and **Mystique**
 * **The Fantastic Four**: **Mister Fantastic**, the **Invisible Woman**, the **Human Torch** and **the Thing**
 * **The Avengers**: **Iron Man** with six suits, **Captain America**, **Thor**, **the Hulk**, **Red Hulk**, **Falcon**, **Vision** and **Spider-Man**
 * **Magic**: **Wanda, the Scarlet Witch**, her sons **Billy** and **Tommy**, **Agatha Harkness**, **Doctor Strange** and **Loki**
@@ -29,7 +35,7 @@ Beat them to win their powers: **Doctor Doom**, **Thanos**, **Ultron**, **Apocal
 ## The multiverse
 
 * **Earth-616**, where you start: **Avengers Tower**, **Hydra outposts**, the **Sanctum Sanctorum**, **Vormir**, **Agatha's Cottage** and more
-* **Earth-10005**, the X-Men's: the **Mutant School**, its secret lab and **Cerebro**
+* **Earth-10005**, the X-Men's: the **Mutant School**, its secret lab, **Cerebro**, and the **Thieves' and Assassins' Guilds**
 * **Earth-828**, the Fantastic Four's: a future city, the **Baxter Building**, flying cars, and **Latveria** in the snow to the south
 * **Earth-2149**, where everything is a zombie
 * **What If...?** worlds: the Gamma Bomb, Hydra Won, Ultron Won, and endless random universes made from any name you type
@@ -48,7 +54,7 @@ Every hero, how to unlock them, the controls and the places are on the **[wiki](
 
 Minecraft **1.21.1, 1.21.4, 1.21.11 or 26.3** (the same jar), with **NeoForge** 21.1, 21.4, 21.11 or 26.3. Put the jar in the `mods` folder. In multiplayer, the server and every player need the same version.
 
-**This version is a beta.** Back up your world first. Known issue: Mister Fantastic's neck and arms can still look wrong when they stretch.
+Back up your world before you update. Known issue: Mister Fantastic's neck and arms can still look wrong when they stretch.
 
 ## Community
 

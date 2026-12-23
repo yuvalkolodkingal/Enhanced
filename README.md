@@ -84,12 +84,16 @@ Works with 3.34.0 servers and players (network protocol 60, unchanged).
 
 ## What's new in 3.34.0
 
-The server and every player need 3.34.0 (network protocol 60).
+**Two new X-Men, Gambit and Mystique, and shields that really stop powers.** The server and every player need 3.34.0 (network protocol 60).
 
 * **You can become [Gambit](docs/wiki/Gambit.md#becoming-gambit) in survival**, by a quest in the X-Men's universe (Earth-10005). Find the **abandoned temple of the Thieves' Guild**: its chest holds the **Prophecy of the White Devil**, a book to open and read, and two **compasses**, one to the Thieves' Guild and one to the Assassins' Guild.
 * **The two guilds** are guarded, one by thieves and one by assassins. Each has a **vault** in its cellar: right-click it and stay close for eight seconds while the guards come at you, and its **emblem** is yours.
 * **The Amulet of Union:** in the crafting table, an emblem on each side and the prophecy in the middle. It is Gambit's eye, red with a black dot. Hold right-click for three seconds and you are Gambit.
 * The buildings appear in parts of the X-Men's universe that nobody has been to yet.
+* **[Gambit](docs/wiki/Gambit.md)'s powers:** he fills what he holds with pink energy and throws it, and it explodes where it lands: playing cards (one paper makes 64), swords, blocks. A steel staff that strikes and guards, and a touch that blows up an enemy or a wall. Two looks.
+* **[Mystique](docs/wiki/Mystique.md)** (Choose a Hero in the Hero Creator): she turns into a random animal, or into the very creature or player she looks at, and her scales flip over as she changes. An animal's shape gives her what the animal can do, and no creature or boss attacks her in it until she attacks. Wings on G. Three looks.
+* **Shields stop the Human Torch's fire**, shields held up and domes alike, and **the Invisible Woman's Force Shield** blocks everything from outside until its 78 health is gone.
+* Every shapeshifter's fish swims like a fish.
 
 ## What's new in 3.33.0
 

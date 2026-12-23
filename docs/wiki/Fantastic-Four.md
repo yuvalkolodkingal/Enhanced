@@ -27,7 +27,7 @@ All four wear the *First Steps* suits (**H** switches to your own skin).
 
 **Rubber body:** punches and weapons do 40% of their damage, explosions 30%, falls nothing, and he has 3 more hearts. He **bounces** back up where he lands (Sneak to land still), and **glides**, spread flat, while you hold Jump as he falls. His arms reach 6 blocks further to mine, build and use, and 3 further to hit.
 
-> **Beta:** how his neck and arms look when they stretch is still being worked on. If something looks wrong, send a screenshot in the [Discord](https://discord.gg/dKNCxwM5JE).
+> **Known issue:** how his neck and arms look when they stretch is still being worked on. If something looks wrong, send a screenshot in the [Discord](https://discord.gg/dKNCxwM5JE).
 
 ## The Invisible Woman (Sue Storm)
 
