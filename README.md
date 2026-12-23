@@ -75,6 +75,14 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.34.4
+
+**Fixes players asked for.** The network protocol stays 60.
+
+* **Doctor Doom always leaves his mask when he is beaten.** Beaten inside slowed time (Quicksilver, Tommy, the Time Stone), he mostly left none. If whoever beat him is far away or behind a wall, the mask now lands beside that player, and explosions no longer destroy it. In his second phase he no longer steps out through the walls of his hall.
+* **The Multiverse Portal works for custom heroes** (Doom's power, picked in the Hero Creator) and for Rogue with Doom's power: choosing a universe opens the way to it. Before, only Doctor Doom himself could go through.
+* **Portals to places nobody has been to** (another universe, a far saved place) let you through at once, not only when the land on the other side has finished loading.
+
 ## What's new in 3.34.3
 
 The server and every player need 3.34.3 (network protocol 61).

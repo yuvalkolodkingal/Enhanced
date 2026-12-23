@@ -337,6 +337,113 @@ public final class CourtTests {
         });
     }
 
+    /**
+     * (3.34.4, a player on Discord: "I have killed Doom 2 times and both times he did not drop his mask") In a speedster's
+     * slowed time he has one tick in several: his mask is left all the same, once, and nothing blows it up.
+     */
+    @EnhancedTest(template = ARENA, batch = "court_fall_slowed", timeoutTicks = 200)
+    public static void beatenInSlowedTimeHeStillLeavesHisMask(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        holdClock(f);
+        DoomBossEntity doom = doom(f);
+        ServerPlayer player = f.player(4.5, FLOOR, 2.5, Power.QUICKSILVER);
+        CourtData data = CourtData.get(player.server);
+        long fell = data.fellDay();
+        f.onClose(() -> data.setFellDay(fell));
+        com.kolodkingal.enhanced.ability.AbilityHandler.onKey(player, 1, true);
+        com.kolodkingal.enhanced.ability.AbilityHandler.onKey(player, 1, false);
+        com.kolodkingal.enhanced.ability.PowerTicker.tick(player);
+        com.kolodkingal.enhanced.ability.SlowMotion.clear();
+        // (a fall that begins just after a tick of his, so that the very tick the mask cracks in is not one of his)
+        int factor = com.kolodkingal.enhanced.ability.SlowMotion.factor();
+        long cracks = f.level().getGameTime() + DoomBossEntity.MASK_CRACK_TICKS;
+        int wait = 1;
+        while (!com.kolodkingal.enhanced.ability.SlowMotion.skipsAt(doom, cracks + wait) && wait < factor) {
+            wait++;
+        }
+        helper.runAfterDelay(wait, () -> {
+            check(com.kolodkingal.enhanced.ability.SlowMotion.skipsAt(doom, f.level().getGameTime() + DoomBossEntity.MASK_CRACK_TICKS),
+                    "Doom is in slowed time");
+            doom.fall(f.level());
+        });
+        helper.runAfterDelay(wait + DoomBossEntity.FALL_TICKS + 2 * factor, () -> {
+            check(!doom.isAlive(), "he is gone");
+            List<ItemEntity> masks = masks(f, doom);
+            check(masks.size() == 1, "he leaves his mask, once: " + masks.size());
+            masks.get(0).hurt(f.level().damageSources().explosion(null, null), 100.0F);
+            check(masks.get(0).isAlive(), "a blast does not destroy it");
+            helper.succeed();
+        });
+    }
+
+    /** (3.34.4) Behind a wall from the one who beat him, the mask comes down beside that player. */
+    @EnhancedTest(template = ARENA, batch = "court_fall_walled", timeoutTicks = 200)
+    public static void theMaskReachesAVictorBehindAWall(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        holdClock(f);
+        DoomBossEntity doom = doom(f);
+        ServerPlayer player = comer(f, 12.5);
+        CourtData data = CourtData.get(player.server);
+        long fell = data.fellDay();
+        f.onClose(() -> data.setFellDay(fell));
+        for (int z = 0; z < 10; z++) {
+            for (int y = 0; y < 6; y++) {
+                helper.setBlock(new BlockPos(8, (int) FLOOR + y, z), Blocks.STONE);
+            }
+        }
+        check(!doom.hurt(f.level().damageSources().playerAttack(player), 10.0F) && doom.act() == Act.RISING, "he rises");
+        helper.runAfterDelay(DoomBossEntity.RISE_TICKS + 4, () -> {
+            doom.moveTo(doom.seatPos());
+            doom.setHealth(2.0F);
+            doom.invulnerableTime = 0;
+            doom.hurt(f.level().damageSources().playerAttack(player), 60.0F);
+            check(doom.act() == Act.FALLEN, "beaten: " + doom.act());
+        });
+        helper.runAfterDelay(DoomBossEntity.RISE_TICKS + 4 + DoomBossEntity.FALL_TICKS + 4, () -> {
+            List<ItemEntity> masks = masks(f, doom);
+            check(masks.size() == 1 && masks.get(0).distanceTo(player) < 3.0, "the mask lies beside the one who beat him: "
+                    + masks.stream().map(m -> m.position().subtract(player.position())).toList());
+            helper.succeed();
+        });
+    }
+
+    /** (3.34.4) In the real castle he never steps out through the walls of his hall (he fell outside it, his mask with him). */
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 2400)
+    public static void heStepsOnlyInsideHisHall(GameTestHelper helper) {
+        ServerLevel level = LatveriaTests.latveria(helper.getLevel().getServer());
+        BlockPos seat = com.kolodkingal.enhanced.latveria.Latveria.THRONE_SEAT;
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                level.getChunk((seat.getX() >> 4) + dx, (seat.getZ() >> 4) + dz);
+            }
+        }
+        DoomBossEntity doom = com.kolodkingal.enhanced.registry.ModEntities.DOCTOR_DOOM_BOSS.get().create(level);
+        doom.enthrone(seat, com.kolodkingal.enhanced.latveria.Latveria.THRONE_FACING);
+        net.minecraft.world.phys.Vec3 middle = net.minecraft.world.phys.Vec3.atBottomCenterOf(
+                com.kolodkingal.enhanced.latveria.Latveria.world(new BlockPos(0, 88, 0)));
+        int steps = 0;
+        int outside = 0;
+        for (int i = 0; i < 200; i++) {
+            doom.setPos(middle.x, middle.y + 2.0, middle.z);
+            net.minecraft.world.phys.Vec3 to = doom.stepSpot(level, middle);
+            if (to != null) {
+                steps++;
+                // (the hall is 16 blocks to each side of its middle, 14 to each end)
+                outside += Math.abs(to.x - middle.x) > 16.0 || Math.abs(to.z - middle.z) > 14.0 ? 1 : 0;
+            }
+        }
+        check(outside == 0, "steps out of the hall: " + outside + " of " + steps);
+        check(steps > 50, "he still finds places to step to: " + steps);
+        helper.succeed();
+    }
+
+    private static List<ItemEntity> masks(TestKit.Fixture f, DoomBossEntity doom) {
+        List<ItemEntity> masks = f.level().getEntitiesOfClass(ItemEntity.class, new AABB(doom.blockPosition()).inflate(24.0),
+                item -> item.getItem().is(ModItems.DOOM_MASK.get()));
+        f.onClose(() -> masks.forEach(ItemEntity::discard));
+        return masks;
+    }
+
     @EnhancedTest(template = ARENA, batch = BATCH)
     public static void doomMayNotServeDoomAndTheMaskReleasesHisWitches(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
