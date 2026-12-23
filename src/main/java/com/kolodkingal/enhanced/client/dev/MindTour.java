@@ -987,7 +987,8 @@ public final class MindTour {
         for (String when : new String[]{"night", "day"}) {
             server(p -> {
                 ServerLevel level = p.serverLevel();
-                level.setDayTime("day".equals(when) ? 6000 : 13500);
+                int time = "day".equals(when) ? 6000 : 13500;
+                level.setDayTime(time);
             }, 80);
             witchKey(3, true);
             for (int i = 0; i < 6; i++) {
