@@ -24,7 +24,7 @@ public final class MystiqueServer implements HeroServer {
 
     @Override
     public void tick(ServerPlayer player, PowerData data) {
-        MystiqueAbilities.tick(data);
+        MystiqueAbilities.tick(player, data);
     }
 
     @Override
@@ -35,5 +35,11 @@ public final class MystiqueServer implements HeroServer {
     @Override
     public void endAll(ServerPlayer player, PowerData data) {
         MystiqueAbilities.endAll(data);
+        Unnoticed.forget(player.getUUID());
+    }
+
+    @Override
+    public void stopHold(PowerData data) {
+        data.set(com.kolodkingal.enhanced.power.Live.MYSTIQUE_WINGS, false); // (the dead don't fly)
     }
 }

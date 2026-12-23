@@ -51,6 +51,10 @@ public final class SubmitBuffers implements MultiBufferSource {
      * own, or (other buffers: the mod drawing at once, in a level stage) the game's, drawn there and then.
      */
     public static void submit(MultiBufferSource buffers, java.util.function.Consumer<SubmitNodeCollector> action) {
+        if (buffers instanceof com.kolodkingal.enhanced.client.render.ShapeCapture capture) {
+            action.accept(new CaptureCollector(capture)); // (3.33: Mystique's scales)
+            return;
+        }
         if (buffers instanceof SubmitBuffers sb) {
             action.accept(sb.collector);
             return;

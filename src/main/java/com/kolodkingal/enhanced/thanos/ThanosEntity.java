@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.thanos;
 
+import com.kolodkingal.enhanced.mystique.Unnoticed;
 import com.kolodkingal.enhanced.ability.LokiAbilities;
 import com.kolodkingal.enhanced.ability.Telekinesis;
 import com.kolodkingal.enhanced.ability.ThorAbilities;
@@ -623,13 +624,14 @@ public class ThanosEntity extends Monster implements BossHooks {
         List<ServerPlayer> found = new ArrayList<>();
         if (fight != null) {
             for (ServerPlayer player : fight.present()) {
-                if (!player.isCreative() && !player.hasEffect(ModEffects.SOULWORLD)) {
+                if (!player.isCreative() && !player.hasEffect(ModEffects.SOULWORLD) && !Unnoticed.by(this, player)) {
                     found.add(player);
                 }
             }
         } else if (level() instanceof ServerLevel level) {
             for (ServerPlayer player : level.players()) {
-                if (player.isAlive() && !player.isCreative() && !player.isSpectator() && distanceToSqr(player) < 64.0 * 64.0) {
+                if (player.isAlive() && !player.isCreative() && !player.isSpectator() && distanceToSqr(player) < 64.0 * 64.0
+                        && !Unnoticed.by(this, player)) {
                     found.add(player);
                 }
             }

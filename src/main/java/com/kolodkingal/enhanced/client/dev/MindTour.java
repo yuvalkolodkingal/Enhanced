@@ -2051,8 +2051,8 @@ public final class MindTour {
     }
 
     /**
-     * (3.32) -Denhanced.mindtour.mode=mystique: her three looks from the front and the back, random animals, the shape of
-     * the villager she looks at, and the change itself.
+     * (3.32) -Denhanced.mindtour.mode=mystique: her three looks from the front and the back, the change itself,
+     * her wings, the shapes of the water swimming (3.33), random animals, and the shape of the villager she looks at.
      */
     private static void mystique() {
         client(() -> Minecraft.getInstance().options.fov().set(60), 1);
@@ -2074,10 +2074,70 @@ public final class MindTour {
             shot("m2_" + look + "_back", 10);
         }
         camera(CameraType.THIRD_PERSON_FRONT);
+        // (3.33: her scales turning over, herself to a wolf, a wolf to a horse, and a horse to herself)
+        mystiqueFlip("wolf", net.minecraft.world.entity.EntityType.WOLF);
+        mystiqueFlip("horse", net.minecraft.world.entity.EntityType.HORSE);
+        mystiqueFlip("self", null);
+        // her wings: growing, folded behind her, open in the air
+        camera(CameraType.THIRD_PERSON_BACK);
+        mystiqueWings();
+        for (int i = 0; i < 5; i++) {
+            shot("m7_wings_grow_" + i, i == 0 ? 3 : 4);
+        }
+        shot("m7_wings_ground", 30);
+        client(() -> {
+            Minecraft.getInstance().player.jumpFromGround();
+        }, 4);
+        client(() -> {
+            Minecraft.getInstance().player.getAbilities().flying = true;
+            Minecraft.getInstance().player.onUpdateAbilities();
+            Minecraft.getInstance().options.keyJump.setDown(true);
+        }, 12);
+        client(() -> Minecraft.getInstance().options.keyJump.setDown(false), 10);
+        for (int i = 0; i < 4; i++) {
+            shot("m7_wings_air_" + i, 5);
+        }
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("m7_wings_air_front", 10);
+        client(() -> Minecraft.getInstance().player.getAbilities().flying = false, 1);
+        mystiqueWings();
+        client(() -> { }, 40);
+        // every shape of the water, swimming to the left of the picture
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            BlockPos.betweenClosed(-21, 159, -11, 21, 166, 11).forEach(b -> level.setBlock(b,
+                    net.minecraft.world.level.block.Blocks.SANDSTONE.defaultBlockState(), 2));
+            BlockPos.betweenClosed(-20, 160, -10, 20, 166, 10).forEach(b -> level.setBlock(b,
+                    net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2));
+        }, 40);
+        camera(CameraType.THIRD_PERSON_BACK);
+        for (var fish : new net.minecraft.world.entity.EntityType<?>[]{net.minecraft.world.entity.EntityType.COD,
+                net.minecraft.world.entity.EntityType.TROPICAL_FISH, net.minecraft.world.entity.EntityType.DOLPHIN,
+                net.minecraft.world.entity.EntityType.AXOLOTL, net.minecraft.world.entity.EntityType.SQUID}) {
+            String name = net.minecraft.world.entity.EntityType.getKey(fish).getPath();
+            server(p -> {
+                Powers.get(p).setForm(com.kolodkingal.enhanced.power.LokiForm.creature(fish).serialize());
+                p.teleportTo(p.serverLevel(), -8.5, 162.5, -4.5, 0.0F, 5.0F);
+            }, 45);
+            shot("m8_" + name + "_still", 2);
+            client(() -> Minecraft.getInstance().options.keyLeft.setDown(true), 14);
+            shot("m8_" + name + "_swims_1", 3);
+            shot("m8_" + name + "_swims_2", 3);
+            client(() -> {
+                Minecraft.getInstance().options.keyLeft.setDown(false);
+                Minecraft.getInstance().options.keyUp.setDown(true);
+            }, 10);
+            shot("m8_" + name + "_away", 2);
+            client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 2);
+        }
+        server(p -> {
+            Powers.get(p).setForm("");
+            p.teleportTo(p.serverLevel(), 0.5, 150, 0.5, 0.0F, 0.0F);
+        }, 60);
+        camera(CameraType.THIRD_PERSON_FRONT);
         for (int i = 0; i < 4; i++) {
             mystiqueKey(false);
-            shot("m3_animal_" + i + "_change", 3);
-            shot("m3_animal_" + i, 40);
+            shot("m3_animal_" + i, 45);
         }
         server(p -> {
             var villager = net.minecraft.world.entity.EntityType.VILLAGER.create(p.level());
@@ -2094,6 +2154,19 @@ public final class MindTour {
         server(p -> aim(p, new Vec3(-20.0, 175.0, 0.5)), 10);
         mystiqueKey(true);
         shot("m5_herself_again", 6);
+    }
+
+    /** The change into the creature (or herself), a picture every few ticks. */
+    private static void mystiqueFlip(String name, net.minecraft.world.entity.EntityType<?> type) {
+        server(p -> Powers.get(p).setForm(type == null ? "" : com.kolodkingal.enhanced.power.LokiForm.creature(type).serialize()), 1);
+        for (int i = 0; i < 10; i++) {
+            shot("m6_" + name + "_" + i, 3);
+        }
+        client(() -> { }, 20);
+    }
+
+    private static void mystiqueWings() {
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true), 1);
     }
 
     private static void mystiqueKey(boolean sneak) {

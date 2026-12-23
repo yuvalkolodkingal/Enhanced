@@ -574,7 +574,7 @@ public final class GestureRoutes {
             case GAMBIT -> "none: the charge is a stance (BEAM_HAND) while the thing glows in his hand, the throw and the touch are"
                     + " the gesture GAMBIT_THROW, played by the state GAMBIT_THROWING; the staff is an item he swings and guards with";
             // ===== mystique (3.32) =====
-            case MYSTIQUE -> "none: her change of shape is drawn by Shapeshifts, in the ripple of her scales (particles)";
+            case MYSTIQUE -> "none: her change of shape is drawn by ScaleFlip (her scales turning over), her wings by MystiqueWingsLayer";
             // ===== doctor doom (3.29) =====
             // (His casts are stances of DoomClients, told by his Live states; what flies and stands is its own entity.)
             case DOCTOR_DOOM -> ability == 2 ? "flight"
@@ -756,6 +756,7 @@ public final class GestureRoutes {
             case DOOM_EMPOWERED -> "drawn, not acted: the green-black aura of the powers he took (DoomFx)";
             // ===== gambit (3.31) =====
             case GAMBIT_CHARGING -> "a stance (BEAM_HAND) from GambitClient: the arm held out, the thing in the hand glowing (particles)";
+            case MYSTIQUE_WINGS -> "drawn, not acted: MystiqueWingsLayer grows them, folds them and beats them";
             case GAMBIT_THROWING -> "the gesture GAMBIT_THROW, from GambitClient.liveGesture";
         };
     }

@@ -306,3 +306,5 @@ protected AABB makeBoundingBox\(\) \{ => protected AABB makeBoundingBox(net.mine
 # (3.16.1) glow masks: from 1.21.2 the eyes render type blends as translucency, so a mask's dim pixels painted the face
 # (the Scarlet Witch's eyes were red blocks); GlowTypes gives 1.21.1's additive glow again (the energy swirl, still)
 (?<![\w.])(?:net\.minecraft\.client\.renderer\.)?RenderType\.eyes\( => com.kolodkingal.enhanced.client.render.GlowTypes.eyes(
+# (3.33: the targeting test is told the level)
+@in(/TargetingConditionsMixin\.java) enhanced\$animalsAreLeftAlone\(@Nullable => enhanced\$animalsAreLeftAlone(net.minecraft.server.level.ServerLevel level, @Nullable

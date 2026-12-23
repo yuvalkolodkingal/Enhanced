@@ -81,6 +81,10 @@ public final class SubmitBuffers implements MultiBufferSource.BufferSource {
      * own (none for other buffers: 26.3 has nothing else to draw into).
      */
     public static void submit(MultiBufferSource buffers, java.util.function.Consumer<SubmitNodeCollector> action) {
+        if (buffers instanceof com.kolodkingal.enhanced.client.render.ShapeCapture capture) {
+            action.accept(new CaptureCollector(capture)); // (3.33: Mystique's scales)
+            return;
+        }
         if (buffers instanceof SubmitBuffers sb && sb.collector != null) {
             action.accept(sb.collector);
         }

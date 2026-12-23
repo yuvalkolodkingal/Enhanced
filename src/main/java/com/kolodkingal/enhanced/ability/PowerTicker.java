@@ -56,14 +56,16 @@ public final class PowerTicker {
         // (3.3: a power Agatha has drained does not fly either.)
         // (3.18: Cosmic Spider-Man flies, and a custom hero with the cosmic row while he is cosmic.)
         boolean cosmic = CosmicSpider.canFly(player);
-        boolean canFly = (power.canFly() || cosmic) && !(power == Power.THOR && !ThorAbilities.canFly(player, data))
-                && !(power == Power.CUSTOM && !cosmic && !CustomHeroes.canFly(player))
+        // (3.33: Mystique's wings, or the wings of the animal she is; a custom hero with her rows and Rogue with her power too)
+        boolean raven = com.kolodkingal.enhanced.mystique.MystiqueAbilities.flies(data);
+        boolean canFly = (power.canFly() || cosmic || raven) && !(power == Power.THOR && !ThorAbilities.canFly(player, data))
+                && !(power == Power.CUSTOM && !cosmic && !raven && !CustomHeroes.canFly(player))
                 // (3.8: Iron Man flies in a powered suit that flies, Falcon with his Exo-Wings on, Love with her axe.)
                 && !(power == Power.IRON_MAN && !com.kolodkingal.enhanced.ironman.IronSuits.canFly(player))
                 && !(power == Power.FALCON && !com.kolodkingal.enhanced.falcon.FalconWings.canFly(player))
                 && !(power == Power.LOVE && !com.kolodkingal.enhanced.love.LoveAbilities.canFly(player))
                 // (3.23.1: Rogue flies only with a flier's power on her keys)
-                && !(power == Power.ROGUE && !com.kolodkingal.enhanced.rogue.RogueAbilities.flies(player, data))
+                && !(power == Power.ROGUE && !raven && !com.kolodkingal.enhanced.rogue.RogueAbilities.flies(player, data))
                 && !HexRunes.silences(player) && !player.hasEffect(ModEffects.DRAINED); // 3.3: the Hex Runes hold a sorcerer's powers, flight too
         setModifier(player, Platform.get().attributes().creativeFlight(), FLIGHT_ID, 1.0, canFly);
 
@@ -72,6 +74,7 @@ public final class PowerTicker {
         // (3.8: Iron Man's speed is his suit's; Falcon's is 0 behind his Wing Shield: he hovers still.)
         float speed = !survivalLike || !canFly ? 0.05F : cosmic ? Math.max(CosmicSpider.flightSpeed(),
                 power == Power.CUSTOM && CustomHeroes.canFly(player) ? CustomHeroes.flightSpeed(player) : 0.0F)
+                : raven ? com.kolodkingal.enhanced.mystique.MystiqueAbilities.flightSpeed(data)
                 : power == Power.CUSTOM ? CustomHeroes.flightSpeed(player)
                 : power == Power.IRON_MAN ? com.kolodkingal.enhanced.ironman.IronSuits.flightSpeed(player)
                 : power == Power.FALCON ? com.kolodkingal.enhanced.falcon.FalconWings.flightSpeed(player)

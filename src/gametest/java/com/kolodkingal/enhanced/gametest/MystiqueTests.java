@@ -1,9 +1,12 @@
 package com.kolodkingal.enhanced.gametest;
 
 import com.kolodkingal.enhanced.ability.LokiAbilities;
+import com.kolodkingal.enhanced.ability.PowerTicker;
 import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.mystique.MystiqueAbilities;
+import com.kolodkingal.enhanced.mystique.Unnoticed;
 import com.kolodkingal.enhanced.platform.test.EnhancedTest;
+import com.kolodkingal.enhanced.power.Live;
 import com.kolodkingal.enhanced.power.LokiForm;
 import com.kolodkingal.enhanced.power.Power;
 import com.kolodkingal.enhanced.power.PowerData;
@@ -12,7 +15,10 @@ import com.kolodkingal.enhanced.power.Variants;
 import com.kolodkingal.enhanced.registry.ModTags;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.phys.Vec3;
@@ -26,7 +32,7 @@ import static com.kolodkingal.enhanced.gametest.TestKit.check;
 
 /**
  * Mystique (3.32): a random animal, the creature and the player she looks at, her own shape again, a boss she can't copy,
- * and her body. Server-safe.
+ * and her body; (3.33) her wings, what an animal's shape gives, no poison, and nobody after an animal. Server-safe.
  */
 public final class MystiqueTests {
     private static final String BATCH = "mystique";
@@ -107,12 +113,112 @@ public final class MystiqueTests {
         raven.doTick();
         check(raven.getMaxHealth() == 24.0F, "in another shape too");
         check(!Power.MYSTIQUE.canFly() && HeroAbility.at(Power.MYSTIQUE, 1) == HeroAbility.MYSTIQUE_SHAPESHIFT
-                && HeroAbility.at(Power.MYSTIQUE, 2) == null, "one power, on R");
+                && HeroAbility.at(Power.MYSTIQUE, 2) == HeroAbility.MYSTIQUE_WINGS, "the shapes on R, the wings on G");
         check(Variants.of(Power.MYSTIQUE).size() == 4, "three looks and her own skin");
         PowerData data = Powers.get(raven);
         Powers.awaken(raven, Power.BEAST);
         raven.doTick();
         check(data.form().isEmpty(), "another hero is not in her shape");
+        helper.succeed();
+    }
+
+    private static void shape(ServerPlayer player, EntityType<?> type) {
+        PowerData data = Powers.get(player);
+        data.setForm(type == null ? "" : LokiForm.creature(type).serialize());
+        PowerTicker.applyPassives(player, data);
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void poisonDoesNothingToHer(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer raven = FantasticTests.hero(f, 4.5, 4.5, Power.MYSTIQUE);
+        ServerPlayer other = f.player(6.5, FLOOR, 6.5, Power.NONE);
+        raven.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
+        other.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
+        check(!raven.hasEffect(MobEffects.POISON), "no poison takes on her");
+        check(other.hasEffect(MobEffects.POISON), "it does on anyone else");
+        raven.addEffect(new MobEffectInstance(MobEffects.WITHER, 200));
+        check(raven.hasEffect(MobEffects.WITHER), "only poison");
+        helper.succeed();
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void gGrowsHerWings(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer raven = FantasticTests.hero(f, 4.5, 4.5, Power.MYSTIQUE);
+        PowerData data = Powers.get(raven);
+        check(!raven.getAbilities().mayfly, "no wings, no flight");
+        WolverineTests.press(raven, 2, false);
+        check(data.is(Live.MYSTIQUE_WINGS) && raven.getAbilities().mayfly, "G: wings, and they carry her");
+        WolverineTests.press(raven, 2, false);
+        check(!data.is(Live.MYSTIQUE_WINGS) && !raven.getAbilities().mayfly, "G again: folded away");
+        WolverineTests.press(raven, 2, false);
+        WolverineTests.press(raven, 1, false);
+        check(!data.is(Live.MYSTIQUE_WINGS), "an animal has no wings of hers");
+        shape(raven, EntityType.HORSE);
+        WolverineTests.press(raven, 2, false);
+        check(!data.is(Live.MYSTIQUE_WINGS) && !raven.getAbilities().mayfly, "nor can a horse grow them");
+        helper.succeed();
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void anAnimalsShapeGivesWhatItCanDo(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer raven = FantasticTests.hero(f, 4.5, 4.5, Power.MYSTIQUE);
+        double walk = raven.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        double jump = raven.getAttributeValue(Attributes.JUMP_STRENGTH);
+        shape(raven, EntityType.BAT);
+        check(raven.getAbilities().mayfly, "a bat flies");
+        shape(raven, EntityType.HORSE);
+        check(!raven.getAbilities().mayfly && raven.getAttributeValue(Attributes.MOVEMENT_SPEED) > walk * 1.3, "a horse runs, and doesn't fly");
+        shape(raven, EntityType.GOAT);
+        check(raven.getAttributeValue(Attributes.JUMP_STRENGTH) > jump + 0.3, "a goat jumps");
+        shape(raven, EntityType.TURTLE);
+        check(raven.getArmorValue() >= 12, "a turtle has its shell: " + raven.getArmorValue());
+        shape(raven, EntityType.SPIDER);
+        check(MystiqueAbilities.climbs(Powers.get(raven)), "a spider climbs");
+        shape(raven, com.kolodkingal.enhanced.registry.ModEntities.ASGARDIAN.get());
+        check(raven.getAttributeValue(Attributes.MOVEMENT_SPEED) == walk && !raven.getAbilities().mayfly, "a person's shape gives nothing");
+        ServerPlayer other = f.player(6.5, FLOOR, 6.5, Power.FALCON);
+        Powers.get(raven).setForm(LokiForm.player(other.getUUID(), "x").serialize());
+        PowerTicker.applyPassives(raven, Powers.get(raven));
+        check(raven.getAttributeValue(Attributes.MOVEMENT_SPEED) == walk && !raven.getAbilities().mayfly, "nor a hero's");
+        shape(raven, null);
+        check(raven.getAttributeValue(Attributes.JUMP_STRENGTH) == jump, "and all of it goes with the shape");
+        helper.succeed();
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void nobodyAttacksAnAnimalUntilItAttacks(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer raven = FantasticTests.hero(f, 4.5, 4.5, Power.MYSTIQUE);
+        Husk husk = WolverineTests.husk(helper, 6.5, 4.5);
+        Husk second = WolverineTests.husk(helper, 8.5, 8.5);
+        husk.setTarget(raven);
+        check(husk.getTarget() == raven, "as herself she is hunted");
+        WolverineTests.press(raven, 1, false);
+        check(husk.getTarget() == null, "as an animal it loses her");
+        husk.setTarget(raven);
+        check(husk.getTarget() == null && Unnoticed.by(husk, raven), "and won't pick her");
+        check(helper.getLevel().getNearestPlayer(TargetingConditions.forCombat().ignoreLineOfSight(), husk) != raven,
+                "nor find her when it looks for someone to fight");
+        float health = raven.getHealth();
+        raven.hurt(raven.damageSources().mobAttack(husk), 4.0F);
+        check(raven.getHealth() == health, "nor hurt her by brushing past");
+
+        husk.hurt(raven.damageSources().playerAttack(raven), 1.0F);
+        check(!Unnoticed.by(husk, raven), "it knows her once she strikes it");
+        husk.setTarget(raven);
+        check(husk.getTarget() == raven, "and hunts her");
+        second.setTarget(raven);
+        check(second.getTarget() == null, "the other one still sees an animal");
+
+        WolverineTests.press(raven, 1, false);
+        check(husk.getTarget() == null && Unnoticed.by(husk, raven), "a new shape, and it loses her again");
+        TestKit.look(raven, 0.0F, -90.0F);
+        WolverineTests.press(raven, 1, true);
+        husk.setTarget(raven);
+        check(form(raven).isEmpty() && husk.getTarget() == raven, "as herself she is hunted again");
         helper.succeed();
     }
 }

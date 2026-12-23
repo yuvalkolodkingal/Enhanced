@@ -1097,6 +1097,19 @@ def m_mystique_shift(p):
     p.line([(50, 20), (50, 84)], 3, p.dark)
 
 
+def m_mystique_wings(p):
+    """The wings Mystique grows (3.33): two skin wings of long fingers, open, with her scales on them."""
+    for s in (-1, 1):
+        at = lambda x, y: (50 + s * x, y)
+        p.poly([at(3, 44), at(16, 22), at(44, 20), at(37, 36), at(42, 52), at(30, 52), at(28, 70), at(16, 62), at(6, 74), at(3, 60)],
+               p.accent)
+        for x, y in ((14, 38), (24, 34), (33, 30), (20, 48), (30, 44), (12, 54)):
+            p.disc(*at(x, y), 2.6, p.dark)
+        for tip in ((44, 20), (42, 52), (28, 70)):
+            p.line([at(16, 22), at(*tip)], 3.5, p.light)
+        p.line([at(3, 46), at(16, 22)], 5, p.light)
+
+
 MOTIFS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("m_") and callable(fn)}
 
 

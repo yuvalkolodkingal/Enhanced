@@ -79,7 +79,7 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 
 The server and every player need 3.32.0 (network protocol 58).
 
-* **[Mystique](docs/wiki/Mystique.md) is a hero** (Choose a Hero in the Hero Creator). R turns her into a random animal, another one each time; Sneak + R into the very creature or player she looks at, or back into herself. She has two more hearts, runs faster and hits harder. Three looks: Avengers: Doomsday, the X-Men comics, and Days of Future Past.
+* **[Mystique](docs/wiki/Mystique.md) is a hero** (Choose a Hero in the Hero Creator). R turns her into a random animal, another one each time; Sneak + R into the very creature or player she looks at, or back into herself. Her scales flip over in a wave as she changes, an animal's shape gives her what the animal can do (a bat flies, a horse runs, a fish swims), and no creature, monster or boss attacks her in one until she attacks it. G grows wings on her back. She has two more hearts, runs faster, hits harder, and poison does nothing to her. Three looks: Avengers: Doomsday, the X-Men comics, and Days of Future Past.
 
 ## What's new in 3.31.1
 

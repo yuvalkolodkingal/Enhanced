@@ -14,7 +14,9 @@
     "MobInvoker",
     "PlayerMixin",
     "ServerGamePacketListenerImplAccessor",
-    "TamableAnimalMixin"
+    "TamableAnimalMixin",
+    "TargetingConditionsMixin",
+    "WardenMixin"
   ],
   "client": [
     "client.AbstractClientPlayerMixin",

@@ -2,11 +2,14 @@
 Days of Future Past one drawn again. The skin he sent for it (tools/mystique_dofp_src.png, an old 64x32 one) has eyes two
 pixels tall that run into the nose, hair cut off in a straight line, and blotches for scales, with one arm and one leg
 mirrored for both. The new one keeps its colours and is a 64x64 skin with slim arms like the other two: slicked-back red
-hair, yellow eyes, and the film's rows of scales on the brow, the shoulders, the outer arms, the flanks and the legs.
+hair, the face of the X-Men look, and the film's rows of scales on the shoulders, the outer arms, the flanks and the legs.
+And the wings she grows (3.33), entity/mystique_wings.png.
 
     python3 tools/gen_mystique.py [doomsday.png xmen.png]     (without the two only the film look is drawn)
 """
+import math
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image
@@ -16,7 +19,11 @@ SUITS = Path(__file__).resolve().parent.parent / "src/main/resources/assets/enha
 # the source's own blues, dark to light, and its hair
 BLUES = ["#20285c", "#2d3777", "#384a8c", "#445ca0", "#587fbb", "#649ac1", "#99c3d8"]
 HAIR = ["#74210f", "#a0311b", "#bb4c29", "#da7543", "#f49843"]
-YELLOW, PUPIL, LIPS = "#f6e04a", "#1a1433", "#33306b"
+
+
+@lru_cache
+def comics():
+    return Image.open(SUITS / "mystique_classic.png").convert("RGBA")
 
 
 def rgb(c):
@@ -50,16 +57,17 @@ def box(img, u, v, w, h, d, paint):
     face(img, u + d + w, v, w, d, lambda px, py: paint("bottom", px, py, w))
 
 
-# The front of the head: h is hair (its shade by the comb's lines), y the yellow of the eyes, p their pupils, l the lips.
+# The front of the head: h is hair (its shade by the comb's lines), x the X-Men look's own pixel (3.33: Yuval asked for her
+# comics face on this skin: orange eyes, dark red brows, red lips and the skull on her brow), and the film's scales beside it.
 FACE = """
 hhhhhhhh
-hh5hh5hh
-h564465h
-r401104r
-2yp44py2
-34455443
-234ll432
-12344321
+hhhhhhhh
+hxxxxxxh
+xxxxxxxx
+xxxxxxxx
+4xxxxxx4
+3xxxxxx3
+2xxxxxx2
 """
 # Where the skin is smooth it is light, with the scales at its edges: a mantle on the shoulders, the flanks, the hips.
 CHEST = """
@@ -147,8 +155,9 @@ def head(side, x, y, w):
             return 2  # her ear, in shade
         return scale(front, y) if front or y > 4 else 4
     c = rows(FACE)[y][x]
-    named = {"y": YELLOW, "p": PUPIL, "l": LIPS, "r": HAIR[1]}
-    return hair(x, 0, y) if c == "h" else rgb(named[c]) if c in named else int(c)
+    if c == "x":
+        return comics().getpixel((8 + x, 8 + y))
+    return hair(x, 0, y) if c == "h" else int(c)
 
 
 def body(side, x, y, w):
@@ -183,6 +192,41 @@ def film():
     return img
 
 
+# ---- her wings (client.render.MystiqueWingsLayer: a picture of 32 by 32 pixels of her body, twice as fine) ----
+
+WRIST = (11.0, -10.0)
+TIPS = [(30.0, -11.0), (29.0, 5.0), (21.0, 14.0), (11.0, 16.0)]
+
+
+def wings():
+    """The skin of a wing: her blue, darker at the edges, a lighter vein along every finger, with rows of small scales."""
+    img = Image.new("RGBA", (64, 64))
+    veins = [(WRIST, tip) for tip in TIPS] + [((0.0, 0.0), WRIST)]
+    for py in range(64):
+        for px in range(64):
+            x, y = px / 2 + 0.25, py / 2 - 14 + 0.25
+            near = min(from_line(x, y, a, b) for a, b in veins)
+            out = math.hypot(x - WRIST[0], y - WRIST[1])
+            if near < 0.45:
+                level = 5
+            elif near < 1.0:
+                level = 1
+            else:
+                row = int(out / 1.5)
+                along = int(math.degrees(math.atan2(y - WRIST[1], x - WRIST[0])) / 7 + (row % 2) * 0.5)
+                level = 2 + (row + along) % 2 + (1 if (3 * row + 5 * along) % 11 == 0 else 0)
+                if out > 21 or near > 4.5:
+                    level -= 1
+            img.putpixel((px, py), blue(level))
+    img.save(SUITS.parent / "mystique_wings.png")
+
+
+def from_line(x, y, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(x - a[0] - t * dx, y - a[1] - t * dy)
+
+
 def main():
     if len(sys.argv) > 2:
         for name, path in (("doomsday", sys.argv[1]), ("classic", sys.argv[2])):
@@ -190,6 +234,7 @@ def main():
             assert skin.size == (64, 64)
             skin.save(SUITS / f"mystique_{name}.png")
     film().save(SUITS / "mystique_film.png")
+    wings()
 
 
 if __name__ == "__main__":

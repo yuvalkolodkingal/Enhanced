@@ -854,7 +854,10 @@ public enum HeroAbility implements CatalogEntry {
     /** R: a random animal; Sneak + R: {@link #MYSTIQUE_COPY}. */
     MYSTIQUE_SHAPESHIFT(Power.MYSTIQUE, 1, "shapeshift", press().alt(Act.PRESS).cost(2).group(Group.BODY).icon("minecraft:rabbit_foot")
             .res(Resource.FORM)),
-    /** Two more hearts, faster, stronger. */
+    /** (3.33) G: grows wings and flies with them, or folds them away. */
+    MYSTIQUE_WINGS(Power.MYSTIQUE, 2, "wings", toggle().cost(2).group(Group.MOVE).icon("minecraft:phantom_membrane")
+            .on(d -> d.is(Live.MYSTIQUE_WINGS))),
+    /** Two more hearts, faster, stronger, no poison works on her. */
     MYSTIQUE_BODY(Power.MYSTIQUE, 0, "body", body().cost(2).group(Group.BODY).icon("minecraft:lapis_lazuli")),
     /** Sneak + R: the very creature or player she looks at; at nothing, her own shape again. */
     MYSTIQUE_COPY(MYSTIQUE_SHAPESHIFT, "copy", variant(MYSTIQUE_SHAPESHIFT).icon("minecraft:ender_eye"));

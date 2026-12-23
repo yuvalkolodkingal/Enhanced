@@ -177,7 +177,8 @@ public final class HeroAnimator {
         s.prevFlyingEff = s.flyingEff;
         // The local flag flips at once; everyone else's arrives with the synced data.
         s.flyingEff = p instanceof LocalPlayer lp ? lp.getAbilities().flying : data.flying();
-        s.extraFlier = com.kolodkingal.enhanced.ability.CosmicSpider.isCosmic(data);
+        s.extraFlier = com.kolodkingal.enhanced.ability.CosmicSpider.isCosmic(data)
+                || com.kolodkingal.enhanced.mystique.MystiqueAbilities.flies(data); // (3.33: her wings)
         s.sinceFlying = s.flyingEff ? 0 : Math.min(100, s.sinceFlying + 1);
         s.sprinting = p.isSprinting();
         s.crouching = p.isCrouching();
@@ -708,6 +709,9 @@ public final class HeroAnimator {
     static float flightSpeed(HeroAnimState s, FlightProfile profile) {
         if (!EnhancedConfig.SPEC.isLoaded()) {
             return profile.defaultSpeed;
+        }
+        if (s.power == Power.MYSTIQUE) {
+            return com.kolodkingal.enhanced.mystique.MystiqueAbilities.WINGS_SPEED;
         }
         if (s.extraFlier) {
             return com.kolodkingal.enhanced.ability.CosmicSpider.flightSpeed(); // (3.18: his cosmic speed, so his lean is Wiccan's)

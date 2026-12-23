@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.latveria.court;
 
+import com.kolodkingal.enhanced.mystique.Unnoticed;
 import com.kolodkingal.enhanced.ability.Telekinesis;
 import com.kolodkingal.enhanced.boss.BossGrip;
 import com.kolodkingal.enhanced.boss.BossHooks;
@@ -385,7 +386,8 @@ public class DoomBossEntity extends Monster implements BossHooks {
         for (ServerPlayer player : level.players()) {
             double dx = player.getX() - centre.x;
             double dz = player.getZ() - centre.z;
-            if (player.isAlive() && !player.isSpectator() && !player.isCreative() && dx * dx + dz * dz <= reach * reach
+            if (player.isAlive() && !player.isSpectator() && !player.isCreative() && !Unnoticed.by(this, player)
+                    && dx * dx + dz * dz <= reach * reach
                     && Math.abs(player.getY() - centre.y) <= 28.0) {
                 foes.add(player);
             }

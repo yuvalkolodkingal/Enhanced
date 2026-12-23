@@ -572,6 +572,8 @@ public final class ClientSetup {
                 // ===== love (3.8) =====
                 // ===== nightcrawler (3.24): the blue demon tail on every look, his eyes in the dark =====
                 renderer.addLayer(new com.kolodkingal.enhanced.client.render.NightcrawlerLayer(renderer));
+                // ===== mystique (3.33): the wings she grows =====
+                renderer.addLayer(new com.kolodkingal.enhanced.client.render.MystiqueWingsLayer(renderer));
                 // ===== doctor doom (3.29): his long green cape and the Magic Blade =====
                 renderer.addLayer(new com.kolodkingal.enhanced.client.doom.DoomLayer(renderer));
                 // ===== custom hero (3.4): the layers of his look =====

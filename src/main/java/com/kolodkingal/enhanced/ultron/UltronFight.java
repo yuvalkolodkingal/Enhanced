@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.ultron;
 
+import com.kolodkingal.enhanced.mystique.Unnoticed;
 import com.kolodkingal.enhanced.EnhancedConfig;
 import com.kolodkingal.enhanced.ability.Raycasts;
 import com.kolodkingal.enhanced.ability.Telekinesis;
@@ -277,8 +278,9 @@ public final class UltronFight extends BossFight {
         }
         cachedAt = now;
         List<LivingEntity> targets = new ArrayList<>();
+        UltronEntity body = boss();
         for (ServerPlayer player : present()) {
-            if (!player.isCreative() && !player.isSpectator() && onTheFightsGround(player)) {
+            if (!player.isCreative() && !player.isSpectator() && onTheFightsGround(player) && !Unnoticed.by(body, player)) {
                 targets.add(player);
             }
         }
@@ -299,7 +301,8 @@ public final class UltronFight extends BossFight {
             return false;
         }
         if (entity instanceof ServerPlayer player) {
-            return !player.isCreative() && !player.isSpectator() && island.inJoinRange(player.position());
+            return !player.isCreative() && !player.isSpectator() && island.inJoinRange(player.position())
+                    && !Unnoticed.by(boss(), player);
         }
         return entity instanceof LokiIllusionEntity illusion && isParticipant(illusion.ownerId());
     }
@@ -786,7 +789,8 @@ public final class UltronFight extends BossFight {
         }
         nextDebrisAt = now + UltronBossConfig.DEBRIS_INTERVAL.get();
         List<ServerPlayer> candidates = new ArrayList<>(present());
-        candidates.removeIf(p -> p.isCreative() || p.isSpectator() || !onTheFightsGround(p));
+        UltronEntity body = boss();
+        candidates.removeIf(p -> p.isCreative() || p.isSpectator() || !onTheFightsGround(p) || Unnoticed.by(body, p));
         int rings = (candidates.size() + 1) / 2;
         for (int i = 0; i < rings && !candidates.isEmpty(); i++) {
             ServerPlayer victim = candidates.remove(level().getRandom().nextInt(candidates.size()));

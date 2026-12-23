@@ -346,6 +346,9 @@ public enum Live {
     GAMBIT_CHARGING,
     /** Gambit throws what he charged, or thrusts his charged touch (V): a moment. */
     GAMBIT_THROWING,
+    // ===== mystique (3.33) =====
+    /** Mystique has her wings out (G). */
+    MYSTIQUE_WINGS,
     ;
 
     /** The states that fit in one word of {@link PowerData}: the first word holds ordinals 0-63, the second 64-127. */

@@ -157,6 +157,7 @@ public final class HeroAbilityAnims {
         row(HeroAbility.GAMBIT_BODY);
         // ===== mystique (3.32) =====
         row(HeroAbility.MYSTIQUE_SHAPESHIFT);
+        row(HeroAbility.MYSTIQUE_WINGS);
         row(HeroAbility.MYSTIQUE_BODY);
         // ===== billy =====
         // (The Hex Beam begins with the bolt's cast, and with billy.beam off R is the single bolt, told by its cooldown.)
@@ -482,6 +483,7 @@ public final class HeroAbilityAnims {
         live(Live.DOOM_SUMMONING, HeroAbility.DOOM_WITCHES);
         live(Live.GAMBIT_CHARGING, HeroAbility.GAMBIT_CHARGE);
         live(Live.GAMBIT_THROWING, HeroAbility.GAMBIT_CHARGE, HeroAbility.GAMBIT_TOUCH);
+        live(Live.MYSTIQUE_WINGS, HeroAbility.MYSTIQUE_WINGS);
         // (PINNED, LIFTED and MIND_CONTROLLED are what is done to a player, not what he does: no ability owns them.)
         toggle(Toggle.FROST_GIANT, HeroAbility.LOKI_FROST_GIANT);
         toggle(Toggle.GOD_OF_THUNDER, HeroAbility.THOR_THUNDER);
