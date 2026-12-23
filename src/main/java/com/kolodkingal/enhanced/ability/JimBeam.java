@@ -4,7 +4,6 @@ import com.kolodkingal.enhanced.config.JimConfig;
 import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.power.Live;
 import com.kolodkingal.enhanced.power.PowerData;
-import com.kolodkingal.enhanced.registry.ModDamageTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +17,9 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -86,13 +87,20 @@ public final class JimBeam {
         Vec3 eye = player.getEyePosition();
         BlockHitResult block = Raycasts.block(player, JimConfig.BEAM_RANGE.get(), 1.0F);
         Vec3 end = block.getLocation();
+        // (3.32.1, Yuval) a dome, a wall or a shield held up ends the stream: nothing beyond it is touched
+        Set<UUID> paid = new HashSet<>();
+        float damage = JimConfig.BEAM_DAMAGE.get().floatValue();
         WandaAbilities.ShieldStop shield = WandaAbilities.shieldAcross(level, player, eye, end, 1.0F);
         if (shield != null) {
-            if (age % 4 == 0) {
-                WandaAbilities.pay(shield, player, JimConfig.BEAM_DAMAGE.get().floatValue());
-            }
-            return;
+            end = shield.point();
         }
+        Vec3 held = FireStops.heldEnd(player, eye, end);
+        boolean stopped = shield != null || held != end;
+        if (shield != null && held == end && age % 4 == 0) {
+            paid.add(shield.id());
+            WandaAbilities.pay(shield, player, damage);
+        }
+        end = held;
         if (age % 4 == 0) {
             // (3.26.1, Yuval: the Human Torch's blast is a great stream of fire out of his hand, three times as wide)
             double width = JimConfig.BEAM_WIDTH.get() * (data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH ? TORCH_WIDTH : 1.0);
@@ -105,11 +113,14 @@ public final class JimBeam {
                 if (e instanceof LivingEntity living && !AreaTargets.mayHurt(player, living, true)) {
                     continue;
                 }
-                e.hurt(ModDamageTypes.source(level, ModDamageTypes.SOLAR_BEAM, player, player), JimConfig.BEAM_DAMAGE.get().floatValue());
-                BeamFire.ignite(e, JimConfig.BEAM_BURN_SECONDS.get());
+                if (!FireStops.walled(player, eye, e, damage, paid)) { // (the stream is wide: its edge meets domes its middle misses)
+                    FireStops.strike(player, e, damage, JimConfig.BEAM_BURN_SECONDS.get());
+                }
             }
         }
-        if (block.getType() == HitResult.Type.BLOCK && age % 3 == 0) {
+        if (stopped && age % 3 == 0) {
+            Embers.burst(level, end.x, end.y, end.z, 3, 0.25, 0.2, 0.25, 0.12);
+        } else if (block.getType() == HitResult.Type.BLOCK && age % 3 == 0) {
             if (JimConfig.BEAM_FIRE.get()) {
                 BeamFire.strike(player, level, block, 0, 1);
             }

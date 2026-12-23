@@ -237,8 +237,7 @@ public final class ChargedBeam {
                 if (e instanceof LivingEntity living && !AreaTargets.mayHurt(player, living, true)) {
                     continue;
                 }
-                e.hurt(ModDamageTypes.source(level, profile.damageType(), player, player), damage);
-                BeamFire.ignite(e, burn);
+                FireStops.burn(e, e.hurt(ModDamageTypes.source(level, profile.damageType(), player, player), damage), burn);
             }
             if (profile.impact() != null) {
                 profile.impact().strike(player, level, block, charge);

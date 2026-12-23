@@ -38,7 +38,7 @@ All four wear the *First Steps* suits (**H** switches to your own skin).
 | **G** | **Force Push**: six giant waves of force, half a second apart, throw back people, creatures and blocks up to 30 blocks away. Three hearts to each, once a push; 20 seconds to the next. |
 | **V** | **Force Grab**: a force field closes round what she looks at. It can't move and is crushed bit by bit for 5 seconds. |
 | **B** | **Hurl a Force Field**: a sphere of force, up to 120 blocks away. It hits very hard where it lands. |
-| **N** (toggle) | **Force Shield**: a dome with 78 health. Whoever was inside when she raised it is shielded with her, and nobody else gets in. |
+| **N** (toggle) | **Force Shield**: a dome with 78 health. Whoever was inside when she raised it is shielded with her, and nobody else gets in. Powers, beams, shots, explosions, effects and pushes from outside stop at it and take from its health. |
 | **Sneak + N** | Throws the one she looks at out of the shield. |
 
 ## The Human Torch (Johnny Storm)
@@ -54,7 +54,7 @@ All four wear the *First Steps* suits (**H** switches to your own skin).
 | **B** | **Wall of Fire**: 9 blocks wide where he looks, for 10 seconds. |
 | **N** | **Supernova**: a huge ring of fire in every direction. Afterwards he has no powers for 5 seconds. |
 
-Fire and lava never hurt him.
+Fire and lava never hurt him. A shield held up to his fire stops it, and so does a dome.
 
 ## The Thing (Ben Grimm)
 

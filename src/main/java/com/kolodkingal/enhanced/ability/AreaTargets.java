@@ -75,7 +75,9 @@ public final class AreaTargets {
         if (target == owner || target instanceof ArmorStand) {
             return false;
         }
-        if (Shelters.keepsOut(owner.level(), owner, Shelters.middle(owner), Shelters.middle(target), false)) {
+        // (Not Sue's force shield: a blow at whoever is in it strikes the dome and wears it down.)
+        if (Shelters.hexAgainst(owner.level(), owner, Shelters.middle(owner), Shelters.middle(target)) != null
+                || Shelters.wardAgainst(owner.level(), owner, Shelters.middle(owner), Shelters.middle(target), false) != null) {
             return false; // 3.3: behind the wall of a Hex that keeps the caster out, or a ward against a monster's or boss's attack
         }
         if (target instanceof Player player) {

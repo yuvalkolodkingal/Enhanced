@@ -88,6 +88,11 @@ public final class StonePowers {
      * with its caster.
      */
     public static void shove(LivingEntity target, Vec3 from, double strength, double lift, @Nullable Entity pusher) {
+        if (pusher != null && pusher != target && pusher.level() == target.level()
+                && com.kolodkingal.enhanced.protect.Shelters.forceAgainst(target.level(),
+                com.kolodkingal.enhanced.protect.Shelters.middle(pusher), com.kolodkingal.enhanced.protect.Shelters.middle(target)) != null) {
+            return; // (3.32.1) no push reaches into Sue's force shield
+        }
         shove(target, from, strength, lift);
         VormirTracker.credit(target, pusher);
     }

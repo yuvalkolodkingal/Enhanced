@@ -557,10 +557,10 @@ public final class WandaAbilities {
      * Shield, Billy's Hex Barrier; null for the wall of a Hex or a ward), where on it the beam ends, which wall it is and its
      * colour, for the sparks.
      */
-    public record ShieldStop(@Nullable Player owner, Vec3 point, Shelters.Wall wall, int color) {
+    public record ShieldStop(@Nullable Player owner, Vec3 point, Shelters.Wall wall, int color, java.util.UUID id) {
         /** A complete Chaos Shield of {@code owner}. */
         public ShieldStop(Player owner, Vec3 point) {
-            this(owner, point, Shelters.Wall.CHAOS_SHIELD, Power.SCARLET_WITCH.glow);
+            this(owner, point, Shelters.Wall.CHAOS_SHIELD, Power.SCARLET_WITCH.glow, owner.getUUID());
         }
     }
 
@@ -582,7 +582,7 @@ public final class WandaAbilities {
     @Nullable
     public static ShieldStop shieldAcross(Level level, @Nullable Entity firer, Vec3 from, Vec3 to, float partialTick, boolean dark) {
         Shelters.Stop stop = Shelters.across(level, firer, from, to, partialTick, dark);
-        return stop == null ? null : new ShieldStop(stop.owner(), stop.point(), stop.wall(), stop.color());
+        return stop == null ? null : new ShieldStop(stop.owner(), stop.point(), stop.wall(), stop.color(), stop.id());
     }
 
     /** The first complete Chaos Shield (only) that a beam from {@code from} to {@code to} runs into from outside it, or null. */
@@ -624,6 +624,10 @@ public final class WandaAbilities {
      * before, with PvP off a hit that would not have hurt the holder costs nothing. Server.
      */
     public static void pay(ShieldStop stop, @Nullable Entity firer, float amount) {
+        if (stop.wall() == Shelters.Wall.DOOM_DOME) {
+            com.kolodkingal.enhanced.doom.DoomSpellEntity.payDome(stop.id(), stop.point(), amount); // (3.32.1)
+            return;
+        }
         if (stop.owner() instanceof ServerPlayer holder && (!(firer instanceof Player shooter) || shooter.canHarmPlayer(holder))) {
             wear(holder, amount, firer);
         }
@@ -665,6 +669,9 @@ public final class WandaAbilities {
      */
     public static float wear(ServerPlayer player, float amount, @Nullable Entity cause) {
         PowerData data = Powers.get(player);
+        if (com.kolodkingal.enhanced.fantastic.SueShield.isUp(player) && !hasShieldUp(player) && !BillyBarrier.isUp(player)) {
+            return com.kolodkingal.enhanced.fantastic.SueShield.wear(player, amount, cause); // (3.32.1) it stopped at Sue's dome
+        }
         if (BillyBarrier.owns(data)) {
             return BillyBarrier.wear(player, data, amount, cause); // 3.3: the wall it stopped at was his Hex Barrier
         }
