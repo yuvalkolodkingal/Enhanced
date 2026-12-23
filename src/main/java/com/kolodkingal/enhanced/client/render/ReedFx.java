@@ -86,6 +86,8 @@ public final class ReedFx {
     private static final Map<Integer, Vec3> REACHING = new HashMap<>();
 
     // ---- this client's own rubber body (3.30) ----
+    /** (3.34.3) Each ball's last landing: {when, how hard}. */
+    private static final Map<Integer, float[]> BALL_SQUASH = new HashMap<>();
     private static boolean myGlide;
     private static double myFallSpeed;
     /** (3.30.1) The highest he has been since he left the ground. */
@@ -115,12 +117,25 @@ public final class ReedFx {
                 if (p.arg() == 1) {
                     SWINGS.put(p.entityId(), new Vec3[]{p.a(), p.b()});
                     if (mine) {
+                        myGrapple = null;
                         beginMySwing(mc.player, p.b());
+                    }
+                } else if (p.arg() == 2) {
+                    // (3.34.3) a tap of B: the arm pulls him in to its hold
+                    SWINGS.put(p.entityId(), new Vec3[]{p.a(), p.a()});
+                    if (mine) {
+                        myPivot = null;
+                        myGrapple = p.a();
+                        myGrappleAge = 0;
                     }
                 } else {
                     SWINGS.remove(p.entityId());
                     if (mine) {
-                        endMySwing(mc.player);
+                        if (myGrapple != null) {
+                            endMyGrapple(mc.player);
+                        } else {
+                            endMySwing(mc.player);
+                        }
                     }
                 }
             }
@@ -163,7 +178,7 @@ public final class ReedFx {
             case FantasticFxPayload.FLING -> {
                 Vec3 at = p.a();
                 for (int i = 0; i < 10; i++) {
-                    mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.ITEM_SLIME, at.x, at.y + 0.5, at.z,
+                    mc.level.addParticle(com.kolodkingal.enhanced.fantastic.ReedAbilities.RUBBER, at.x, at.y + 0.5, at.z,
                             p.b().x * 0.3 + (mc.level.random.nextDouble() - 0.5) * 0.2, 0.2, p.b().z * 0.3 + (mc.level.random.nextDouble() - 0.5) * 0.2);
                 }
                 if (mc.level.getEntity(p.entityId()) instanceof AbstractClientPlayer) {
@@ -257,6 +272,35 @@ public final class ReedFx {
         myRope = Math.max(SwingAssist.MIN_ROPE, centre.distanceTo(pivot));
     }
 
+    /** (3.34.3) Where his arm pulls him to (a tap of B), or null; how long it has pulled. */
+    private static Vec3 myGrapple;
+    private static int myGrappleAge;
+
+    /** One tick of being pulled in: faster and faster straight to the hold, a little lift so he clears its edge. */
+    private static void grappleTick(LocalPlayer player) {
+        myGrappleAge++;
+        Vec3 centre = player.position().add(0, SwingAssist.CENTRE, 0);
+        Vec3 to = myGrapple.subtract(centre);
+        double distance = to.length();
+        if (distance < 1.4 || myGrappleAge > ReedAbilities.GRAPPLE_MAX_TICKS + 5) {
+            endMyGrapple(player);
+            return;
+        }
+        double speed = Math.min(1.5, 0.45 + myGrappleAge * 0.12);
+        speed = Math.min(speed, distance * 0.6 + 0.2);
+        Vec3 v = to.normalize().scale(speed);
+        player.setDeltaMovement(v.x, v.y + 0.04, v.z);
+        player.resetFallDistance();
+    }
+
+    /** There: he lets go with a small hop up over the edge (keeping a little of his way). */
+    private static void endMyGrapple(LocalPlayer player) {
+        Vec3 v = player.getDeltaMovement();
+        player.setDeltaMovement(v.x * 0.35, Math.max(v.y * 0.3, 0.45), v.z * 0.35);
+        player.resetFallDistance();
+        myGrapple = null;
+    }
+
     private static void endMySwing(LocalPlayer player) {
         if (myPivot == null) {
             return;
@@ -278,6 +322,10 @@ public final class ReedFx {
         PULLS.values().removeIf(p -> now - p[1] > p[2] + 2);
         bodies(mc, now);
         myBody(mc, player);
+        if (myGrapple != null) {
+            grappleTick(player);
+            return;
+        }
         if (myPivot == null) {
             return;
         }
@@ -333,6 +381,7 @@ public final class ReedFx {
         REACHING.clear();
         LAST_MOVE.keySet().removeIf(id -> !(mc.level.getEntity(id) instanceof Player));
         SQUASH.values().removeIf(q -> now - q[0] > 30);
+        BALL_SQUASH.values().removeIf(q -> now - q[0] > 30);
         for (Player p : mc.level.players()) {
             if (!(p instanceof AbstractClientPlayer reed) || Powers.get(reed).power() != com.kolodkingal.enhanced.power.Power.MISTER_FANTASTIC
                     || reed.position().distanceToSqr(mc.player.position()) > 96 * 96) {
@@ -354,6 +403,10 @@ public final class ReedFx {
                     SQUASH.put(reed.getId(), new float[]{now, -0.15F});
                 }
             }
+            // (3.34.3, Yuval: "make the ball squishy") his ball squashes where it lands, harder the faster it fell
+            if (last != null && Powers.get(reed).is(Live.REED_BALL) && stood && last[4] == 0 && last[3] < -0.2) {
+                BALL_SQUASH.put(reed.getId(), new float[]{now, (float) Mth.clamp(-last[3] * 0.55, 0.1, 0.42)});
+            }
             LAST_MOVE.put(reed.getId(), new double[]{reed.getX(), reed.getY(), reed.getZ(), stood ? 0.0 : vy, stood ? 1 : 0, peak});
             reach(mc, reed);
         }
@@ -372,8 +425,14 @@ public final class ReedFx {
         }
         Vec3 eye = reed.getEyePosition(1.0F);
         Vec3 at = null;
+        // (3.34.3, Yuval: "right-click on stuff always shows the long arm, even close") stretched only past a normal
+        // arm's reach: 4.5 blocks to a block, 3 to a creature, as for anyone
+        double normal = 4.6;
         if (mine && mc.hitResult != null && mc.hitResult.getType() != HitResult.Type.MISS) {
             at = mc.hitResult.getLocation();
+            if (mc.hitResult.getType() == HitResult.Type.ENTITY) {
+                normal = 3.1;
+            }
         } else if (!mine) {
             double range = reed.blockInteractionRange();
             var hit = mc.level.clip(new ClipContext(eye, eye.add(reed.getViewVector(1.0F).scale(range)), ClipContext.Block.OUTLINE,
@@ -382,7 +441,7 @@ public final class ReedFx {
                 at = hit.getLocation();
             }
         }
-        if (at != null && at.distanceTo(eye) > 3.4) {
+        if (at != null && at.distanceTo(eye) > normal) {
             REACHING.put(reed.getId(), at);
         }
     }
@@ -401,7 +460,7 @@ public final class ReedFx {
 
     /**
      * This client's own rubber body (a player's movement is his own client's): he bounces where he lands from a fall
-     * (sneak to land still), glides spread out like a parachute while he holds jump falling, and his ball keeps rolling
+     * (sneak to land still), and his ball keeps rolling
      * and bounces off the ground and the walls.
      */
     private static void myBody(Minecraft mc, LocalPlayer player) {
@@ -417,7 +476,7 @@ public final class ReedFx {
         boolean wet = player.isInWater() || player.isInLava();
         boolean stood = player.onGround();
         // the bounce: the speed he fell with comes back up (less each time), unless he sneaks
-        if (stood && !myStood && !wet && myPivot == null && player.tickCount != myBounceTick) {
+        if (stood && !myStood && !wet && myPivot == null && myGrapple == null && player.tickCount != myBounceTick) {
             myBounceTick = player.tickCount;
             double fell = myFallSpeed;
             double keep = ball ? 0.78 : 0.6;
@@ -456,23 +515,8 @@ public final class ReedFx {
         } else {
             myRoll = Vec3.ZERO;
         }
-        // the parachute: holding jump while falling, he spreads out and glides where he looks
-        boolean jump = mc.screen == null && mc.options.keyJump.isDown();
-        boolean glide = jump && !stood && !wet && !ball && myPivot == null && !data.is(Live.REED_HEAD)
-                && (myGlide ? v.y < 0.05 : v.y < -0.35);
-        if (glide) {
-            Vec3 look = player.getLookAngle();
-            Vec3 flat = new Vec3(look.x, 0, look.z);
-            flat = flat.lengthSqr() < 1.0E-4 ? Vec3.ZERO : flat.normalize();
-            Vec3 h = new Vec3(v.x, 0, v.z).scale(0.92).add(flat.scale(0.045));
-            double max = 0.55;
-            if (h.length() > max) {
-                h = h.normalize().scale(max);
-            }
-            player.setDeltaMovement(h.x, Math.max(v.y * 0.6, -0.11), h.z);
-            player.resetFallDistance();
-        }
-        setGlide(glide);
+        // (3.34.3, Yuval: "remove the parachute ability") no more gliding while jump is held
+        setGlide(false);
     }
 
     private static void setGlide(boolean on) {
@@ -495,6 +539,19 @@ public final class ReedFx {
     /** Whether a player glides spread out (drawn flat, wide). */
     public static boolean gliding(Player player) {
         return GLIDERS.contains(player.getId());
+    }
+
+    /** (3.34.3) His ball's squash now (as {@link #squash}: + flat, - tall). */
+    static float ballSquash(Player player, float time) {
+        float[] q = BALL_SQUASH.get(player.getId());
+        if (q == null) {
+            return 0.0F;
+        }
+        float age = time - q[0];
+        if (age < 0 || age > 18) {
+            return 0.0F;
+        }
+        return q[1] * (float) Math.exp(-age / 4.0) * Mth.cos(age * 0.9F);
     }
 
     /** His squash now: + squashed flat (landing), - stretched tall (jumping), 0 himself. */
@@ -849,10 +906,14 @@ public final class ReedFx {
         RenderType type = RenderType.entityCutoutNoCull(BALL);
         VertexConsumer vc = buffers.getBuffer(type);
         int light = LevelRenderer.getLightColor(level, BlockPos.containing(centre.add(0, radius * 0.5, 0)));
-        Vec3 c = centre.subtract(camera);
         Vec3 ax = axis.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : axis.normalize();
         float breathe = 1.0F + 0.025F * Mth.sin(t * 0.25F);
         float rr = radius * breathe;
+        // (squashed flat on the ground where it lands, its bottom staying on the ground)
+        float q = ballSquash(reed, t);
+        ballFlat = 1.0F - q;
+        ballWide = 1.0F + 0.55F * q;
+        Vec3 c = centre.subtract(camera).add(0, -rr * q, 0);
         int rings = 20;
         int segs = 32;
         for (int i = 0; i < rings; i++) {
@@ -883,12 +944,17 @@ public final class ReedFx {
             // without one it took the hurt overlay's red
             RenderType ft = RenderType.text(skin);
             VertexConsumer fv = buffers.getBuffer(ft);
-            Vec3 m = c.add(n.scale(rr * (1.004 + layer * 0.008)));
+            Vec3 out = n.scale(rr * (1.004 + layer * 0.008));
+            Vec3 m = c.add(out.x * ballWide, out.y * ballFlat, out.z * ballWide);
             // (the face's left is the ball's east seen from outside: u runs from its left to its right)
             quad(pose, fv, m, east.scale(-half), north.scale(half), n, new float[]{8 + layer * 32, 8, 8, 8}, light);
             buffers.endBatch(ft);
         }
     }
+
+    /** (3.34.3) The ball being drawn: how flat and how wide it is squashed now. */
+    private static float ballFlat = 1.0F;
+    private static float ballWide = 1.0F;
 
     private static void ballVertex(Matrix4f pose, VertexConsumer vc, Vec3 c, float radius, float lat, float lon,
                                    float angle, Vec3 axis, int light) {
@@ -898,7 +964,7 @@ public final class ReedFx {
         n = rotate(n, axis, angle);
         float u = lon / Mth.TWO_PI;
         float v = (Mth.HALF_PI - lat) / Mth.PI;
-        Vec3 p = c.add(n.scale(radius));
+        Vec3 p = c.add(n.x * radius * ballWide, n.y * radius * ballFlat, n.z * radius * ballWide);
         vc.addVertex(pose, (float) p.x, (float) p.y, (float) p.z).setColor(0xFFFFFFFF).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light).setNormal((float) n.x, (float) n.y, (float) n.z);
     }
@@ -1050,10 +1116,20 @@ public final class ReedFx {
                     Vec3 cB1 = normal[i + 1].scale(Math.cos(a1)).add(binB.scale(Math.sin(a1)));
                     Vec3 faceA = normal[i].scale(Math.cos(mid)).add(binA.scale(Math.sin(mid)));
                     Vec3 faceB = normal[i + 1].scale(Math.cos(mid)).add(binB.scale(Math.sin(mid)));
-                    vertex(pose, vc, a.add(cA0.scale(radii[i] * corner)), u0, v[0], faceA, light[i]);
-                    vertex(pose, vc, b.add(cB0.scale(radii[i + 1] * corner)), u0, v[1], faceB, light[i + 1]);
-                    vertex(pose, vc, b.add(cB1.scale(radii[i + 1] * corner)), u1, v[1], faceB, light[i + 1]);
-                    vertex(pose, vc, a.add(cA1.scale(radii[i] * corner)), u1, v[0], faceA, light[i]);
+                    Vec3 pA0 = a.add(cA0.scale(radii[i] * corner));
+                    Vec3 pB0 = b.add(cB0.scale(radii[i + 1] * corner));
+                    Vec3 pB1 = b.add(cB1.scale(radii[i + 1] * corner));
+                    Vec3 pA1 = a.add(cA1.scale(radii[i] * corner));
+                    vertex(pose, vc, pA0, u0, v[0], faceA, light[i]);
+                    vertex(pose, vc, pB0, u0, v[1], faceB, light[i + 1]);
+                    vertex(pose, vc, pB1, u1, v[1], faceB, light[i + 1]);
+                    vertex(pose, vc, pA1, u1, v[0], faceA, light[i]);
+                    // (3.34.3, Yuval: "one of his sides became invisible from your own view") each face from both sides:
+                    // a face whose corners came round the other way was culled as a back face
+                    vertex(pose, vc, pA1, u1, v[0], faceA, light[i]);
+                    vertex(pose, vc, pB1, u1, v[1], faceB, light[i + 1]);
+                    vertex(pose, vc, pB0, u0, v[1], faceB, light[i + 1]);
+                    vertex(pose, vc, pA0, u0, v[0], faceA, light[i]);
                 }
                 continue;
             }
@@ -1167,6 +1243,11 @@ public final class ReedFx {
         vertex(pose, vc, m.add(left).subtract(top), a0, b1, n, light);
         vertex(pose, vc, m.subtract(left).subtract(top), a1, b1, n, light);
         vertex(pose, vc, m.subtract(left).add(top), a1, b0, n, light);
+        // (3.34.3) and from its back too (never culled away)
+        vertex(pose, vc, m.subtract(left).add(top), a1, b0, n, light);
+        vertex(pose, vc, m.subtract(left).subtract(top), a1, b1, n, light);
+        vertex(pose, vc, m.add(left).subtract(top), a0, b1, n, light);
+        vertex(pose, vc, m.add(left).add(top), a0, b0, n, light);
     }
 
     private static void vertex(Matrix4f pose, VertexConsumer vc, Vec3 p, float u, float v, Vec3 n, int light) {
@@ -1208,7 +1289,9 @@ public final class ReedFx {
         SQUASH.clear();
         LAST_MOVE.clear();
         REACHING.clear();
+        BALL_SQUASH.clear();
         myGlide = false;
+        myGrapple = null;
         myRoll = Vec3.ZERO;
         myPivot = null;
     }

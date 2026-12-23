@@ -136,6 +136,8 @@ public final class FantasticTests {
         check(Powers.get(reed).is(Live.REED_SWINGING) && ReedAbilities.swingAnchor(reed) != null, "B: he holds on to the pillar");
         Vec3 hold = ReedAbilities.swingAnchor(reed);
         check(hold.y > reed.getY() + 2.0 && hold.x > reed.getX() + 5.0, "on the pillar, above him: " + hold);
+        // (3.34.3) held long: letting go of B lets go of the pillar
+        ReedAbilities.heldSince(reed, reed.level().getGameTime() - 40);
         com.kolodkingal.enhanced.ability.AbilityHandler.onKey(reed, 4, false);
         check(!Powers.get(reed).is(Live.REED_SWINGING) && ReedAbilities.swingAnchor(reed) == null, "let go of B: he lets go");
         // Sneak + B: the grab (after the swing's short cooldown)

@@ -310,6 +310,123 @@ public final class MindTour {
         shot("v13_neck_back_first", 4);
     }
 
+    /** (3.34.3) Mister Fantastic's swing down an avenue of pillars, and a grapple to a pillar's top; where he gets to. */
+    private static void swing343() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        final net.minecraft.core.BlockPos[] base = new net.minecraft.core.BlockPos[1];
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            { net.minecraft.server.level.ServerLevel level = p.getServer().overworld(); level.setDayTime(6000); level.setWeatherParameters(24000, 0, false, false); }
+            Powers.awaken(p, Power.MISTER_FANTASTIC, "first_steps", false);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 20000, 4, true, false));
+            surface(p, p.getX() - 80, p.getZ());
+            base[0] = p.blockPosition();
+            for (int x = -8; x <= 8; x++) {
+                for (int z = -4; z <= 90; z++) {
+                    p.level().setBlockAndUpdate(base[0].offset(x, -1, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+                    for (int y = 0; y <= 20; y++) {
+                        boolean pillar = (x == -5 || x == 5) && z > 4 && z % 10 == 5 && y <= 14;
+                        p.level().setBlockAndUpdate(base[0].offset(x, y, z), pillar
+                                ? net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState()
+                                : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    }
+                }
+            }
+            p.teleportTo(base[0].getX() + 0.5, base[0].getY(), base[0].getZ() + 0.5);
+            turn(p, 0.0F, -20.0F);
+        }, 60);
+        camera(CameraType.THIRD_PERSON_BACK);
+        // the swing: B held, forward held, for four seconds
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, false), 1);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(true), 1);
+        for (int i = 0; i < 8; i++) {
+            final int k = i;
+            client(() -> {
+                var me = Minecraft.getInstance().player;
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("swing343 swing t{} z {} y {} speed {} swinging {}", k * 10,
+                        String.format("%.1f", me.getZ() - base[0].getZ()), String.format("%.1f", me.getY() - base[0].getY()),
+                        String.format("%.2f", me.getDeltaMovement().length()), com.kolodkingal.enhanced.client.render.ReedFx.swinging());
+            }, 10);
+            if (i == 2 || i == 5) {
+                shot("s0" + i + "_swing", 1);
+            }
+        }
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 1);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, false, false), 40);
+        // the grapple: a tap of B at a pillar's top
+        server(p -> {
+            p.teleportTo(base[0].getX() + 0.5, base[0].getY(), base[0].getZ() + 0.5);
+            aim(p, Vec3.atCenterOf(base[0].offset(5, 13, 25)));
+        }, 20);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, false), 2);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, false, false), 1);
+        for (int i = 0; i < 5; i++) {
+            final int k = i;
+            client(() -> {
+                var me = Minecraft.getInstance().player;
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("swing343 grapple t{} pos {} {} {}", k * 6,
+                        String.format("%.1f", me.getX() - base[0].getX()), String.format("%.1f", me.getY() - base[0].getY()),
+                        String.format("%.1f", me.getZ() - base[0].getZ()));
+            }, 6);
+            if (i == 1) {
+                shot("g01_grapple", 1);
+            }
+        }
+        shot("g02_grapple_end", 10);
+        // the ball landing (squash) and its new colours
+        server(p -> {
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false);
+            p.teleportTo(base[0].getX() + 0.5, base[0].getY() + 6, base[0].getZ() + 0.5);
+        }, 4);
+        sideCamera(4.0, 1.0, 3.0, 125.0F, 10.0F);
+        shot("b01_ball_falls", 6);
+        shot("b02_ball_lands", 1);
+        shot("b03_ball_lands", 1);
+        ownCamera();
+        // (3.34.3, Yuval: "Spider-Man's web assist doesn't work") Spider-Man in mid-air among the pillars presses G
+        server(p -> {
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, false, false);
+            Powers.awaken(p, Power.SPIDER_MAN);
+            p.teleportTo(base[0].getX() + 0.5, base[0].getY() + 8, base[0].getZ() + 0.5);
+            turn(p, 0.0F, -5.0F);
+        }, 40);
+        for (int i = 0; i < 2; i++) {
+            final boolean sky = i == 1;
+            server(p -> {
+                p.teleportTo(base[0].getX() + 0.5, base[0].getY() + 8, base[0].getZ() + (sky ? -60.5 : 0.5));
+                p.setDeltaMovement(0, 0.3, 0.3);
+                p.hurtMarked = true;
+            }, 3);
+            client(() -> {
+                var me = Minecraft.getInstance().player;
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("swing343 spider before {} onGround {} assistOn {} preview {}", sky ? "sky" : "pillars",
+                        me.onGround(), com.kolodkingal.enhanced.client.SpiderMotion.assistOn(), com.kolodkingal.enhanced.client.SpiderMotion.preview());
+                try {
+                    java.lang.reflect.Method m = com.kolodkingal.enhanced.client.SpiderMotion.class.getDeclaredMethod("pressedKey",
+                            com.mojang.blaze3d.platform.InputConstants.Key.class);
+                    m.setAccessible(true);
+                    m.invoke(null, com.kolodkingal.enhanced.client.KeyBindings.ability(2).getDefaultKey());
+                } catch (ReflectiveOperationException e) {
+                    com.kolodkingal.enhanced.Enhanced.LOGGER.info("swing343 spider press failed", e);
+                }
+                com.kolodkingal.enhanced.client.KeyBindings.ability(2).setDown(true);
+            }, 1);
+            for (int t = 0; t < 4; t++) {
+                final int k = t;
+                client(() -> {
+                    var me = Minecraft.getInstance().player;
+                    com.kolodkingal.enhanced.Enhanced.LOGGER.info("swing343 spider {} t{} mode {} assisted {} y {} speed {}", sky ? "sky" : "pillars", k * 5,
+                            com.kolodkingal.enhanced.client.SpiderMotion.mode(), com.kolodkingal.enhanced.client.SpiderMotion.assisted(),
+                            String.format("%.1f", me.getY() - base[0].getY()), String.format("%.2f", me.getDeltaMovement().length()));
+                }, 5);
+                if (t == 1) {
+                    shot(sky ? "w02_assist_sky" : "w01_assist_pillars", 1);
+                }
+            }
+            client(() -> com.kolodkingal.enhanced.client.KeyBindings.ability(2).setDown(false), 20);
+        }
+    }
+
     /** (3.30) Mister Fantastic's feel: the wound-up punch, the far reach, the bounce, the glide, the ball, the throw. */
     private static void reed300() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
@@ -2623,6 +2740,10 @@ public final class MindTour {
         }
         if ("reed300".equals(System.getProperty("enhanced.mindtour.mode"))) {
             reed300();
+            return;
+        }
+        if ("swing343".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            swing343();
             return;
         }
         if ("torch300".equals(System.getProperty("enhanced.mindtour.mode"))) {
