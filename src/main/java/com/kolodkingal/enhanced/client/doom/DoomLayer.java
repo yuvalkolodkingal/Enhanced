@@ -73,7 +73,7 @@ public class DoomLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         Int2ObjectMap<float[]> seen = new Int2ObjectOpenHashMap<>();
         for (Player p : level.players()) {
             PowerData data = Powers.get(p);
-            boolean on = data.power() == Power.DOCTOR_DOOM && data.is(Live.DOOM_BLADE);
+            boolean on = data.has(com.kolodkingal.enhanced.custom.HeroAbility.DOOM_BLADE) && data.is(Live.DOOM_BLADE);
             float[] f = OUT.get(p.getId());
             if (f == null) {
                 if (!on) {
@@ -115,10 +115,11 @@ public class DoomLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
             return;
         }
         PowerData data = Powers.get(player);
-        if (data.power() != Power.DOCTOR_DOOM) {
+        // (3.34.5: a custom hero with the Magic Blade has the blade, not the cape)
+        if (!data.has(com.kolodkingal.enhanced.custom.HeroAbility.DOOM_BLADE)) {
             return;
         }
-        if (!data.ownSkin() && "doomsday".equals(Variants.drawn(data).id())
+        if (data.power() == Power.DOCTOR_DOOM && !data.ownSkin() && "doomsday".equals(Variants.drawn(data).id())
                 && !player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
             boolean flying = data.flying() || player.getAbilities().flying || player.isFallFlying();
             DoomCape.draw(poseStack, buffer, packedLight, LivingEntityRenderer.getOverlayCoords(player, 0.0F),

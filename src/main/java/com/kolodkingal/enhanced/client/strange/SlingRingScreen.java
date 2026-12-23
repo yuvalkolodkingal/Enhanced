@@ -268,8 +268,9 @@ public class SlingRingScreen extends Screen {
     @Override
     public void tick() {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || !player.isAlive() || (wanda ? !com.kolodkingal.enhanced.ability.UltimateWanda.is(player)
-                : cosmic ? !com.kolodkingal.enhanced.ability.CosmicSpider.cosmicKeys(
+        if (player == null || !player.isAlive() || (wanda ? !com.kolodkingal.enhanced.ability.UltimateWanda.can(
+                com.kolodkingal.enhanced.power.Powers.get(player), com.kolodkingal.enhanced.custom.HeroAbility.WANDA_RED_PORTALS)
+                : cosmic ? !com.kolodkingal.enhanced.ability.CosmicSpider.portals(
                 com.kolodkingal.enhanced.power.Powers.get(player)) : !SlingRingActions.carries(player))) {
             onClose();
             return;

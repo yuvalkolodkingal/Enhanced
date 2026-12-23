@@ -67,6 +67,11 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         return data.is(Live.JIM_FLAMING);
     }
 
+    /** Whether his fire is the Human Torch's (3.34.5: a custom hero's too, who picked Flame On). */
+    private static boolean torch(PowerData data) {
+        return data.has(com.kolodkingal.enhanced.custom.HeroAbility.TORCH_FLAME_ON);
+    }
+
     /** Whether this player leaves a burning trail and embers behind: Jim in flames, and Source Code Vision while he flies (no flames on his body). */
     static boolean burning(PowerData data, AbstractClientPlayer player) {
         if (data.is(Live.JIM_FLAMING)) {
@@ -117,7 +122,7 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         int glowColor = 0xFF000000 | Math.round(0xFF * lightF) << 16 | Math.round(0x9A * lightF) << 8 | Math.round(0x30 * lightF);
         glow.renderToBuffer(poseStack, buffer.getBuffer(RenderType.energySwirl(GLOW, (t * 0.003F) % 1.0F, (-t * 0.012F) % 1.0F)),
                 FULL_BRIGHT, OverlayTexture.NO_OVERLAY, glowColor);
-        if (data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH) {
+        if (torch(data)) {
             // (3.26.1, Yuval) the Human Torch is not a man in flames but flame itself: every part of him that shows turns to fire,
             // a sheet of burning colour over his whole skin, its tongues flowing up, and a bright heat over it
             // (the second layers too: the skin's jacket, sleeves and hat burn as well)
@@ -146,7 +151,7 @@ public class JimFlameLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         flow.normalize();
         java.util.List<float[]> sheets = new java.util.ArrayList<>();
         // (3.28.8, Yuval: the Human Torch really burning) his flames taller and wider than Jim's, licking well above him
-        boolean torch = data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH;
+        boolean torch = torch(data);
         float w = torch ? 1.3F : 1.0F;
         float h = torch ? 1.7F : 1.0F;
         // (3.30, Yuval: the flames flying flat) the faster he flies, the longer and fuller his flames stream behind him

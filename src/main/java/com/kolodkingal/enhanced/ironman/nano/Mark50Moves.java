@@ -93,6 +93,20 @@ public final class Mark50Moves implements SuitMoves {
         }
     }
 
+    /** (3.34.5) A custom hero's: the cannon and the nano blade alone (his beam and his shield are the Mark 85's tick's). */
+    public void customTick(ServerPlayer player, PowerData data, long now) {
+        NanoState state = NanoState.peek(player.getUUID());
+        if (state == null) {
+            return;
+        }
+        if (state.cannonSince != 0L && now - state.cannonSince >= CANNON_HOLD_MAX) {
+            release(player, data);
+        }
+        if (state.nanoBladeUntil != 0L) {
+            EnergyBlades.tick(player, data, SuitKind.MARK_50, now);
+        }
+    }
+
     @Override
     public void end(ServerPlayer player, PowerData data) {
         NanoBeams.stop(player, data);
@@ -128,7 +142,7 @@ public final class Mark50Moves implements SuitMoves {
     public static boolean charge(ServerPlayer player, PowerData data) {
         long now = player.level().getGameTime();
         NanoState state = NanoState.of(player.getUUID());
-        if (state.cannonSince != 0L || !data.isReady(HeroAbility.IRON_MAN_MISSILES, now)
+        if (state.cannonSince != 0L || !data.isReady(HeroAbility.IRON_NANO_CANNON, now)
                 || !SuitEnergy.spend(player, cannonEnergy())) {
             return false;
         }
@@ -160,7 +174,7 @@ public final class Mark50Moves implements SuitMoves {
             NanoTech.sound(player.serverLevel(), player.position(), ModSounds.NANO_RETRACT.get(), 0.6F, 1.3F);
             return false;
         }
-        data.startCooldown(HeroAbility.IRON_MAN_MISSILES, now, NanoTech.cfg(IronManConfig.MARK50_CANNON_COOLDOWN,
+        data.startCooldown(HeroAbility.IRON_NANO_CANNON, now, NanoTech.cfg(IronManConfig.MARK50_CANNON_COOLDOWN,
                 160));
         NanoTech.Ray ray = NanoTech.ray(player, CANNON_RANGE);
         LivingEntity struck = null;

@@ -543,6 +543,12 @@ public final class IcemanAbilities {
 
     // ---- G: the ice slide; Sneak + G: thermal vision ----
 
+    /** Whether his flight is the ice slide: Iceman's, and (3.34.5) a custom hero's whose flight style is Iceman's. */
+    public static boolean slides(PowerData data) {
+        return data.power() == Power.ICEMAN || data.power() == Power.CUSTOM && data.kit() != null
+                && "iceman".equals(data.kit().hero().anim().flight());
+    }
+
     /**
      * (3.24.1) While he slides (his flight), a slide of ice grows under his feet wherever he goes: pieces of ice
      * ({@link IceSlideEntity}), three blocks wide (wider as the giant), one every {@value #SLIDE_SPACING} blocks of his way,
@@ -550,8 +556,8 @@ public final class IcemanAbilities {
      * blocks he got stuck in the ice and choked): they never stop him as he glides, and anyone, he too once he stops
      * sliding, can stand on them until they break. (The glide itself is the client's: {@code IcemanFx.slide}.)
      */
-    private static void slideTick(ServerPlayer player, PowerData data) {
-        if (data.power() != Power.ICEMAN || !player.getAbilities().flying || player.isSpectator()) {
+    public static void slideTick(ServerPlayer player, PowerData data) {
+        if (!slides(data) || !player.getAbilities().flying || player.isSpectator()) {
             SLIDE_LAST.remove(player.getUUID());
             SLIDE_V.remove(player.getUUID());
             return;
@@ -1032,7 +1038,9 @@ public final class IcemanAbilities {
             rayTick(player, data);
         }
         eruptionTick(player);
-        slideTick(player, data);
+        if (data.power() != Power.CUSTOM) { // (3.34.5: a custom hero's goes with his flight style: HeroKeys.tick)
+            slideTick(player, data);
+        }
         thermalTick(player, data);
         bodyTick(player, data);
         shieldTick(player, data);

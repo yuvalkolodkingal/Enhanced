@@ -93,10 +93,10 @@ public class PowerHud implements LayeredDraw.Layer {
         // Heroes with several looks show the current one, and the key that changes it, after their name.
         // (3.18) Cosmic Spider-Man's panel is in the Enigma Force's colours: a white-blue name, keys and frame
         // (3.18.1) Billy the Demiurge's panel too: his name in the Demiurge's blue, the magic type on H, a starry frame
-        boolean demiurge = com.kolodkingal.enhanced.ability.Demiurge.is(data);
+        boolean demiurge = com.kolodkingal.enhanced.ability.Demiurge.himself(data);
         boolean cosmic = com.kolodkingal.enhanced.ability.CosmicSpider.cosmicKeys(data) || demiurge;
         int aura = demiurge ? com.kolodkingal.enhanced.ability.Demiurge.AURA : com.kolodkingal.enhanced.ability.CosmicSpider.AURA;
-        boolean ultimateWanda = com.kolodkingal.enhanced.ability.UltimateWanda.is(data); // (3.19: her name in her red, her menu on H)
+        boolean ultimateWanda = com.kolodkingal.enhanced.ability.UltimateWanda.herself(data); // (3.19: her name in her red, her menu on H)
         int titleColor = ultimateWanda ? com.kolodkingal.enhanced.ability.UltimateWanda.RED
                 : cosmic ? aura : Variants.hasChoice(power) ? look.color() : power.titleColor();
         MutableComponent title = (ultimateWanda ? Component.translatable("hud.enhanced.ultimate_wanda.title")
@@ -230,10 +230,10 @@ public class PowerHud implements LayeredDraw.Layer {
         Variant look = Variants.current(data);
         PowerPanels.Model model = new PowerPanels.Model();
         boolean cosmicPanel = com.kolodkingal.enhanced.ability.CosmicSpider.cosmicKeys(data);
-        boolean demiurgePanel = com.kolodkingal.enhanced.ability.Demiurge.is(data); // (3.18.1)
+        boolean demiurgePanel = com.kolodkingal.enhanced.ability.Demiurge.himself(data); // (3.18.1)
         model.color = demiurgePanel ? com.kolodkingal.enhanced.ability.Demiurge.AURA : cosmicPanel ? com.kolodkingal.enhanced.ability.CosmicSpider.AURA
                 : Variants.hasChoice(power) ? look.color() : power.titleColor();
-        boolean ultimatePanel = com.kolodkingal.enhanced.ability.UltimateWanda.is(data); // (3.19)
+        boolean ultimatePanel = com.kolodkingal.enhanced.ability.UltimateWanda.herself(data); // (3.19)
         if (ultimatePanel) {
             model.color = com.kolodkingal.enhanced.ability.UltimateWanda.RED;
         }
@@ -313,7 +313,7 @@ public class PowerHud implements LayeredDraw.Layer {
         }
         // (3.18.1) Billy the Demiurge: the magic type's names on its keys; his own N says how to leave, a plain Billy with
         // Ultimate how to become him (without Ultimate nothing of the Demiurge is shown)
-        if (com.kolodkingal.enhanced.ability.Demiurge.is(data)) {
+        if (com.kolodkingal.enhanced.ability.Demiurge.himself(data)) {
             Power kit = com.kolodkingal.enhanced.ability.Demiurge.keysOf(data);
             if (kit != Power.BILLY) {
                 return kit.abilityKey(ability);
@@ -326,7 +326,7 @@ public class PowerHud implements LayeredDraw.Layer {
         }
         // (3.19) Ultimate Wanda: her own R, V and B in her Ultimate menu; G says how to leave the Ultimate, a plain Scarlet Witch
         // with Ultimate how to become her
-        if (com.kolodkingal.enhanced.ability.UltimateWanda.is(data)) {
+        if (com.kolodkingal.enhanced.ability.UltimateWanda.herself(data)) {
             if (com.kolodkingal.enhanced.ability.UltimateWanda.ultimateMenu(data) && (ability == 1 || ability == 3 || ability == 4 || ability == 5)) {
                 return "ability.enhanced.scarlet_witch.ultimate." + ability;
             }

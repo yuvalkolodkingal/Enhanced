@@ -101,6 +101,19 @@ public final class TorchAbilities {
                 || a == HeroAbility.JIM_FLAME_BODY;
     }
 
+    /**
+     * (3.34.5) The ability of Johnny's that brings the first Human Torch's {@code a} with it, for a custom hero who picked
+     * Johnny's: his blast is the Fire Beam, his fireballs Jim's, Flame On the immunity and the burning body. Null for none.
+     */
+    public static HeroAbility lender(HeroAbility a) {
+        return switch (a) {
+            case JIM_BEAM -> HeroAbility.TORCH_BLAST;
+            case JIM_FIREBALL -> HeroAbility.TORCH_FIREBALL;
+            case JIM_FIRE_IMMUNITY, JIM_FLAME_BODY -> HeroAbility.TORCH_FLAME_ON;
+            default -> null;
+        };
+    }
+
     // ---- keys ----
 
     static void onKey(ServerPlayer player, PowerData data, int ability, boolean down, boolean alt) {
@@ -352,7 +365,10 @@ public final class TorchAbilities {
     static void tick(ServerPlayer player, PowerData data) {
         long now = player.level().getGameTime();
         // Jim Hammond's parts: the beam, the fireballs, the immunity, the flames while he flies.
-        PowerTicker.heroTick(Power.JIM_HAMMOND, player, data);
+        // (3.34.5: a custom hero with abilities of both Torches has had them ticked with Jim's own)
+        if (data.power() != Power.CUSTOM || !data.acts(Power.JIM_HAMMOND)) {
+            PowerTicker.heroTick(Power.JIM_HAMMOND, player, data);
+        }
         boolean resting = resting(player, now);
         if (resting && player.getAbilities().flying) {
             player.getAbilities().flying = false;
@@ -361,7 +377,7 @@ public final class TorchAbilities {
         Long until = FLAME_UNTIL.get(player.getUUID());
         boolean flames = !resting && !"human".equals(data.variant()) && !player.isSpectator()
                 && (player.getAbilities().flying || data.is(Live.BEAM_FIRING) || until != null && now < until);
-        if (data.is(Live.JIM_FLAMING) != flames) {
+        if (data.has(HeroAbility.TORCH_FLAME_ON) && data.is(Live.JIM_FLAMING) != flames) {
             data.set(Live.JIM_FLAMING, flames);
         }
         if (data.is(Live.ICEMAN_THERMAL) && (player.tickCount % 100 == 0 || !player.hasEffect(MobEffects.NIGHT_VISION))) {

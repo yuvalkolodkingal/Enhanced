@@ -68,7 +68,7 @@ public final class SorcererFx {
     /** Whether this player is the Scarlet Witch in a Sorceress Supreme look now (her crown on, not her own skin). */
     public static boolean worn(Player player) {
         PowerData data = Powers.get(player);
-        if (com.kolodkingal.enhanced.ability.UltimateWanda.is(data)) {
+        if (com.kolodkingal.enhanced.ability.UltimateWanda.herself(data)) {
             return true; // (3.19: Ultimate Wanda is always the Sorceress Supreme, her cloak, tiara and runes with her)
         }
         return data.power() == Power.SCARLET_WITCH && !data.ownSkin() && WandaAbilities.wearsCrown(player)

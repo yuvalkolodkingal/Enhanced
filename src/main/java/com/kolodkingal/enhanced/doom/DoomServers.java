@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.doom;
 
+import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.ability.HeroServer;
 import com.kolodkingal.enhanced.power.Power;
 import com.kolodkingal.enhanced.power.PowerData;
@@ -50,7 +51,7 @@ public final class DoomServers {
 
         @Override
         public void stopHold(PowerData data) {
-            if (data.power() == Power.DOCTOR_DOOM && data.chaosShieldActive()) {
+            if (data.has(HeroAbility.DOOM_SHIELD) && data.chaosShieldActive()) {
                 data.setChaosShieldActive(false);
             }
         }

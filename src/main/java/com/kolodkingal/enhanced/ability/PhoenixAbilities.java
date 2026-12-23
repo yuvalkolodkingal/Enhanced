@@ -522,7 +522,7 @@ public final class PhoenixAbilities {
         ServerLevel level = player.serverLevel();
         long now = level.getGameTime();
         // (3.19.3) B while her mind is in another body brings her back; B at a creature she already holds puts her mind in it
-        if (PhoenixBody.is(player) && (MindLink.isLinked(player) || PhoenixBody.aimed(player) instanceof Mob own && isHers(player, own))) {
+        if (data.power() == Power.PHOENIX && (MindLink.isLinked(player) || PhoenixBody.aimed(player) instanceof Mob own && isHers(player, own))) {
             PhoenixBody.press(player);
             return;
         }
@@ -549,7 +549,7 @@ public final class PhoenixAbilities {
             player.displayClientMessage(Component.translatable(refusal), true);
             return;
         }
-        if (target instanceof ServerPlayer other && PhoenixBody.is(player)) {
+        if (target instanceof ServerPlayer other && data.power() == Power.PHOENIX) {
             // (3.19.3) Jean Grey goes into a player's body and steers it for as long as she likes (B brings her back);
             // the Scarlet Witch, Billy and Spider-Man are immune
             MindLink.take(player, other);

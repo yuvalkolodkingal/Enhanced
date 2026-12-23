@@ -62,7 +62,7 @@ public final class IcemanTests {
             check((c & 0xFF) > ((c >> 16) & 0xFF), "icy blue: " + Integer.toHexString(c));
         }
         check(Power.ICEMAN.canFly() && Power.ICEMAN.flightAbility() == 2, "he slides on G");
-        check(HeroAbility.of(Power.ICEMAN).size() == 9, "5 rows and 4 Sneak variants: " + HeroAbility.of(Power.ICEMAN).size());
+        check(HeroAbility.of(Power.ICEMAN).size() == 10, "5 rows, 4 Sneak variants and (3.34.5) his thermal vision: " + HeroAbility.of(Power.ICEMAN).size());
         helper.succeed();
     }
 

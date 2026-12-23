@@ -200,35 +200,50 @@ public final class WorldEffectsRenderer {
                     source ? ChargedBeamFx.FIRE : ChargedBeamFx.MIND, pose, beams, camera, partialTick, time);
         }
         // (3.19) Ultimate Wanda's giant chaos beam (Sneak + R): the charge at her hands and the shot
-        if (com.kolodkingal.enhanced.ability.UltimateWanda.is(data) && (data.is(com.kolodkingal.enhanced.power.Live.BEAM_CHARGING)
+        if (com.kolodkingal.enhanced.ability.UltimateWanda.can(data, HeroAbility.WANDA_CHAOS_CANNON) && (data.is(com.kolodkingal.enhanced.power.Live.BEAM_CHARGING)
                 || data.is(com.kolodkingal.enhanced.power.Live.BEAM_FIRING))) {
             ChargedBeamFx.renderGiant(mc, player, data, handPosition(mc, player, partialTick), pose, beams, camera, partialTick, time);
         }
+        // (3.34.5) a custom hero with the fires of the Torches: each is drawn by the ability he picked
+        boolean custom = data.power() == com.kolodkingal.enhanced.power.Power.CUSTOM;
+        boolean firing = data.is(com.kolodkingal.enhanced.power.Live.BEAM_FIRING);
         // (3.26.1) the Human Torch: his fire blast, a great stream of flame out of his hand, and his fireballs
-        if (data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH) {
-            if (data.is(com.kolodkingal.enhanced.power.Live.BEAM_FIRING)) {
+        boolean torch = data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH;
+        if (torch || custom && data.has(HeroAbility.TORCH_BLAST)) {
+            if (firing) {
                 FantasticFx.torchBlast(mc, player, pose, beams, camera, partialTick, time);
             } else {
                 FantasticFx.torchBlastOff(player.getId());
             }
-            JimFx.balls(mc, player, pose, beams, camera, partialTick, time);
-            return;
         }
         // (3.17) Jim Hammond: his Fire Beam (continuous, in fire), his fireballs and the Nova Flame
-        if (data.power() == com.kolodkingal.enhanced.power.Power.JIM_HAMMOND) {
-            if (data.is(com.kolodkingal.enhanced.power.Live.BEAM_FIRING)) {
+        boolean jim = data.power() == com.kolodkingal.enhanced.power.Power.JIM_HAMMOND;
+        if (jim || custom && data.has(HeroAbility.JIM_BEAM) && !data.has(HeroAbility.TORCH_BLAST)) {
+            if (firing) {
                 ChargedBeamFx.continuous(mc, player, foreheadPosition(mc, player, partialTick), pose, beams, camera, partialTick, time);
             } else {
                 ChargedBeamFx.heldOff(player.getId());
             }
+        }
+        if (torch || jim || custom && data.has(HeroAbility.JIM_FIREBALL)) {
             JimFx.balls(mc, player, pose, beams, camera, partialTick, time);
+        }
+        if (jim || custom && data.has(HeroAbility.JIM_NOVA)) {
             JimFx.nova(mc, player, data, pose, beams, camera, partialTick, time);
+        }
+        if (torch || jim) {
             return;
         }
         // (3.16) Solar Jewel Vision: his own light (the Solar Beam, the eye beams, the Overload, the sun drunk in)
         if (com.kolodkingal.enhanced.power.VisionQuest.solar(data)) {
             SolarJewelFx.render(mc, player, data, pose, beams, camera, partialTick, time);
             return;
+        }
+        if (com.kolodkingal.enhanced.ability.SolarJewel.custom(data)) {
+            SolarJewelFx.render(mc, player, data, pose, beams, camera, partialTick, time);
+            if (data.is(com.kolodkingal.enhanced.power.Live.SOLAR_BEAM)) {
+                return; // (3.34.5: the golden beam, not the Mind Stone's)
+            }
         }
         if (data.has(HeroAbility.VISION_MIND_BEAM) && data.beamActive()) {
             Palette palette = "white_vision".equals(data.variant()) ? WHITE_VISION

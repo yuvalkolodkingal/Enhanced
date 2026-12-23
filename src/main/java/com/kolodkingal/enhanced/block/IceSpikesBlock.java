@@ -92,7 +92,7 @@ public class IceSpikesBlock extends Block {
 
     /** Whether the spikes prick this creature: it is on their side, and not Iceman. */
     public static boolean pricks(BlockState state, BlockPos pos, Entity entity) {
-        if (!(entity instanceof LivingEntity) || entity instanceof Player player && Powers.get(player).power() == Power.ICEMAN) {
+        if (!(entity instanceof LivingEntity) || entity instanceof Player player && Powers.get(player).acts(Power.ICEMAN)) {
             return false;
         }
         Direction facing = state.getValue(FACING);

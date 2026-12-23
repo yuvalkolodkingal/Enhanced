@@ -187,6 +187,31 @@ public final class IronManAbilities {
         moves.onKey(player, data, ability, true, alt);
     }
 
+    /**
+     * (3.34.5) A custom hero's key of a move of the other suits (the Mark 1, 3, 5, 50 or the Hulkbuster): the suit's own code,
+     * no suit asked for, as his Mark 85 moves. Every move takes from the same meter.
+     */
+    public static void customKey(ServerPlayer player, PowerData data, HeroAbility row, boolean down) {
+        SuitKind kind = suitOf(row);
+        SuitMoves moves = kind == null ? null : SuitMoves.of(kind);
+        if (moves != null) {
+            moves.onKey(player, data, row.home, down, row == HeroAbility.IRON_MARK3_DOUBLE_BLAST || row == HeroAbility.IRON_NANO_BLADE);
+        }
+    }
+
+    /** (3.34.5) The suit a card of the other suits' moves is of, or null. */
+    @Nullable
+    static SuitKind suitOf(HeroAbility row) {
+        return switch (row) {
+            case IRON_MARK1_FLAMETHROWER, IRON_MARK1_BOOST, IRON_MARK1_ROCKET, IRON_MARK1_BRACE, IRON_MARK1_PUNCH -> SuitKind.MARK_1;
+            case IRON_MARK3_DOUBLE_BLAST, IRON_MARK3_FLARES, IRON_MARK3_MISSILES -> SuitKind.MARK_3;
+            case IRON_MARK5_DASH, IRON_MARK5_LASER -> SuitKind.MARK_5;
+            case IRON_NANO_BLADE, IRON_NANO_CANNON -> SuitKind.MARK_50;
+            case HULKBUSTER_PUNCH, HULKBUSTER_GRAB, HULKBUSTER_ARM -> SuitKind.HULKBUSTER;
+            default -> null;
+        };
+    }
+
     /** Why the suit does not answer: no suit, no reactor, broken, no energy, or (G) a suit that does not fly. */
     private static void refuse(ServerPlayer player, @Nullable SuitKind worn, boolean flight) {
         if (worn == null) {
@@ -227,6 +252,11 @@ public final class IronManAbilities {
                 if (moves != null) {
                     moves.tick(player, data, now);
                 }
+                // (3.34.5) the other suits' moves he picked
+                Mark1Moves.INSTANCE.tick(player, data, now);
+                Mark5Moves.INSTANCE.tick(player, data, now);
+                com.kolodkingal.enhanced.ironman.nano.Mark50Moves.INSTANCE.customTick(player, data, now);
+                com.kolodkingal.enhanced.ironman.hulkbuster.HulkbusterMoves.INSTANCE.customTick(player, data, now);
                 SuitEnergy.tick(player, now);
             }
             return;
@@ -369,7 +399,8 @@ public final class IronManAbilities {
         double k = custom ? data.bodyScale(HeroAbility.IRON_MAN_SUIT) : 0.0;
         setPermanent(player, Attributes.ARMOR, CUSTOM_ARMOR, CUSTOM_SUIT_ARMOR * k, custom);
         setPermanent(player, Attributes.ARMOR_TOUGHNESS, CUSTOM_TOUGHNESS, CUSTOM_SUIT_TOUGHNESS * k, custom);
-        Mark1Moves.applyBrace(player, iron && state.has(IronManState.BRACING));
+        Mark1Moves.applyBrace(player, iron && state.has(IronManState.BRACING)
+                || data.power() == Power.CUSTOM && data.has(HeroAbility.IRON_MARK1_BRACE) && Mark1Moves.bracing(player));
     }
 
     /** The walk speed a suit adds (a share of the base: the Mark 1 is a fifth slower, the Mark 85 a tenth faster). */
@@ -430,6 +461,12 @@ public final class IronManAbilities {
             SuitMoves moves = SuitMoves.of(SuitKind.MARK_85);
             if (moves != null) {
                 moves.end(player, data);
+            }
+            for (SuitKind kind : SuitKind.values()) {
+                SuitMoves other = kind == SuitKind.MARK_85 ? null : SuitMoves.of(kind);
+                if (other != null) {
+                    other.end(player, data); // (3.34.5)
+                }
             }
             return;
         }
@@ -493,6 +530,15 @@ public final class IronManAbilities {
     /** A cooldown on a key's slot (the HUD shows it): 1 R, 2 G, 3 V, 4 B, 5 N. */
     static void cooldown(PowerData data, int slot, long now, int ticks) {
         data.startCooldown(slot, now, ticks);
+    }
+
+    /** (3.34.5) The same for a card: Iron Man's own key of it, or the column a custom hero put it on. */
+    static void cooldown(PowerData data, HeroAbility row, long now, int ticks) {
+        data.startCooldown(row, now, ticks);
+    }
+
+    static boolean ready(PowerData data, HeroAbility row, long now) {
+        return data.isReady(row, now);
     }
 
     static boolean ready(PowerData data, int slot, long now) {

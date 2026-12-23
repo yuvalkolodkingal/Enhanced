@@ -303,6 +303,8 @@ public final class CustomActing {
             }
         }
         chosen(hero, data, CustomHeroes.state(p), on);
+        on[Stance.ICEMAN_SLIDE.ordinal()] = s.flyingEff && com.kolodkingal.enhanced.iceman.IcemanAbilities.slides(data)
+                && IcemanFx.sliding(p); // (3.34.5: he flies as Iceman does)
         idle(s, on);
         rowHeroes(s, on);
     }
@@ -383,6 +385,8 @@ public final class CustomActing {
             return Power.PROFESSOR_X;
         } else if (name.startsWith("AGATHA_")) {
             return Power.AGATHA;
+        } else if (stance == Stance.ICEMAN_SLIDE) {
+            return Power.ICEMAN;
         }
         return null;
     }

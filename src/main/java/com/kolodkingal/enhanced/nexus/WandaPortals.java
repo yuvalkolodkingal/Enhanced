@@ -124,9 +124,15 @@ public final class WandaPortals {
         return open(player, there, far == null ? place.pos() : far, place.yaw(), Component.literal(place.name()));
     }
 
+    /** Whether red portals are this player's to open: Ultimate Wanda's, or (3.34.5) a custom hero's who picked them. */
+    static boolean opens(net.minecraft.world.entity.player.Player player) {
+        return UltimateWanda.mayUse(player, com.kolodkingal.enhanced.custom.HeroAbility.WANDA_RED_PORTALS)
+                || UltimateWanda.mayUse(player, com.kolodkingal.enhanced.custom.HeroAbility.WANDA_NEXUS_PORTAL);
+    }
+
     /** Opens her pair: before her, and at {@code far} in {@code there}. */
     static boolean open(ServerPlayer player, ServerLevel there, Vec3 far, float farYaw, Component what) {
-        if (!UltimateWanda.is(player) || player.isSpectator()) {
+        if (!opens(player) || player.isSpectator()) {
             return false;
         }
         long now = player.level().getGameTime();

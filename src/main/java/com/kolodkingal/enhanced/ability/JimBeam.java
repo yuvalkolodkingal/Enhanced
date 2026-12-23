@@ -103,7 +103,7 @@ public final class JimBeam {
         end = held;
         if (age % 4 == 0) {
             // (3.26.1, Yuval: the Human Torch's blast is a great stream of fire out of his hand, three times as wide)
-            double width = JimConfig.BEAM_WIDTH.get() * (data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH ? TORCH_WIDTH : 1.0);
+            double width = JimConfig.BEAM_WIDTH.get() * (data.has(HeroAbility.TORCH_BLAST) ? TORCH_WIDTH : 1.0);
             for (Entity e : level.getEntities(player, new AABB(eye, end).inflate(width + 1.0), WandaAbilities.BEAM_TARGET)) {
                 double reach = width + e.getBbWidth() / 2.0;
                 if (distanceToSegment(e.getBoundingBox().getCenter(), eye, end) > reach

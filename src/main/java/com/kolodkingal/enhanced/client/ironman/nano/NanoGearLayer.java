@@ -67,7 +67,8 @@ public class NanoGearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
     @Nullable
     static SuitKind suitOf(AbstractClientPlayer player, PowerData data) {
         if (data.power() == Power.CUSTOM) {
-            return SuitKind.MARK_85;
+            // (3.34.5: the Mark 50's nano blade, unless he has the Mark 85's energy blades)
+            return data.has(HeroAbility.IRON_NANO_BLADE) && !data.has(HeroAbility.IRON_MAN_ENERGY_BLADES) ? SuitKind.MARK_50 : SuitKind.MARK_85;
         }
         if (data.power() != Power.IRON_MAN) {
             return null;

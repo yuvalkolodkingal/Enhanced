@@ -141,6 +141,11 @@ public final class CosmicSpider {
         return data.power() == Power.SPIDER_MAN && isCosmic(data);
     }
 
+    /** (3.34.5) Whether the screen of his portals is this player's: cosmic Spider-Man, or a cosmic custom hero who picked them. */
+    public static boolean portals(PowerData data) {
+        return cosmicKeys(data) || data.power() == Power.CUSTOM && isCosmic(data) && data.has(HeroAbility.SPIDER_COSMIC_PORTALS);
+    }
+
     // ---- the meter ----
 
     public static double max() {
@@ -518,7 +523,7 @@ public final class CosmicSpider {
      * energy there. Says why not.
      */
     public static boolean mayOpen(ServerPlayer player, PowerData data, double cost) {
-        if (!isCosmic(data) || data.power() != Power.SPIDER_MAN) {
+        if (!portals(data) && !(data.power() == Power.CUSTOM && isCosmic(data) && data.has(HeroAbility.SPIDER_COSMIC_WORLD))) {
             return false;
         }
         if (SpiderServer.cosmicBlocked(player, data)) {

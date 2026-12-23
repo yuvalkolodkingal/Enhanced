@@ -139,7 +139,7 @@ public final class IcemanFx {
             return;
         }
         PowerData data = Powers.get(player);
-        if (data.power() != com.kolodkingal.enhanced.power.Power.ICEMAN || !player.getAbilities().flying || player.zza <= 0.0F) {
+        if (!com.kolodkingal.enhanced.iceman.IcemanAbilities.slides(data) || !player.getAbilities().flying || player.zza <= 0.0F) {
             return;
         }
         double speed = IcemanClient.slideBlocksPerTick(EnhancedConfig.SPEC.isLoaded() ? IcemanConfig.SLIDE_SPEED.get() : 0.08, player.getScale());
@@ -198,7 +198,7 @@ public final class IcemanFx {
         // the ice slide: his body drawn down onto his ice, and crystals of ice bursting from the edges of his stair
         SLIDE_GAP.clear();
         for (AbstractClientPlayer player : level.players()) {
-            if (Powers.get(player).power() != com.kolodkingal.enhanced.power.Power.ICEMAN || !(player.getAbilities().flying
+            if (!com.kolodkingal.enhanced.iceman.IcemanAbilities.slides(Powers.get(player)) || !(player.getAbilities().flying
                     || Powers.get(player).flying())) {
                 continue;
             }

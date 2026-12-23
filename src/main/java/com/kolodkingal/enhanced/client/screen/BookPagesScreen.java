@@ -106,7 +106,7 @@ public class BookPagesScreen extends Screen {
     /** The key of the potential page for this reader (Vishanti page 2). */
     public static String potentialKey(Player player) {
         PowerData data = Powers.get(player);
-        String id = UltimateWanda.is(data) ? "ultimate_wanda" : data.power().name().toLowerCase(Locale.ROOT);
+        String id = UltimateWanda.herself(data) ? "ultimate_wanda" : data.power().name().toLowerCase(Locale.ROOT);
         String key = "book.enhanced.vishanti.potential." + id;
         return I18n.exists(key) ? key : "book.enhanced.vishanti.potential.other";
     }

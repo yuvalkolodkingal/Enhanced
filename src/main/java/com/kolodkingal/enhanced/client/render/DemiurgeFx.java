@@ -120,10 +120,10 @@ public final class DemiurgeFx {
         if (mc.isPaused() || mc.player == null) {
             return;
         }
-        LOOKS.keySet().removeIf(id -> !(level.getEntity(id) instanceof Player p) || !Demiurge.is(p));
+        LOOKS.keySet().removeIf(id -> !(level.getEntity(id) instanceof Player p) || !Demiurge.himself(p));
         for (Player player : level.players()) {
             PowerData data = Powers.get(player);
-            if (!Demiurge.is(data)) {
+            if (!Demiurge.himself(data)) {
                 continue;
             }
             boolean fresh = !LOOKS.containsKey(player.getId());

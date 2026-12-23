@@ -90,7 +90,8 @@ public final class ThorAllFather {
     /** Every tick of Thor: the first time Gungnir comes to him he takes up the Odin Force, and keeps it from then on. */
     public static void tick(ServerPlayer player, PowerData data) {
         AsgardProgress progress = ModAttachments.ASGARD.get(player);
-        boolean thor = data.power() == Power.THOR;
+        boolean thor = data.power() == Power.THOR
+                || data.power() == Power.CUSTOM && data.has(com.kolodkingal.enhanced.custom.HeroAbility.THOR_ALLFATHER); // (3.34.5)
         if (thor && !progress.has(AsgardProgress.ALLFATHER) && !player.isSpectator() && carriesGungnir(player)) {
             progress = progress.with(AsgardProgress.ALLFATHER);
             ModAttachments.ASGARD.set(player, progress);

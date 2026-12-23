@@ -166,7 +166,7 @@ public final class DoomFx {
         // the casters: sparks from the hands, motes of the aura, the blade's new swings
         for (AbstractClientPlayer player : level.players()) {
             PowerData data = Powers.get(player);
-            if (data.power() != Power.DOCTOR_DOOM && data.power() != Power.DOOM_WITCH) {
+            if (!data.acts(Power.DOCTOR_DOOM) && !data.acts(Power.DOOM_WITCH)) {
                 SWINGING.remove(player.getId());
                 continue;
             }
@@ -283,7 +283,7 @@ public final class DoomFx {
         List<AbstractClientPlayer> dooms = new ArrayList<>();
         for (AbstractClientPlayer player : level.players()) {
             PowerData data = Powers.get(player);
-            if ((data.power() == Power.DOCTOR_DOOM || data.power() == Power.DOOM_WITCH) && !player.isInvisible()
+            if ((data.acts(Power.DOCTOR_DOOM) || data.acts(Power.DOOM_WITCH)) && !player.isInvisible()
                     && player.position().distanceToSqr(camera) < DRAW_DISTANCE * DRAW_DISTANCE) {
                 dooms.add(player);
             }

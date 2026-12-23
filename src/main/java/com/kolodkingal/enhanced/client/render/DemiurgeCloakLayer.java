@@ -54,7 +54,7 @@ public class DemiurgeCloakLayer extends RenderLayer<AbstractClientPlayer, Player
     public void render(PoseStack poseStack, MultiBufferSource buffers, int light, AbstractClientPlayer player,
                        float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw,
                        float headPitch) {
-        if (!Demiurge.is(player) || player.isInvisible() || player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
+        if (!Demiurge.himself(player) || player.isInvisible() || player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
             return;
         }
         PowerData data = Powers.get(player);

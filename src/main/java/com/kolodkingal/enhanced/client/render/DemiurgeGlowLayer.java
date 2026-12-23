@@ -35,7 +35,7 @@ public class DemiurgeGlowLayer extends RenderLayer<AbstractClientPlayer, PlayerM
     public void render(PoseStack poseStack, MultiBufferSource buffers, int light, AbstractClientPlayer player,
                        float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw,
                        float headPitch) {
-        if (!Demiurge.is(player) || player.isInvisible()) {
+        if (!Demiurge.himself(player) || player.isInvisible()) {
             return;
         }
         float flash = DemiurgeFx.flash(player);

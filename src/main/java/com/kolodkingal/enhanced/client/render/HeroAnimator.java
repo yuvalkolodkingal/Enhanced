@@ -390,12 +390,15 @@ public final class HeroAnimator {
                 && !data.shrapnelActive();
         on[Stance.BILLY_FREEZE.ordinal()] = data.has(HeroAbility.BILLY_FREEZE) && data.is(Live.FREEZING);
         on[Stance.VISION_BEAM.ordinal()] = data.has(HeroAbility.VISION_MIND_BEAM) && data.beamActive()
-                || data.has(HeroAbility.VISION_CHARGED_BEAM) && (data.is(Live.BEAM_CHARGING) || data.is(Live.BEAM_FIRING));
+                || data.has(HeroAbility.VISION_CHARGED_BEAM) && (data.is(Live.BEAM_CHARGING) || data.is(Live.BEAM_FIRING))
+                || data.is(Live.SOLAR_BEAM); // (3.34.5: a custom hero's golden beam)
         // (3.16) Solar Jewel Vision
         on[Stance.SOLAR_EYES.ordinal()] = data.is(Live.SOLAR_EYES);
         on[Stance.SOLAR_GATHER.ordinal()] = data.is(Live.SOLAR_GATHERING);
         on[Stance.SOLAR_OVERLOAD.ordinal()] = data.is(Live.SOLAR_OVERLOAD);
-        on[Stance.BEAM_WANDA.ordinal()] = data.has(HeroAbility.WANDA_CHAOS_BEAM) && data.beamActive();
+        on[Stance.BEAM_WANDA.ordinal()] = data.has(HeroAbility.WANDA_CHAOS_BEAM) && data.beamActive()
+                || power == Power.CUSTOM && data.has(HeroAbility.WANDA_CHAOS_CANNON)
+                && (data.is(Live.BEAM_CHARGING) || data.is(Live.BEAM_FIRING)); // (3.34.5)
         on[Stance.SHIELD_WANDA.ordinal()] = data.has(HeroAbility.WANDA_CHAOS_SHIELD) && data.chaosShieldActive();
         on[Stance.THOR_BEAM.ordinal()] = data.has(HeroAbility.THOR_LIGHTNING) && data.is(Live.CALLING_LIGHTNING);
         on[Stance.BEAM_HAND.ordinal()] = data.is(Live.BEAMING);

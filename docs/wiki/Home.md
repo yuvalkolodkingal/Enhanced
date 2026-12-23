@@ -58,7 +58,7 @@ Hebrew: [עברית, דף הבית](Home-HE)
 | [Doctor Doom](Doctor-Doom) | Victor von Doom (a boss, 3.29) | Beat him in [Latveria](Latveria) and use **Doom's Mask** | Dark magic, a magic blade, shields, his three witches, rune traps, absorbing powers |
 | [Witch of Latveria](Doctor-Doom) | A masked witch of Doom's court (3.29) | Accept **Doom's deal** | Dark orbs, the rotting barrage, flight, shapeshifting; three colours |
 | [Jim Hammond](Jim-Hammond) | The android first Human Torch (3.17) | Use the **Source Code** as a player who is not Vision | A continuous **Fire Beam** (fed by his solar charge), fireballs, the **Nova Flame** (charge, release; burns everything along its path; charged, makes magma), fire immunity, a tough body that heals five times as fast, a body in flames while he flies |
-| [A hero of your own](Hero-Creator) | Anyone you like | In Creative mode, use the **Hero Creator** | Thirty powers, all **150 abilities of the heroes** and the six **Infinity Stones** to mix, each with a strength, on ten keys (plain or Sneak), with the heroes' moves, your colours, skin, cape and aura, saved to a file |
+| [A hero of your own](Hero-Creator) | Anyone you like | In Creative mode, use the **Hero Creator** | Thirty powers, all **386 abilities of the heroes** and the six **Infinity Stones** to mix, each with a strength, on ten keys (plain or Sneak), with the heroes' moves, your colours, skin, cape and aura, saved to a file |
 | [Hela](Hela) | The Goddess of Death (a boss, 3.5) | Break **Hela's Seal** in Asgard's throne room, beat her, and hold her **Headdress** for three seconds | A fight in three phases with necroswords, walls of blades, berserkers, Fenris and the Strength of Asgard, with Asgard's warriors beside you. The reward makes you Hela: blades, spikes, the Goddess of Death, the risen dead and Fenris, Death's Grasp |
 | [Apocalypse](Apocalypse) | En Sabah Nur, the first mutant (a boss) | Plant a Capstone in the sand by day with a Scarlet Witch or a Phoenix near, beat him, and hold the Essence he leaves for three seconds | A fight against a golden shield that only mind power breaks, sand, portals and his Horsemen. The reward makes you Apocalypse: sand waves, levitation, a portal, a shield of your own and power bestowal |
 
@@ -69,6 +69,7 @@ How each hero is unlocked, step by step, is on [Becoming a Hero](Becoming-a-Hero
 * **[Gambit](Gambit):** cards, swords and blocks that explode, and [a quest in the X-Men's universe](Gambit#becoming-gambit) to become him.
 * **[Mystique](Mystique):** she becomes an animal, a creature or another player, with what the animal can do, and grows wings.
 * **Shields stop the Human Torch's fire**, and the [Invisible Woman's](Fantastic-Four#the-invisible-woman-sue-storm) Force Shield blocks everything from outside until it breaks.
+* **[The Hero Creator](Hero-Creator) has [every ability of every hero](Hero-Abilities#every-ability-of-every-hero-3345)** (3.34.5): 386 cards.
 
 ## What's new in 3.30
 

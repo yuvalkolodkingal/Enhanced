@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.ironman;
 
+import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.config.IronManConfig;
 import com.kolodkingal.enhanced.network.IronFxPayload;
@@ -134,7 +135,7 @@ public final class Mark1Moves implements SuitMoves {
     // ---- R: the Flamethrower ----
 
     private static void startFlame(ServerPlayer player, PowerData data, State s, long now) {
-        if (s.flameStart >= 0 || !IronManAbilities.ready(data, 1, now)) {
+        if (s.flameStart >= 0 || !IronManAbilities.ready(data, HeroAbility.IRON_MARK1_FLAMETHROWER, now)) {
             return;
         }
         if (SuitEnergy.empty(player) && !player.isCreative()) {
@@ -201,7 +202,7 @@ public final class Mark1Moves implements SuitMoves {
             return;
         }
         s.flameStart = -1L;
-        IronManAbilities.cooldown(data, 1, now, IronManAbilities.cfg(IronManConfig.MARK1_FLAME_COOLDOWN, 40));
+        IronManAbilities.cooldown(data, HeroAbility.IRON_MARK1_FLAMETHROWER, now, IronManAbilities.cfg(IronManConfig.MARK1_FLAME_COOLDOWN, 40));
         IronManAbilities.send(player.serverLevel(), player, IronFxPayload.FLAME_OFF, List.of(player.position()), 0);
     }
 
@@ -214,7 +215,7 @@ public final class Mark1Moves implements SuitMoves {
     // ---- G: the Rocket Boost and its crash ----
 
     private static void boost(ServerPlayer player, PowerData data, State s, long now) {
-        if (s.boostStart >= 0 || s.falling || !IronManAbilities.ready(data, 2, now)) {
+        if (s.boostStart >= 0 || s.falling || !IronManAbilities.ready(data, HeroAbility.IRON_MARK1_BOOST, now)) {
             return;
         }
         if (!SuitEnergy.spend(player, IronManAbilities.cfg(IronManConfig.MARK1_BOOST_ENERGY, 30.0))) {
@@ -223,7 +224,7 @@ public final class Mark1Moves implements SuitMoves {
         s.boostStart = now;
         s.falling = false;
         data.set(Live.IRON_DASHING, true);
-        IronManAbilities.cooldown(data, 2, now, IronManAbilities.cfg(IronManConfig.MARK1_BOOST_COOLDOWN, 200));
+        IronManAbilities.cooldown(data, HeroAbility.IRON_MARK1_BOOST, now, IronManAbilities.cfg(IronManConfig.MARK1_BOOST_COOLDOWN, 200));
         IronManAbilities.send(player.serverLevel(), player, IronFxPayload.BOOST, List.of(player.position()), 0);
         IronManAbilities.sound(player.serverLevel(), player.position(), ModSounds.IRON_BOOST.get(), 1.0F, 1.0F);
     }
@@ -304,11 +305,11 @@ public final class Mark1Moves implements SuitMoves {
     // ---- V: the Arm Rocket ----
 
     private static void armRocket(ServerPlayer player, PowerData data, long now) {
-        if (!IronManAbilities.ready(data, 3, now)
+        if (!IronManAbilities.ready(data, HeroAbility.IRON_MARK1_ROCKET, now)
                 || !SuitEnergy.spend(player, IronManAbilities.cfg(IronManConfig.MARK1_ROCKET_ENERGY, 15.0))) {
             return;
         }
-        IronManAbilities.cooldown(data, 3, now, IronManAbilities.cfg(IronManConfig.MARK1_ROCKET_COOLDOWN, 80));
+        IronManAbilities.cooldown(data, HeroAbility.IRON_MARK1_ROCKET, now, IronManAbilities.cfg(IronManConfig.MARK1_ROCKET_COOLDOWN, 80));
         Vec3 from = IronManAbilities.palm(player, true);
         Vec3 aim = Mark3Moves.aimPoint(player, 48.0);
         IronMissileEntity rocket = IronMissileEntity.create(player.level(), player, IronMissileEntity.ARM_ROCKET, from,
@@ -362,10 +363,10 @@ public final class Mark1Moves implements SuitMoves {
     // ---- N: the Heavy Punch ----
 
     private static void heavyPunch(ServerPlayer player, PowerData data, long now) {
-        if (!IronManAbilities.ready(data, 5, now)) {
+        if (!IronManAbilities.ready(data, HeroAbility.IRON_MARK1_PUNCH, now)) {
             return;
         }
-        IronManAbilities.cooldown(data, 5, now, IronManAbilities.cfg(IronManConfig.MARK1_PUNCH_COOLDOWN, 40));
+        IronManAbilities.cooldown(data, HeroAbility.IRON_MARK1_PUNCH, now, IronManAbilities.cfg(IronManConfig.MARK1_PUNCH_COOLDOWN, 40));
         player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
         List<LivingEntity> hit = IronManAbilities.inCone(player, 3.0, 35.0, 1);
         List<Vec3> points = new ArrayList<>();

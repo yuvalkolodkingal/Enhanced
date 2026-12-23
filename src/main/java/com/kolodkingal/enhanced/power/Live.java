@@ -349,6 +349,9 @@ public enum Live {
     // ===== mystique (3.33) =====
     /** Mystique has her wings out (G). */
     MYSTIQUE_WINGS,
+    // ===== every ability in the Hero Creator (3.34.5) =====
+    /** The beam flag of a custom hero with Vision's solar beam is the Solar Jewel's (gold), not the Mind Stone's. */
+    SOLAR_BEAM,
     ;
 
     /** The states that fit in one word of {@link PowerData}: the first word holds ordinals 0-63, the second 64-127. */

@@ -144,12 +144,12 @@ public final class EnergyBlades {
     public static boolean nanoBlade(ServerPlayer player, PowerData data) {
         long now = player.level().getGameTime();
         NanoState own = NanoState.of(player.getUUID());
-        if (data.is(Live.IRON_BLADES) || !NanoTech.ownReady(player, data, HeroAbility.IRON_MAN_ENERGY_BLADES,
+        if (data.is(Live.IRON_BLADES) || !NanoTech.ownReady(player, data, HeroAbility.IRON_NANO_BLADE,
                 own.bladeReadyAt, "message.enhanced.nanotech.blade_wait")
                 || !SuitEnergy.spend(player, NanoTech.cfg(IronManConfig.MARK50_BLADE_ENERGY, 8.0))) {
             return false;
         }
-        own.bladeReadyAt = NanoTech.startOwn(player, data, HeroAbility.IRON_MAN_ENERGY_BLADES,
+        own.bladeReadyAt = NanoTech.startOwn(player, data, HeroAbility.IRON_NANO_BLADE,
                 NanoTech.cfg(IronManConfig.MARK50_BLADE_COOLDOWN, 160));
         NanoState.of(player.getUUID()).nanoBladeUntil = now + NanoTech.cfg(IronManConfig.MARK50_BLADE_TICKS, 100);
         data.set(Live.IRON_BLADES, true);
@@ -173,7 +173,7 @@ public final class EnergyBlades {
             if (now >= state.nanoBladeUntil) {
                 sheathe(player, data);
             }
-        } else if (!SuitEnergy.drain(player, perSecond())) {
+        } else if (state.nanoBladeUntil == 0L && !SuitEnergy.drain(player, perSecond())) { // (3.34.5: a custom hero's nano blade costs nothing more)
             sheathe(player, data);
         }
     }
@@ -189,6 +189,10 @@ public final class EnergyBlades {
             return -1.0F;
         }
         boolean mark50 = IronSuits.worn(player) == SuitKind.MARK_50;
+        if (player instanceof ServerPlayer server && Powers.get(player).power() == com.kolodkingal.enhanced.power.Power.CUSTOM) {
+            NanoState state = NanoState.peek(server.getUUID());
+            mark50 = state != null && state.nanoBladeUntil != 0L; // (3.34.5: the one blade, or the two)
+        }
         double full = mark50 ? NanoTech.cfg(IronManConfig.MARK50_BLADE_DAMAGE, 9.0)
                 : NanoTech.cfg(IronManConfig.MARK85_BLADE_HAND_DAMAGE, 12.0);
         return (float) (full * (0.2F + 0.8F * strength * strength));

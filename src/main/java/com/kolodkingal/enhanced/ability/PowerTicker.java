@@ -128,13 +128,15 @@ public final class PowerTicker {
                 WandaAbilities.tick(player, data);
                 if (data.power() == Power.SCARLET_WITCH) {
                     UltimateWanda.tick(player, data); // (3.19: Ultimate checked, her upkeep)
+                } else if (data.power() == Power.CUSTOM) {
+                    UltimateWanda.customTick(player, data); // (3.34.5)
                 }
             }
             case QUICKSILVER -> QuicksilverAbilities.tick(player, data);
             case VISION -> VisionAbilities.tick(player, data);
             case BILLY -> {
                 BillyAbilities.tick(player, data);
-                if (data.power() == Power.BILLY) {
+                if (data.power() == Power.BILLY || data.power() == Power.CUSTOM) {
                     Demiurge.tick(player, data); // (3.18.1: Ultimate checked, the borrowed magic's upkeep)
                 }
             }
@@ -169,6 +171,7 @@ public final class PowerTicker {
                 BillyAbilities.endAll(player, data);
             }
             case TOMMY -> TommyAbilities.endAll(player, data);
+            case VISION -> VisionAbilities.endAll(player, data);
             case QUICKSILVER -> QuicksilverAbilities.endAll(player, data);
             case PHOENIX, SPIDER_MAN, THANOS, ULTRON, APOCALYPSE, AGATHA, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN,
                     HELA, DOCTOR_STRANGE, HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, IRON_MAN, FALCON,
