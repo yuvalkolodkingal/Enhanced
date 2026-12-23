@@ -32,6 +32,8 @@ In every shape: two more hearts, 25% faster, and her blows do 4 more damage. Poi
 - A player's shape gives only the looks, and so does the shape of a person or a mutant.
 - Bosses can't be copied, and the Soul Stone and mind readers see who you are.
 
+![Mystique as a rabbit, a camel, a horse, a frog, a fox, a panda, a wolf, a parrot and a bee](images/124-mystique-animals.png)
+
 ## What the animals can do (3.33)
 | Shape | Gives |
 | --- | --- |

@@ -64,12 +64,17 @@ Hebrew: [עברית, דף הבית](Home-HE)
 
 How each hero is unlocked, step by step, is on [Becoming a Hero](Becoming-a-Hero). Every key is on [Controls](Controls), and the heroes with several looks (Vision, Tommy, Billy, Loki, Thor, the Phoenix, Spider-Man, Thanos, Ultron, Apocalypse, Agatha, Cyclops, Professor X, Heimdall, Odin, Hela, Doctor Strange, the Hulk, Wolverine, Deadpool, Captain America, Falcon, Red Hulk and Love) are on [Looks](Looks).
 
-## What's new in 3.34
+## What's new in 3.35
 
 * **[Gambit](Gambit):** cards, swords and blocks that explode, and [a quest in the X-Men's universe](Gambit#becoming-gambit) to become him.
 * **[Mystique](Mystique):** she becomes an animal, a creature or another player, with what the animal can do, and grows wings.
 * **Shields stop the Human Torch's fire**, and the [Invisible Woman's](Fantastic-Four#the-invisible-woman-sue-storm) Force Shield blocks everything from outside until it breaks.
-* **[The Hero Creator](Hero-Creator) has [every ability of every hero](Hero-Abilities#every-ability-of-every-hero-3345)** (3.34.5): 386 cards.
+* **[The Hero Creator](Hero-Creator) has [every ability of every hero](Hero-Abilities#every-ability-of-every-hero-3345)**: 386 cards.
+* **Shapeshifters move like the animal they are**, are as big as it, and show no name.
+* **[Mister Fantastic](Fantastic-Four#mister-fantastic-reed-richards):** hold B to swing like Spider-Man, tap B to grapple. His ball stops only physical blows, and the glide is gone.
+* **Doctor Doom always leaves [his mask](Doctor-Doom#becoming-doctor-doom)**, and custom heroes can go through his Multiverse Portal.
+* **Powers give no potion particles** to a hero and his allies.
+* **[Spider-Man](Spider-Man#wall-crawl-v)** hangs by his legs when he stops on a wall or a ceiling.
 
 ## What's new in 3.30
 

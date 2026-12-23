@@ -9,6 +9,9 @@
 * **Gambit**: charge playing cards, swords and blocks with pink energy, throw them, and watch them explode. To become him, find the Thieves' Guild temple in the X-Men's universe, rob two guild vaults and craft the **Amulet of Union**.
 * **Mystique**: turn into an animal, a creature or another player. As an animal you get its powers, and mobs and bosses leave you alone until you attack. She grows wings too.
 * **Shields work against powers**: they stop the Human Torch's fire, and the Invisible Woman's force shield blocks everything until it breaks.
+* **Real animal moves**: when you shapeshift, you hop, leap, dash or fly like the animal, you are its size, and your name is hidden.
+* **Mister Fantastic swings**: hold **B** to swing like Spider-Man, or tap it to grapple straight to a block.
+* **386 abilities in the Hero Creator**: every ability of every hero, for a hero of your own.
 
 ## Also recent
 
@@ -44,7 +47,7 @@ Beat them to win their powers: **Doctor Doom**, **Thanos**, **Ultron**, **Apocal
 
 ## Hero Creator
 
-In Creative mode, become any hero, or make your own: mix the heroes' abilities, set your keys and colours, and add your skin, a cape and an aura.
+In Creative mode, become any hero, or make your own: mix **386 abilities**, every one the heroes have, set your keys and colours, and add your skin, a cape and an aura.
 
 ## Guide
 

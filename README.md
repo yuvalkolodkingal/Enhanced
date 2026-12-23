@@ -75,6 +75,41 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.35.0
+
+**Gambit and Mystique join the X-Men, every ability is in the Hero Creator, and Mister Fantastic really swings.** Everything since 3.30.3. The server and every player need 3.35.0 (network protocol 61).
+
+**New heroes**
+
+* **[Gambit](docs/wiki/Gambit.md)** fills what he holds with pink energy and throws it, and it explodes where it lands: playing cards (one paper makes 64), swords, blocks. A steel staff that strikes and guards, and a touch that blows up an enemy or a wall. Two looks.
+* **[Become Gambit in survival](docs/wiki/Gambit.md#becoming-gambit)**, by a quest in the X-Men's universe (Earth-10005): find the abandoned temple of the Thieves' Guild, follow its two compasses to the Thieves' and the Assassins' Guild, rob both vaults, and craft the **Amulet of Union**. The buildings appear only where nobody has been yet.
+* **[Mystique](docs/wiki/Mystique.md)** (Choose a Hero in the Hero Creator) turns into a random animal, or into the very creature or player she looks at. As an animal she can do what it does, and no creature or boss attacks her until she attacks. Wings on G. Three looks.
+
+**Shapeshifters** (Mystique, Loki, the witches, custom heroes)
+
+* The animal **moves like the animal**: a rabbit hops, a frog leaps, a camel dashes, a horse rears up, wings beat in the air, a fish swims like a fish.
+* You are **as big as the creature**, hitbox and eyes, and **no name** shows over an animal. Mystique as an animal is off the other players' locator bar too (Minecraft 1.21.11 and later).
+
+**[Hero Creator](docs/wiki/Hero-Creator.md)**
+
+* **Every ability of every hero** is a card now: [61 new ones](docs/wiki/Hero-Abilities.md#every-ability-of-every-hero-3345), 386 in all, and seven new flight styles. Doctor Doom's and the Human Torch's powers now work in a hero of your own. Cards that need Ultimate work only for players who have it.
+
+**[Mister Fantastic](docs/wiki/Fantastic-Four.md#mister-fantastic-reed-richards)**
+
+* **Hold B to swing** like Spider-Man, from hold to hold; **tap B to grapple** straight to a block.
+* His ball stops only physical blows and arrows; magic, fire, energy and explosions hurt it. It squishes when it lands and wears his suit's blue, and so do the specks he throws off.
+* The glide is gone. His arm no longer loses a side in first person, and a right-click stretches it only to what is out of normal reach.
+
+**Fixes and looks**
+
+* **Doctor Doom always leaves his mask when he is beaten**, and the **Multiverse Portal** works for custom heroes and for Rogue with his power.
+* **Shields stop the Human Torch's fire**, shields held up and domes alike, and the **Invisible Woman's Force Shield** blocks everything from outside until its 78 health is gone.
+* **No more potion particles from powers** on a hero and his allies. Real potions still have theirs.
+* **Spider-Man** crawls on all four, and hangs by his legs when he stops.
+* The **Ethereal Witch's orb** looks like the orbs of Doctor Doom's witches, in her own colour. Its damage is the same.
+
+Known issue: how Mister Fantastic's neck and arms look when they stretch is still being worked on.
+
 ## What's new in 3.34.6
 
 The server and every player need 3.34 (network protocol 60).

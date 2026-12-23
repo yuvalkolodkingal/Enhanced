@@ -139,6 +139,7 @@ Wall Crawl is **on by default**. With it on:
 * **Speed:** 4.4 blocks a second, times your speed (Slowness, Quicksilver's slowed zone, the Webbed effect and the Black Eyes all change it), 25% more with the Iron Spider's legs out, **1.6 times as fast** with the Black Eyes. You use up a little food while you move: a food point for every 40 seconds of crawling.
 * **What you can stick to:** any solid block, but not water, and not cobwebs, vines and ladders (nothing to hold). A server can list blocks you may not stick to (`enhanced:cannot_cling`). You can still use items, place blocks and attack while you cling.
 * Everyone nearby sees you **against the wall, facing it, climbing**, or upside down on the ceiling.
+* You crawl on all four. **Stop and you hang by your legs** (3.35): hands free on a wall, head down under a ceiling.
 
 ### Spider-Sense (Sneak + V)
 
