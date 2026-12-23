@@ -42,6 +42,8 @@ Every hero has five abilities (Doctor Strange has a sixth, on **Y**). They are b
 | [Beast](Beast) (3.22) | Wall Climb (toggle) | Pounce and Throw | Keen Scent (Sneak: Track) | Claw Dash | (none) |
 | [Rogue](Rogue) (3.23) | The keys of the power she absorbed; **H** picks which | the same | the same | the same | the same |
 | [Nightcrawler](Nightcrawler) (3.24) | Teleport (Sneak: Teleport Kick) | Wall Climb (toggle) | Tail Whip (Sneak: arm the tail) | Marked Places (Sneak: mark here) | Teleport People (Sneak: choose where) |
+| [Gambit](Gambit) (3.31) | Kinetic Charge (hold: aim) | Steel Staff (call/put away) | Charged Touch | Charge the Staff | (empty) |
+| [Mystique](Mystique) (3.32) | Shapeshift into a random animal (Sneak: into who you look at) | Wings | (empty) | (empty) | (empty) |
 | [Mister Fantastic](Fantastic-Four) (3.26) | Stretch Punch | Ball Form (toggle) | Stretch Neck (toggle) | Stretch Swing, hold (Sneak: Stretch Grab) | Rubber Bind |
 | [Invisible Woman](Fantastic-Four) (3.26) | Invisibility (Sneak: Invisibility Field) | Force Push | Force Grab | Hurl a Force Field | Force Shield (Sneak: throw out) |
 | [Human Torch](Fantastic-Four) (3.26) | Fire Blast (hold) | Flame Flight (Sneak: Thermal Vision) | Fireball (hold) | Wall of Fire | Supernova |

@@ -238,6 +238,48 @@ public final class MultiverseTests {
         helper.succeed();
     }
 
+    /**
+     * (3.34.4, a player on Discord: the multiverse portal "does not let you go in, then it goes away when you pick a
+     * multiverse, if you don't use Doom") Doom's Multiverse Portal in a custom hero's hands: the universe chosen, a pair of
+     * portals opens to it as for Doom himself, and walking into the near one takes him there.
+     */
+    @EnhancedTest(template = ARENA, batch = "multiverse_land", timeoutTicks = 2400)
+    public static void doomsPortalTakesACustomHeroToo(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        if (helper.getLevel().getServer().getLevel(Multiverse.XMEN_KEY) == null) {
+            AsgardTestSupport.makeLevel(helper.getLevel().getServer(), Multiverse.XMEN_KEY, "/data/enhanced/dimension/universe_10005.json");
+        }
+        String portal = com.kolodkingal.enhanced.custom.HeroAbility.DOOM_PORTAL.id();
+        net.minecraft.server.level.ServerPlayer custom = CustomKitSupport.hero(f, 5.5, 5.5, CustomKitSupport.def().pick(portal, 5).key(3, portal).build());
+        net.minecraft.server.level.ServerPlayer doom = f.player(12.5, TestKit.FLOOR, 5.5, com.kolodkingal.enhanced.power.Power.DOCTOR_DOOM);
+        for (net.minecraft.server.level.ServerPlayer player : new net.minecraft.server.level.ServerPlayer[]{doom, custom}) {
+            String who = player == doom ? "Doom" : "a custom hero with Doom's portal";
+            if (player == doom) {
+                CustomKitSupport.tap(player, 3, true);
+            } else {
+                CustomKitSupport.tap(player, 3, false);
+            }
+            check(com.kolodkingal.enhanced.multiverse.UniverseTravel.pendingMode(player) == com.kolodkingal.enhanced.multiverse.UniverseTravel.CHAOS,
+                    who + ": the screen opens");
+            com.kolodkingal.enhanced.multiverse.UniverseTravel.choose(player, Multiverse.DESTINATIONS.indexOf(Multiverse.XMEN));
+            com.kolodkingal.enhanced.strange.SlingPortals.Pair pair = com.kolodkingal.enhanced.strange.SlingPortals.of(player.getUUID());
+            check(pair != null, who + ": the universe chosen, his portals open");
+            f.onClose(() -> com.kolodkingal.enhanced.strange.SlingPortals.closeOwnedBy(player.server, player.getUUID()));
+            check(pair.farDimension() == Multiverse.XMEN_KEY, who + ": to the universe he chose");
+            check(helper.getLevel().getEntity(pair.near()) instanceof com.kolodkingal.enhanced.strange.SlingPortalEntity ring && ring.tear(),
+                    who + ": the tear that opened before him");
+        }
+        net.minecraft.world.phys.Vec3 ahead = com.kolodkingal.enhanced.strange.SlingPortalEntity.normal(custom.getYRot());
+        // (he walks in at once, before the far side's chunks are awake: that took most of the portals' life here)
+        int[] steps = {0};
+        helper.onEachTick(() -> {
+            if (custom.level() == helper.getLevel() && steps[0]++ < 30) {
+                custom.setPos(custom.position().add(ahead.scale(0.2)));
+            }
+        });
+        helper.succeedWhen(() -> check(custom.level().dimension() == Multiverse.XMEN_KEY, "he walks into it and is in the X-Men's universe"));
+    }
+
     /** The first random universe whose land has the shape (0 the Overworld's ... 3 caves). */
     static int firstOfShape(int shape) {
         for (int n = 1; ; n++) {

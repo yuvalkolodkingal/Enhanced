@@ -215,7 +215,7 @@ public final class DoomAbilities {
     /** Whether his blows are the blade's now. */
     public static boolean bladeOn(Player player) {
         PowerData data = Powers.get(player);
-        return data.power() == Power.DOCTOR_DOOM && data.is(Live.DOOM_BLADE);
+        return data.has(HeroAbility.DOOM_BLADE) && data.is(Live.DOOM_BLADE); // (3.34.5: a custom hero's too)
     }
 
     // ---- Sneak + V: the multiverse ----
@@ -249,7 +249,7 @@ public final class DoomAbilities {
     /** Whether his one-way shield is up now. */
     public static boolean shieldUp(Player player) {
         PowerData data = Powers.get(player);
-        return data.power() == Power.DOCTOR_DOOM && data.has(HeroAbility.DOOM_SHIELD) && data.chaosShieldUp(player.level().getGameTime());
+        return data.has(HeroAbility.DOOM_SHIELD) && data.chaosShieldUp(player.level().getGameTime());
     }
 
     /** Whether the shield faces what comes from {@code from} (it guards the cone round his look). */
@@ -562,9 +562,9 @@ public final class DoomAbilities {
         }
     }
 
-    /** Who is Doctor Doom (the hero): for the events. */
+    /** Who is Doctor Doom, or (3.34.5) has any of his abilities: for the events, which ask for each ability themselves. */
     @Nullable
     static ServerPlayer doom(LivingEntity e) {
-        return e instanceof ServerPlayer player && Powers.get(player).power() == Power.DOCTOR_DOOM ? player : null;
+        return e instanceof ServerPlayer player && Powers.get(player).acts(Power.DOCTOR_DOOM) ? player : null;
     }
 }

@@ -194,6 +194,9 @@ public final class ModDamageTypes {
     /** Her Chaos Eruption: chaos energy out of the ground and the sky all round her (bypasses armour and shields). */
     public static final ResourceKey<DamageType> CHAOS_ERUPTION = key("chaos_eruption");
 
+    /** 3.31: a thing Gambit charged explodes. */
+    public static final ResourceKey<DamageType> GAMBIT_BLAST = key("gambit_blast");
+
     private static ResourceKey<DamageType> key(String name) {
         return ResourceKey.create(Registries.DAMAGE_TYPE, Enhanced.id(name));
     }

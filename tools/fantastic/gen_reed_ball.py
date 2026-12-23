@@ -12,11 +12,13 @@ from PIL import Image
 OUT = "src/main/resources/assets/enhanced/textures/entity/reed/ball.png"
 W, H = 128, 64
 
-BLUE = (96, 128, 250)
-BAND = (84, 114, 240)
-SEAM = (42, 56, 170)
-BLACK = (14, 14, 24)
-WHITE = (240, 240, 245)
+# (3.34.3, Yuval: "the design is good, the colours aren't") his First Steps suit's own colours, read off its skin
+BLUE = (20, 128, 177)
+BAND = (19, 100, 147)
+SEAM = (10, 60, 109)
+BLACK = (21, 25, 39)
+WHITE = (231, 233, 239)
+GLOVE = (215, 219, 229)
 
 
 def direction(lon, lat):
@@ -108,7 +110,7 @@ def main():
                 colour = BLACK
             for centre, turn in HANDS:
                 if hand(n, centre, turn):
-                    colour = BLACK
+                    colour = GLOVE
             px[xx, yy] = colour + (255,)
     img.save(OUT)
 

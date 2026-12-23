@@ -367,7 +367,7 @@ public final class ClientEvents {
                 }
                 if (BifrostKeys.opensScreen(player, i, sneak)) { mc.setScreen(new BifrostScreen()); continue; }
                 // (3.18.1) Billy the Demiurge's Sneak + G: the screen of his gift of magic
-                if (i == 2 && sneak && com.kolodkingal.enhanced.ability.Demiurge.is(Powers.get(player))) {
+                if (i == 2 && sneak && com.kolodkingal.enhanced.ability.Demiurge.himself(Powers.get(player))) {
                     com.kolodkingal.enhanced.client.screen.DemiurgeGiftScreen.open();
                     continue;
                 }
@@ -386,6 +386,9 @@ public final class ClientEvents {
                     com.kolodkingal.enhanced.client.strange.SlingRingScreen.openCosmic();
                     continue;
                 }
+                if (openPicked(player, i, sneak)) {
+                    continue; // (3.34.5: a custom hero's key that opens a screen)
+                }
                 Net.sendToServer(new AbilityKeyPayload(i, true, sneak));
                 SENT_DOWN[i] = true;
                 HeroAnimator.predict(player, i);
@@ -395,6 +398,40 @@ public final class ClientEvents {
                 SENT_DOWN[i] = false;
             }
         }
+    }
+
+    /**
+     * (3.34.5) A custom hero's key whose ability is a screen: the Demiurge's gift of magic, Ultimate Wanda's red portals,
+     * Cosmic Spider-Man's portals. While he may not use it (no Ultimate, not in the form it needs) the key goes to the
+     * server, which tells him why.
+     */
+    private static boolean openPicked(LocalPlayer player, int column, boolean sneak) {
+        PowerData data = Powers.get(player);
+        com.kolodkingal.enhanced.custom.HeroKit kit = data.power() == Power.CUSTOM ? data.kit() : null;
+        com.kolodkingal.enhanced.custom.HeroKit.Binding binding = kit == null ? null : kit.binding(column, sneak);
+        HeroAbility row = binding == null ? null : binding.ability();
+        if (row == null || !row.ultimate || !data.has(row) || !com.kolodkingal.enhanced.ultimate.Ultimate.allowedHolder(player)) {
+            return false;
+        }
+        switch (row) {
+            case BILLY_GIFT -> {
+                if (!com.kolodkingal.enhanced.ability.Demiurge.is(data)) {
+                    return false;
+                }
+                com.kolodkingal.enhanced.client.screen.DemiurgeGiftScreen.open();
+            }
+            case WANDA_RED_PORTALS -> com.kolodkingal.enhanced.client.strange.SlingRingScreen.openWanda();
+            case SPIDER_COSMIC_PORTALS -> {
+                if (!com.kolodkingal.enhanced.ability.CosmicSpider.portals(data)) {
+                    return false;
+                }
+                com.kolodkingal.enhanced.client.strange.SlingRingScreen.openCosmic();
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

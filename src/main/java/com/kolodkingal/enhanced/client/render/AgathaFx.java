@@ -2,6 +2,7 @@ package com.kolodkingal.enhanced.client.render;
 
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.ability.AgathaAbilities;
+import com.kolodkingal.enhanced.client.doom.WitchOrbs;
 import com.kolodkingal.enhanced.custom.AbilityColors;
 import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.network.AgathaFxPayload;
@@ -118,6 +119,8 @@ public final class AgathaFx {
             }
             case AgathaFxPayload.DRAIN -> DRAINS.add(new Drain(p.id(), p.other(), p.a(), now, p.c(), p.d() == 1));
             case AgathaFxPayload.SHIELD_BREAK -> SHATTERS.add(new Shatter(p.a(), p.c() / 10.0F, now, level.random.nextLong(), p.id()));
+            case AgathaFxPayload.ORB -> WitchOrbs.at(p.id(), p.a(), p.c(), p.d());
+            case AgathaFxPayload.ORB_END -> WitchOrbs.end(p.id());
             default -> {
             }
         }

@@ -522,7 +522,7 @@ public final class PhoenixAbilities {
         ServerLevel level = player.serverLevel();
         long now = level.getGameTime();
         // (3.19.3) B while her mind is in another body brings her back; B at a creature she already holds puts her mind in it
-        if (PhoenixBody.is(player) && (MindLink.isLinked(player) || PhoenixBody.aimed(player) instanceof Mob own && isHers(player, own))) {
+        if (data.power() == Power.PHOENIX && (MindLink.isLinked(player) || PhoenixBody.aimed(player) instanceof Mob own && isHers(player, own))) {
             PhoenixBody.press(player);
             return;
         }
@@ -549,14 +549,15 @@ public final class PhoenixAbilities {
             player.displayClientMessage(Component.translatable(refusal), true);
             return;
         }
-        if (target instanceof ServerPlayer other && PhoenixBody.is(player)) {
+        if (target instanceof ServerPlayer other && data.power() == Power.PHOENIX) {
             // (3.19.3) Jean Grey goes into a player's body and steers it for as long as she likes (B brings her back);
             // the Scarlet Witch, Billy and Spider-Man are immune
             MindLink.take(player, other);
             return;
         } else if (target instanceof ServerPlayer other) {
             // Their controls are theirs: all she can do is hold them still while their mind goes blank.
-            if (!other.addEffect(new MobEffectInstance(ModEffects.SPELLBOUND, PhoenixConfig.MIND_CONTROL_PLAYER_TICKS.get(), 0, false, false, true), player)) {
+            if (!other.addEffect(new MobEffectInstance(ModEffects.SPELLBOUND, com.kolodkingal.enhanced.gambit.GambitAbilities.telepathTicks(other,
+                    PhoenixConfig.MIND_CONTROL_PLAYER_TICKS.get()), 0, false, false, true), player)) {
                 player.displayClientMessage(Component.translatable("message.enhanced.mind_control.cannot"), true);
                 return;
             }
@@ -843,7 +844,7 @@ public final class PhoenixAbilities {
             if (!fieldHolds(player, e)) {
                 continue;
             }
-            if (!e.addEffect(new MobEffectInstance(ModEffects.SPELLBOUND, ticks, 0, false, false, true), player)) {
+            if (!e.addEffect(new MobEffectInstance(ModEffects.SPELLBOUND, com.kolodkingal.enhanced.gambit.GambitAbilities.telepathTicks(e, ticks), 0, false, false, true), player)) {
                 continue;
             }
             held++;

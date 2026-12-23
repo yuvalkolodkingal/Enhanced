@@ -4,7 +4,6 @@ import com.kolodkingal.enhanced.config.JimConfig;
 import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.power.Live;
 import com.kolodkingal.enhanced.power.PowerData;
-import com.kolodkingal.enhanced.registry.ModDamageTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -20,9 +19,11 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -206,7 +207,7 @@ public final class JimFireballs {
             Vec3 stop = block.getType() == HitResult.Type.MISS ? to : block.getLocation();
             WandaAbilities.ShieldStop shield = WandaAbilities.shieldAcross(level, player, from, stop, 1.0F);
             if (shield != null) {
-                WandaAbilities.pay(shield, player, JimConfig.FIREBALL_DAMAGE.get().floatValue());
+                WandaAbilities.pay(shield, player, JimConfig.FIREBALL_DAMAGE.get().floatValue() * (1.0F + 1.5F * ball.charge));
                 burst(level, shield.point());
                 return false;
             }
@@ -233,22 +234,23 @@ public final class JimFireballs {
         // a charged one hits up to two and a half times as hard and splashes twice as wide
         float damage = JimConfig.FIREBALL_DAMAGE.get().floatValue() * (1.0F + 1.5F * charge);
         int burn = JimConfig.FIREBALL_BURN_SECONDS.get();
+        boolean landed = true;
+        Set<UUID> paid = new HashSet<>();
         if (hit instanceof EntityHitResult entityHit) {
             Entity target = entityHit.getEntity();
             if (!(target instanceof LivingEntity living) || AreaTargets.mayHurt(player, living, true)) {
-                target.hurt(ModDamageTypes.source(level, ModDamageTypes.SOLAR_BEAM, player, player), damage);
-                BeamFire.ignite(target, burn);
+                landed = FireStops.strike(player, target, damage, burn) || !(target instanceof LivingEntity);
             }
         }
         // the flames splash a little: what stands next to it catches too
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(1.5 + 1.5 * charge),
                 e -> e != player && e.isAlive() && !(hit instanceof EntityHitResult h && h.getEntity() == e))) {
-            if (AreaTargets.mayHurt(player, e, true)) {
-                e.hurt(ModDamageTypes.source(level, ModDamageTypes.SOLAR_BEAM, player, player), damage * 0.4F);
-                BeamFire.ignite(e, Math.max(1, burn / 2));
+            // (3.32.1) the splash does not reach behind a dome or a wall, and a shield stops it
+            if (AreaTargets.mayHurt(player, e, true) && !FireStops.walled(player, at, e, damage * 0.4F, paid)) {
+                FireStops.strike(player, e, damage * 0.4F, Math.max(1, burn / 2));
             }
         }
-        if (JimConfig.FIREBALL_FIRE.get()) {
+        if (JimConfig.FIREBALL_FIRE.get() && landed) { // (no fire under one whose shield took it)
             if (hit instanceof BlockHitResult) {
                 BeamFire.strike(player, level, hit, 0, 2 + Math.round(3 * charge));
             } else {

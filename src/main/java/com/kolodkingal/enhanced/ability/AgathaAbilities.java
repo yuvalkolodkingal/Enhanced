@@ -645,7 +645,7 @@ public final class AgathaAbilities {
     // ------------------------------------------------------------------------------------------------------------
     // Effects
 
-    static void send(ServerLevel level, AgathaFxPayload payload) {
+    public static void send(ServerLevel level, AgathaFxPayload payload) {
         Net.sendToPlayersNear(level, null, payload.a().x, payload.a().y, payload.a().z, 96.0, payload);
     }
 

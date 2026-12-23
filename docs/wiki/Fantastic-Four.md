@@ -19,15 +19,15 @@ All four wear the *First Steps* suits (**H** switches to your own skin).
 | Key | Ability |
 |---|---|
 | **R** (tap or hold) | **Stretch Punch**: his arm stretches up to 24 blocks to what he looks at, punches it hard and throws it back. Hold to wind it up like a slingshot (a full second is the most) and let go: up to almost twice the damage, and it throws further. |
-| **G** (toggle) | **Ball Form**: he rolls up into a rubber ball. He rolls faster and keeps rolling, bounces off the ground and the walls, and knocks over whoever he rolls into. Blows and shots don't hurt him: they only knock the ball away, like a kicked ball. |
+| **G** (toggle) | **Ball Form**: he rolls up into a rubber ball. He rolls faster and keeps rolling, bounces off the ground and the walls, and knocks over whoever he rolls into. Blows and arrows don't hurt him: they only knock the ball away, like a kicked ball. Magic, fire, energy and explosions do hurt him (3.35). The ball squishes when it lands. |
 | **V** (toggle) | **Stretch Neck**: his neck stretches out and you see from his head while his body stays where it is. Move the head with the movement keys, Jump and Sneak, up to 32 blocks. V again brings it back; there is no time limit. |
-| **B** (hold) | **Stretch Swing**: his arm shoots out to the best block ahead and he swings on it like Spider-Man. Keep holding to go from hold to hold, let go to fly on. Blocks only, never the open sky. |
+| **B** (hold or tap) | **Stretch Swing**: his arm shoots out to the best block ahead and he swings on it like Spider-Man. Keep holding to go from hold to hold, let go to fly on. **Tap B** and his arm pulls him straight to the block, like a grappling hook (3.35). Blocks only, never the open sky. |
 | **Sneak + B** | **Stretch Grab**: he catches the nearest creature ahead (up to 24 blocks) and drags it to him. |
 | **N** | **Rubber Bind**: he wraps himself round the creature he looks at (up to 16 blocks). It can't move for 5 seconds and is squeezed. N again throws it where he looks. |
 
-**Rubber body:** punches and weapons do 40% of their damage, explosions 30%, falls nothing, and he has 3 more hearts. He **bounces** back up where he lands (Sneak to land still), and **glides**, spread flat, while you hold Jump as he falls. His arms reach 6 blocks further to mine, build and use, and 3 further to hit.
+**Rubber body:** punches and weapons do 40% of their damage, explosions 30%, falls nothing, and he has 3 more hearts. He **bounces** back up where he lands (Sneak to land still). His arms reach 6 blocks further to mine, build and use, and 3 further to hit.
 
-> **Beta:** how his neck and arms look when they stretch is still being worked on. If something looks wrong, send a screenshot in the [Discord](https://discord.gg/dKNCxwM5JE).
+> **Known issue:** how his neck and arms look when they stretch is still being worked on. If something looks wrong, send a screenshot in the [Discord](https://discord.gg/dKNCxwM5JE).
 
 ## The Invisible Woman (Sue Storm)
 
@@ -38,7 +38,7 @@ All four wear the *First Steps* suits (**H** switches to your own skin).
 | **G** | **Force Push**: six giant waves of force, half a second apart, throw back people, creatures and blocks up to 30 blocks away. Three hearts to each, once a push; 20 seconds to the next. |
 | **V** | **Force Grab**: a force field closes round what she looks at. It can't move and is crushed bit by bit for 5 seconds. |
 | **B** | **Hurl a Force Field**: a sphere of force, up to 120 blocks away. It hits very hard where it lands. |
-| **N** (toggle) | **Force Shield**: a dome with 78 health. Whoever was inside when she raised it is shielded with her, and nobody else gets in. |
+| **N** (toggle) | **Force Shield**: a dome with 78 health. Whoever was inside when she raised it is shielded with her, and nobody else gets in. Powers, beams, shots, explosions, effects and pushes from outside stop at it and take from its health. |
 | **Sneak + N** | Throws the one she looks at out of the shield. |
 
 ## The Human Torch (Johnny Storm)
@@ -54,7 +54,7 @@ All four wear the *First Steps* suits (**H** switches to your own skin).
 | **B** | **Wall of Fire**: 9 blocks wide where he looks, for 10 seconds. |
 | **N** | **Supernova**: a huge ring of fire in every direction. Afterwards he has no powers for 5 seconds. |
 
-Fire and lava never hurt him.
+Fire and lava never hurt him. A shield held up to his fire stops it, and so does a dome.
 
 ## The Thing (Ben Grimm)
 

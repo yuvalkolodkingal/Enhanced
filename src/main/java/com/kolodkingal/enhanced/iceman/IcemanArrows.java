@@ -58,7 +58,7 @@ public final class IcemanArrows {
 
     /** An arrow has just been shot by this player: if he is Iceman with his ice bow, it is ice. */
     static void onShot(ServerPlayer owner, AbstractArrow arrow) {
-        if (Powers.get(owner).power() != Power.ICEMAN || arrow instanceof net.minecraft.world.entity.projectile.ThrownTrident
+        if (!Powers.get(owner).acts(Power.ICEMAN) || arrow instanceof net.minecraft.world.entity.projectile.ThrownTrident
                 || !(owner.getMainHandItem().is(ModItems.ICE_BOW.get()) || owner.getOffhandItem().is(ModItems.ICE_BOW.get()))) {
             return;
         }

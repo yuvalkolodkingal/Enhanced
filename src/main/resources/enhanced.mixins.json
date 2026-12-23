@@ -10,11 +10,14 @@
     "ChunkMapInvoker",
     "HangingEntityInvoker",
     "ItemFrameAccessor",
+    "LivingEntityMixin",
     "MobEffectInstanceAccessor",
     "MobInvoker",
     "PlayerMixin",
     "ServerGamePacketListenerImplAccessor",
-    "TamableAnimalMixin"
+    "TamableAnimalMixin",
+    "TargetingConditionsMixin",
+    "WardenMixin"
   ],
   "client": [
     "client.AbstractClientPlayerMixin",

@@ -425,7 +425,7 @@ public final class ApocalypseAbilities {
             }
         }
         state.bestowed.addLast(target.getUUID());
-        target.addEffect(new MobEffectInstance(ModEffects.EMPOWERED, ApocalypseConfig.BESTOW_TICKS.get(), 0, false, true, true), player);
+        target.addEffect(new MobEffectInstance(ModEffects.EMPOWERED, ApocalypseConfig.BESTOW_TICKS.get(), 0, false, false, true), player);
 
         data.startCooldown(HeroAbility.APOCALYPSE_BESTOW, now, ApocalypseConfig.BESTOW_COOLDOWN.get());
         player.causeFoodExhaustion(ApocalypseConfig.BESTOW_EXHAUSTION.get().floatValue());

@@ -76,6 +76,12 @@ public final class IronManActing {
     // ---- the stances ----
 
     static void stanceTargets(HeroAnimState s, AbstractClientPlayer p, PowerData data, boolean[] on) {
+        if (data.power() == Power.CUSTOM) { // (3.34.5: the Mark 1's fire and its Brace)
+            on[Stance.IRON_FLAME.ordinal()] = flaming(p);
+            on[Stance.IRON_BRACING.ordinal()] = IronSuits.state(p).has(IronManState.BRACING);
+            on[Stance.IRON_UNIBEAM.ordinal()] = unibeam(p, data);
+            return;
+        }
         if (data.power() != Power.IRON_MAN) {
             return;
         }

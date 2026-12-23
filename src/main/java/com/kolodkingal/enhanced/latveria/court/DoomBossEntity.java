@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.latveria.court;
 
+import com.kolodkingal.enhanced.mystique.Unnoticed;
 import com.kolodkingal.enhanced.ability.Telekinesis;
 import com.kolodkingal.enhanced.boss.BossGrip;
 import com.kolodkingal.enhanced.boss.BossHooks;
@@ -41,7 +42,9 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -127,6 +130,8 @@ public class DoomBossEntity extends Monster implements BossHooks {
     private Vec3 runeSpot = Vec3.ZERO;
     @Nullable
     private ServerPlayer killer;
+    /** Whether he has left his mask in this fall. */
+    private boolean maskLeft;
 
     public DoomBossEntity(EntityType<? extends DoomBossEntity> type, Level level) {
         super(type, level);
@@ -385,7 +390,8 @@ public class DoomBossEntity extends Monster implements BossHooks {
         for (ServerPlayer player : level.players()) {
             double dx = player.getX() - centre.x;
             double dz = player.getZ() - centre.z;
-            if (player.isAlive() && !player.isSpectator() && !player.isCreative() && dx * dx + dz * dz <= reach * reach
+            if (player.isAlive() && !player.isSpectator() && !player.isCreative() && !Unnoticed.by(this, player)
+                    && dx * dx + dz * dz <= reach * reach
                     && Math.abs(player.getY() - centre.y) <= 28.0) {
                 foes.add(player);
             }
@@ -635,15 +641,7 @@ public class DoomBossEntity extends Monster implements BossHooks {
     /** A step through the air: he is gone in smoke and stands elsewhere in the hall, away from his foe. */
     private void stepAway(ServerLevel level, ServerPlayer foe) {
         Vec3 from = position();
-        Vec3 to = null;
-        for (int tries = 0; tries < 8 && to == null; tries++) {
-            double a = random.nextDouble() * Mth.TWO_PI;
-            double r = 9.0 + random.nextDouble() * 7.0;
-            Vec3 at = inHall(new Vec3(foe.getX() + Math.cos(a) * r, foe.getY() + 3.0 + random.nextDouble() * 2.0, foe.getZ() + Math.sin(a) * r));
-            if (level.noCollision(this, getBoundingBox().move(at.subtract(from)))) {
-                to = at;
-            }
-        }
+        Vec3 to = stepSpot(level, foe.position());
         if (to == null) {
             return;
         }
@@ -654,6 +652,23 @@ public class DoomBossEntity extends Monster implements BossHooks {
         DoomMagic.teleportFx(level, this, from, to);
         Court.smoke(level, to.add(0.0, 1.0, 0.0), 24);
         level.playSound(null, to.x, to.y, to.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1.2F, 0.5F);
+    }
+
+    /** Somewhere in the hall, nine to sixteen blocks from {@code foe}, where he may step to from where he is; null if he finds none. */
+    @Nullable
+    public Vec3 stepSpot(ServerLevel level, Vec3 foe) {
+        Vec3 to = null;
+        for (int tries = 0; tries < 8 && to == null; tries++) {
+            double a = random.nextDouble() * Mth.TWO_PI;
+            double r = 9.0 + random.nextDouble() * 7.0;
+            Vec3 at = inHall(new Vec3(foe.x + Math.cos(a) * r, foe.y + 3.0 + random.nextDouble() * 2.0, foe.z + Math.sin(a) * r));
+            // (3.34.4: only where he can see from here. The ring he fights in is wider than the hall: he used to step out
+            // through its walls, and fall, his mask with him, outside the castle)
+            if (level.noCollision(this, getBoundingBox().move(at.subtract(position()))) && clear(level, position().add(0.0, 1.0, 0.0), at.add(0.0, 1.0, 0.0))) {
+                to = at;
+            }
+        }
+        return to;
     }
 
     /** Half his health is gone: he ascends, and the storm begins. */
@@ -839,6 +854,7 @@ public class DoomBossEntity extends Monster implements BossHooks {
             return;
         }
         setAct(Act.FALLEN);
+        maskLeft = false;
         domeTicks = 0;
         secondVolley = 0;
         setDeltaMovement(Vec3.ZERO);
@@ -858,7 +874,7 @@ public class DoomBossEntity extends Monster implements BossHooks {
      */
     private void fallenTick(ServerLevel level) {
         int t = actTicks();
-        setDeltaMovement(0.0, onGround() || getY() <= seat.getY() + 1.05 ? 0.0 : -0.14, 0.0);
+        setDeltaMovement(0.0, -0.14, 0.0); // (down to the floor of the hall, which lies below his throne)
         hasImpulse = true;
         Vec3 chest = position().add(0.0, 1.0, 0.0);
         if (t < MASK_CRACK_TICKS && t % 3 == 0 && random.nextFloat() < 0.7F) { // (the last of his magic, sputtering)
@@ -869,13 +885,15 @@ public class DoomBossEntity extends Monster implements BossHooks {
         if (t % 5 == 0) {
             level.sendParticles(ParticleTypes.LARGE_SMOKE, chest.x, chest.y, chest.z, 2, 0.3, 0.4, 0.3, 0.01);
         }
-        if (t == MASK_CRACK_TICKS) {
+        // (3.34.4: from that tick on, once. His ticks are not all there: in a speedster's or a Time Stone's slowed time he has
+        // one in several, and when the very tick was asked for, the mask was mostly never left)
+        if (t >= MASK_CRACK_TICKS && !maskLeft) {
             Vec3 face = getEyePosition();
             level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(ModItems.DOOM_MASK.get())),
                     face.x, face.y, face.z, 24, 0.15, 0.15, 0.15, 0.12);
             level.playSound(null, face.x, face.y, face.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.6F, 1.6F);
             level.playSound(null, face.x, face.y, face.z, SoundEvents.ITEM_BREAK, SoundSource.HOSTILE, 1.2F, 0.6F);
-            dropMask(level, face.add(getLookAngle().scale(0.4)));
+            dropMask(level);
         }
         if (t > MASK_CRACK_TICKS) { // the portal behind him, a ring of green fire turning
             float yaw = getYRot() * Mth.DEG_TO_RAD;
@@ -905,14 +923,52 @@ public class DoomBossEntity extends Monster implements BossHooks {
         discard();
     }
 
-    /** The mask he leaves: for whoever beat him. It does not burn and does not fade. */
-    private void dropMask(ServerLevel level, Vec3 at) {
+    /**
+     * The mask he leaves: for whoever beat him. It does not burn, does not fade and is not blown up. It falls from his face;
+     * (3.34.4) if the one who beat him is far from there, or behind a wall, it comes down beside that player instead.
+     */
+    private void dropMask(ServerLevel level) {
+        maskLeft = true;
+        Vec3 at = getEyePosition().add(getLookAngle().scale(0.4));
+        Vec3 push = new Vec3(getLookAngle().x * 0.15, 0.22, getLookAngle().z * 0.15);
+        ServerPlayer victor = victorHere(level);
+        if (victor != null && (victor.distanceToSqr(this) > MASK_NEAR * MASK_NEAR || !clear(level, getEyePosition(), victor.getEyePosition()))) {
+            at = victor.position().add(0.0, 1.0, 0.0);
+            push = new Vec3(0.0, 0.22, 0.0);
+        }
         ItemEntity mask = new ItemEntity(level, at.x, at.y, at.z, new ItemStack(ModItems.DOOM_MASK.get()));
-        mask.setDeltaMovement(getLookAngle().x * 0.15, 0.22, getLookAngle().z * 0.15);
+        mask.setDeltaMovement(push);
         mask.setUnlimitedLifetime();
+        mask.setInvulnerable(true);
         mask.setGlowingTag(true);
         mask.setDefaultPickUpDelay();
         level.addFreshEntity(mask);
+    }
+
+    /** How far from him (blocks) the one who beat him may be for the mask to be left at his own feet. */
+    private static final double MASK_NEAR = 16.0;
+
+    /** The one who beat him, if in this world and alive: who struck the last blow, else the nearest who fought him. */
+    @Nullable
+    private ServerPlayer victorHere(ServerLevel level) {
+        ServerPlayer nearest = null;
+        for (ServerPlayer player : level.players()) {
+            if (!player.isAlive() || player.isSpectator()) {
+                continue;
+            }
+            if (killer != null && player.getUUID().equals(killer.getUUID())) {
+                return player;
+            }
+            if (attackers.contains(player.getUUID()) && (nearest == null || player.distanceToSqr(this) < nearest.distanceToSqr(this))) {
+                nearest = player;
+            }
+        }
+        return nearest;
+    }
+
+    /** Whether no block stands between the two points. */
+    private boolean clear(ServerLevel level, Vec3 from, Vec3 to) {
+        return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
     }
 
     /** Where his right ({@code side} 1) or left (-1) hand is, about (for the lightning round his hands). */

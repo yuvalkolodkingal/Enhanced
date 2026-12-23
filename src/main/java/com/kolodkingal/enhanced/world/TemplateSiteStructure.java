@@ -81,8 +81,9 @@ public class TemplateSiteStructure extends Structure {
         if (!SiteSwitch.enabled(enabledBy)) {
             return Optional.empty();
         }
-        // 3.19: the Mutant School is built only in its own universe, 10005 (no longer in the main one).
-        if (template.getPath().startsWith("mutant_school/")
+        // 3.19: the Mutant School is built only in its own universe, 10005 (no longer in the main one). 3.34: so are the
+        // thieves' temple and the houses of the two guilds, of Gambit's quest.
+        if ((template.getPath().startsWith("mutant_school/") || template.getPath().startsWith("gambit/"))
                 && !(context.chunkGenerator() instanceof com.kolodkingal.enhanced.multiverse.UniverseChunkGenerator universe
                 && universe.universe() == com.kolodkingal.enhanced.multiverse.Multiverse.XMEN)) {
             return Optional.empty();

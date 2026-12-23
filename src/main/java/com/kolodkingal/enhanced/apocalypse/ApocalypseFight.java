@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.apocalypse;
 
+import com.kolodkingal.enhanced.mystique.Unnoticed;
 import com.kolodkingal.enhanced.ability.PhoenixPower;
 import com.kolodkingal.enhanced.ability.SlowMotion;
 import com.kolodkingal.enhanced.ability.Teleports;
@@ -303,7 +304,7 @@ public final class ApocalypseFight extends BossFight {
         List<ServerPlayer> list = new ArrayList<>();
         double reach = arena().containRadius() + 2.0;
         for (ServerPlayer player : present()) {
-            if (ApocalypseEntity.isTargetable(player) && Math.hypot(player.getX() - centre.x, player.getZ() - centre.z) <= reach) {
+            if (ApocalypseEntity.isTargetable(player) && !Unnoticed.by(boss, player) && Math.hypot(player.getX() - centre.x, player.getZ() - centre.z) <= reach) {
                 list.add(player);
             }
         }

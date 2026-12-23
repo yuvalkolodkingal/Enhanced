@@ -252,13 +252,18 @@ public final class PowerData {
         }
         // (3.19: Ultimate Wanda takes over bodies as Professor X does and reads minds as the Phoenix does)
         if ((a == HeroAbility.XAVIER_TAKE_OVER || a == HeroAbility.PHOENIX_MIND)
-                && com.kolodkingal.enhanced.ability.UltimateWanda.is(this)) {
+                && com.kolodkingal.enhanced.ability.UltimateWanda.herself(this)) {
             return true;
         }
         // (3.26: the Human Torch's fire is the first Human Torch's: his beam, his fireballs, his immunity and his burning body
         // are Jim Hammond's code, run for him: com.kolodkingal.enhanced.fantastic.TorchAbilities)
         if (power == Power.HUMAN_TORCH && com.kolodkingal.enhanced.fantastic.TorchAbilities.borrows(a)) {
             return true;
+        }
+        // (3.34.5: and a custom hero with one of the Human Torch's fires has the part of Jim Hammond's it runs on)
+        if (power == Power.CUSTOM && kit != null && !kit.has(a)) {
+            HeroAbility lender = com.kolodkingal.enhanced.fantastic.TorchAbilities.lender(a);
+            return lender != null && kit.has(lender) && !toggle(Toggle.HUMAN_FORM);
         }
         return power == a.hero || power == Power.CUSTOM && kit != null && kit.has(a)
                 && (a == HeroAbility.HULK_TRANSFORM || a == HeroAbility.RED_HULK_TRANSFORM
@@ -289,7 +294,7 @@ public final class PowerData {
      * ability on two keys (its main on one, its variant row on another) waits on the key that was used.
      */
     public int slot(HeroAbility a) {
-        if (a == HeroAbility.XAVIER_TAKE_OVER && com.kolodkingal.enhanced.ability.UltimateWanda.is(this)) {
+        if (a == HeroAbility.XAVIER_TAKE_OVER && com.kolodkingal.enhanced.ability.UltimateWanda.herself(this)) {
             return 3; // (3.19: her V takes a body and brings her back)
         }
         if (power == a.hero || a.hero != Power.NONE && borrowed() == a.hero
@@ -299,13 +304,14 @@ public final class PowerData {
         if (power != Power.CUSTOM || kit == null) {
             return 0;
         }
+        HeroAbility lender = com.kolodkingal.enhanced.fantastic.TorchAbilities.lender(a); // (3.34.5: see has)
         if (pressColumn > 0) {
             HeroKit.Binding b = kit.binding(pressColumn, pressSneak);
-            if (b != null && b.ability() == a) {
+            if (b != null && (b.ability() == a || lender != null && b.ability() == lender)) {
                 return pressColumn;
             }
         }
-        return kit.column(a);
+        return lender != null && !kit.has(a) ? kit.column(lender) : kit.column(a);
     }
 
     /** 3.5: the custom hero's key being pressed (1-5, with Sneak or not), or 0 when none is; never saved nor synced. */

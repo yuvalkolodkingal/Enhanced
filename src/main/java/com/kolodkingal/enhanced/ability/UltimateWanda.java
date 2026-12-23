@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.ability;
 
+import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.multiverse.Multiverse;
 import com.kolodkingal.enhanced.network.UniverseTakeoverPayload;
@@ -154,21 +155,47 @@ public final class UltimateWanda {
 
     /** Whether she is Ultimate Wanda right now (both sides). */
     public static boolean is(PowerData data) {
-        return data.power() == Power.SCARLET_WITCH && data.is(Live.WANDA_ULTIMATE);
+        return data.is(Live.WANDA_ULTIMATE) && maybe(data);
+    }
+
+    /** (3.34.5) Whether this is the Scarlet Witch, or a custom hero who picked her Ultimate Form. */
+    private static boolean maybe(PowerData data) {
+        return data.power() == Power.SCARLET_WITCH || custom(data, HeroAbility.WANDA_ULTIMATE);
+    }
+
+    /** (3.34.5) Whether a custom hero picked this ability of hers. */
+    private static boolean custom(PowerData data, HeroAbility row) {
+        return data.power() == Power.CUSTOM && data.has(row);
+    }
+
+    /** (3.34.5) Whether she can do this: Ultimate Wanda herself, or a custom hero who picked it. */
+    public static boolean can(PowerData data, HeroAbility row) {
+        return data.power() == Power.CUSTOM ? data.has(row) : is(data);
+    }
+
+    /** (3.34.5) The same, with Ultimate asked for a custom hero (whose abilities of hers all need it). */
+    public static boolean mayUse(Player player, HeroAbility row) {
+        PowerData data = Powers.get(player);
+        return can(data, row) && (data.power() != Power.CUSTOM || Ultimate.allowed(player));
     }
 
     public static boolean is(@Nullable Entity entity) {
         return entity instanceof Player player && is(Powers.get(player));
     }
 
+    /** (3.34.5) Whether this is the Scarlet Witch herself as the Ultimate: her looks and her menus (a custom hero has his own keys). */
+    public static boolean herself(PowerData data) {
+        return data.power() == Power.SCARLET_WITCH && data.is(Live.WANDA_ULTIMATE);
+    }
+
     /** (3.19.2) Whether her keys are the Multiverse menu's now. */
     public static boolean multiverseMenu(PowerData data) {
-        return is(data) && data.ironCharge() == MENU_MULTIVERSE;
+        return herself(data) && data.ironCharge() == MENU_MULTIVERSE;
     }
 
     /** Whether her keys are the Ultimate menu's now. */
     public static boolean ultimateMenu(PowerData data) {
-        return is(data) && data.ironCharge() == MENU_ULTIMATE;
+        return herself(data) && data.ironCharge() == MENU_ULTIMATE;
     }
 
     /** Whether she wears the comics' black hair (else the films' red). Kept between sessions. */
@@ -374,11 +401,13 @@ public final class UltimateWanda {
 
     /** She becomes Ultimate Wanda (Ultimate is not checked: the key does). */
     public static void enter(ServerPlayer player, PowerData data) {
-        if (data.power() != Power.SCARLET_WITCH) {
+        if (!maybe(data)) {
             return;
         }
         data.set(Live.WANDA_ULTIMATE, true);
-        data.setIronCharge(MENU_ULTIMATE);
+        if (data.power() == Power.SCARLET_WITCH) {
+            data.setIronCharge(MENU_ULTIMATE); // (a custom hero has no menus, and the number may be another ability's)
+        }
         data.markDirty();
         ServerLevel level = player.serverLevel();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.2F, 0.8F);
@@ -400,7 +429,9 @@ public final class UltimateWanda {
         }
         letGo(player, data);
         data.set(Live.WANDA_ULTIMATE, false);
-        data.setIronCharge(MENU_WITCH);
+        if (data.power() == Power.SCARLET_WITCH) {
+            data.setIronCharge(MENU_WITCH);
+        }
         data.markDirty();
         applyBody(player, data);
         ServerLevel level = player.serverLevel();
@@ -414,6 +445,11 @@ public final class UltimateWanda {
 
     /** Everything the Ultimate holds ends: the universes, the runes, a body her mind is in, the reading of minds. */
     static void letGo(ServerPlayer player, PowerData data) {
+        STOLEN.remove(player.getUUID());
+        REVIVE_AT.remove(player.getUUID());
+        if (data.power() == Power.CUSTOM) {
+            return; // (3.34.5: a custom hero's universes, link and reading are abilities of their own)
+        }
         releaseAll(player.server, player.getUUID(), false);
         if (MindLink.isLinked(player)) {
             MindLink.end(player.server, player.getUUID(), MindLink.End.LET_GO);
@@ -422,13 +458,11 @@ public final class UltimateWanda {
             data.setToggle(Toggle.MIND_READING, false);
             MindReading.stop(player);
         }
-        STOLEN.remove(player.getUUID());
-        REVIVE_AT.remove(player.getUUID());
     }
 
     /** H (+1) or Sneak + H (-1) as the Ultimate: her menu, or her hair. False when she is not the Ultimate. */
     public static boolean onLookKey(ServerPlayer player, PowerData data, int step) {
-        if (!is(data)) {
+        if (!herself(data)) {
             return false;
         }
         if (step < 0) {
@@ -683,12 +717,12 @@ public final class UltimateWanda {
 
     /** Whether this Ultimate Wanda's body wears her Chaos Shield because her mind is in another body (synced, for the client). */
     public static boolean guarded(PowerData data) {
-        return is(data) && data.is(Live.MIND_LINKED);
+        return can(data, HeroAbility.WANDA_TAKE_OVER) && data.is(Live.MIND_LINKED);
     }
 
     /** Whether her own body is guarded by the shield of red light (her mind is in another body). */
     public static boolean shielded(Player player) {
-        return is(player) && MindLink.isLinked(player);
+        return can(Powers.get(player), HeroAbility.WANDA_TAKE_OVER) && MindLink.isLinked(player);
     }
 
 
@@ -699,7 +733,7 @@ public final class UltimateWanda {
         if (!data.is(Live.WANDA_ULTIMATE)) {
             return;
         }
-        if (data.power() != Power.SCARLET_WITCH) {
+        if (!maybe(data)) {
             data.set(Live.WANDA_ULTIMATE, false);
             return;
         }
@@ -720,6 +754,9 @@ public final class UltimateWanda {
             player.heal(now - last);
         }
         LAST_HEALTH.put(id, player.getHealth());
+        if (data.power() == Power.CUSTOM) {
+            return; // (3.34.5: the rest is customTick's, form or not)
+        }
         if (MindLink.isLinked(player)) {
             MindLink.tick(player); // (her body wears her Chaos Shield meanwhile: drawn by the client, guarded())
         }
@@ -727,6 +764,44 @@ public final class UltimateWanda {
             MindReading.tick(player, data);
         }
         runesTick(player);
+    }
+
+    /**
+     * (3.34.5) Every tick of a custom hero with abilities of the Scarlet Witch's: the upkeep of the Ultimate's that he picked
+     * (the form, a body his mind is in, the universes he holds and their runes), and all of it ends when Ultimate is gone.
+     */
+    static void customTick(ServerPlayer player, PowerData data) {
+        tick(player, data);
+        boolean allowed = allowed(player);
+        if (data.has(HeroAbility.WANDA_TAKE_OVER) && MindLink.isLinked(player)) {
+            if (allowed) {
+                MindLink.tick(player);
+            } else {
+                MindLink.end(player.server, player.getUUID(), MindLink.End.POWER_LOST);
+            }
+        }
+        if (held(player.getUUID()) > 0) {
+            if (!allowed || !data.has(HeroAbility.WANDA_UNIVERSE)) {
+                releaseAll(player.server, player.getUUID(), false);
+            } else {
+                runesTick(player);
+            }
+        }
+    }
+
+    /** (3.34.5) A custom hero loses what he had of hers: the form, the universes, the body his mind is in, the giant beam. */
+    static void customEnd(ServerPlayer player, PowerData data) {
+        revert(player, data, null);
+        releaseAll(player.server, player.getUUID(), false);
+        STOLEN.remove(player.getUUID());
+        if (data.has(HeroAbility.WANDA_TAKE_OVER) && MindLink.isLinked(player)) {
+            MindLink.end(player.server, player.getUUID(), MindLink.End.POWER_LOST);
+        }
+        if (data.has(HeroAbility.WANDA_CHAOS_CANNON)) {
+            ChaosCannon.forget(player.getUUID());
+            data.set(Live.BEAM_CHARGING, false);
+            data.set(Live.BEAM_FIRING, false);
+        }
     }
 
     /** Nothing freezes her: what holds a body still is shaken off the moment it lands. */
@@ -827,10 +902,10 @@ public final class UltimateWanda {
      * red light). What bypasses invulnerability still lands.
      */
     public static boolean guards(LivingEntity entity, DamageSource source) {
-        if (!(entity instanceof ServerPlayer player) || !is(player) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if (!(entity instanceof ServerPlayer player) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
         }
-        return REVIVE_AT.containsKey(player.getUUID()) || MindLink.isLinked(player);
+        return is(player) && REVIVE_AT.containsKey(player.getUUID()) || shielded(player);
     }
 
     /** Her body's modifiers, there while she is the Ultimate and gone otherwise (every player, every tick). */

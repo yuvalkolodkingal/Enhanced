@@ -27,6 +27,8 @@ Every item you can use is in the **Enhanced** creative tab. Thirteen are crafted
 | [Gamma Emitter](#gamma-emitter-36) (3.6) | [The Hulk](Hulk) (stand in its beam with no power) | Picking up a Block of Emerald |
 | [Mutant Cure](#mutant-cure-331) (3.3.1) | Takes a hero's power away for good | Picking up an Echo Shard |
 | [Chimichanga](#chimichanga-37) (3.7) | Food, and Deadpool's bigger [Chimichanga Break](Deadpool) | Picking up Bread |
+| [Playing Card](Gambit#playing-cards) (3.31), 64 from one paper | [Gambit](Gambit)'s quickest throw | Picking up Paper |
+| [Amulet of Union](Gambit#becoming-gambit) (3.34): a guild's emblem on each side, the Prophecy of the White Devil in the middle | [Gambit](Gambit) (hold right-click for three seconds with no power) | Picking up the prophecy |
 | [Stone Locator](#stone-locator-37) (3.7) | A compass to the nearest [Infinity Stone](Infinity-Stones) you lack | Picking up an Infinity Stone or a stone's vessel |
 
 ### Magneto's Helmet

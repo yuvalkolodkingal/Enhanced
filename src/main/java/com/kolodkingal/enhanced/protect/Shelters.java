@@ -6,7 +6,10 @@ import com.kolodkingal.enhanced.ability.WandaAbilities;
 import com.kolodkingal.enhanced.boss.BossFights;
 import com.kolodkingal.enhanced.custom.AbilityColors;
 import com.kolodkingal.enhanced.custom.HeroAbility;
+import com.kolodkingal.enhanced.doom.DoomMagic;
+import com.kolodkingal.enhanced.doom.DoomSpellEntity;
 import com.kolodkingal.enhanced.entity.TelekineticBlockEntity;
+import com.kolodkingal.enhanced.fantastic.SueShield;
 import com.kolodkingal.enhanced.hex.Hex;
 import com.kolodkingal.enhanced.hex.HexManager;
 import com.kolodkingal.enhanced.particle.EnergyParticleOptions;
@@ -46,6 +49,9 @@ import java.util.UUID;
  *     magic ({@link DarkMagic}) stop at its edge; the powers of players pass;</li>
  *     <li>Billy's <b>Hex Barrier</b>: whatever comes at him from the front stops at the plate; only chaos and dark magic wear
  *     it down ({@link BillyBarrier});</li>
+ *     <li>(3.32.1) the Invisible Woman's <b>Force Shield</b> ({@link SueShield}): whatever comes from outside stops at the dome,
+ *     whoever sent it, and wears it down;</li>
+ *     <li>(3.32.1, beams only) Doctor Doom's <b>dome</b>, which pays for the beam it ends;</li>
  *     <li>the Scarlet Witch's <b>Chaos Shield</b> (beams only; the rest of its rules are {@link WandaAbilities}').</li>
  * </ul>
  * A power that starts inside a wall's sphere is never stopped by it: the walls keep out, they do not keep in.
@@ -56,7 +62,7 @@ import java.util.UUID;
 public final class Shelters {
     /** Which wall stopped a line of power. */
     public enum Wall {
-        CHAOS_SHIELD, HEX_BARRIER, HEX, WARD
+        CHAOS_SHIELD, HEX_BARRIER, HEX, WARD, FORCE_SHIELD, DOOM_DOME
     }
 
     /** The wards each dimension's client was told of ({@link #acceptWards}). Client only; empty on a server. */
@@ -162,6 +168,19 @@ public final class Shelters {
         return null;
     }
 
+    // ---- Sue's force shield ----
+
+    /** The Invisible Woman's dome that stands between {@code from} (outside it) and {@code at} (inside), or null. */
+    @Nullable
+    public static SueShield.Dome forceAgainst(Level level, Vec3 from, Vec3 at) {
+        for (SueShield.Dome dome : SueShield.domes(level)) {
+            if (dome.contains(at) && !dome.contains(from)) {
+                return dome;
+            }
+        }
+        return null;
+    }
+
     // ---- one point, one creature, one block ----
 
     /**
@@ -169,7 +188,8 @@ public final class Shelters {
      * Nothing is paid and nothing is shown: what a power asks when it looks for targets.
      */
     public static boolean keepsOut(Level level, @Nullable Entity source, Vec3 from, Vec3 at, boolean dark) {
-        return hexAgainst(level, source, from, at) != null || wardAgainst(level, source, from, at, dark) != null;
+        return hexAgainst(level, source, from, at) != null || wardAgainst(level, source, from, at, dark) != null
+                || forceAgainst(level, from, at) != null;
     }
 
     /** {@link #keepsOut(Level, Entity, Vec3, Vec3, boolean)} for a creature (its middle), and Billy's raised barrier in front of him. */
@@ -209,6 +229,11 @@ public final class Shelters {
         Ward ward = wardAgainst(level, source, from, at, dark);
         if (ward != null) {
             flash(level, ward.owner(), entry(ward.center(), ward.radius(), from, at), ward.color());
+            return true;
+        }
+        SueShield.Dome dome = forceAgainst(level, from, at);
+        if (dome != null) {
+            flash(level, dome.owner(), entry(dome.center(), dome.radius(), from, at), SueShield.COLOR);
             return true;
         }
         if (target instanceof ServerPlayer billy && source != billy && BillyBarrier.isUp(billy) && BillyBarrier.covers(billy, from)) {
@@ -288,6 +313,22 @@ public final class Shelters {
                 nearest = new Stop(Wall.HEX, null, from.add(path.scale(at / length)), HexManager.wallColor(hex), hex.id());
             }
         }
+        for (SueShield.Dome dome : SueShield.domes(level)) {
+            double at = enters(dome.center(), dome.radius(), from, path, length);
+            if (at >= 0 && at < best && (firer == null || !dome.owner().equals(firer.getUUID()))) {
+                best = at;
+                nearest = new Stop(Wall.FORCE_SHIELD, level.getPlayerByUUID(dome.owner()), from.add(path.scale(at / length)),
+                        SueShield.COLOR, dome.owner());
+            }
+        }
+        for (DoomSpellEntity dome : DoomSpellEntity.domesAcross(level, from, to)) {
+            double at = enters(dome.getPosition(partialTick), dome.radius(), from, path, length);
+            if (at >= 0 && at < best && !(firer != null && (dome.casterId() == firer.getId() || firer instanceof LivingEntity ally
+                    && level.getEntity(dome.casterId()) instanceof LivingEntity caster && DoomMagic.sameCourt(caster, ally)))) {
+                best = at;
+                nearest = new Stop(Wall.DOOM_DOME, null, from.add(path.scale(at / length)), dome.tint(), dome.getUUID());
+            }
+        }
         if (dark || hostile(firer)) {
             for (Ward ward : wards(level)) {
                 double at = ward.awake() ? enters(ward.center(), ward.radius(), from, path, length) : -1;
@@ -318,6 +359,14 @@ public final class Shelters {
             if (at >= 0 && at <= best && !hexTrusts(hex, missile)) {
                 best = at;
                 nearest = new Stop(Wall.HEX, null, from.add(path.scale(at / length)), HexManager.wallColor(hex), hex.id());
+            }
+        }
+        for (SueShield.Dome dome : SueShield.domes(level)) {
+            double at = enters(dome.center(), dome.radius(), from, path, length);
+            if (at >= 0 && at <= best) {
+                best = at;
+                nearest = new Stop(Wall.FORCE_SHIELD, level.getPlayerByUUID(dome.owner()), from.add(path.scale(at / length)),
+                        SueShield.COLOR, dome.owner());
             }
         }
         if (DarkMagic.is(missile) || hostile(missile)) {

@@ -620,6 +620,9 @@ public enum GestureId {
     NC_MARK(Group.CAST, 18, 2, 6, false),
     /** He grabs the people near him: both arms flung out wide, then pulled in as the smoke takes them. */
     NC_GRAB(Group.CAST, 8, 1, 2, true),
+    // ===== gambit (3.31) =====
+    /** His throw of a charged thing (and his charged touch): a quick flick of the arm from behind the shoulder. */
+    GAMBIT_THROW(Group.CAST, 8, 1, 3, true),
     // (3.8: each lane appends its gestures in its region, with their keys in Gestures in the same commit:
     // AnimationMathTests wants keys for every gesture.)
     ;

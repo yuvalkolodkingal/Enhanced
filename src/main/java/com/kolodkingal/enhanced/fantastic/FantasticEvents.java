@@ -43,7 +43,7 @@ public final class FantasticEvents {
         if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) || event.getSource().getEntity() == player) {
             return;
         }
-        if (data.is(Live.REED_BALL) && ReedAbilities.bounce(player, event.getSource(), event.getAmount())) {
+        if (data.is(Live.REED_BALL) && ReedAbilities.physical(event.getSource()) && ReedAbilities.bounce(player, event.getSource(), event.getAmount())) {
             event.setCanceled(true);
             return;
         }
@@ -64,7 +64,7 @@ public final class FantasticEvents {
             return;
         }
         Projectile projectile = event.getProjectile();
-        if (projectile.getOwner() == player || !ReedAbilities.balled(player)) {
+        if (projectile.getOwner() == player || !ReedAbilities.balled(player) || !ReedAbilities.physicalShot(projectile)) {
             return;
         }
         ReedAbilities.reflect(player, projectile);

@@ -524,6 +524,37 @@ public final class ModItems {
         return new Item.Properties().stacksTo(1).durability(2031).fireResistant().rarity(Rarity.RARE);
     }
 
+    // ===== gambit (3.31) =====
+    /** Gambit's playing cards: 64 from one paper; his quickest charge. */
+    public static final ItemEntry<Item> PLAYING_CARD = ITEMS.registerSimpleItem("playing_card");
+    /** His steel staff (G), and the staff in his energy (B): called, never crafted, and gone when dropped. */
+    public static final ItemEntry<com.kolodkingal.enhanced.gambit.GambitStaffItem> GAMBIT_STAFF = gambitStaff("gambit_staff", false);
+    public static final ItemEntry<com.kolodkingal.enhanced.gambit.GambitStaffItem> GAMBIT_STAFF_CHARGED = gambitStaff("gambit_staff_charged", true);
+
+    // 3.34: the way to become him: the prophecy and the two compasses of the temple, the emblems of the vaults, the amulet
+    public static final ItemEntry<com.kolodkingal.enhanced.gambit.guild.WhiteDevilProphecyItem> WHITE_DEVIL_PROPHECY = ITEMS.register("white_devil_prophecy",
+            () -> new com.kolodkingal.enhanced.gambit.guild.WhiteDevilProphecyItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
+    public static final ItemEntry<com.kolodkingal.enhanced.gambit.guild.GuildCompassItem> THIEVES_GUILD_COMPASS = guildCompass("thieves_guild_compass", com.kolodkingal.enhanced.gambit.guild.Guild.THIEVES);
+    public static final ItemEntry<com.kolodkingal.enhanced.gambit.guild.GuildCompassItem> ASSASSINS_GUILD_COMPASS = guildCompass("assassins_guild_compass", com.kolodkingal.enhanced.gambit.guild.Guild.ASSASSINS);
+    public static final ItemEntry<Item> THIEVES_GUILD_EMBLEM = ITEMS.register("thieves_guild_emblem",
+            () -> new Item(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE)));
+    public static final ItemEntry<Item> ASSASSINS_GUILD_EMBLEM = ITEMS.register("assassins_guild_emblem",
+            () -> new Item(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE)));
+    public static final ItemEntry<com.kolodkingal.enhanced.gambit.guild.UnionAmuletItem> UNION_AMULET = ITEMS.register("union_amulet",
+            () -> new com.kolodkingal.enhanced.gambit.guild.UnionAmuletItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
+    public static final ItemEntry<BlockItem> THIEVES_GUILD_VAULT = ITEMS.registerSimpleBlockItem(ModBlocks.THIEVES_GUILD_VAULT);
+    public static final ItemEntry<BlockItem> ASSASSINS_GUILD_VAULT = ITEMS.registerSimpleBlockItem(ModBlocks.ASSASSINS_GUILD_VAULT);
+
+    private static ItemEntry<com.kolodkingal.enhanced.gambit.guild.GuildCompassItem> guildCompass(String name, com.kolodkingal.enhanced.gambit.guild.Guild guild) {
+        return ITEMS.register(name, () -> new com.kolodkingal.enhanced.gambit.guild.GuildCompassItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE)
+                .component(ModDataComponents.LOCATOR.get(), com.kolodkingal.enhanced.finders.LocatorState.EMPTY), guild));
+    }
+
+    private static ItemEntry<com.kolodkingal.enhanced.gambit.GambitStaffItem> gambitStaff(String name, boolean charged) {
+        return ITEMS.register(name, () -> new com.kolodkingal.enhanced.gambit.GambitStaffItem(charged, new Item.Properties().stacksTo(1)
+                .fireResistant().rarity(Rarity.RARE).attributes(com.kolodkingal.enhanced.gambit.GambitStaffItem.attributes())));
+    }
+
     public static final ItemEntry<Item> IRON_SHRAPNEL = ITEMS.registerSimpleItem("iron_shrapnel");
     public static final ItemEntry<Item> LOKI_DAGGER = ITEMS.registerSimpleItem("loki_dagger");
 

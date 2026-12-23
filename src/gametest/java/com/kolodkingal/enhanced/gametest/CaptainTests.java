@@ -539,6 +539,7 @@ public final class CaptainTests {
             MobEffectInstance strength = e.getEffect(MobEffects.DAMAGE_BOOST);
             check(strength != null && strength.getAmplifier() == 0 && strength.getDuration() == 400
                     && e.hasEffect(MobEffects.MOVEMENT_SPEED), e.getName().getString() + " rallied");
+            check(e.getActiveEffects().stream().noneMatch(MobEffectInstance::isVisible), "with no potion particles");
         }
         check(!zombie.hasEffect(MobEffects.DAMAGE_BOOST), "not the zombie");
         check(Assemble.assemble(cap, data(cap)) == -1, "its cooldown");

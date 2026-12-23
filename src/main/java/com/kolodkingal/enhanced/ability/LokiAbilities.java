@@ -209,10 +209,10 @@ public final class LokiAbilities {
         return data.has(HeroAbility.LOKI_DUPLICATES) && data.is(Live.HIDDEN);
     }
 
-    /** Whether {@code player} is a Loki (3.4: or has his Shapeshift) who has taken the shape of this kind of creature. */
+    /** Whether {@code player} is a Loki (3.4: or has his Shapeshift; 3.32: or Mystique's) who has taken the shape of this kind of creature. */
     public static boolean passesAs(Player player, EntityType<?> type) {
         PowerData data = Powers.get(player);
-        return data.has(HeroAbility.LOKI_SHAPESHIFT) && !data.form().isEmpty()
+        return (data.has(HeroAbility.LOKI_SHAPESHIFT) || data.has(HeroAbility.MYSTIQUE_SHAPESHIFT)) && !data.form().isEmpty()
                 && LokiForm.of(data).filter(form -> !form.isPlayer() && form.type() == type).isPresent();
     }
 
@@ -243,16 +243,20 @@ public final class LokiAbilities {
 
     /**
      * The Soul Stone shows Loki as he is: an invisible Loki (hiding behind his duplicates) is seen again, and a Loki who
-     * took another shape is himself.
+     * took another shape is himself (3.32: and so is Mystique).
      *
      * @return whether anything about him changed
      */
     public static boolean unmask(ServerPlayer loki) {
         PowerData data = Powers.get(loki);
-        if (!data.acts(Power.LOKI)) {
-            return false;
-        }
         boolean changed = false;
+        if (data.has(HeroAbility.MYSTIQUE_SHAPESHIFT) && !data.form().isEmpty()) {
+            com.kolodkingal.enhanced.mystique.MystiqueAbilities.trueForm(loki, data); // (3.32)
+            changed = true;
+        }
+        if (!data.acts(Power.LOKI)) {
+            return changed;
+        }
         if (data.has(HeroAbility.LOKI_DUPLICATES) && (data.is(Live.HIDDEN) || loki.hasEffect(MobEffects.INVISIBILITY))) {
             loki.removeEffect(MobEffects.INVISIBILITY);
             Map<Live, Long> until = UNTIL.get(loki.getUUID());

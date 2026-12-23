@@ -107,7 +107,8 @@ public final class FalconWings {
             return false;
         }
         PowerData data = Powers.get(player);
-        return data.power() == Power.FALCON || data.power() == Power.CUSTOM && data.has(HeroAbility.FALCON_BODY);
+        return data.power() == Power.FALCON || data.power() == Power.CUSTOM
+                && (data.has(HeroAbility.FALCON_BODY) || data.has(HeroAbility.FALCON_GLIDE));
     }
 
     /** Whether the wings keep him from fall damage and from a wall he glides into (Falcon or his body's card). */

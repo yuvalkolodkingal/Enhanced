@@ -1079,6 +1079,37 @@ def m_doom_shapeshift(p):
     p.disc(72, 57, 3, DOOM_BLACK)
 
 
+def m_mystique_shift(p):
+    """Mystique's change of shape (3.32): one face, half hers with a yellow eye and scales, half a cat's."""
+    hers, cat = p.accent, p.light
+    p.d.chord([P(22, 22), P(78, 82)], 90, 270, fill=hers)
+    p.d.chord([P(22, 22), P(78, 82)], 270, 90, fill=cat)
+    p.poly([(53, 26), (74, 12), (76, 42)], cat)
+    for x, y in ((30, 34), (38, 28), (28, 60), (36, 68), (44, 74), (44, 34)):
+        p.disc(x, y, 3.2, p.dark)
+    p.poly([(27, 50), (36, 43), (46, 50), (36, 56)], (246, 224, 74))
+    p.disc(37, 50, 3, p.dark)
+    p.poly([(55, 50), (64, 43), (73, 50), (64, 56)], p.dark)
+    p.line([(64, 45), (64, 54)], 3, cat)
+    p.poly([(50, 60), (57, 60), (50, 67)], p.dark)
+    for y in (60, 67):
+        p.line([(66, y), (86, y - 4 + (y - 60))], 3, cat)
+    p.line([(50, 20), (50, 84)], 3, p.dark)
+
+
+def m_mystique_wings(p):
+    """The wings Mystique grows (3.33): two skin wings of long fingers, open, with her scales on them."""
+    for s in (-1, 1):
+        at = lambda x, y: (50 + s * x, y)
+        p.poly([at(3, 44), at(16, 22), at(44, 20), at(37, 36), at(42, 52), at(30, 52), at(28, 70), at(16, 62), at(6, 74), at(3, 60)],
+               p.accent)
+        for x, y in ((14, 38), (24, 34), (33, 30), (20, 48), (30, 44), (12, 54)):
+            p.disc(*at(x, y), 2.6, p.dark)
+        for tip in ((44, 20), (42, 52), (28, 70)):
+            p.line([at(16, 22), at(*tip)], 3.5, p.light)
+        p.line([at(3, 46), at(16, 22)], 5, p.light)
+
+
 MOTIFS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("m_") and callable(fn)}
 
 

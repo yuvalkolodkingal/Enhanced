@@ -44,6 +44,9 @@ public final class ItemDraw {
 
     /** The collector a {@link SubmitBuffers} submits to (the game's for other buffers). */
     public static SubmitNodeCollector collector(MultiBufferSource buffers) {
+        if (buffers instanceof com.kolodkingal.enhanced.client.render.ShapeCapture capture) {
+            return new CaptureCollector(capture);
+        }
         return buffers instanceof SubmitBuffers sb ? sb.collector()
                 : Minecraft.getInstance().gameRenderer.getSubmitNodeStorage();
     }

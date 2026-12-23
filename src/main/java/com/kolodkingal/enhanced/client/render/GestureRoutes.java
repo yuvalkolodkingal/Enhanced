@@ -570,6 +570,11 @@ public final class GestureRoutes {
             case HUMAN_TORCH -> ability == 2 ? "flight" : "none: the Torch's fire is JimFlameLayer's and FantasticFx's, as Jim Hammond's";
             case THING -> ability == 3 ? "none: the crushing leap is the Hulk's Super Leap, acted as his"
                     : "none: the brick is its own entity and the pound's quakes are FantasticFx's";
+            // ===== gambit (3.31) =====
+            case GAMBIT -> "none: the charge is a stance (BEAM_HAND) while the thing glows in his hand, the throw and the touch are"
+                    + " the gesture GAMBIT_THROW, played by the state GAMBIT_THROWING; the staff is an item he swings and guards with";
+            // ===== mystique (3.32) =====
+            case MYSTIQUE -> "none: her change of shape is drawn by ScaleFlip (her scales turning over), her wings by MystiqueWingsLayer";
             // ===== doctor doom (3.29) =====
             // (His casts are stances of DoomClients, told by his Live states; what flies and stands is its own entity.)
             case DOCTOR_DOOM -> ability == 2 ? "flight"
@@ -701,6 +706,7 @@ public final class GestureRoutes {
             case JIM_THROW -> "the throw gesture JIM_THROW (the arm wound back and hurled forward), from JimClient.liveGesture; the flare is JimFx's, the ball in flight its own entity (JimFireballRenderer)";
             case JIM_FIREBALL_CHARGING -> "a stance (BEAM_HAND, the arm out with the ball growing in the hand); the ball is JimFx's";
             case JIM_FLAMING -> "drawn, not acted: the flames are JimFlameLayer's (the model again, in fire) and JimFx's (the sparks)";
+            case SOLAR_BEAM -> "a stance (VISION_BEAM, the arm out along the look); the golden beam is SolarJewelFx's";
             case SOLAR_EYES, SOLAR_GATHERING, SOLAR_OVERLOAD -> "stances (SOLAR_EYES, SOLAR_GATHER, SOLAR_OVERLOAD); the light is SolarJewelFx's";
             // (3.18) the transformation plays the surge's gesture, SPIDER_SURGE_ON, from SpiderClient.liveGesture
             case SPIDER_COSMIC -> null;
@@ -749,6 +755,10 @@ public final class GestureRoutes {
             case DOOM_BLADE -> "drawn, not acted: the long blade of magic round his right hand (DoomLayer)";
             case DOOM_SUMMONING -> "a stance (APOC_STORM) from DoomClients: his arms flung wide as his witches arrive";
             case DOOM_EMPOWERED -> "drawn, not acted: the green-black aura of the powers he took (DoomFx)";
+            // ===== gambit (3.31) =====
+            case GAMBIT_CHARGING -> "a stance (BEAM_HAND) from GambitClient: the arm held out, the thing in the hand glowing (particles)";
+            case MYSTIQUE_WINGS -> "drawn, not acted: MystiqueWingsLayer grows them, folds them and beats them";
+            case GAMBIT_THROWING -> "the gesture GAMBIT_THROW, from GambitClient.liveGesture";
         };
     }
 

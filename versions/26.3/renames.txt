@@ -599,3 +599,6 @@ new net\.minecraft\.client\.input\.MouseButtonInfo\(([^,()]+), 0\) => new net.mi
 @in(/UniverseChunkGenerator\.java) , randomState\.sampler\(\)\); => );
 # (3.19.1, 26.3: an entity's own tags are entityTags())
 @in(/(HydraCity|MultiverseEvents|WhatIfPeople|ZombieWorld|IcemanArrows|LatveriaWorld|CourtWitchesLive)\.java) \.getTags\(\)\.contains\( => .entityTags().contains(
+@in(/ShapeMoves\.java) \bnet\.minecraft\.world\.entity\.monster\.Slime\b => net.minecraft.world.entity.monster.cubemob.AbstractCubeMob
+@in(/ShapeMoves\.java) \binstanceof Slime slime\b => instanceof AbstractCubeMob slime
+@in(/ShapeMoves\.java) \bplayer\.getAttackAnim\( => player.getSwingAnimation(

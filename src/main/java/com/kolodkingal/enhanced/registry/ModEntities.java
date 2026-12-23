@@ -132,6 +132,16 @@ public final class ModEntities {
     // a ritual or by /enhanced boss start), and none but a Sentry is saved with the world: a fight does not survive a
     // restart.
 
+    /** 3.31: a thing Gambit charged, in flight until it explodes. */
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.gambit.ChargedItemEntity>> CHARGED_ITEM =
+            ENTITIES.register("charged_item", () -> EntityType.Builder.<com.kolodkingal.enhanced.gambit.ChargedItemEntity>of(
+                    com.kolodkingal.enhanced.gambit.ChargedItemEntity::new, MobCategory.MISC)
+                    .sized(0.4F, 0.4F)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .noSummon()
+                    .build("charged_item"));
+
     // ===== thanos =====
     public static final RegEntry<EntityType<?>, EntityType<ThanosEntity>> THANOS = ENTITIES.register("thanos",
             () -> EntityType.Builder.<ThanosEntity>of(ThanosEntity::new, MobCategory.MONSTER)
@@ -647,6 +657,22 @@ public final class ModEntities {
                     .sized(0.6F, 1.95F)
                     .clientTrackingRange(8)
                     .build("nano_infected"));
+    // ===== gambit's quest (3.34) =====
+    /** The guards of the two guilds' houses. */
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.gambit.guild.GuildGuardEntity>> THIEVES_GUILD_GUARD =
+            ENTITIES.register("thieves_guild_guard", () -> EntityType.Builder.<com.kolodkingal.enhanced.gambit.guild.GuildGuardEntity>of(
+                            (type, level) -> new com.kolodkingal.enhanced.gambit.guild.GuildGuardEntity(type, level,
+                                    com.kolodkingal.enhanced.gambit.guild.Guild.THIEVES), MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(8)
+                    .build("thieves_guild_guard"));
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.gambit.guild.GuildGuardEntity>> ASSASSINS_GUILD_GUARD =
+            ENTITIES.register("assassins_guild_guard", () -> EntityType.Builder.<com.kolodkingal.enhanced.gambit.guild.GuildGuardEntity>of(
+                            (type, level) -> new com.kolodkingal.enhanced.gambit.guild.GuildGuardEntity(type, level,
+                                    com.kolodkingal.enhanced.gambit.guild.Guild.ASSASSINS), MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(8)
+                    .build("assassins_guild_guard"));
     // ===== vision's mind (3.12) =====
     /** The people of Vision's mind: Dum-E, the AIs, the robots, Ultron, the Human Torch and Dr. Horton. */
     public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.mind.MindNpcEntity>>
@@ -700,6 +726,8 @@ public final class ModEntities {
         attributes(APOCALYPSE, () -> ApocalypseEntity.createAttributes().build());
         attributes(NANO_ULTRON, () -> com.kolodkingal.enhanced.nano.NanoUltronEntity.createAttributes().build());
         attributes(NANO_INFECTED, () -> com.kolodkingal.enhanced.nano.NanoInfectedEntity.createAttributes().build());
+        attributes(THIEVES_GUILD_GUARD, () -> com.kolodkingal.enhanced.gambit.guild.GuildGuardEntity.thief().build());
+        attributes(ASSASSINS_GUILD_GUARD, () -> com.kolodkingal.enhanced.gambit.guild.GuildGuardEntity.assassin().build());
         attributes(MIND_NPC, () -> com.kolodkingal.enhanced.mind.MindNpcEntity.createAttributes().build());
         // 3.5
         attributes(HELA_SHADOW, () -> HelaShadowEntity.createAttributes().build());

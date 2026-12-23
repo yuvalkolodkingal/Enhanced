@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.hela;
 
+import com.kolodkingal.enhanced.mystique.Unnoticed;
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.asgard.AsgardDimension;
 import com.kolodkingal.enhanced.asgard.AsgardProgress;
@@ -351,7 +352,8 @@ public final class HelaFight extends BossFight {
         List<ServerPlayer> list = new ArrayList<>();
         double reach = arena().containRadius() + 2.0;
         for (ServerPlayer player : present()) {
-            if (!player.isCreative() && !player.isSpectator() && arena().distance(player.position()) <= reach) {
+            if (!player.isCreative() && !player.isSpectator() && !Unnoticed.by(hela, player)
+                    && arena().distance(player.position()) <= reach) {
                 list.add(player);
             }
         }

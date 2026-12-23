@@ -126,6 +126,16 @@ public final class HulkbusterMoves implements SuitMoves {
         NanoBeams.tick(player, data, unibeam());
     }
 
+    /** (3.34.5) A custom hero's: the punches, the grab and Veronica's arm (his beam is the Mark 85's tick's). */
+    public void customTick(ServerPlayer player, PowerData data, long now) {
+        Moves m = MOVES.get(player.getUUID());
+        if (m != null) {
+            punchTick(player, m, now);
+            holdTick(player, data, m, now);
+        }
+        Veronica.tick(player, now);
+    }
+
     @Override
     public void end(ServerPlayer player, PowerData data) {
         NanoBeams.stop(player, data);
@@ -150,10 +160,10 @@ public final class HulkbusterMoves implements SuitMoves {
     public static boolean punch(ServerPlayer player, PowerData data) {
         long now = player.level().getGameTime();
         Moves m = moves(player);
-        if (m.punchSince != 0L || !data.isReady(HeroAbility.IRON_MAN_REPULSOR, now)) {
+        if (m.punchSince != 0L || !data.isReady(HeroAbility.HULKBUSTER_PUNCH, now)) {
             return false;
         }
-        data.startCooldown(HeroAbility.IRON_MAN_REPULSOR, now, NanoTech.cfg(IronManConfig.HULKBUSTER_PUNCH_COOLDOWN,
+        data.startCooldown(HeroAbility.HULKBUSTER_PUNCH, now, NanoTech.cfg(IronManConfig.HULKBUSTER_PUNCH_COOLDOWN,
                 60));
         m.punchSince = now;
         m.punches = 0;
@@ -209,7 +219,7 @@ public final class HulkbusterMoves implements SuitMoves {
     @Nullable
     public static LivingEntity grab(ServerPlayer player, PowerData data) {
         long now = player.level().getGameTime();
-        if (!data.isReady(HeroAbility.IRON_MAN_SHIELD, now)) {
+        if (!data.isReady(HeroAbility.HULKBUSTER_GRAB, now)) {
             return null;
         }
         double reach = NanoTech.cfg(IronManConfig.HULKBUSTER_GRAB_RANGE, 5.0);
@@ -304,7 +314,7 @@ public final class HulkbusterMoves implements SuitMoves {
             return null;
         }
         long now = player.level().getGameTime();
-        data.startCooldown(HeroAbility.IRON_MAN_SHIELD, now, NanoTech.cfg(IronManConfig.HULKBUSTER_GRAB_COOLDOWN,
+        data.startCooldown(HeroAbility.HULKBUSTER_GRAB, now, NanoTech.cfg(IronManConfig.HULKBUSTER_GRAB_COOLDOWN,
                 160));
         if (held instanceof Mob mob) {
             mob.setNoAi(false); // (it flies: a creature without its AI would hang in the air; given back on landing)

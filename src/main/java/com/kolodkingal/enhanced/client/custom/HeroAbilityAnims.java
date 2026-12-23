@@ -86,7 +86,7 @@ public final class HeroAbilityAnims {
         row(HeroAbility.VISION_BODY); // (L2's row, 3.4: a passive body, nothing to act)
         // ===== jim_hammond (3.17) =====
         row(HeroAbility.JIM_BEAM).stances(Stance.VISION_BEAM);
-        row(HeroAbility.JIM_FIREBALL);
+        row(HeroAbility.JIM_FIREBALL).also(GestureId.JIM_THROW).stances(Stance.BEAM_HAND);
         row(HeroAbility.JIM_NOVA).stances(Stance.SOLAR_GATHER, Stance.SOLAR_OVERLOAD);
         row(HeroAbility.JIM_DISGUISE);
         row(HeroAbility.JIM_BODY);
@@ -131,8 +131,8 @@ public final class HeroAbilityAnims {
         row(HeroAbility.SUE_GRAB);
         row(HeroAbility.SUE_HURL);
         row(HeroAbility.SUE_SHIELD); // (3.26.3)
-        row(HeroAbility.TORCH_BLAST);
-        row(HeroAbility.TORCH_FIREBALL);
+        row(HeroAbility.TORCH_BLAST).stances(Stance.VISION_BEAM);
+        row(HeroAbility.TORCH_FIREBALL).also(GestureId.JIM_THROW).stances(Stance.BEAM_HAND);
         row(HeroAbility.TORCH_WALL);
         row(HeroAbility.TORCH_NOVA);
         row(HeroAbility.TORCH_FLAME_ON);
@@ -149,6 +149,16 @@ public final class HeroAbilityAnims {
         row(HeroAbility.DOOM_ARMOR);
         row(HeroAbility.WITCH_ORBS).stances(Stance.BEAM_HAND, Stance.ULTRON_FIRE);
         row(HeroAbility.WITCH_SHAPESHIFT);
+        // ===== gambit (3.31) =====
+        row(HeroAbility.GAMBIT_CHARGE).stances(Stance.BEAM_HAND);
+        row(HeroAbility.GAMBIT_STAFF);
+        row(HeroAbility.GAMBIT_TOUCH);
+        row(HeroAbility.GAMBIT_STAFF_CHARGE);
+        row(HeroAbility.GAMBIT_BODY);
+        // ===== mystique (3.32) =====
+        row(HeroAbility.MYSTIQUE_SHAPESHIFT);
+        row(HeroAbility.MYSTIQUE_WINGS);
+        row(HeroAbility.MYSTIQUE_BODY);
         // ===== billy =====
         // (The Hex Beam begins with the bolt's cast, and with billy.beam off R is the single bolt, told by its cooldown.)
         row(HeroAbility.BILLY_HEX_BEAM).mainCd(GestureId.BILLY_BOLT).stances(Stance.BEAM_HAND);
@@ -370,7 +380,7 @@ public final class HeroAbilityAnims {
         row(HeroAbility.FALCON_BODY).stances(Stance.FALCON_GLIDE);
         live(Live.FALCON_DIVING, HeroAbility.FALCON_DIVE);
         live(Live.FALCON_WING_SHIELD, HeroAbility.FALCON_WING_SHIELD);
-        live(Live.FALCON_GLIDING, HeroAbility.FALCON_BODY);
+        live(Live.FALCON_GLIDING, HeroAbility.FALCON_BODY, HeroAbility.FALCON_GLIDE);
         // ===== love (3.8) =====
         // (Her throw is the cooldown of R; her lightning and her eyes her states; the catch and the strike her
         // client's.)
@@ -379,6 +389,52 @@ public final class HeroAbilityAnims {
         row(HeroAbility.LOVE_EYE_LASER).main(GestureId.LOVE_EYE_LASER);
         row(HeroAbility.LOVE_BIFROST);
         row(HeroAbility.LOVE_BODY);
+        // ===== every ability of every hero (3.34.5) =====
+        row(HeroAbility.DOOM_BLADE).stances(Stance.NANO_BLADES);
+        row(HeroAbility.ICEMAN_THERMAL);
+        row(HeroAbility.TORCH_THERMAL);
+        row(HeroAbility.PHOENIX_FORCE_FIELD);
+        row(HeroAbility.PHOENIX_MATTER);
+        row(HeroAbility.PHOENIX_TAKE_OVER);
+        row(HeroAbility.FALCON_GLIDE).stances(Stance.FALCON_GLIDE);
+        row(HeroAbility.WANDA_ULTIMATE);
+        row(HeroAbility.WANDA_CHAOS_CANNON).stances(Stance.BEAM_WANDA);
+        row(HeroAbility.WANDA_UNIVERSE);
+        row(HeroAbility.WANDA_SKY_RUNES);
+        row(HeroAbility.WANDA_EYE_LIGHT);
+        row(HeroAbility.WANDA_EYE_SIGHT);
+        row(HeroAbility.WANDA_TAKE_OVER);
+        row(HeroAbility.WANDA_BANISH);
+        row(HeroAbility.WANDA_NEXUS_PORTAL);
+        row(HeroAbility.WANDA_RED_PORTALS);
+        row(HeroAbility.WANDA_ERUPTION);
+        row(HeroAbility.WANDA_CHAOS_PORTAL);
+        row(HeroAbility.BILLY_CHAOS_PORTAL);
+        row(HeroAbility.BILLY_DEMIURGE);
+        row(HeroAbility.BILLY_GIFT);
+        row(HeroAbility.VISION_SOLAR_BEAM).stances(Stance.VISION_BEAM);
+        row(HeroAbility.VISION_SOLAR_OVERLOAD).stances(Stance.SOLAR_GATHER, Stance.SOLAR_OVERLOAD);
+        row(HeroAbility.VISION_SOLAR_EYES).stances(Stance.SOLAR_EYES);
+        row(HeroAbility.SPIDER_COSMIC_BLAST).stances(Stance.BEAM_HAND);
+        row(HeroAbility.SPIDER_COSMIC_EYES);
+        row(HeroAbility.SPIDER_COSMIC_PORTALS);
+        row(HeroAbility.SPIDER_COSMIC_WORLD);
+        row(HeroAbility.THOR_ALLFATHER);
+        row(HeroAbility.IRON_MARK1_FLAMETHROWER).main(GestureId.IRON_FLAME).stances(Stance.IRON_FLAME);
+        row(HeroAbility.IRON_MARK1_BOOST).main(GestureId.IRON_BOOST).also(GestureId.IRON_CRASH_LAND);
+        row(HeroAbility.IRON_MARK1_ROCKET).main(GestureId.IRON_ARM_ROCKET);
+        row(HeroAbility.IRON_MARK1_BRACE).main(GestureId.IRON_BRACE).stances(Stance.IRON_BRACING);
+        row(HeroAbility.IRON_MARK1_PUNCH).main(GestureId.IRON_HEAVY_PUNCH);
+        row(HeroAbility.IRON_MARK3_DOUBLE_BLAST).main(GestureId.IRON_DOUBLE_BLAST);
+        row(HeroAbility.IRON_MARK3_FLARES).main(GestureId.IRON_FLARES);
+        row(HeroAbility.IRON_MARK3_MISSILES).main(GestureId.IRON_MISSILES);
+        row(HeroAbility.IRON_MARK5_DASH).main(GestureId.IRON_DASH_PUNCH);
+        row(HeroAbility.IRON_MARK5_LASER).main(GestureId.IRON_LASER_BURST);
+        row(HeroAbility.IRON_NANO_BLADE);
+        row(HeroAbility.IRON_NANO_CANNON);
+        row(HeroAbility.HULKBUSTER_PUNCH);
+        row(HeroAbility.HULKBUSTER_GRAB);
+        row(HeroAbility.HULKBUSTER_ARM);
         // ===== variants (3.5, the creator lane) =====
         // (A variant row is bound as its parent's Sneak variant, so the parent's routes and cast marker act it. Its own
         // row plays the parent's variant gesture on the marker when a cooldown tells it, and may start all the parent's
@@ -435,7 +491,7 @@ public final class HeroAbilityAnims {
         live(Live.SANDSTORM, HeroAbility.APOCALYPSE_BESTOW);
         live(Live.BEAMING, HeroAbility.BILLY_HEX_BEAM, HeroAbility.AGATHA_PURPLE_BEAM, HeroAbility.CYCLOPS_OPTIC_BLAST, HeroAbility.CYCLOPS_GLASSES);
         live(Live.CYCLOPS_UNLEASHED, HeroAbility.CYCLOPS_GLASSES);
-        live(Live.MIND_LINKED, HeroAbility.XAVIER_TAKE_OVER);
+        live(Live.MIND_LINKED, HeroAbility.XAVIER_TAKE_OVER, HeroAbility.WANDA_TAKE_OVER, HeroAbility.PHOENIX_TAKE_OVER);
         live(Live.XAVIER_FOCUS, HeroAbility.XAVIER_MENTAL_BLAST, HeroAbility.XAVIER_FREEZE_MINDS);
         live(Live.CEREBRO, HeroAbility.XAVIER_CEREBRO);
         live(Live.SURFACE_WALL, HeroAbility.QUICKSILVER_WALL_RUN, HeroAbility.TOMMY_TIME);
@@ -471,6 +527,12 @@ public final class HeroAbilityAnims {
         live(Live.DOOM_CASTING, HeroAbility.DOOM_ORBS, HeroAbility.DOOM_ABSORB, HeroAbility.WITCH_ORBS);
         live(Live.DOOM_BARRAGE, HeroAbility.DOOM_ORBS, HeroAbility.WITCH_ORBS);
         live(Live.DOOM_SUMMONING, HeroAbility.DOOM_WITCHES);
+        // 3.34.5
+        live(Live.JIM_THROW, HeroAbility.JIM_FIREBALL, HeroAbility.TORCH_FIREBALL);
+        live(Live.SOLAR_BEAM, HeroAbility.VISION_SOLAR_BEAM);
+        live(Live.GAMBIT_CHARGING, HeroAbility.GAMBIT_CHARGE);
+        live(Live.GAMBIT_THROWING, HeroAbility.GAMBIT_CHARGE, HeroAbility.GAMBIT_TOUCH);
+        live(Live.MYSTIQUE_WINGS, HeroAbility.MYSTIQUE_WINGS);
         // (PINNED, LIFTED and MIND_CONTROLLED are what is done to a player, not what he does: no ability owns them.)
         toggle(Toggle.FROST_GIANT, HeroAbility.LOKI_FROST_GIANT);
         toggle(Toggle.GOD_OF_THUNDER, HeroAbility.THOR_THUNDER);

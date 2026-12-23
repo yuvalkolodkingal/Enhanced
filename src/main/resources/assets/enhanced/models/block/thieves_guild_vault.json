@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "enhanced:block/thieves_guild_vault_front",
+    "side": "enhanced:block/thieves_guild_vault_side",
+    "top": "enhanced:block/thieves_guild_vault_side"
+  }
+}

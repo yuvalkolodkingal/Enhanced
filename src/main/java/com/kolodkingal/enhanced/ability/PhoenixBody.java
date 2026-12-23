@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.ability;
 
+import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.power.Power;
 import com.kolodkingal.enhanced.power.PowerData;
 import com.kolodkingal.enhanced.power.Powers;
@@ -34,7 +35,7 @@ public final class PhoenixBody {
     }
 
     public static boolean is(PowerData data) {
-        return data.power() == Power.PHOENIX;
+        return data.power() == Power.PHOENIX || data.power() == Power.CUSTOM && data.has(HeroAbility.PHOENIX_TAKE_OVER);
     }
 
     /** Whether this mind is one she can never enter: the Scarlet Witch's, Billy's or Spider-Man's. */

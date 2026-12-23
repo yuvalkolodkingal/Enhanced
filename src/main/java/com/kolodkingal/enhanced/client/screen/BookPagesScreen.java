@@ -2,9 +2,11 @@ package com.kolodkingal.enhanced.client.screen;
 
 import com.kolodkingal.enhanced.ability.UltimateWanda;
 import com.kolodkingal.enhanced.darkhold.DarkholdBook;
+import com.kolodkingal.enhanced.gambit.guild.WhiteDevilProphecyItem;
 import com.kolodkingal.enhanced.power.Power;
 import com.kolodkingal.enhanced.power.PowerData;
 import com.kolodkingal.enhanced.power.Powers;
+import com.kolodkingal.enhanced.registry.ModItems;
 import com.kolodkingal.enhanced.vishanti.VishantiBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -18,6 +20,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
@@ -38,7 +41,9 @@ import java.util.Locale;
 public class BookPagesScreen extends Screen {
     public enum Kind {
         DARKHOLD("darkhold", 4),
-        VISHANTI("vishanti", 2);
+        VISHANTI("vishanti", 2),
+        /** (3.34) The prophecy of the White Devil: its words, and how the two guilds are made one. */
+        WHITE_DEVIL("white_devil", 2);
 
         final String id;
         final int pages;
@@ -67,7 +72,24 @@ public class BookPagesScreen extends Screen {
         if (DarkholdBook.holds(player)) {
             return Kind.DARKHOLD;
         }
-        return VishantiBook.holds(player) ? Kind.VISHANTI : null;
+        if (VishantiBook.holds(player)) {
+            return Kind.VISHANTI;
+        }
+        return WhiteDevilProphecyItem.holds(player) ? Kind.WHITE_DEVIL : null;
+    }
+
+    /** Whether this very book is in one of the player's hands. */
+    private static boolean holds(Player player, Kind kind) {
+        return switch (kind) {
+            case DARKHOLD -> DarkholdBook.holds(player);
+            case VISHANTI -> VishantiBook.holds(player);
+            case WHITE_DEVIL -> WhiteDevilProphecyItem.holds(player);
+        };
+    }
+
+    /** Opens the prophecy (used in the hand). */
+    public static void openProphecy() {
+        Minecraft.getInstance().setScreen(new BookPagesScreen(Kind.WHITE_DEVIL));
     }
 
     /** Opens the pages of the book in the hand; false if no book is held. */
@@ -84,7 +106,7 @@ public class BookPagesScreen extends Screen {
     /** The key of the potential page for this reader (Vishanti page 2). */
     public static String potentialKey(Player player) {
         PowerData data = Powers.get(player);
-        String id = UltimateWanda.is(data) ? "ultimate_wanda" : data.power().name().toLowerCase(Locale.ROOT);
+        String id = UltimateWanda.herself(data) ? "ultimate_wanda" : data.power().name().toLowerCase(Locale.ROOT);
         String key = "book.enhanced.vishanti.potential." + id;
         return I18n.exists(key) ? key : "book.enhanced.vishanti.potential.other";
     }
@@ -134,7 +156,7 @@ public class BookPagesScreen extends Screen {
     @Override
     public void tick() {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || !player.isAlive() || held(player) != kind) {
+        if (player == null || !player.isAlive() || !holds(player, kind)) {
             onClose();
         }
     }
@@ -148,6 +170,8 @@ public class BookPagesScreen extends Screen {
         int right = width / 2 + GAP / 2;
         if (kind == Kind.DARKHOLD) {
             darkholdSpread(graphics, left, top, time);
+        } else if (kind == Kind.WHITE_DEVIL) {
+            prophecySpread(graphics, left, top, time);
         } else {
             vishantiSpread(graphics, left, top, time);
         }
@@ -162,8 +186,9 @@ public class BookPagesScreen extends Screen {
     /** The text of page {@code index} (from 0) at its place. */
     private void page(GuiGraphics graphics, int index, int x, int y) {
         boolean dark = kind == Kind.DARKHOLD;
-        int titleColor = dark ? 0xFF5A0A0A : 0xFFFFFFFF;
-        int textColor = dark ? 0xFF1E1614 : 0xFFDCEBFF;
+        boolean prophecy = kind == Kind.WHITE_DEVIL;
+        int titleColor = dark ? 0xFF5A0A0A : prophecy ? 0xFFFF4A50 : 0xFFFFFFFF;
+        int textColor = dark ? 0xFF1E1614 : prophecy ? 0xFFF2ECF6 : 0xFFDCEBFF;
         Component pageTitle;
         Component body;
         Player player = Minecraft.getInstance().player;
@@ -182,13 +207,16 @@ public class BookPagesScreen extends Screen {
             ty += 10;
         }
         ty += 6;
+        if (prophecy && index == 1) {
+            ty = emblems(graphics, x + PAGE_W / 2, ty + 4);
+        }
         List<FormattedCharSequence> lines = font.split(body, inner);
         int room = (y + pageH - 22 - ty) / 9;
         for (int i = 0; i < Math.min(room, lines.size()); i++) {
             graphics.drawString(font, lines.get(i), x + 11, ty + i * 9, textColor, false);
         }
         Component number = Component.translatable("book.enhanced.page_of", index + 1, kind.pages);
-        graphics.drawString(font, number, x + PAGE_W / 2 - font.width(number) / 2, y + pageH - 14, dark ? 0xFF4A3A34 : 0xFF8FB8FF, false);
+        graphics.drawString(font, number, x + PAGE_W / 2 - font.width(number) / 2, y + pageH - 14, dark ? 0xFF4A3A34 : prophecy ? 0xFF9A86A8 : 0xFF8FB8FF, false);
     }
 
     /** The Darkhold open: pages of ash, smudged, their edges burnt black and glowing with embers. */
@@ -244,6 +272,65 @@ public class BookPagesScreen extends Screen {
             g.fill(sx, sy, sx + 2, sy + 2, i % 3 == 0 ? 0xFF2A2222 : 0xFFFF7A1A);
         }
         g.drawCenteredString(font, title.copy().withStyle(s -> s.withBold(true).withColor(0xC0352A)), width / 2, top - 16, 0xFFFFFFFF);
+    }
+
+    /** The two emblems with the prophecy between them, and the amulet they make; where the text goes on under them. */
+    private static int emblems(GuiGraphics g, int middle, int y) {
+        g.renderItem(new ItemStack(ModItems.THIEVES_GUILD_EMBLEM.get()), middle - 38, y);
+        g.renderItem(new ItemStack(ModItems.WHITE_DEVIL_PROPHECY.get()), middle - 8, y);
+        g.renderItem(new ItemStack(ModItems.ASSASSINS_GUILD_EMBLEM.get()), middle + 22, y);
+        g.fill(middle - 1, y + 19, middle + 1, y + 27, 0xFFB0202A);
+        g.fill(middle - 3, y + 25, middle + 3, y + 27, 0xFFB0202A);
+        g.renderItem(new ItemStack(ModItems.UNION_AMULET.get()), middle - 8, y + 30);
+        return y + 54;
+    }
+
+    /** The prophecy open: pages black as the shadows he comes out of, framed in violet, two red eyes watching over them. */
+    private void prophecySpread(GuiGraphics g, int left, int top, float time) {
+        int w = PAGE_W * 2 + GAP;
+        g.fill(left - 6, top - 6, left + w + 6, top + pageH + 6, 0xFF0C0712);
+        g.fill(left - 4, top - 4, left + w + 4, top + pageH + 4, 0xFF5A2C78);
+        g.fill(left - 3, top - 3, left + w + 3, top + pageH + 3, 0xFF140C1C);
+        for (int side = 0; side < 2; side++) {
+            int x = side == 0 ? left : left + PAGE_W + GAP;
+            g.fill(x, top, x + PAGE_W, top + pageH, 0xFF241A2E);
+            RandomSource worn = RandomSource.create(1131L + side);
+            for (int i = 0; i < 46; i++) {
+                int s = 4 + worn.nextInt(12);
+                int sx = x + worn.nextInt(PAGE_W - s);
+                int sy = top + worn.nextInt(pageH - s);
+                g.fill(sx, sy, sx + s, sy + s / 2 + 1, i % 2 == 0 ? 0x20000000 : 0x14C8A8E0);
+            }
+            g.fill(x + 4, top + 4, x + PAGE_W - 4, top + 5, 0xFF6E3A92);
+            g.fill(x + 4, top + pageH - 5, x + PAGE_W - 4, top + pageH - 4, 0xFF6E3A92);
+            g.fill(x + 4, top + 4, x + 5, top + pageH - 4, 0xFF6E3A92);
+            g.fill(x + PAGE_W - 5, top + 4, x + PAGE_W - 4, top + pageH - 4, 0xFF6E3A92);
+        }
+        // shadows curling up from the foot of the pages
+        for (int i = 0; i < 18; i++) {
+            float rise = (time * 0.5F + i * 29) % (pageH * 0.6F);
+            int sx = left + (int) ((i * 47 + Mth.sin(time * 0.04F + i) * 10) % (w - 8));
+            int sy = top + pageH - 6 - (int) rise;
+            int a = (int) (70 * (1.0F - rise / (pageH * 0.6F)));
+            g.fill(sx, sy, sx + 6, sy + 4, (a << 24) | 0x9A4CC8);
+        }
+        // the eyes, at the foot of the first page; they shut now and then
+        boolean shut = time % 90.0F < 5.0F;
+        int ex = (rtl() ? left + PAGE_W + GAP : left) + PAGE_W / 2;
+        int ey = top + pageH - 44;
+        for (int side = -1; side <= 1; side += 2) {
+            int cx = ex + side * 20;
+            int half = shut ? 1 : 5;
+            for (int dy = -half; dy <= half; dy++) {
+                int wide = (int) (12 * Math.sqrt(1.0 - dy * dy / (double) ((half + 1) * (half + 1))));
+                g.fill(cx - wide, ey + dy, cx + wide, ey + dy + 1, shut ? 0xFF5A0A12 : 0xFFD8141E);
+            }
+            if (!shut) {
+                g.fill(cx - 2, ey - 3, cx + 2, ey + 4, 0xFF060206);
+                g.fill(cx - 3, ey - 2, cx + 3, ey + 3, 0xFF060206);
+            }
+        }
+        g.drawCenteredString(font, title.copy().withStyle(s -> s.withBold(true).withColor(0xF2ECF6)), width / 2, top - 18, 0xFFFFFFFF);
     }
 
     /** The Book of the Vishanti open: pages of deep blue in a frame of silver-blue, a light shining from its heart. */

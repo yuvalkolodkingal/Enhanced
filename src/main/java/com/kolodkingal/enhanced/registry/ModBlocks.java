@@ -485,6 +485,19 @@ public final class ModBlocks {
                     .strength(2.0F, 6.0F)
                     .sound(SoundType.METAL)
                     .noOcclusion());
+    // ===== gambit's quest (3.34) =====
+    /** The vaults of the Thieves' and the Assassins' Guild: nothing breaks them, a patient hand cracks them. */
+    public static final BlockEntry<com.kolodkingal.enhanced.gambit.guild.GuildVaultBlock> THIEVES_GUILD_VAULT = guildVault("thieves_guild_vault", com.kolodkingal.enhanced.gambit.guild.Guild.THIEVES);
+    public static final BlockEntry<com.kolodkingal.enhanced.gambit.guild.GuildVaultBlock> ASSASSINS_GUILD_VAULT = guildVault("assassins_guild_vault", com.kolodkingal.enhanced.gambit.guild.Guild.ASSASSINS);
+
+    private static BlockEntry<com.kolodkingal.enhanced.gambit.guild.GuildVaultBlock> guildVault(String name, com.kolodkingal.enhanced.gambit.guild.Guild guild) {
+        return BLOCKS.registerBlock(name, properties -> new com.kolodkingal.enhanced.gambit.guild.GuildVaultBlock(properties, guild), BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL)
+                .strength(-1.0F, 3600000.0F)
+                .sound(SoundType.METAL)
+                .pushReaction(PushReaction.BLOCK)
+                .noLootTable());
+    }
     // ===== spellbooks =====
     /**
      * The Earth Wall of the green magic: packed earth raised from the ground that crumbles by itself after a while. It is

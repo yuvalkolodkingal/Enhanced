@@ -1,6 +1,6 @@
 # Heroes' Abilities
 
-Since 3.4 every ability of every hero of the mod is a power a [custom hero](Hero-Creator) can pick in the Hero Creator: **81 abilities** of sixteen heroes, since 3.5 **99** of nineteen (Heimdall, Odin and Hela added), since 3.6 **111** of twenty-one (Doctor Strange and the Hulk added), since 3.7 **123** of twenty-three (Wolverine and Deadpool added), and since 3.8 **150** of twenty-eight (Captain America, Red Hulk, Iron Man, Falcon and Love added), with every Sneak variant also [a card of its own](#the-sneak-variants-cards-of-their-own-35): **221 cards** in all. Since 3.6 there are also six [stone rows](#the-infinity-stones-36), one for each Infinity Stone. This page lists them all, hero by hero.
+Since 3.4 every ability of every hero of the mod is a power a [custom hero](Hero-Creator) can pick in the Hero Creator: **81 abilities** of sixteen heroes, since 3.5 **99** of nineteen (Heimdall, Odin and Hela added), since 3.6 **111** of twenty-one (Doctor Strange and the Hulk added), since 3.7 **123** of twenty-three (Wolverine and Deadpool added), and since 3.8 **150** of twenty-eight (Captain America, Red Hulk, Iron Man, Falcon and Love added), with every Sneak variant also [a card of its own](#the-sneak-variants-cards-of-their-own-35): **221 cards** in all. The heroes added since are here too, and since 3.34.5 [every last ability of every hero](#every-ability-of-every-hero-3345): **386 cards**. Since 3.6 there are also six [stone rows](#the-infinity-stones-36), one for each Infinity Stone. This page lists them all, hero by hero.
 
 Hebrew: [עברית](Hero-Abilities-HE)
 
@@ -474,7 +474,82 @@ Since 3.5 every Sneak variant of the heroes is **a card of its own** too, so you
 
 **The Scarlet Witch's Build Magic** is a card of its own too (3.5): **Build Magic (Scarlet Witch)** `wanda.build_magic`, on **Y**, 10 points (no slider): build, copy and change the world with magic by the Scarlet Witch's rules (no meter, and her **Instant** switch). A hero may have hers or Billy's (`billy.build_magic`), not both.
 
-Heimdall's, Odin's and Hela's Sneak variants are not cards of their own: they come with their abilities (the tables above). Doctor Strange's and the Hulk's are (3.6), except the Hulk's **Switch Hulk**, which is only the real Hulk's; and so are all of Wolverine's and Deadpool's (3.7), and all of the 3.8 heroes' (Captain America's five, Red Hulk's four, Iron Man's three, Falcon's four and Love's two). The suits' other moves (the Mark 1's flamethrower, the Mark 3's flares, the Mark 5's dash punch, the Mark 50's nano cannon, the Hulkbuster's punches and Veronica...) are not cards: a custom hero wears no suit.
+Heimdall's, Odin's and Hela's Sneak variants, and the moves of Iron Man's other suits, are cards too since 3.34.5: see [below](#every-ability-of-every-hero-3345).
+
+## Every ability of every hero (3.34.5)
+
+Since 3.34.5 nothing a hero can do is missing from the Hero Creator: **386 cards** of the heroes in all. These **61** are the new ones: the Sneak variants of Heimdall, Odin and Hela, the second powers on the flying keys, the Scarlet Witch's, Wiccan's, Vision's, Spider-Man's and Thor's other forms, and the moves of Iron Man's other suits. Your hero needs no suit for them.
+
+* **Key**: where **Auto** puts it when the key is free, or the ability whose Sneak variant it is. You may put any of them on any key.
+* **Needs Ultimate**: anyone may put such a card in a hero, but it works only for a player who has Ultimate (an operator turns it on with `/enhanced ultimate true`, or for one player with `/enhanced ultimate grant <player>`), as it does for the hero himself. Without it the key tells you so.
+* **Needs another card**: Cosmic Spider-Man's powers need the *Cosmic Spider-Man* card, Wiccan's gift needs the *Demiurge* card, and the runes in the sky need *Take Over a Universe*.
+* Only one of a kind fits in a hero: one Ultimate form, one charged beam, one mind link and one screen of portals.
+
+| Card (id) | Key | What it does |
+|---|---|---|
+| **Lunge (Heimdall)** `heimdall.lunge` | `heimdall.hofund` + Sneak | Dash forward and thrust with your sword. |
+| **Far Sight (Heimdall)** `heimdall.far_sight` | `heimdall.sight` + Sneak | Hold to zoom far, like a spyglass. |
+| **Bifrost where you look (Heimdall)** `heimdall.bifrost_look` | `heimdall.bifrost` + Sneak | The rainbow takes you to the place you look at. |
+| **Gatekeeper's Call (Heimdall)** `heimdall.gatekeepers_call` | `heimdall.ward` + Sneak | Einherjar warriors come to your side and fight for you. |
+| **Bifrost for a friend (Heimdall)** `heimdall.bifrost_friend` | `heimdall.strike` + Sneak | Send the player you look at through the Bifrost. |
+| **Spear Throw (Odin)** `odin.spear_throw` | `odin.gungnir` + Sneak | Throw Gungnir; it flies through your foes and comes back. |
+| **Heal (Odin)** `odin.heal` | `odin.odinforce` + Sneak | The Odinforce heals you and the friends near you. |
+| **Odinforce Wave (Odin)** `odin.odinforce_wave` | `odin.banish` + Sneak | A golden wave throws back everyone round you. |
+| **Ravens' Report (Odin)** `odin.ravens_report` | `odin.ravens` + Sneak | Huginn and Muninn tell you who is near and where. |
+| **Odinsleep (Odin)** `odin.odinsleep` | `odin.command` + Sneak | Fall into a deep sleep that heals you and fills your power. |
+| **Blade Rain (Hela)** `hela.blade_rain` | `hela.necroswords` + Sneak | Necroswords rain from the sky where you look. |
+| **Blade Burst (Hela)** `hela.blade_burst` | `hela.blade_wall` + Sneak | Blades burst out of the ground all round you. |
+| **Death Dash (Hela)** `hela.death_dash` | `hela.goddess` + Sneak | Dash through your foes and cut them as you pass. |
+| **Fenris (Hela)** `hela.fenris` | `hela.army` + Sneak | Call the giant wolf Fenris to fight for you. |
+| **Track (Beast)** `beast.track` | `beast.scent` + Sneak | Follow the scent of the creature you look at, wherever it goes. |
+| **Magic Blade (Doctor Doom)** `doctor_doom.magic_blade` | Sneak + G | A blade of green magic on your arm: every blow is a slash. |
+| **Thermal Vision (Iceman)** `iceman.thermal_vision` | Sneak + G | See warm bodies through walls and in the dark. |
+| **Thermal Vision (Human Torch)** `human_torch.thermal_vision` | Sneak + G | See warm bodies through walls and in the dark. |
+| **Force Field (Jean Grey)** `phoenix.force_field` | Sneak + G | A psionic field round you stops what is thrown at you. |
+| **Matter Manipulation (Jean Grey)** `phoenix.matter` | Sneak + N | Reshape the block you look at: into the block in your hand, or sand to glass, cobblestone to stone... |
+| **Wing Flight (Falcon)** `falcon.glide` | Sneak + G | Spread your wings and glide. Wear the Falcon Exo-Wings for it. |
+| **Ultimate Form (Scarlet Witch)** `wanda.ultimate_form` | G | Become as strong as Ultimate Wanda: every power hits far harder. Press again to let it go. Needs Ultimate. |
+| **Giant Chaos Beam (Scarlet Witch)** `wanda.chaos_cannon` | R | Hold to charge, let go to fire a giant red beam. Needs Ultimate. |
+| **Take Over a Universe (Scarlet Witch)** `wanda.take_universe` | R | The world you are in is yours: its creatures obey you. Sneak: let every universe go. Needs Ultimate. |
+| **Let the Universes Go (Scarlet Witch)** `wanda.release_universes` | `wanda.take_universe` + Sneak | Every universe you took is free again. Needs Take Over a Universe. |
+| **Sky Runes (Scarlet Witch)** `wanda.sky_runes` | B | Red runes fill the sky of a universe you took. Needs Take Over a Universe. Needs Ultimate. |
+| **Light of the Eye (Scarlet Witch)** `wanda.eye_light` | N | Red light from the Eye of Agamotto: hidden foes show, foes are held fast and the undead burn. Needs Ultimate. |
+| **Sight of the Eye (Scarlet Witch)** `wanda.eye_sight` | N | Every creature round you glows, and you are told how the players near you are doing. Needs Ultimate. |
+| **Take Over a Body (Scarlet Witch)** `wanda.take_over` | V | Your mind enters the creature or player you look at. Press again to come back. Needs Ultimate. |
+| **Banishment (Scarlet Witch)** `wanda.banish` | R | Throw the one you look at out of this universe. Needs Ultimate. |
+| **Portal to the Nexus (Scarlet Witch)** `wanda.nexus_portal` | R | Open a red portal to the Nexus Between Universes. Needs Ultimate. |
+| **Red Portals (Scarlet Witch)** `wanda.red_portals` | V | A screen of your places and all the worlds: pick one and a red portal opens. Needs Ultimate. |
+| **Chaos Eruption (Scarlet Witch)** `wanda.chaos_eruption` | B | Chaos magic bursts out of you on every side. Needs Ultimate. |
+| **Chaos Portal (Scarlet Witch)** `wanda.chaos_portal` | V | Tear a portal of chaos magic to another universe. |
+| **Chaos Portal (Wiccan)** `billy.chaos_portal` | V | Tear a blue portal to another universe. |
+| **Demiurge (Wiccan)** `billy.demiurge` | N | Become as strong as the Demiurge: every power hits far harder. Press again to let it go. Needs Ultimate. |
+| **Gift of Magic (Wiccan)** `billy.gift_of_magic` | G | As the Demiurge, give another player a power of magic. Needs Demiurge. Needs Ultimate. |
+| **Take Over a Body (Jean Grey)** `phoenix.take_over` | B | Your mind enters the creature or player you look at. Press again to come back. |
+| **Solar Beam (Solar Jewel Vision)** `vision.solar_beam` | R | Hold: a golden beam of sunlight. The sun fills your jewel. |
+| **Solar Overload (Solar Jewel Vision)** `vision.solar_overload` | N | All the light in your jewel in one great beam. |
+| **Heat Eyes (Solar Jewel Vision)** `vision.solar_eyes` | B | Hold: two thin beams of heat from your eyes. |
+| **Cosmic Blast (Cosmic Spider-Man)** `spider.cosmic_blast` | R | Hold: a beam of cosmic power from your hand. Needs Cosmic Spider-Man. Needs Ultimate. |
+| **Cosmic Eye Beams (Cosmic Spider-Man)** `spider.cosmic_eye_beams` | B | Hold: beams of cosmic power from your eyes. Needs Cosmic Spider-Man. Needs Ultimate. |
+| **Cosmic Portals (Cosmic Spider-Man)** `spider.cosmic_portals` | N | A screen of your places and all the worlds: pick one and a portal opens. Needs Cosmic Spider-Man. Needs Ultimate. |
+| **World Portal (Cosmic Spider-Man)** `spider.world_portal` | N | Open a portal to the next world. Needs Cosmic Spider-Man. Needs Ultimate. |
+| **All-Father (Thor)** `thor.all_father` | always on | Hold Gungnir and you are the All-Father: gold lightning and powers three times as strong. |
+| **Flamethrower (Mark 1)** `iron_man.mark1_flamethrower` | R | Hold: fire pours from your arms. |
+| **Rocket Boost (Mark 1)** `iron_man.mark1_rocket_boost` | G | Your boots fire and throw you up and forward, then you crash down unhurt. |
+| **Arm Rocket (Mark 1)** `iron_man.mark1_arm_rocket` | V | Fire a rocket from your arm. |
+| **Brace (Mark 1)** `iron_man.mark1_brace` | B | Hold: cross your arms and take far less damage. |
+| **Heavy Punch (Mark 1)** `iron_man.mark1_heavy_punch` | N | An iron punch that sends your foe flying. |
+| **Double Blast (Mark 3)** `iron_man.mark3_double_blast` | R | Both palms fire at once. |
+| **Flares (Mark 3)** `iron_man.mark3_flares` | B | Flares burst out: monsters lose you for a while and missiles chase the flares. |
+| **Shoulder Missiles (Mark 3)** `iron_man.mark3_missiles` | N | Four small missiles fly straight at where you aim. |
+| **Dash Punch (Mark 5)** `iron_man.mark5_dash_punch` | B | Shoot forward and punch the first thing in your way. |
+| **Laser Burst (Mark 5)** `iron_man.mark5_laser_burst` | N | A red laser ring sweeps round you and cuts every foe in it. |
+| **Nano Blade (Mark 50)** `iron_man.nano_blade` | R | A blade forms on your arm for your next blows. Press again to melt it. |
+| **Nano Cannon (Mark 50)** `iron_man.nano_cannon` | N | Hold to charge, let go for a great laser. |
+| **Hulkbuster Punch** `iron_man.hulkbuster_punch` | R | Five fast punches with a giant fist; the last one throws your foe back. |
+| **Hulkbuster Grab** `iron_man.hulkbuster_grab` | B | Grab a foe, press again to throw it. |
+| **Veronica's Repair** `iron_man.veronica_arm` | N | Veronica drops new parts: your armour is mended and your suit energy fills up. |
+
+Two things are not cards, because they are not a power of their own: the Hulk's **Switch Hulk** (it changes which Hulk you are), and what [Rogue](Rogue) takes from others (you pick those powers themselves).
 
 ## Related
 

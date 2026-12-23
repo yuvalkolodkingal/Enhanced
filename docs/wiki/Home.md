@@ -52,17 +52,31 @@ Hebrew: [עברית, דף הבית](Home-HE)
 | [Beast](Beast) | Hank McCoy (3.22) | Do the old **Professor X's** mission: 10 potions | Climbing walls and ceilings, the Pounce, the Claw Dash, the Keen Scent |
 | [Rogue](Rogue) | Anna Marie (3.23) | **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator); no item or place in survival yet. | **Power Absorption**: strike a hero and his powers are hers |
 | [Nightcrawler](Nightcrawler) | Kurt Wagner (3.24) | **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator); no item or place in survival yet. | *BAMF*: teleporting, alone or with friends, a tail that fights, walls and ceilings, the shadows |
+| [Gambit](Gambit) | Remy LeBeau (3.31) | The [thieves' temple and the two guilds](Gambit#becoming-gambit) in the X-Men's universe: craft the **Amulet of Union** and hold it (3.34). | Charges anything with energy and throws it to explode: playing cards, swords, blocks; a steel staff; a touch that blows up walls |
+| [Mystique](Mystique) | Raven Darkhölme (3.32) | **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator); no item or place in survival yet. | Changes shape: a random animal, or the very creature or player she looks at, with what the animal can do; grows wings; strong and quick |
 | [The Fantastic Four](Fantastic-Four) | Mister Fantastic, the Invisible Woman, the Human Torch and the Thing (3.26) | In [Earth-828](Fantastic-Four), board the **rocket** by the Baxter Building and choose when the cosmic rays strike. Any hero is replaced. | Stretching, invisibility and force fields, living fire, a body of rock |
 | [Doctor Doom](Doctor-Doom) | Victor von Doom (a boss, 3.29) | Beat him in [Latveria](Latveria) and use **Doom's Mask** | Dark magic, a magic blade, shields, his three witches, rune traps, absorbing powers |
 | [Witch of Latveria](Doctor-Doom) | A masked witch of Doom's court (3.29) | Accept **Doom's deal** | Dark orbs, the rotting barrage, flight, shapeshifting; three colours |
 | [Jim Hammond](Jim-Hammond) | The android first Human Torch (3.17) | Use the **Source Code** as a player who is not Vision | A continuous **Fire Beam** (fed by his solar charge), fireballs, the **Nova Flame** (charge, release; burns everything along its path; charged, makes magma), fire immunity, a tough body that heals five times as fast, a body in flames while he flies |
-| [A hero of your own](Hero-Creator) | Anyone you like | In Creative mode, use the **Hero Creator** | Thirty powers, all **150 abilities of the heroes** and the six **Infinity Stones** to mix, each with a strength, on ten keys (plain or Sneak), with the heroes' moves, your colours, skin, cape and aura, saved to a file |
+| [A hero of your own](Hero-Creator) | Anyone you like | In Creative mode, use the **Hero Creator** | Thirty powers, all **386 abilities of the heroes** and the six **Infinity Stones** to mix, each with a strength, on ten keys (plain or Sneak), with the heroes' moves, your colours, skin, cape and aura, saved to a file |
 | [Hela](Hela) | The Goddess of Death (a boss, 3.5) | Break **Hela's Seal** in Asgard's throne room, beat her, and hold her **Headdress** for three seconds | A fight in three phases with necroswords, walls of blades, berserkers, Fenris and the Strength of Asgard, with Asgard's warriors beside you. The reward makes you Hela: blades, spikes, the Goddess of Death, the risen dead and Fenris, Death's Grasp |
 | [Apocalypse](Apocalypse) | En Sabah Nur, the first mutant (a boss) | Plant a Capstone in the sand by day with a Scarlet Witch or a Phoenix near, beat him, and hold the Essence he leaves for three seconds | A fight against a golden shield that only mind power breaks, sand, portals and his Horsemen. The reward makes you Apocalypse: sand waves, levitation, a portal, a shield of your own and power bestowal |
 
 How each hero is unlocked, step by step, is on [Becoming a Hero](Becoming-a-Hero). Every key is on [Controls](Controls), and the heroes with several looks (Vision, Tommy, Billy, Loki, Thor, the Phoenix, Spider-Man, Thanos, Ultron, Apocalypse, Agatha, Cyclops, Professor X, Heimdall, Odin, Hela, Doctor Strange, the Hulk, Wolverine, Deadpool, Captain America, Falcon, Red Hulk and Love) are on [Looks](Looks).
 
-## What's new since 3.19 (3.30 beta)
+## What's new in 3.35
+
+* **[Gambit](Gambit):** cards, swords and blocks that explode, and [a quest in the X-Men's universe](Gambit#becoming-gambit) to become him.
+* **[Mystique](Mystique):** she becomes an animal, a creature or another player, with what the animal can do, and grows wings.
+* **Shields stop the Human Torch's fire**, and the [Invisible Woman's](Fantastic-Four#the-invisible-woman-sue-storm) Force Shield blocks everything from outside until it breaks.
+* **[The Hero Creator](Hero-Creator) has [every ability of every hero](Hero-Abilities#every-ability-of-every-hero-3345)**: 386 cards.
+* **Shapeshifters move like the animal they are**, are as big as it, and show no name.
+* **[Mister Fantastic](Fantastic-Four#mister-fantastic-reed-richards):** hold B to swing like Spider-Man, tap B to grapple. His ball stops only physical blows, and the glide is gone.
+* **Doctor Doom always leaves [his mask](Doctor-Doom#becoming-doctor-doom)**, and custom heroes can go through his Multiverse Portal.
+* **Powers give no potion particles** to a hero and his allies.
+* **[Spider-Man](Spider-Man#wall-crawl-v)** hangs by his legs when he stops on a wall or a ceiling.
+
+## What's new in 3.30
 
 * **[Doctor Doom](Doctor-Doom) and [Latveria](Latveria):** fight him on his throne to become him, or take his deal and become one of his witches.
 * **[The Fantastic Four](Fantastic-Four)** and their world, Earth-828: the Baxter Building, flying cars, and the rocket that makes you one of the four.
@@ -72,7 +86,7 @@ How each hero is unlocked, step by step, is on [Becoming a Hero](Becoming-a-Hero
 * **Climbing redone** for Spider-Man, Beast and Nightcrawler, ceilings too.
 * **[The Multiverse](Multiverse):** the Scarlet Witch and Billy open portals to every universe with their own magic.
 * **Every hero's attacks hit every creature**, not only hostile ones: watch out near villages and farms. Your pets and your team are safe.
-* This is a **beta**. Known issue: Mister Fantastic's neck and arms can still look wrong when they stretch.
+* Known issue: Mister Fantastic's neck and arms can still look wrong when they stretch.
 
 ## What's new in 3.19
 

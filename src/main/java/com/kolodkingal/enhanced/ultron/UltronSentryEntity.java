@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.ultron;
 
+import com.kolodkingal.enhanced.mystique.Unnoticed;
 import com.kolodkingal.enhanced.ability.AreaTargets;
 import com.kolodkingal.enhanced.ability.MjolnirPin;
 import com.kolodkingal.enhanced.ability.Telekinesis;
@@ -711,7 +712,7 @@ public class UltronSentryEntity extends PathfinderMob implements OwnableEntity, 
                 || getTarget() instanceof Player p && (p.isCreative() || p.isSpectator())) {
             retarget = 20;
             Player near = level().getNearestPlayer(getX(), getY(), getZ(), WILD_SIGHT,
-                    e -> e instanceof Player q && !q.isCreative() && !q.isSpectator() && q.isAlive());
+                    e -> e instanceof Player q && !q.isCreative() && !q.isSpectator() && q.isAlive() && !Unnoticed.by(this, q));
             setTarget(near);
         }
         LivingEntity target = getTarget();

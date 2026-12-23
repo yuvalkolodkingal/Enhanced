@@ -42,7 +42,7 @@ import java.util.Objects;
  * universe's number, which decides which structures it builds ({@link #createState}):
  * <ul>
  *     <li>none of the mod's structures, so no Infinity Stone sites (the stones are in chests: {@link UniverseStones}),
- *     except the Mutant School in 10005, the only universe that has it;</li>
+ *     except the Mutant School and the places of Gambit's quest in 10005, the only universe that has them;</li>
  *     <li>in 2149 every village is an abandoned village ({@code enhanced:abandoned_village_*}, the game's zombie
  *     villages alone).</li>
  * </ul>
@@ -58,8 +58,9 @@ public class UniverseChunkGenerator extends NoiseBasedChunkGenerator {
             Codec.INT.fieldOf("universe").forGetter(UniverseChunkGenerator::universe)
     ).apply(instance, instance.stable(UniverseChunkGenerator::new)));
 
-    /** The structure set of the school: the one structure of the mod that 10005 keeps. */
-    static final String SCHOOLS = "enhanced:mutant_schools";
+    /** The structures of the mod that 10005 keeps: the school, and (3.34) the temple and the guilds of Gambit's quest. */
+    static final Set<String> XMEN_SITES = Set.of("enhanced:mutant_schools", "enhanced:thieves_temples", "enhanced:thieves_guilds",
+            "enhanced:assassins_guilds");
     /** The game's villages, and their abandoned versions in 2149. */
     static final String VILLAGES = "minecraft:villages";
     static final Map<String, String> ABANDONED = Map.of(
@@ -189,7 +190,7 @@ public class UniverseChunkGenerator extends NoiseBasedChunkGenerator {
     /** The structure set as this universe builds it, or null if it builds none of it. */
     private Holder<StructureSet> keep(String id, Holder<StructureSet> set) {
         if (id.startsWith(Enhanced.MODID + ":")) {
-            return universe == Multiverse.XMEN && id.equals(SCHOOLS) ? set : null;
+            return universe == Multiverse.XMEN && XMEN_SITES.contains(id) ? set : null;
         }
         if (universe == Multiverse.ZOMBIES && id.equals(VILLAGES)) {
             return abandoned(set);

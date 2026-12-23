@@ -1,7 +1,6 @@
 package com.kolodkingal.enhanced.client.render;
 
 import com.kolodkingal.enhanced.EnhancedConfig;
-import com.kolodkingal.enhanced.ability.Raycasts;
 import com.kolodkingal.enhanced.config.ChargedBeamConfig;
 import com.kolodkingal.enhanced.power.Live;
 import com.kolodkingal.enhanced.power.Power;
@@ -73,7 +72,7 @@ public final class ChargedBeamFx {
         Float since = HELD_SINCE.computeIfAbsent(player.getId(), k -> time);
         float strength = Mth.clamp((time - since) / 3.0F, 0.0F, 1.0F);
         double range = EnhancedConfig.SPEC.isLoaded() ? com.kolodkingal.enhanced.config.JimConfig.BEAM_RANGE.get() : 40;
-        Vec3 end = Raycasts.block(player, range, partialTick).getLocation();
+        Vec3 end = com.kolodkingal.enhanced.ability.FireStops.streamEnd(player, range, partialTick);
         Vec3 a = origin.subtract(camera);
         Vec3 b = end.subtract(camera);
         boolean first = player == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson();
@@ -278,7 +277,7 @@ public final class ChargedBeamFx {
     private static void fired(AbstractClientPlayer player, Power power, Matrix4f pose, VertexConsumer vc, Vec3 camera, Vec3 a, Vec3 origin,
                               Vec3 look, Colors c, float charge, float t, float time, float partialTick) {
         double range = range(power, charge);
-        Vec3 end = Raycasts.block(player, range, partialTick).getLocation();
+        Vec3 end = com.kolodkingal.enhanced.ability.FireStops.wallEnd(player, range, partialTick);
         Vec3 b = end.subtract(camera);
         float strength = 1.0F - t * t;
         float w = (0.3F + 0.7F * charge) * strength;

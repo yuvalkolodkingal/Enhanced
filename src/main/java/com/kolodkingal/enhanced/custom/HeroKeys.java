@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.custom;
 
+import com.kolodkingal.enhanced.ability.HeroExtras;
 import com.kolodkingal.enhanced.ability.AbilityHandler;
 import com.kolodkingal.enhanced.ability.PowerTicker;
 import com.kolodkingal.enhanced.power.Power;
@@ -36,7 +37,11 @@ public final class HeroKeys {
         if (!a.takesBox()) {
             return; // (a body has no key; Build Magic's Y key is its own)
         }
-        AbilityHandler.heroKey(a.hero, player, data, a.home, down, alt);
+        if (a.extra) {
+            HeroExtras.press(player, data, a, down, alt); // (3.34.5: of the hero's other form, menu or suit)
+            return;
+        }
+        AbilityHandler.heroKey(a.hero, player, data, a.home, down, alt || a.sneakOnly);
     }
 
     /**
@@ -88,6 +93,7 @@ public final class HeroKeys {
         for (Power hero : kit.sources()) {
             PowerTicker.heroTick(hero, player, data);
         }
+        com.kolodkingal.enhanced.iceman.IcemanAbilities.slideTick(player, data); // (3.34.5: Iceman's way of flying)
     }
 
     /** His powers end: everything every one of his heroes' code left in the world ends. */

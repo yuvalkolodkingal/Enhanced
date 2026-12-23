@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.ability;
 
+import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.config.SolarJewelConfig;
 import com.kolodkingal.enhanced.particle.EnergyParticleOptions;
 import com.kolodkingal.enhanced.power.Live;
@@ -70,7 +71,17 @@ public final class SolarJewel {
     }
 
     public static boolean solar(PowerData data) {
-        return VisionQuest.solar(data);
+        return VisionQuest.solar(data) || custom(data);
+    }
+
+    /**
+     * (3.34.5) Whether a custom hero has the jewel: he picked any of its three attacks. (The {@code enabled} option is only
+     * whether Source Code Vision has them in place of Vision's own; it is off by default.)
+     */
+    public static boolean custom(PowerData data) {
+        return data.power() == com.kolodkingal.enhanced.power.Power.CUSTOM && com.kolodkingal.enhanced.EnhancedConfig.SPEC.isLoaded()
+                && (data.has(HeroAbility.VISION_SOLAR_BEAM) || data.has(HeroAbility.VISION_SOLAR_OVERLOAD)
+                || data.has(HeroAbility.VISION_SOLAR_EYES));
     }
 
     // ---- the jewel's light ----

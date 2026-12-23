@@ -249,6 +249,29 @@ public final class Variants {
         rogue();
         fantasticFour();
         doctorDoom();
+        gambit();
+        mystique();
+    }
+
+    private static void mystique() {
+        // ===== mystique (3.32) =====
+        // Eilon's three looks (tools/gen_mystique.py): Avengers: Doomsday's white suit and the comics' white dress, those
+        // skins as they are, and Days of Future Past's blue scales, drawn again in better detail.
+        add(Power.MYSTIQUE,
+                new Variant("doomsday", Power.MYSTIQUE, Variant.suit("mystique_doomsday"), null, true, 0x2F6FD6, 0xF4F0FA),
+                new Variant("classic", Power.MYSTIQUE, Variant.suit("mystique_classic"), null, true, 0x2F6FD6, 0xE01038),
+                new Variant("film", Power.MYSTIQUE, Variant.suit("mystique_film"), null, true, 0x2F6FD6, 0xF6E04A),
+                own(Power.MYSTIQUE));
+    }
+
+    private static void gambit() {
+        // ===== gambit (3.31) =====
+        // The skin Eilon chose, as it is: the brown trench coat over the magenta breastplate, the black headband.
+        add(Power.GAMBIT,
+                new Variant("classic", Power.GAMBIT, Variant.suit("gambit_classic"), null, false, 0xE04BD8, 0xFFE3FB),
+                // (3.31.1, Eilon: the comics' Gambit; a skin with slim arms)
+                new Variant("comics", Power.GAMBIT, Variant.suit("gambit_comics"), null, true, 0xE04BD8, 0xFFE3FB),
+                own(Power.GAMBIT));
     }
 
     private static void doctorDoom() {

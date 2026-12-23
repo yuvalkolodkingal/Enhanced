@@ -373,15 +373,37 @@ public final class UniverseTravel {
         portals(player, universe, Demiurge.is(player) ? Demiurge.BLUE : BRIDGE_BLUE);
     }
 
+    /** (3.34.5) A custom hero's card of Wanda's or Billy's chaos portal, or null. */
+    @org.jetbrains.annotations.Nullable
+    static com.kolodkingal.enhanced.custom.HeroAbility chaosCard(Player player) {
+        com.kolodkingal.enhanced.power.PowerData data = com.kolodkingal.enhanced.power.Powers.get(player);
+        if (data.power() != com.kolodkingal.enhanced.power.Power.CUSTOM) {
+            return null;
+        }
+        return data.has(com.kolodkingal.enhanced.custom.HeroAbility.WANDA_CHAOS_PORTAL) ? com.kolodkingal.enhanced.custom.HeroAbility.WANDA_CHAOS_PORTAL
+                : data.has(com.kolodkingal.enhanced.custom.HeroAbility.BILLY_CHAOS_PORTAL) ? com.kolodkingal.enhanced.custom.HeroAbility.BILLY_CHAOS_PORTAL : null;
+    }
+
     /**
      * Whether the player is Wanda or Billy (any form of them), whose own magic opens portals to other universes (3.29: or
-     * Doctor Doom, whose Sneak + V opens them in his green).
+     * Doctor Doom, whose Sneak + V opens them in his green; 3.34.4: or anyone else with his portal, {@link #doomsPortal}).
      */
     public static boolean chaosWitch(Player player) {
+        if (chaosCard(player) != null) {
+            return true;
+        }
         com.kolodkingal.enhanced.power.PowerData data = com.kolodkingal.enhanced.power.Powers.get(player);
         return data.power() == com.kolodkingal.enhanced.power.Power.SCARLET_WITCH
                 || data.power() == com.kolodkingal.enhanced.power.Power.BILLY
-                || data.power() == com.kolodkingal.enhanced.power.Power.DOCTOR_DOOM;
+                || doomsPortal(player);
+    }
+
+    /**
+     * (3.34.4) Whether the player has Doctor Doom's Multiverse Portal: Doom himself, a custom hero who picked it, or Rogue
+     * with Doom's power. (Only Doom was asked for before: for the others the screen opened, and the choice did nothing.)
+     */
+    static boolean doomsPortal(Player player) {
+        return com.kolodkingal.enhanced.power.Powers.get(player).has(com.kolodkingal.enhanced.custom.HeroAbility.DOOM_PORTAL);
     }
 
     /** The colour of a witch's own portals: Ultimate Wanda's red, the Scarlet Witch's, the Demiurge's blue, Billy's. */
@@ -390,15 +412,21 @@ public final class UniverseTravel {
         if (com.kolodkingal.enhanced.ability.UltimateWanda.is(player)) {
             return com.kolodkingal.enhanced.nexus.WandaPortals.TINT;
         }
+        com.kolodkingal.enhanced.custom.HeroAbility card = chaosCard(player);
+        if (card != null) {
+            return com.kolodkingal.enhanced.custom.AbilityColors.color(player, card, card.hero.color);
+        }
         if (Demiurge.is(player)) {
             return Demiurge.BLUE;
         }
-        if (data.power() == com.kolodkingal.enhanced.power.Power.DOCTOR_DOOM) {
-            return com.kolodkingal.enhanced.doom.DoomMagic.DOOM_GREEN; // (3.29)
+        if (data.power() == com.kolodkingal.enhanced.power.Power.BILLY) {
+            return com.kolodkingal.enhanced.power.Power.BILLY.color;
         }
-        return data.power() == com.kolodkingal.enhanced.power.Power.BILLY
-                ? com.kolodkingal.enhanced.power.Power.BILLY.color
-                : com.kolodkingal.enhanced.power.Power.SCARLET_WITCH.color;
+        if (doomsPortal(player)) { // (3.29: his green; 3.34.4: or the colour a custom hero chose for it)
+            return com.kolodkingal.enhanced.custom.AbilityColors.color(player, com.kolodkingal.enhanced.custom.HeroAbility.DOOM_PORTAL,
+                    com.kolodkingal.enhanced.doom.DoomMagic.DOOM_GREEN);
+        }
+        return com.kolodkingal.enhanced.power.Power.SCARLET_WITCH.color;
     }
 
     /**
@@ -420,7 +448,7 @@ public final class UniverseTravel {
             return;
         }
         int color = chaosColor(player);
-        if (com.kolodkingal.enhanced.power.Powers.get(player).power() == com.kolodkingal.enhanced.power.Power.DOCTOR_DOOM) {
+        if (doomsPortal(player)) {
             // (3.29.5, Yuval) his portals are the tear that opened before him while he chose, not a Sling Ring
             color |= SlingPortalEntity.TEAR;
         }

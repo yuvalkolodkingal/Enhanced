@@ -3,12 +3,14 @@ package com.kolodkingal.enhanced.fantastic;
 import com.kolodkingal.enhanced.ability.AbilityHandler;
 import com.kolodkingal.enhanced.ability.BeamFire;
 import com.kolodkingal.enhanced.ability.BlockRights;
+import com.kolodkingal.enhanced.ability.FireStops;
 import com.kolodkingal.enhanced.ability.PowerTicker;
 import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.network.FantasticFxPayload;
 import com.kolodkingal.enhanced.power.Live;
 import com.kolodkingal.enhanced.power.Power;
 import com.kolodkingal.enhanced.power.PowerData;
+import com.kolodkingal.enhanced.protect.Shelters;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -31,9 +33,11 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -74,6 +78,13 @@ public final class TorchAbilities {
             Vec3 b = centre.subtract(along.scale(WALL_WIDTH / 2.0));
             return new AABB(a.x, centre.y, a.z, b.x, centre.y + WALL_HEIGHT, b.z).inflate(0.6, 0.0, 0.6);
         }
+
+        /** The flames nearest to {@code e}, at the height of its middle. */
+        Vec3 nearest(LivingEntity e) {
+            double s = Mth.clamp(e.position().subtract(centre).dot(along), -WALL_WIDTH / 2.0, WALL_WIDTH / 2.0);
+            Vec3 foot = centre.add(along.scale(s));
+            return new Vec3(foot.x, e.getY() + e.getBbHeight() * 0.5, foot.z);
+        }
     }
 
     private static final List<Wall> WALLS = new ArrayList<>();
@@ -88,6 +99,19 @@ public final class TorchAbilities {
     public static boolean borrows(HeroAbility a) {
         return a == HeroAbility.JIM_BEAM || a == HeroAbility.JIM_FIREBALL || a == HeroAbility.JIM_FIRE_IMMUNITY
                 || a == HeroAbility.JIM_FLAME_BODY;
+    }
+
+    /**
+     * (3.34.5) The ability of Johnny's that brings the first Human Torch's {@code a} with it, for a custom hero who picked
+     * Johnny's: his blast is the Fire Beam, his fireballs Jim's, Flame On the immunity and the burning body. Null for none.
+     */
+    public static HeroAbility lender(HeroAbility a) {
+        return switch (a) {
+            case JIM_BEAM -> HeroAbility.TORCH_BLAST;
+            case JIM_FIREBALL -> HeroAbility.TORCH_FIREBALL;
+            case JIM_FIRE_IMMUNITY, JIM_FLAME_BODY -> HeroAbility.TORCH_FLAME_ON;
+            default -> null;
+        };
     }
 
     // ---- keys ----
@@ -245,14 +269,22 @@ public final class TorchAbilities {
             }
             if (now % 5 == 0) {
                 ServerPlayer owner = level.getServer().getPlayerList().getPlayer(wall.owner());
+                Set<UUID> paid = new HashSet<>();
                 for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, wall.box())) {
                     if (owner != null && (e == owner || !FantasticFour.mayHurt(owner, e))) {
                         continue;
                     }
-                    BeamFire.ignite(e, 6);
-                    if (owner != null) {
-                        FantasticFour.hurt(owner, e, net.minecraft.world.damagesource.DamageTypes.IN_FIRE, WALL_DAMAGE, null);
+                    if (owner == null) {
+                        BeamFire.ignite(e, 6);
+                        continue;
                     }
+                    // (3.32.1, Yuval) no shield lets it by: not one held up to the flames, nor a dome (from the wall's side or his)
+                    Vec3 flames = wall.nearest(e);
+                    if (FireStops.guarded(e, flames) || FireStops.walled(owner, flames, e, WALL_DAMAGE, paid)
+                            || owner.level() == level && Shelters.forceAgainst(level, Shelters.middle(owner), Shelters.middle(e)) != null) {
+                        continue;
+                    }
+                    FireStops.burn(e, FantasticFour.hurt(owner, e, net.minecraft.world.damagesource.DamageTypes.IN_FIRE, WALL_DAMAGE, null), 6);
                 }
             }
         }
@@ -267,6 +299,8 @@ public final class TorchAbilities {
         data.startCooldown(HeroAbility.TORCH_NOVA, now, NOVA_COOLDOWN);
         ServerLevel level = player.serverLevel();
         Vec3 c = player.position().add(0, player.getBbHeight() * 0.5, 0);
+        Set<UUID> paid = new HashSet<>();
+        List<AABB> safe = new ArrayList<>(); // (where whoever a shield saved stands: no fire is laid under them)
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(NOVA_RADIUS))) {
             if (!FantasticFour.mayHurt(player, e)) {
                 continue;
@@ -276,9 +310,16 @@ public final class TorchAbilities {
                 continue;
             }
             float amount = (float) (NOVA_DAMAGE * (1.0 - 0.6 * d / NOVA_RADIUS));
-            BeamFire.ignite(e, 8);
-            if (FantasticFour.hurt(player, e, com.kolodkingal.enhanced.registry.ModDamageTypes.SOLAR_BEAM, amount, null)) {
+            // (3.32.1, Yuval) the ring breaks on every dome and wall, and on a shield held up to it
+            if (FireStops.walled(player, c, e, amount, paid)) {
+                continue;
+            }
+            boolean landed = FantasticFour.hurt(player, e, com.kolodkingal.enhanced.registry.ModDamageTypes.SOLAR_BEAM, amount, null);
+            FireStops.burn(e, landed, 8);
+            if (landed) {
                 FantasticFour.push(e, c, 1.6, 0.5, player);
+            } else {
+                safe.add(e.getBoundingBox().inflate(0.6));
             }
         }
         // The ground round him catches fire, in a ring.
@@ -288,7 +329,8 @@ public final class TorchAbilities {
                 double angle = level.random.nextDouble() * Mth.TWO_PI;
                 double r = 3.0 + level.random.nextDouble() * (NOVA_RADIUS - 3.0);
                 BlockPos ground = groundBelow(level, BlockPos.containing(c.x + Math.cos(angle) * r, c.y + 2, c.z + Math.sin(angle) * r), 8);
-                if (ground != null && BeamFire.place(player, level, ground.above())) {
+                if (ground != null && safe.stream().noneMatch(box -> box.contains(Vec3.atCenterOf(ground.above())))
+                        && BeamFire.place(player, level, ground.above())) {
                     placed++;
                 }
             }
@@ -323,7 +365,10 @@ public final class TorchAbilities {
     static void tick(ServerPlayer player, PowerData data) {
         long now = player.level().getGameTime();
         // Jim Hammond's parts: the beam, the fireballs, the immunity, the flames while he flies.
-        PowerTicker.heroTick(Power.JIM_HAMMOND, player, data);
+        // (3.34.5: a custom hero with abilities of both Torches has had them ticked with Jim's own)
+        if (data.power() != Power.CUSTOM || !data.acts(Power.JIM_HAMMOND)) {
+            PowerTicker.heroTick(Power.JIM_HAMMOND, player, data);
+        }
         boolean resting = resting(player, now);
         if (resting && player.getAbilities().flying) {
             player.getAbilities().flying = false;
@@ -332,7 +377,7 @@ public final class TorchAbilities {
         Long until = FLAME_UNTIL.get(player.getUUID());
         boolean flames = !resting && !"human".equals(data.variant()) && !player.isSpectator()
                 && (player.getAbilities().flying || data.is(Live.BEAM_FIRING) || until != null && now < until);
-        if (data.is(Live.JIM_FLAMING) != flames) {
+        if (data.has(HeroAbility.TORCH_FLAME_ON) && data.is(Live.JIM_FLAMING) != flames) {
             data.set(Live.JIM_FLAMING, flames);
         }
         if (data.is(Live.ICEMAN_THERMAL) && (player.tickCount % 100 == 0 || !player.hasEffect(MobEffects.NIGHT_VISION))) {

@@ -6,6 +6,13 @@ Hebrew: [עברית](Hero-Creator-HE)
 
 ![All the heroes in one roster](images/000-enhanced-heroes-roster.png)
 
+## What's new in 3.34.5
+
+* **Every ability of every hero is a card now**: 61 new ones, 386 in all. The Scarlet Witch's and Wiccan's Ultimate powers, Cosmic Spider-Man's, Solar Jewel Vision's, Thor the All-Father, the moves of Iron Man's other suits and the Hulkbuster's, Doctor Doom's magic blade, and every Sneak variant that was missing. The list: [Every ability of every hero](Hero-Abilities#every-ability-of-every-hero-3345).
+* Powers that were already cards but did little or nothing for your own hero (Doctor Doom's and the Human Torch's among them) now work, and look, as they do for the hero himself.
+* **New flight styles**: *Storm (the winds)*, *Iceman (the ice slide)*, *Jim Hammond*, *Human Torch*, *Love*, *Doctor Doom* or *Mystique (the wings)*.
+* A card that **needs Ultimate** works only for a player who has it; the key tells you when you do not.
+
 ## What's new in 3.17
 
 * **Every always-on power of a built-in hero is a card of its own.** A hero's *body* gives a bundle of them; each now also has its own card, so you can take just the one you want and mix them. The hero's own code runs for the card (nothing is copied), and the built-in heroes are unchanged.
@@ -114,6 +121,7 @@ Choosing a hero also gives you **the items that becoming him the usual way leave
 | Thanos | **Thanos's Gauntlet** (the Titan's Infinity Gauntlet) |
 | Doctor Strange (3.6) | An **Eye of Agamotto**, already **his**, and a **Sling Ring** |
 | Deadpool (3.7) | **Three chimichangas** (for his Chimichanga Break) |
+| Gambit (3.31) | **64 playing cards** |
 | Ultron | **Ultron's Core** |
 | Professor X | **Professor X's Wheelchair** |
 | Agatha | The **Darkhold** |
@@ -232,7 +240,7 @@ The **Moves** tab chooses how your hero moves. **Automatic** is always there and
 
 * **Gestures.** Every power plays a move when you use it. A hero's ability plays **the hero's own move** (Thor's arm to the sky, Agatha's claw and pull, Cyclops's hand at the visor...); a power of the thirty plays a fitting one (Energy Blast's Bolts a hand blast, Earth's Tremor a two-fist stamp). For each of your ten boxes you can choose another one from the list, or **No move**: *Hand blast*, *Both palms push*, *Arm to the sky*, *Fist raised*, *Ground slam*, *Two-fist stamp*, *Fingers to the temple*, *Circle in the air*, *Flick*, *Spell hand*, *Scream*, *Wave of the arms*, *Claw and pull*, *Conductor*, *Trembling hand*, *Shoulder dash*, *Jabs*, *Rune circle*, *Thwip*, *Eye blast*, *Leap*, *Sonic boom*, *Gift*, *Psionic push*, *Pull back*, *Stamp of time*, *Rewind*, *Freeze*, *Mind grip*, *Overcharge*, *Push* and *Hex flick*. A borrowed move keeps its flourish: Thor's sparks, the Phoenix's motes, Thanos's ground ring.
 * **Stances.** While a power is **held** (a beam, a shield) or **switched on** (the God of Thunder), your hero stands like the hero it comes from. You can choose another: while held, *Hand forward*, *Wanda's two hands*, *Vision's brow*, *Thor's call*, *Repulsor palm*, *Hand at the visor*, *Drain grip*, *Wanda's shield*, *Apocalypse's guard*, *Agatha's shield*, *Billy's barrier*, *Freezing hands*, *Gathering fire*, *Storm arms* or *Straining*; while on, *Regal field*, *Floating ghost*, *Heavy*, *Frost giant*, *Crackling*, *Listening*, *Reading minds*, *Spider surge*, *Menacing* or *Reality veil*; or **No stance**.
-* **Flight style**: *Plain* (the game's own flying), or the way a hero flies, with his take-off and his flight effects in your colours: *Magneto*, *Scarlet Witch*, *Vision*, *White Vision*, *Wiccan*, *Thor*, *Phoenix*, *Ultron*, *Apocalypse*, *Agatha*, (3.6) *Doctor Strange (the Cloak)*, or (3.8) *Iron Man (the thrusters)* or *Falcon (the wings)*. Automatic takes the style of a flier whose ability you have (Thor, Wanda, Vision, Magneto, Billy, the Phoenix, Ultron, Apocalypse, Agatha, Doctor Strange, Iron Man, Falcon, in that order), or else follows Flight's option (Hover flies like Vision, Jet like Ultron, Wings like the Phoenix, and since 3.6 Cloak like Doctor Strange). The style only changes how you look: your hero still flies only with the **Flight** power.
+* **Flight style**: *Plain* (the game's own flying), or the way a hero flies, with his take-off and his flight effects in your colours: *Magneto*, *Scarlet Witch*, *Vision*, *White Vision*, *Wiccan*, *Thor*, *Phoenix*, *Ultron*, *Apocalypse*, *Agatha*, (3.6) *Doctor Strange (the Cloak)*, or (3.8) *Iron Man (the thrusters)* or *Falcon (the wings)*, or (3.34.5) *Storm (the winds)*, *Iceman (the ice slide)*, *Jim Hammond*, *Human Torch*, *Love*, *Doctor Doom* or *Mystique (the wings)*. Automatic takes the style of a flier whose ability you have (Thor, Wanda, Vision, Magneto, Billy, the Phoenix, Ultron, Apocalypse, Agatha, Doctor Strange, Iron Man, Falcon, in that order), or else follows Flight's option (Hover flies like Vision, Jet like Ultron, Wings like the Phoenix, and since 3.6 Cloak like Doctor Strange). The style only changes how you look: your hero still flies only with the **Flight** power.
 * **Run**: how your hero walks and sprints: *Ordinary*, *Magneto*, *Scarlet Witch*, *Vision*, *White Vision*, *Wiccan*, *Loki*, *Thor*, *Phoenix*, *Spider-Man*, *Thanos*, *Ultron*, *Apocalypse*, *Cyclops*, *Professor X*, *In a wheelchair*, *Agatha*, (3.6) *Doctor Strange* or *The Hulk*, or (3.7) *Wolverine* or *Deadpool*, or (3.8) *Captain America*, *Red Hulk*, *Iron Man* or *Falcon*. Automatic takes the run of a hero whose ability you have (the speedsters have no run of their own here: their running is the *Super run*).
 * **Super run**: how your hero runs at super speed: *Quicksilver's Time*, *Quicksilver* or *Tommy*. Automatic runs like Tommy with Tommy's Super Speed, like Quicksilver in his Time while time is slowed, and like Quicksilver otherwise.
 * **Standing**: a stance for when your hero stands still on the ground: *Ordinary*, *Calm*, *Ready*, *Regal*, *Heavy*, *Giant*, *Crackling* or *Menacing*.

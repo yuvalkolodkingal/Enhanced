@@ -202,7 +202,8 @@ public final class BeastAbilities {
     public static boolean climbs(Player player, PowerData data) {
         // (3.24: Nightcrawler climbs the same way, on his own switch)
         boolean on = data.has(HeroAbility.BEAST_CLIMB) && !data.toggle(Toggle.BEAST_CLIMB_OFF)
-                || data.has(HeroAbility.NIGHTCRAWLER_CLIMB) && !data.toggle(Toggle.NIGHTCRAWLER_CLIMB_OFF);
+                || data.has(HeroAbility.NIGHTCRAWLER_CLIMB) && !data.toggle(Toggle.NIGHTCRAWLER_CLIMB_OFF)
+                || com.kolodkingal.enhanced.mystique.MystiqueAbilities.climbs(data); // (3.33: as a spider)
         return on && !player.isInWater()
                 && !player.isPassenger() && !player.getAbilities().flying && !player.isSpectator();
     }

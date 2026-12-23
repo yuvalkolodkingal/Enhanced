@@ -233,6 +233,10 @@ public final class CommonEvents {
         if (event.getEffectInstance().is(MobEffects.CONFUSION) && MagnetoAbilities.wearsHelmet(event.getEntity())) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
+        if (event.getEffectInstance().is(MobEffects.POISON) && event.getEntity() instanceof ServerPlayer player
+                && com.kolodkingal.enhanced.mystique.MystiqueAbilities.poisonProof(Powers.get(player))) {
+            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY); // (3.33: no poison works on Mystique)
+        }
         if (event.getEffectInstance().is(ModEffects.SPELLBOUND) && event.getEntity().getType().is(ModTags.SPELLBOUND_IMMUNE)) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
@@ -250,6 +254,11 @@ public final class CommonEvents {
             event.setAmount(com.kolodkingal.enhanced.ability.Demiurge.outgoing(event.getEntity(), event.getSource(), event.getAmount()));
             // (3.19) and Ultimate Wanda's (and a body she steers)
             event.setAmount(com.kolodkingal.enhanced.ability.UltimateWanda.outgoing(event.getEntity(), event.getSource(), event.getAmount()));
+            // (3.33) whom Mystique strikes knows her; who still takes her for an animal doesn't strike her
+            if (com.kolodkingal.enhanced.mystique.Unnoticed.onBlow(event.getEntity(), event.getSource())) {
+                event.setCanceled(true);
+                return;
+            }
         }
         if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) {
             return;
@@ -487,6 +496,7 @@ public final class CommonEvents {
         DamageSource source = event.getSource();
         if (source.is(DamageTypes.PLAYER_ATTACK) && source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player) {
             LokiAbilities.onMeleeHit(player, event.getEntity());
+            com.kolodkingal.enhanced.mystique.AnimalGifts.onMeleeHit(player, event.getEntity()); // (3.33)
         }
         // (3.18.1) a witch's spell that hits earns her experience; a boss remembers the witches who fought it
         com.kolodkingal.enhanced.spellbook.WitchLevels.onDamage(event.getEntity(), source);
@@ -496,14 +506,16 @@ public final class CommonEvents {
 
     /**
      * A spellbound or confused mob can't pick anyone to go after (it may only let go of its target); and a shapeshifted
-     * Loki is one of them: creatures of his new kind never go after him.
+     * Loki is one of them: creatures of his new kind never go after him. Nobody goes after Mystique in an animal's shape
+     * until she attacks him (3.33).
      */
     @Subscribe
     public static void onChangeTarget(LivingChangeTargetEvent event) {
         LivingEntity target = event.getNewAboutToBeSetTarget();
         if (target != null && (event.getEntity().hasEffect(ModEffects.SPELLBOUND) || event.getEntity().hasEffect(ModEffects.CONFUSED))) {
             event.setCanceled(true);
-        } else if (target instanceof Player player && LokiAbilities.passesAs(player, event.getEntity().getType())) {
+        } else if (target instanceof Player player && (LokiAbilities.passesAs(player, event.getEntity().getType())
+                || com.kolodkingal.enhanced.mystique.Unnoticed.by(event.getEntity(), player))) {
             event.setCanceled(true);
         }
     }

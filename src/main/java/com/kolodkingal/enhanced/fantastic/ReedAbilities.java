@@ -106,8 +106,23 @@ public final class ReedAbilities {
     }
 
     private static final Map<UUID, Swing> SWINGS = new HashMap<>();
+    /** (3.34.3) When B went down for his swing, and who is being pulled to his hold (since when). */
+    private static final Map<UUID, Long> PRESSED = new HashMap<>();
+    private static final Map<UUID, Long> GRAPPLES = new HashMap<>();
+    /** B let go within this many ticks of the press: a grapple, not a swing. */
+    public static final int GRAPPLE_TAP = 6;
+    /** A grapple ends this near the hold (blocks from his middle), or after this many ticks at most. */
+    public static final double GRAPPLE_ARRIVE = 2.2;
+    public static final int GRAPPLE_MAX_TICKS = 40;
     private static final Map<Integer, Pull> PULLS = new HashMap<>();
     private static final Map<UUID, Wrap> WRAPS = new HashMap<>();
+
+    /**
+     * (3.34.3, Yuval: "remove that weird slime effect, in the colour of Mister Fantastic") the specks his rubber body
+     * throws off where it lands or strikes: his suit's blue, not slime green.
+     */
+    public static final net.minecraft.core.particles.DustParticleOptions RUBBER =
+            new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.08F, 0.5F, 0.69F), 1.3F);
 
     private ReedAbilities() {
     }
@@ -115,8 +130,15 @@ public final class ReedAbilities {
     static void onKey(ServerPlayer player, PowerData data, int ability, boolean down, boolean alt) {
         long now = player.level().getGameTime();
         if (!down) {
-            if (ability == 4 && data.is(Live.REED_SWINGING)) {
-                endSwing(player, data);
+            if (ability == 4 && data.is(Live.REED_SWINGING) && !GRAPPLES.containsKey(player.getUUID())) {
+                // (3.34.3, Yuval: "grapple or swing, depending on how you use it") a tap of B pulls him to the hold; a
+                // hold of B swings him from it
+                Long pressed = PRESSED.get(player.getUUID());
+                if (pressed != null && now - pressed <= GRAPPLE_TAP && SWINGS.containsKey(player.getUUID())) {
+                    grapple(player, now);
+                } else {
+                    endSwing(player, data);
+                }
             }
             if (ability == 1) {
                 release(player, data, now);
@@ -328,8 +350,41 @@ public final class ReedAbilities {
             FantasticFour.push(player, from.position(), strength, 0.35, attacker);
         }
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_HIT, SoundSource.PLAYERS, 1.2F, 0.6F);
-        level.sendParticles(ParticleTypes.ITEM_SLIME, player.getX(), player.getY() + 0.6, player.getZ(), 10, 0.4, 0.4, 0.4, 0.1);
+        level.sendParticles(RUBBER, player.getX(), player.getY() + 0.6, player.getZ(), 10, 0.4, 0.4, 0.4, 0.1);
         return true;
+    }
+
+    /**
+     * (3.34.3, Yuval: "the ball only immune to physical, not magic and other things") A blow, a weapon or a thrown or shot
+     * thing: what the rubber ball shrugs off (it is still knocked away). Magic, energy, the mind, fire, frost, lightning
+     * and explosions are not physical: they hurt him in his ball as anywhere.
+     */
+    public static boolean physical(DamageSource source) {
+        if (source.is(net.minecraft.tags.DamageTypeTags.WITCH_RESISTANT_TO) || source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)
+                || source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) || source.is(net.minecraft.tags.DamageTypeTags.IS_LIGHTNING)
+                || source.is(net.minecraft.tags.DamageTypeTags.IS_FREEZING)
+                || source.is(com.kolodkingal.enhanced.registry.ModTags.MAGIC_DAMAGE) || source.is(com.kolodkingal.enhanced.registry.ModTags.ENERGY_DAMAGE)
+                || source.is(com.kolodkingal.enhanced.registry.ModTags.MIND_POWER) || source.is(com.kolodkingal.enhanced.registry.ModTags.DARK_MAGIC)) {
+            return false;
+        }
+        Entity direct = source.getDirectEntity();
+        // a creature's own blow, or a thing that flew into him (an arrow, a trident, a thrown boulder)
+        return direct instanceof LivingEntity || direct instanceof Projectile
+                || direct != null && direct == source.getEntity();
+    }
+
+    /** (3.34.3) Whether a shot is a thing (an arrow, a dagger, a boulder) the ball knocks off, not magic, fire or energy. */
+    public static boolean physicalShot(Projectile projectile) {
+        return !(projectile instanceof net.minecraft.world.entity.projectile.AbstractHurtingProjectile)
+                && !(projectile instanceof com.kolodkingal.enhanced.doom.DoomBoltEntity)
+                && !(projectile instanceof com.kolodkingal.enhanced.hydra.HydraBoltEntity)
+                && !(projectile instanceof com.kolodkingal.enhanced.ironman.IronMissileEntity)
+                && !(projectile instanceof com.kolodkingal.enhanced.entity.JimFireballEntity)
+                && !(projectile instanceof com.kolodkingal.enhanced.entity.MjolnirFragmentEntity)
+                && !(projectile instanceof com.kolodkingal.enhanced.thanos.ThanosOrbEntity)
+                && !(projectile instanceof com.kolodkingal.enhanced.thanos.ThanosMeteorEntity)
+                && !(projectile instanceof com.kolodkingal.enhanced.ultron.UltronBoltEntity)
+                && !(projectile instanceof com.kolodkingal.enhanced.gambit.ChargedItemEntity);
     }
 
     /** A shot hits him in his ball: the ball is knocked along the shot's way and the shot drops off it, harmless. */
@@ -462,6 +517,8 @@ public final class ReedAbilities {
             return false;
         }
         data.startCooldown(HeroAbility.REED_SWING, now, SWING_COOLDOWN);
+        PRESSED.put(player.getUUID(), now);
+        GRAPPLES.remove(player.getUUID());
         hold(player, anchor, now);
         data.set(Live.REED_SWINGING, true);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_JUMP, SoundSource.PLAYERS, 1.0F, 1.3F);
@@ -475,7 +532,26 @@ public final class ReedAbilities {
                 SoundSource.PLAYERS, 0.8F, 0.9F);
     }
 
+    /** (3.34.3) B tapped: his arm pulls him in to the block it holds, as a grappling hook would. */
+    private static void grapple(ServerPlayer player, long now) {
+        Swing swing = SWINGS.get(player.getUUID());
+        GRAPPLES.put(player.getUUID(), now);
+        FantasticFour.fx(player, FantasticFxPayload.SWING, swing.anchor(), swing.anchor(), 2, 0);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_JUMP, SoundSource.PLAYERS, 1.0F, 0.8F);
+    }
+
+    /** Whether he is being pulled in to his hold now (the tests'). */
+    /** (Tests) B has been held since this tick (a swing held long enough is let go of, not turned into a grapple). */
+    public static void heldSince(Player player, long tick) {
+        PRESSED.put(player.getUUID(), tick);
+    }
+
+    public static boolean grappling(Player player) {
+        return GRAPPLES.containsKey(player.getUUID());
+    }
+
     static void endSwing(ServerPlayer player, PowerData data) {
+        GRAPPLES.remove(player.getUUID());
         SWINGS.remove(player.getUUID());
         data.set(Live.REED_SWINGING, false);
         player.fallDistance = 0.0F;
@@ -488,6 +564,22 @@ public final class ReedAbilities {
         return swing == null ? null : swing.anchor();
     }
 
+    /** Whether a block is there at {@code point} (on a face of it: any block within a hair of it). */
+    static boolean heldBlock(net.minecraft.world.level.Level level, Vec3 point) {
+        double e = 0.08;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.containing(point.add(dx * e, dy * e, dz * e));
+                    if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     private static void swingTick(ServerPlayer player, PowerData data, long now) {
         Swing swing = SWINGS.get(player.getUUID());
         if (swing == null) {
@@ -498,10 +590,31 @@ public final class ReedAbilities {
         Vec3 velocity = player.position().subtract(swing.last());
         int age = (int) (now - swing.since());
         Vec3 centre = player.position().add(0, SwingAssist.CENTRE, 0);
-        net.minecraft.core.BlockPos behind = net.minecraft.core.BlockPos.containing(swing.anchor());
-        boolean lost = player.level().getBlockState(behind).isAir() && player.level().getBlockState(
-                net.minecraft.core.BlockPos.containing(swing.anchor().add(player.getLookAngle().scale(0.05)))).isAir();
-        if (age > SWING_MAX_TICKS || centre.distanceTo(swing.anchor()) > SWING_RANGE * 1.5 + 4.0 || (player.onGround() && age > 12)) {
+        // (3.34.3, Yuval: "swing like Spider-Man, so you can move around with it") the hold is lost only when no block is
+        // left at the point he holds (it was tested a step toward where he looked: looking ahead past a hold behind him
+        // found only air, and let go of every swing after a moment)
+        boolean lost = !heldBlock(player.level(), swing.anchor());
+        Long pulled = GRAPPLES.get(player.getUUID());
+        if (pulled != null) {
+            if (centre.distanceTo(swing.anchor()) < GRAPPLE_ARRIVE || now - pulled > GRAPPLE_MAX_TICKS || lost) {
+                endSwing(player, data);
+            } else {
+                SWINGS.put(player.getUUID(), new Swing(swing.anchor(), swing.pivot(), swing.since(), player.position()));
+            }
+            return;
+        }
+        if (player.onGround() && age > 12) {
+            // (3.34.3, Yuval: "so you could actually move around with it") back on the ground with B still held, he
+            // springs off on the next hold ahead, as Spider-Man's next web goes out; only with none does the swing end
+            SwingAssist.Anchor next = anchorFor(player, player.getLookAngle().scale(0.4));
+            if (next != null) {
+                hold(player, next, now);
+            } else {
+                endSwing(player, data);
+            }
+            return;
+        }
+        if (age > SWING_MAX_TICKS || centre.distanceTo(swing.anchor()) > SWING_RANGE * 1.5 + 4.0) {
             endSwing(player, data);
             return;
         }
@@ -724,7 +837,7 @@ public final class ReedAbilities {
             player.fallDistance = 0.0F;
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_JUMP_SMALL,
                     SoundSource.PLAYERS, 0.6F + strength / 100.0F, 1.3F - strength / 250.0F);
-            player.serverLevel().sendParticles(ParticleTypes.ITEM_SLIME, player.getX(), player.getY() + 0.1, player.getZ(),
+            player.serverLevel().sendParticles(RUBBER, player.getX(), player.getY() + 0.1, player.getZ(),
                     4 + strength / 8, 0.4, 0.05, 0.4, 0.1);
             FantasticFour.fx(player, FantasticFxPayload.BOUNCE, player.position(), Vec3.ZERO, strength, 0);
         }
@@ -752,7 +865,7 @@ public final class ReedAbilities {
             FantasticFour.hurt(player, e, DamageTypes.PLAYER_ATTACK, RAM_DAMAGE + (float) (speed * 6.0), null);
             FantasticFour.push(e, player.position(), 0.8 + speed * 2.0, 0.35, player);
             player.level().playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.SLIME_BLOCK_HIT, SoundSource.PLAYERS, 1.2F, 0.7F);
-            player.serverLevel().sendParticles(ParticleTypes.ITEM_SLIME, e.getX(), e.getY() + 0.5, e.getZ(), 8, 0.3, 0.3, 0.3, 0.1);
+            player.serverLevel().sendParticles(RUBBER, e.getX(), e.getY() + 0.5, e.getZ(), 8, 0.3, 0.3, 0.3, 0.1);
         }
         if (RAMMED.size() > 64) {
             RAMMED.values().removeIf(t -> now - t > 40);
@@ -783,7 +896,7 @@ public final class ReedAbilities {
         }
         if ((now - (wrap.until() - WRAP_TICKS)) % 20 == 19) {
             FantasticFour.hurt(player, target, DamageTypes.PLAYER_ATTACK, WRAP_SQUEEZE, null);
-            player.serverLevel().sendParticles(ParticleTypes.ITEM_SLIME, target.getX(), target.getY() + target.getBbHeight() * 0.5,
+            player.serverLevel().sendParticles(RUBBER, target.getX(), target.getY() + target.getBbHeight() * 0.5,
                     target.getZ(), 6, 0.3, 0.3, 0.3, 0.05);
         }
         if (player.tickCount % 40 == 0) {
@@ -903,6 +1016,8 @@ public final class ReedAbilities {
         HEADS.remove(player);
         ARM_BACK.remove(player);
         SWINGS.remove(player);
+        PRESSED.remove(player);
+        GRAPPLES.remove(player);
         WRAPS.remove(player);
         PULLS.values().removeIf(p -> p.reed().equals(player));
     }
@@ -916,6 +1031,8 @@ public final class ReedAbilities {
         HEADS.clear();
         ARM_BACK.clear();
         SWINGS.clear();
+        PRESSED.clear();
+        GRAPPLES.clear();
         WRAPS.clear();
         PULLS.clear();
     }

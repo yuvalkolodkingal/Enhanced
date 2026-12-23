@@ -21,6 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -308,6 +309,123 @@ public final class MindTour {
         shot("v12_neck_first_moved", 4);
         server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 20);
         shot("v13_neck_back_first", 4);
+    }
+
+    /** (3.34.3) Mister Fantastic's swing down an avenue of pillars, and a grapple to a pillar's top; where he gets to. */
+    private static void swing343() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        final net.minecraft.core.BlockPos[] base = new net.minecraft.core.BlockPos[1];
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            { net.minecraft.server.level.ServerLevel level = p.getServer().overworld(); level.setDayTime(6000); level.setWeatherParameters(24000, 0, false, false); }
+            Powers.awaken(p, Power.MISTER_FANTASTIC, "first_steps", false);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 20000, 4, true, false));
+            surface(p, p.getX() - 80, p.getZ());
+            base[0] = p.blockPosition();
+            for (int x = -8; x <= 8; x++) {
+                for (int z = -4; z <= 90; z++) {
+                    p.level().setBlockAndUpdate(base[0].offset(x, -1, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+                    for (int y = 0; y <= 20; y++) {
+                        boolean pillar = (x == -5 || x == 5) && z > 4 && z % 10 == 5 && y <= 14;
+                        p.level().setBlockAndUpdate(base[0].offset(x, y, z), pillar
+                                ? net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState()
+                                : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    }
+                }
+            }
+            p.teleportTo(base[0].getX() + 0.5, base[0].getY(), base[0].getZ() + 0.5);
+            turn(p, 0.0F, -20.0F);
+        }, 60);
+        camera(CameraType.THIRD_PERSON_BACK);
+        // the swing: B held, forward held, for four seconds
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, false), 1);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(true), 1);
+        for (int i = 0; i < 8; i++) {
+            final int k = i;
+            client(() -> {
+                var me = Minecraft.getInstance().player;
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("swing343 swing t{} z {} y {} speed {} swinging {}", k * 10,
+                        String.format("%.1f", me.getZ() - base[0].getZ()), String.format("%.1f", me.getY() - base[0].getY()),
+                        String.format("%.2f", me.getDeltaMovement().length()), com.kolodkingal.enhanced.client.render.ReedFx.swinging());
+            }, 10);
+            if (i == 0 || i == 1 || i == 3 || i == 5) {
+                shot("s0" + i + "_swing", 1);
+            }
+        }
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 1);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, false, false), 40);
+        // the grapple: a tap of B at a pillar's top
+        server(p -> {
+            p.teleportTo(base[0].getX() + 0.5, base[0].getY(), base[0].getZ() + 0.5);
+            aim(p, Vec3.atCenterOf(base[0].offset(5, 13, 25)));
+        }, 20);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, true, false), 2);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 4, false, false), 1);
+        for (int i = 0; i < 5; i++) {
+            final int k = i;
+            client(() -> {
+                var me = Minecraft.getInstance().player;
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("swing343 grapple t{} pos {} {} {}", k * 6,
+                        String.format("%.1f", me.getX() - base[0].getX()), String.format("%.1f", me.getY() - base[0].getY()),
+                        String.format("%.1f", me.getZ() - base[0].getZ()));
+            }, 6);
+            if (i == 0) {
+                shot("g01_grapple", 1);
+            }
+        }
+        shot("g02_grapple_end", 10);
+        // the ball landing (squash) and its new colours
+        server(p -> {
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, false);
+            p.teleportTo(base[0].getX() + 0.5, base[0].getY() + 6, base[0].getZ() + 0.5);
+        }, 4);
+        sideCamera(4.0, 1.0, 3.0, 125.0F, 10.0F);
+        shot("b01_ball_falls", 6);
+        shot("b02_ball_lands", 1);
+        shot("b03_ball_lands", 1);
+        ownCamera();
+        // (3.34.3, Yuval: "Spider-Man's web assist doesn't work") Spider-Man in mid-air among the pillars presses G
+        server(p -> {
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, false, false);
+            Powers.awaken(p, Power.SPIDER_MAN);
+            p.teleportTo(base[0].getX() + 0.5, base[0].getY() + 8, base[0].getZ() + 0.5);
+            turn(p, 0.0F, -5.0F);
+        }, 40);
+        for (int i = 0; i < 2; i++) {
+            final boolean sky = i == 1;
+            server(p -> {
+                p.teleportTo(base[0].getX() + 0.5, base[0].getY() + 8, base[0].getZ() + (sky ? -60.5 : 0.5));
+                p.setDeltaMovement(0, 0.3, 0.3);
+                p.hurtMarked = true;
+            }, 3);
+            client(() -> {
+                var me = Minecraft.getInstance().player;
+                com.kolodkingal.enhanced.Enhanced.LOGGER.info("swing343 spider before {} onGround {} assistOn {} preview {}", sky ? "sky" : "pillars",
+                        me.onGround(), com.kolodkingal.enhanced.client.SpiderMotion.assistOn(), com.kolodkingal.enhanced.client.SpiderMotion.preview());
+                try {
+                    java.lang.reflect.Method m = com.kolodkingal.enhanced.client.SpiderMotion.class.getDeclaredMethod("pressedKey",
+                            com.mojang.blaze3d.platform.InputConstants.Key.class);
+                    m.setAccessible(true);
+                    m.invoke(null, com.kolodkingal.enhanced.client.KeyBindings.ability(2).getDefaultKey());
+                } catch (ReflectiveOperationException e) {
+                    com.kolodkingal.enhanced.Enhanced.LOGGER.info("swing343 spider press failed", e);
+                }
+                com.kolodkingal.enhanced.client.KeyBindings.ability(2).setDown(true);
+            }, 1);
+            for (int t = 0; t < 4; t++) {
+                final int k = t;
+                client(() -> {
+                    var me = Minecraft.getInstance().player;
+                    com.kolodkingal.enhanced.Enhanced.LOGGER.info("swing343 spider {} t{} mode {} assisted {} y {} speed {}", sky ? "sky" : "pillars", k * 5,
+                            com.kolodkingal.enhanced.client.SpiderMotion.mode(), com.kolodkingal.enhanced.client.SpiderMotion.assisted(),
+                            String.format("%.1f", me.getY() - base[0].getY()), String.format("%.2f", me.getDeltaMovement().length()));
+                }, 5);
+                if (t == 1) {
+                    shot(sky ? "w02_assist_sky" : "w01_assist_pillars", 1);
+                }
+            }
+            client(() -> com.kolodkingal.enhanced.client.KeyBindings.ability(2).setDown(false), 20);
+        }
     }
 
     /** (3.30) Mister Fantastic's feel: the wound-up punch, the far reach, the bounce, the glide, the ball, the throw. */
@@ -950,6 +1068,61 @@ public final class MindTour {
      * (3.29) -Denhanced.mindtour.mode=doom: Latveria (the gate, the town, Castle Doom, the throne hall, the tapestry), then
      * Doctor Doom's cape and every one of his powers, and his witch.
      */
+    /**
+     * (3.34.6) -Denhanced.mindtour.mode=witchorbs: the Ethereal Orb by night and by day, with the orbs of Doctor
+     * Doom's witch to compare it with.
+     */
+    private static void witchOrbs() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(13500);
+            surface(p, p.getX(), p.getZ());
+            p.setYRot(0.0F);
+            p.setXRot(0.0F);
+        }, 40);
+        client(() -> {
+            Minecraft.getInstance().player.setYRot(0.0F);
+            Minecraft.getInstance().player.setXRot(0.0F);
+        }, 5);
+        // the flying orbs, seen from the side
+        server(p -> Powers.awaken(p, Power.DOOM_WITCH), 20);
+        sideCamera(5.0, 0.6, 6.0, 90.0F, 5.0F);
+        witchKey(1, true);
+        for (int i = 0; i < 5; i++) {
+            shot("o1_doom_witch_orbs_" + i, 3);
+        }
+        witchKey(1, false);
+        server(p -> {
+            Powers.setPower(p, Power.NONE);
+            net.minecraft.world.item.Item book = com.kolodkingal.enhanced.registry.ModItems.BOOK_OF_ETHEREAL_WITCHCRAFT.get();
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(book));
+            book.use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            p.getInventory().clearContent();
+        }, 60);
+        server(p -> com.kolodkingal.enhanced.spellbook.WitchLevels.setLevel(p, com.kolodkingal.enhanced.spellbook.Spellbook.ETHEREAL.id, 5), 5);
+        for (String when : new String[]{"night", "day"}) {
+            server(p -> {
+                ServerLevel level = p.serverLevel();
+                int time = "day".equals(when) ? 6000 : 13500;
+                level.setDayTime(time);
+            }, 80);
+            witchKey(3, true);
+            for (int i = 0; i < 6; i++) {
+                shot("o2_ethereal_orb_" + when + "_" + i, 2);
+            }
+            witchKey(3, false);
+        }
+        client(() -> {}, 60);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+    }
+
+    private static void witchKey(int ability, boolean down) {
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, ability, down, false), 1);
+    }
+
     private static void doomTour() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
         server(p -> {
@@ -1955,7 +2128,627 @@ public final class MindTour {
         client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = false; }, 2);
     }
 
+    /**
+     * (3.31) -Denhanced.mindtour.mode=gambit: Gambit from the front, a card, a sword and a block charged, thrown and
+     * exploding, his staff plain, charged and guarding, and his touch on a creature and a wall.
+     */
+    private static void gambit() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(4000);
+            BlockPos.betweenClosed(-8, 149, -8, 8, 149, 24).forEach(b -> level.setBlockAndUpdate(b,
+                    net.minecraft.world.level.block.Blocks.GRAY_CONCRETE.defaultBlockState()));
+            BlockPos.betweenClosed(-5, 150, 14, 5, 154, 14).forEach(b -> level.setBlockAndUpdate(b,
+                    net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState()));
+            p.setGameMode(GameType.SURVIVAL);
+            Powers.awaken(p, Power.GAMBIT);
+            p.teleportTo(0.5, 150, 0.5);
+            aim(p, new Vec3(0.5, 151.5, 14.0));
+        }, 100);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("g01_front", 20);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("g02_back", 20);
+        gambitThrow(new net.minecraft.world.item.ItemStack(com.kolodkingal.enhanced.registry.ModItems.PLAYING_CARD.get(), 64), "g1_card", 6, 5);
+        gambitThrow(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD), "g2_sword", 18, 6);
+        gambitThrow(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOOKSHELF, 8), "g3_block", 36, 7);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+        server(p -> p.getInventory().clearContent(), 5);
+        gambitKey(2);
+        shot("g40_staff_first_person", 20);
+        client(() -> Minecraft.getInstance().options.keyUse.setDown(true), 12);
+        shot("g41_guard_first_person", 4);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("g42_guard_front", 10);
+        client(() -> Minecraft.getInstance().options.keyUse.setDown(false), 10);
+        shot("g43_staff_front", 10);
+        gambitKey(4);
+        shot("g44_charged_front", 20);
+        camera(CameraType.FIRST_PERSON);
+        shot("g45_charged_first_person", 10);
+        server(p -> {
+            net.minecraft.world.entity.monster.Husk husk = net.minecraft.world.entity.EntityType.HUSK.create(p.level());
+            if (husk != null) {
+                husk.moveTo(0.5, 150, 3.5, 180.0F, 0.0F);
+                husk.setNoAi(true);
+                p.level().addFreshEntity(husk);
+            }
+        }, 20);
+        gambitKey(3);
+        shot("g50_touch_creature", 6);
+        shot("g51_touch_blast", 2);
+        client(() -> { }, 80);
+        server(p -> {
+            p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(30))
+                    .forEach(net.minecraft.world.entity.Entity::discard);
+            p.teleportTo(-3.5, 150, 10.5);
+            aim(p, new Vec3(-3.5, 151.6, 14.0));
+        }, 20);
+        gambitKey(3);
+        client(() -> { }, 45);
+        shot("g52_touch_wall", 14);
+        shot("g53_wall_blast", 30);
+        shot("g54_wall_after", 5);
+    }
+
+    private static void gambitKey(int key) {
+        server(p -> {
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, key, true);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, key, false);
+        }, 1);
+    }
+
+    /** He charges the thing (seen from his side and by himself) and throws it at the wall. */
+    private static void gambitThrow(net.minecraft.world.item.ItemStack thing, String name, int charge, int flight) {
+        sideCamera(4.0, 0.4, 2.5, 100.0F, 5.0F);
+        server(p -> {
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, thing.copy());
+            aim(p, new Vec3(0.5, 151.5, 14.0));
+        }, 10);
+        gambitKey(1);
+        client(() -> { }, charge);
+        shot(name + "_charge", 4);
+        shot(name + "_throw", 2);
+        shot(name + "_flight", flight);
+        client(() -> { }, 60);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+        server(p -> p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, thing.copy()), 10);
+        gambitKey(1);
+        client(() -> { }, charge);
+        shot(name + "_own_eyes", 5);
+        shot(name + "_own_eyes_flight", flight);
+        shot(name + "_own_eyes_blast", 60);
+    }
+
+    /**
+     * (3.32) -Denhanced.mindtour.mode=mystique: her three looks from the front and the back, the change itself,
+     * her wings, the shapes of the water swimming (3.33), random animals, and the shape of the villager she looks at.
+     */
+    private static void mystique() {
+        client(() -> Minecraft.getInstance().options.fov().set(60), 1);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(4000);
+            BlockPos.betweenClosed(-8, 149, -8, 8, 149, 24).forEach(b -> level.setBlockAndUpdate(b,
+                    net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState()));
+            p.setGameMode(GameType.SURVIVAL);
+            Powers.awaken(p, Power.MYSTIQUE);
+            p.teleportTo(0.5, 150, 0.5);
+            aim(p, new Vec3(0.5, 151.5, 14.0));
+        }, 100);
+        for (String look : new String[]{"doomsday", "classic", "film"}) {
+            server(p -> Powers.setVariant(p, com.kolodkingal.enhanced.power.Variants.get(Power.MYSTIQUE, look)), 20);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            shot("m1_" + look + "_front", 10);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("m2_" + look + "_back", 10);
+        }
+        camera(CameraType.THIRD_PERSON_FRONT);
+        // (3.33: her scales turning over, herself to a wolf, a wolf to a horse, and a horse to herself)
+        mystiqueFlip("wolf", net.minecraft.world.entity.EntityType.WOLF);
+        mystiqueFlip("horse", net.minecraft.world.entity.EntityType.HORSE);
+        mystiqueFlip("self", null);
+        // her wings: growing, folded behind her, open in the air
+        camera(CameraType.THIRD_PERSON_BACK);
+        mystiqueWings();
+        for (int i = 0; i < 5; i++) {
+            shot("m7_wings_grow_" + i, i == 0 ? 3 : 4);
+        }
+        client(() -> Minecraft.getInstance().player.setYBodyRot(Minecraft.getInstance().player.getYRot()), 3);
+        shot("m7_wings_ground", 30);
+        client(() -> {
+            Minecraft.getInstance().player.jumpFromGround();
+        }, 4);
+        client(() -> {
+            Minecraft.getInstance().player.getAbilities().flying = true;
+            Minecraft.getInstance().player.onUpdateAbilities();
+            Minecraft.getInstance().options.keyJump.setDown(true);
+        }, 12);
+        client(() -> Minecraft.getInstance().options.keyJump.setDown(false), 10);
+        for (int i = 0; i < 4; i++) {
+            shot("m7_wings_air_" + i, 5);
+        }
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("m7_wings_air_front", 10);
+        client(() -> Minecraft.getInstance().player.getAbilities().flying = false, 1);
+        mystiqueWings();
+        client(() -> { }, 40);
+        // every shape of the water, swimming to the left of the picture
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            BlockPos.betweenClosed(-21, 159, -11, 21, 166, 11).forEach(b -> level.setBlock(b,
+                    net.minecraft.world.level.block.Blocks.SANDSTONE.defaultBlockState(), 2));
+            BlockPos.betweenClosed(-20, 160, -10, 20, 166, 10).forEach(b -> level.setBlock(b,
+                    net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2));
+        }, 40);
+        camera(CameraType.THIRD_PERSON_BACK);
+        for (var fish : new net.minecraft.world.entity.EntityType<?>[]{net.minecraft.world.entity.EntityType.COD,
+                net.minecraft.world.entity.EntityType.TROPICAL_FISH, net.minecraft.world.entity.EntityType.DOLPHIN,
+                net.minecraft.world.entity.EntityType.AXOLOTL, net.minecraft.world.entity.EntityType.SQUID}) {
+            String name = net.minecraft.world.entity.EntityType.getKey(fish).getPath();
+            server(p -> {
+                Powers.get(p).setForm(com.kolodkingal.enhanced.power.LokiForm.creature(fish).serialize());
+                p.teleportTo(p.serverLevel(), -8.5, 162.5, -4.5, 0.0F, 5.0F);
+            }, 45);
+            shot("m8_" + name + "_still", 2);
+            client(() -> Minecraft.getInstance().options.keyLeft.setDown(true), 14);
+            shot("m8_" + name + "_swims_1", 3);
+            shot("m8_" + name + "_swims_2", 3);
+            client(() -> {
+                Minecraft.getInstance().options.keyLeft.setDown(false);
+                Minecraft.getInstance().options.keyUp.setDown(true);
+            }, 10);
+            shot("m8_" + name + "_away", 2);
+            client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 2);
+        }
+        server(p -> {
+            Powers.get(p).setForm("");
+            p.teleportTo(p.serverLevel(), 0.5, 150, 0.5, 0.0F, 0.0F);
+        }, 60);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        for (int i = 0; i < 4; i++) {
+            mystiqueKey(false);
+            shot("m3_animal_" + i, 45);
+        }
+        server(p -> {
+            var villager = net.minecraft.world.entity.EntityType.VILLAGER.create(p.level());
+            if (villager != null) {
+                villager.moveTo(1.5, 150, 5.5, 180.0F, 0.0F);
+                villager.setNoAi(true);
+                p.level().addFreshEntity(villager);
+                aim(p, new Vec3(1.5, 151.0, 5.5));
+            }
+        }, 20);
+        mystiqueKey(true);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("m4_copies_villager", 40);
+        server(p -> aim(p, new Vec3(-20.0, 175.0, 0.5)), 10);
+        mystiqueKey(true);
+        shot("m5_herself_again", 6);
+    }
+
+    /**
+     * (3.34.2) -Denhanced.mindtour.mode=animals: Mystique as each animal from the side: walking, jumping, striking and sneaking
+     * on the spot, and those with wings in the air; last her name over herself and over a rabbit (nothing).
+     */
+    private static void animals() {
+        client(() -> Minecraft.getInstance().options.fov().set(50), 1);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(4000);
+            BlockPos.betweenClosed(-12, 219, -12, 24, 219, 16).forEach(b -> level.setBlockAndUpdate(b,
+                    net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState()));
+            p.setGameMode(GameType.CREATIVE);
+            Powers.awaken(p, Power.MYSTIQUE);
+            p.teleportTo(p.serverLevel(), 0.5, 220, 0.5, 0.0F, 0.0F);
+        }, 100);
+        client(() -> { }, 40);
+        gambitCamera(-6.0, 0.0, 1.2, 0.0, 0.9, 1.2);
+        //#if <1.21.11
+        client(() -> Minecraft.getInstance().getEntityRenderDispatcher().setRenderHitBoxes(true), 1);
+        //#endif
+        for (String name : new String[]{"rabbit", "camel", "horse", "frog", "fox", "slime", "goat", "wolf", "cat", "panda", "polar_bear",
+                "armadillo", "sheep", "sniffer", "axolotl", "iron_golem", "llama"}) {
+            animal(name);
+            for (int i = 0; i < 5; i++) {
+                animalStep(0.13, 3);
+                shot("a_" + name + "_1walk_" + i, 0);
+            }
+            animalStand();
+            client(() -> Minecraft.getInstance().player.jumpFromGround(), 6);
+            for (int i = 0; i < 4; i++) {
+                animalStep(0.1, 3);
+                shot("a_" + name + "_2jump_" + i, 0);
+            }
+            animalStand();
+            client(() -> { }, 25);
+            client(() -> Minecraft.getInstance().player.swing(net.minecraft.world.InteractionHand.MAIN_HAND), 1);
+            shot("a_" + name + "_3strike_0", 4);
+            shot("a_" + name + "_3strike_1", 4);
+            client(() -> Minecraft.getInstance().options.keyShift.setDown(true), 10);
+            shot("a_" + name + "_4sneak_0", 22);
+            shot("a_" + name + "_4sneak_1", 40);
+            client(() -> Minecraft.getInstance().options.keyShift.setDown(false), 1);
+        }
+        for (String name : new String[]{"bat", "parrot", "bee", "phantom", "chicken", "allay"}) {
+            animal(name);
+            client(() -> {
+                Minecraft.getInstance().player.getAbilities().flying = true;
+                Minecraft.getInstance().player.setPos(0.5, 221.0, 0.5);
+            }, 2);
+            for (int i = 0; i < 6; i++) {
+                animalStep(0.1, 2);
+                shot("a_" + name + "_5fly_" + i, 0);
+            }
+            client(() -> Minecraft.getInstance().player.getAbilities().flying = false, 1);
+        }
+        client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = false; }, 1);
+        animal("rabbit");
+        shot("b_name_rabbit", 5);
+        server(MindTour::logLocator, 1);
+        server(p -> Powers.get(p).setForm(""), 5);
+        client(() -> { }, 60);
+        shot("b_name_herself", 40);
+        server(MindTour::logLocator, 1);
+    }
+
+    /** Whether the other players' locator bars show her (1.21.11 and later). */
+    private static void logLocator(ServerPlayer p) {
+        //#if >=1.21.11
+        //$$ com.kolodkingal.enhanced.Enhanced.LOGGER.info("Mind tour: as '{}' on the locator bar: {}", Powers.get(p).form(), p.isTransmittingWaypoint());
+        //#endif
+    }
+
+    private static void animal(String name) {
+        server(p -> Powers.get(p).setForm(com.kolodkingal.enhanced.power.LokiForm.creature(EntityType.byString(name).orElseThrow())
+                .serialize()), 1);
+        animalStand();
+        client(() -> { }, 30);
+        client(() -> {
+            var me = Minecraft.getInstance().player;
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("Mind tour: {} is {} wide and {} high, eyes at {}", name, me.getBbWidth(), me.getBbHeight(),
+                    me.getEyeHeight());
+        }, 1);
+    }
+
+    /** Back to the middle, facing the right of the picture. */
+    private static void animalStand() {
+        client(() -> {
+            var me = Minecraft.getInstance().player;
+            me.setDeltaMovement(Vec3.ZERO);
+            me.moveTo(0.5, 220.0, 0.5, 0.0F, 0.0F);
+            me.setYHeadRot(0.0F);
+            me.setYBodyRot(0.0F);
+        }, 1);
+    }
+
+    /** So many ticks onwards (its own keys don't move a player that another's eyes look at). */
+    private static void animalStep(double speed, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            client(() -> {
+                var me = Minecraft.getInstance().player;
+                me.setDeltaMovement(0.0, me.getDeltaMovement().y, speed);
+            }, 1);
+        }
+    }
+
+    /** The change into the creature (or herself), a picture every few ticks. */
+    private static void mystiqueFlip(String name, net.minecraft.world.entity.EntityType<?> type) {
+        server(p -> Powers.get(p).setForm(type == null ? "" : com.kolodkingal.enhanced.power.LokiForm.creature(type).serialize()), 1);
+        for (int i = 0; i < 10; i++) {
+            shot("m6_" + name + "_" + i, 3);
+        }
+        client(() -> { }, 20);
+    }
+
+    private static void mystiqueWings() {
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true), 1);
+    }
+
+    private static void mystiqueKey(boolean sneak) {
+        server(p -> {
+            p.setShiftKeyDown(sneak);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, false);
+            p.setShiftKeyDown(false);
+        }, 1);
+    }
+
+    /**
+     * (3.34) -Denhanced.mindtour.mode=gambit: pictures of Gambit's powers to share, in a street of the Thieves' Guild at
+     * dusk, the world slowed down for each: both looks, the cards, a sword and a block thrown, the staff, its guard and
+     * its charge, and the touch on an assassin and on a wall.
+     */
+    private static void gambitPowers() {
+        client(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.options.fov().set(50);
+            mc.options.gamma().set(1.0);
+            mc.options.hideGui = true;
+        }, 1);
+        var card = new net.minecraft.world.item.ItemStack[1];
+        server(p -> card[0] = new net.minecraft.world.item.ItemStack(com.kolodkingal.enhanced.registry.ModItems.PLAYING_CARD.get(), 64), 10);
+        for (String look : new String[]{"classic", "comics"}) {
+            gambitStage(look, 0, 0.5, 8.5, 180.0F, () -> net.minecraft.world.item.ItemStack.EMPTY);
+            gambitKey(2, true, 20);
+            gambitCamera(-0.8, -0.3, -2.7, 0.1, 1.15, 0.0);
+            gambitBurst("g0_" + look + "_staff", 2, 6);
+            gambitKey(2, true, 10);
+            server(p -> p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, card[0].copy()), 5);
+            gambitKey(1, true, 0);
+            gambitBurst("g1_" + look + "_card_charge", 8, 1);
+            gambitKey(1, false, 40);
+        }
+        // the cards: one after another at three assassins
+        gambitStage("classic", 3, -1.5, 8.5, -90.0F, () -> card[0].copy());
+        gambitCamera(-2.4, 0.3, -1.7, 5.0, 0.9, 0.5);
+        gambitKey(1, true, 0);
+        gambitBurst("g2_cards_behind", 34, 1);
+        gambitKey(1, false, 30);
+        gambitStage("comics", 3, -1.5, 8.5, -90.0F, () -> card[0].copy());
+        gambitCamera(4.2, -0.2, -4.4, 2.5, 1.2, 0.0);
+        gambitKey(1, true, 0);
+        gambitBurst("g3_cards_side", 30, 1);
+        gambitKey(1, false, 30);
+        // a sword, then a block of iron
+        gambitStage("comics", 2, -1.5, 8.5, -90.0F, () -> new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        gambitCamera(3.6, -0.3, -4.6, 2.6, 1.2, 0.0);
+        gambitKey(1, true, 22);
+        gambitBurst("g4_sword_full", 2, 2);
+        gambitKey(1, false, 0);
+        gambitBurst("g4_sword_thrown", 20, 1);
+        gambitStage("classic", 3, -1.5, 8.5, -90.0F, () -> new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.AMETHYST_BLOCK));
+        gambitCamera(-2.4, 0.5, -1.9, 5.0, 0.9, 0.5);
+        gambitKey(1, true, 42);
+        gambitBurst("g5_block_full", 2, 2);
+        gambitKey(1, false, 0);
+        gambitBurst("g5_block_thrown", 24, 1);
+        // the staff: on guard, then in his energy and swung
+        gambitStage("comics", 0, 0.5, 8.5, 180.0F, () -> net.minecraft.world.item.ItemStack.EMPTY);
+        gambitKey(2, true, 20);
+        client(() -> Minecraft.getInstance().options.keyUse.setDown(true), 8);
+        gambitCamera(-1.3, -0.3, -2.5, 0.0, 1.15, 0.0);
+        gambitBurst("g6_guard", 3, 4);
+        client(() -> Minecraft.getInstance().options.keyUse.setDown(false), 5);
+        gambitStage("classic", 2, 1.8, 8.5, -90.0F, () -> net.minecraft.world.item.ItemStack.EMPTY);
+        gambitKey(2, true, 10);
+        gambitKey(4, true, 20);
+        gambitCamera(2.0, -0.2, -3.5, 1.1, 1.1, 0.0);
+        gambitBurst("g7_charged_staff", 3, 3);
+        server(p -> {
+            p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+            p.serverLevel().getEntitiesOfClass(com.kolodkingal.enhanced.gambit.guild.GuildGuardEntity.class, p.getBoundingBox().inflate(3.5))
+                    .stream().findFirst().ifPresent(p::attack);
+        }, 0);
+        gambitBurst("g7_charged_staff_blow", 14, 1);
+        // the touch: on an assassin, and on a wall
+        gambitStage("classic", 1, 2.6, 8.5, -90.0F, () -> net.minecraft.world.item.ItemStack.EMPTY);
+        gambitCamera(1.9, -0.2, -3.7, 1.0, 1.2, 0.0);
+        gambitKey(3, true, 0);
+        gambitBurst("g8_touch", 18, 1);
+        gambitStage("comics", 0, -2.5, 8.5, -90.0F, () -> net.minecraft.world.item.ItemStack.EMPTY);
+        server(p -> {
+            for (BlockPos b : BlockPos.betweenClosed(0, 150, 5, 1, 154, 12)) {
+                p.serverLevel().setBlockAndUpdate(b, ((b.getX() * 7 + b.getY() * 3 + b.getZ() * 5) % 4 == 0
+                        ? net.minecraft.world.level.block.Blocks.CRACKED_STONE_BRICKS : net.minecraft.world.level.block.Blocks.STONE_BRICKS).defaultBlockState());
+            }
+        }, 20);
+        gambitCamera(-2.0, 0.2, -4.2, 1.5, 1.3, 0.0);
+        gambitKey(3, true, 0);
+        gambitBurst("g9_wall", 38, 2);
+    }
+
+    /** The street made new, him in it in this look with this in his hand, and so many assassins eight blocks before him. */
+    private static void gambitStage(String look, int foes, double x, double z, float yaw,
+                                    java.util.function.Supplier<net.minecraft.world.item.ItemStack> held) {
+        client(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.setCameraEntity(mc.player);
+        }, 1);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            p.getServer().tickRateManager().setTickRate(20.0F);
+            level.setDayTime(11600);
+            level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(-30, 140, -20, 30, 175, 50),
+                    e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(net.minecraft.world.entity.Entity::discard);
+            BlockPos.betweenClosed(-22, 150, -8, 22, 158, 13).forEach(b -> level.setBlock(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2));
+            BlockPos.betweenClosed(-22, 149, -8, 22, 149, 13).forEach(b -> level.setBlock(b, (Math.floorMod(b.getX() * 31 + b.getZ() * 17, 5) == 0
+                    ? net.minecraft.world.level.block.Blocks.ANDESITE : Math.floorMod(b.getX() * 13 + b.getZ() * 7, 3) == 0
+                    ? net.minecraft.world.level.block.Blocks.COBBLESTONE : net.minecraft.world.level.block.Blocks.STONE_BRICKS).defaultBlockState(), 2));
+            BlockPos.betweenClosed(-22, 148, -8, 22, 148, 13).forEach(b -> level.setBlock(b, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2));
+            BlockPos corner = new BlockPos(-12, 143, 12);
+            level.getStructureManager().getOrCreate(com.kolodkingal.enhanced.Enhanced.id("gambit/thieves_guild")).placeInWorld(level, corner, corner,
+                    new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setIgnoreEntities(true), level.random, 2);
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            p.getInventory().clearContent();
+            if (Powers.power(p) != Power.GAMBIT) {
+                Powers.awaken(p, Power.GAMBIT);
+            }
+            Powers.setVariant(p, com.kolodkingal.enhanced.power.Variants.get(Power.GAMBIT, look));
+            p.getInventory().clearContent();
+            p.teleportTo(level, x, 150, z, yaw, 0.0F);
+            for (int i = 0; i < foes; i++) {
+                var foe = com.kolodkingal.enhanced.registry.ModEntities.ASSASSINS_GUILD_GUARD.get().create(level);
+                if (foe != null) {
+                    foe.moveTo(4.5 + (i == 0 ? 0.0 : 1.2), 150, z + (i == 0 ? 0.0 : i == 1 ? 1.7 : -1.5), 90.0F, 0.0F);
+                    foe.setYHeadRot(90.0F);
+                    foe.setYBodyRot(90.0F);
+                    foe.goalSelector.removeAllGoals(goal -> true);
+                    foe.targetSelector.removeAllGoals(goal -> true);
+                    level.addFreshEntity(foe);
+                }
+            }
+        }, 60);
+        server(p -> p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held.get()), 5);
+        client(() -> {
+            var me = Minecraft.getInstance().player;
+            me.setYRot(yaw);
+            me.setXRot(0.0F);
+            me.setYHeadRot(yaw);
+            me.setYBodyRot(yaw);
+        }, 10);
+    }
+
+    private static void gambitKey(int ability, boolean down, int wait) {
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, ability, down), wait);
+    }
+
+    /** A camera so far from him, looking at a point so far from him (heights over the ground he stands on). */
+    private static void gambitCamera(double x, double y, double z, double toX, double toY, double toZ) {
+        double dx = toX - x;
+        double dy = toY - (y + 1.78);
+        double dz = toZ - z;
+        sideCamera(x, y, z, (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F,
+                (float) -(Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG));
+    }
+
+    /** So many pictures, one every {@code every} ticks, the world slowed down so that none is missed. */
+    private static void gambitBurst(String name, int count, int every) {
+        server(p -> p.getServer().tickRateManager().setTickRate(5.0F), 0);
+        for (int i = 0; i < count; i++) {
+            shot(String.format(java.util.Locale.ROOT, "%s_%02d", name, i), every);
+        }
+        server(p -> p.getServer().tickRateManager().setTickRate(20.0F), 2);
+    }
+
+    /**
+     * (3.34) -Denhanced.mindtour.mode=gambitquest: the items of Gambit's quest and the prophecy's pages, then the temple
+     * and both guilds where the X-Men's universe built them: from outside, at the altar or the vault, a guard close by,
+     * a vault cracked open; and the Amulet of Union held until he is Gambit.
+     */
+    private static void gambitQuest() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.CREATIVE);
+            var items = List.of(com.kolodkingal.enhanced.registry.ModItems.WHITE_DEVIL_PROPHECY.get(),
+                    com.kolodkingal.enhanced.registry.ModItems.THIEVES_GUILD_COMPASS.get(),
+                    com.kolodkingal.enhanced.registry.ModItems.ASSASSINS_GUILD_COMPASS.get(),
+                    com.kolodkingal.enhanced.registry.ModItems.THIEVES_GUILD_EMBLEM.get(),
+                    com.kolodkingal.enhanced.registry.ModItems.ASSASSINS_GUILD_EMBLEM.get(),
+                    com.kolodkingal.enhanced.registry.ModItems.UNION_AMULET.get(),
+                    com.kolodkingal.enhanced.registry.ModItems.THIEVES_GUILD_VAULT.get(),
+                    com.kolodkingal.enhanced.registry.ModItems.ASSASSINS_GUILD_VAULT.get());
+            for (int i = 0; i < items.size(); i++) {
+                p.getInventory().setItem(i, new net.minecraft.world.item.ItemStack(items.get(i)));
+            }
+        }, 20);
+        client(() -> {
+            Minecraft.getInstance().player.getInventory().selected = 0;
+        }, 10);
+        client(() -> com.kolodkingal.enhanced.gambit.guild.WhiteDevilProphecyItem.reader.run(), 10);
+        shot("q0_prophecy", 5);
+        client(() -> Minecraft.getInstance().setScreen(null), 5);
+        gambitSite("thieves_temple", net.minecraft.world.level.block.Blocks.CHEST);
+        gambitSite("thieves_guild", com.kolodkingal.enhanced.registry.ModBlocks.THIEVES_GUILD_VAULT.get());
+        gambitSite("assassins_guild", com.kolodkingal.enhanced.registry.ModBlocks.ASSASSINS_GUILD_VAULT.get());
+        client(() -> {
+            Minecraft.getInstance().player.getInventory().selected = 1;
+        }, 60);
+        client(() -> Minecraft.getInstance().gameMode.useItem(Minecraft.getInstance().player, net.minecraft.world.InteractionHand.MAIN_HAND), 10);
+        shot("q5_compass", 5);
+        client(() -> {
+            Minecraft.getInstance().player.getInventory().selected = 5;
+        }, 10);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        client(() -> Minecraft.getInstance().options.keyUse.setDown(true), 45);
+        shot("q6_amulet_held", 40);
+        client(() -> Minecraft.getInstance().options.keyUse.setDown(false), 20);
+        shot("q7_gambit", 10);
+    }
+
+    /** Where the X-Men's universe built it: from two corners outside, before its altar or vault, and one of its guards. */
+    private static void gambitSite(String name, net.minecraft.world.level.block.Block heart) {
+        net.minecraft.world.level.levelgen.structure.BoundingBox[] box = {null};
+        server(p -> {
+            ServerLevel x = p.getServer().getLevel(com.kolodkingal.enhanced.multiverse.Multiverse.XMEN_KEY);
+            var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE,
+                    com.kolodkingal.enhanced.Enhanced.id(name));
+            var holder = x.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getHolderOrThrow(key);
+            var found = x.getChunkSource().getGenerator().findNearestMapStructure(x, net.minecraft.core.HolderSet.direct(holder),
+                    BlockPos.ZERO, 100, false);
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("GAMBITQUEST {} found {}", name, found == null ? null : found.getFirst());
+            if (found == null) {
+                return;
+            }
+            ServerLevel level = x;
+            level.setDayTime(3000);
+            var start = x.getChunk(found.getFirst()).getStartForStructure(holder.value());
+            box[0] = start.getBoundingBox();
+            BlockPos c = box[0].getCenter();
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(x, c.getX() - 26, box[0].maxY() + 6, c.getZ() - 26, -45.0F, 28.0F);
+        }, 260);
+        server(p -> aim(p, Vec3.atCenterOf(box[0].getCenter())), 20);
+        shot("q1_" + name + "_a", 5);
+        server(p -> {
+            BlockPos c = box[0].getCenter();
+            p.teleportTo(p.serverLevel(), c.getX() + 26, box[0].maxY() + 1, c.getZ() + 20, 135.0F, 20.0F);
+            aim(p, Vec3.atCenterOf(c));
+        }, 60);
+        shot("q2_" + name + "_b", 5);
+        server(p -> {
+            for (BlockPos at : BlockPos.betweenClosed(box[0].minX(), box[0].minY(), box[0].minZ(), box[0].maxX(), box[0].maxY(), box[0].maxZ())) {
+                var state = p.serverLevel().getBlockState(at);
+                if (state.is(heart) && state.hasProperty(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING)
+                        && (heart != net.minecraft.world.level.block.Blocks.CHEST || p.serverLevel().getBlockEntity(at) != null)) {
+                    var facing = state.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING);
+                    Vec3 stand = Vec3.atBottomCenterOf(at.relative(facing, 4)).subtract(0.0, heart == net.minecraft.world.level.block.Blocks.CHEST ? 0.0 : 1.0, 0.0);
+                    p.teleportTo(p.serverLevel(), stand.x, stand.y, stand.z, facing.getOpposite().toYRot(), 5.0F);
+                    BlockPos vault = at.immutable();
+                    aim(p, Vec3.atCenterOf(vault));
+                    if (state.getBlock() instanceof com.kolodkingal.enhanced.gambit.guild.GuildVaultBlock) {
+                        state.useWithoutItem(p.serverLevel(), p, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(vault), facing, vault, false));
+                    }
+                    return;
+                }
+            }
+        }, 60);
+        shot("q3_" + name + "_heart", 110);
+        client(() -> { }, 10);
+        shot("q3_" + name + "_heart_open", 5);
+        server(p -> {
+            var guards = p.serverLevel().getEntitiesOfClass(com.kolodkingal.enhanced.gambit.guild.GuildGuardEntity.class, p.getBoundingBox().inflate(40.0));
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("GAMBITQUEST {} guards {}", name, guards.size());
+            if (!guards.isEmpty()) {
+                var guard = guards.get(0);
+                guard.setNoAi(true);
+                guard.setYRot(p.getYRot() + 180.0F);
+                guard.setYBodyRot(p.getYRot() + 180.0F);
+                guard.setYHeadRot(p.getYRot() + 180.0F);
+                Vec3 look = Vec3.directionFromRotation(0.0F, p.getYRot());
+                guard.moveTo(p.getX() + look.x * 2.2, p.getY(), p.getZ() + look.z * 2.2, p.getYRot() + 180.0F, 0.0F);
+            }
+        }, 20);
+        shot("q4_" + name + "_guard", 5);
+    }
+
     private static void script() {
+        if ("gambit".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            gambitPowers();
+            return;
+        }
+        if ("gambitquest".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            gambitQuest();
+            return;
+        }
+        if ("animals".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            animals();
+            return;
+        }
+        if ("mystique".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            mystique();
+            return;
+        }
+        if ("gambit".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            gambit();
+            return;
+        }
         if ("config".equals(System.getProperty("enhanced.mindtour.mode"))) {
             // (3.16.1) the settings screen and its client section, in a world (a player's report: an empty screen)
             STEPS.add(new Step(40, () -> Minecraft.getInstance().setScreen(
@@ -2074,6 +2867,10 @@ public final class MindTour {
             reed2905();
             return;
         }
+        if ("witchorbs".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            witchOrbs();
+            return;
+        }
         if ("doom".equals(System.getProperty("enhanced.mindtour.mode"))) {
             doomTour();
             return;
@@ -2112,6 +2909,10 @@ public final class MindTour {
         }
         if ("reed300".equals(System.getProperty("enhanced.mindtour.mode"))) {
             reed300();
+            return;
+        }
+        if ("swing343".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            swing343();
             return;
         }
         if ("torch300".equals(System.getProperty("enhanced.mindtour.mode"))) {

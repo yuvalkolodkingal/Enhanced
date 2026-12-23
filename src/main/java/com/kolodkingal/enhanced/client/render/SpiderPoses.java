@@ -130,8 +130,11 @@ final class SpiderPoses {
         // (3.28) the crouch under the ceiling, and the sway of the crawl on both: the body rolls toward the hand that
         // reaches and bobs with each pull
         float k = Mth.sin(s.crawlPhase) * s.crawlAmp;
-        s.hangPitch += CEILING_PITCH * ceiling;
-        s.hangLift += (CEILING_LIFT - 0.05F * Mth.abs(Mth.sin(s.crawlPhase)) * s.crawlAmp) * ceiling;
+        // (3.34.3, Yuval: "when he crawls he uses all 4 limbs, but when he stops he just hangs from there using his 2
+        // legs") still under a ceiling he lets go with his hands and hangs head down from his feet, straight
+        float crawling = Mth.clamp(s.crawlAmp * 1.6F, 0.0F, 1.0F);
+        s.hangPitch += CEILING_PITCH * crawling * ceiling;
+        s.hangLift += (CEILING_LIFT * crawling - 0.05F * Mth.abs(Mth.sin(s.crawlPhase)) * s.crawlAmp) * ceiling;
         s.hangRoll += CEILING_SWAY * k * ceiling + WALL_SWAY * k * wall;
         s.hangLift += 0.04F * Mth.sin(2.0F * s.crawlPhase) * s.crawlAmp * wall;
         // The chest against the wall: moved toward it in the body's own frame (x to his right, z behind him).
@@ -166,8 +169,12 @@ final class SpiderPoses {
             float k = Mth.sin(p) * amp;
             // (3.28.7, Yuval: "the hands are inside the block": the arms and legs move in the plane of the wall, out
             // to the side and up over it, so the hands and feet rest on it)
-            c.arm(true, m[0], m[1], m[2] + 22 * k, w);
-            c.arm(false, o[0], o[1], o[2] + 22 * k, w);
+            // (3.34.3, Yuval) still, he holds on by his feet alone: the hands come off the wall and hang free
+            float still = 1.0F - Mth.clamp(amp * 1.6F, 0.0F, 1.0F);
+            c.arm(true, m[0], m[1], m[2] + 22 * k, w * (1.0F - still));
+            c.arm(false, o[0], o[1], o[2] + 22 * k, w * (1.0F - still));
+            c.arm(true, -12, 0, 18 + 4 * Mth.sin(c.age * 0.05F), w * still);
+            c.arm(false, -12, 0, -18 - 4 * Mth.sin(c.age * 0.05F), w * still);
             c.leg(true, SpiderGestures.CLING_WALL_LEGS, 30 - 12 * k, w);
             c.leg(false, SpiderGestures.CLING_WALL_LEGS, -30 - 12 * k, w);
             c.head(SpiderGestures.CLING_WALL_HEAD, 22 * Mth.sin(c.age * 0.035F) * (1.0F - amp), 0, w);
@@ -180,10 +187,18 @@ final class SpiderPoses {
             float p = st.crawlPhase;
             float amp = st.crawlAmp;
             float k = Mth.sin(p) * amp;
-            c.arm(true, -100 - 18 * k, 0, 30 - 8 * k, w);
-            c.arm(false, -100 + 18 * k, 0, -30 - 8 * k, w);
-            c.leg(true, -10 + 20 * k, 35 + 6 * k, w);
-            c.leg(false, -10 - 20 * k, -35 + 6 * k, w);
+            // (3.34.3, Yuval) still, he hangs head down from his two feet, the arms dangling past his head
+            float still = 1.0F - Mth.clamp(amp * 1.6F, 0.0F, 1.0F);
+            float moving = 1.0F - still;
+            c.arm(true, -100 - 18 * k, 0, 30 - 8 * k, w * moving);
+            c.arm(false, -100 + 18 * k, 0, -30 - 8 * k, w * moving);
+            c.leg(true, -10 + 20 * k, 35 + 6 * k, w * moving);
+            c.leg(false, -10 - 20 * k, -35 + 6 * k, w * moving);
+            float dangle = 6 * Mth.sin(c.age * 0.04F);
+            c.arm(true, -165 + dangle, 0, 14, w * still);
+            c.arm(false, -165 - dangle, 0, -14, w * still);
+            c.leg(true, 0, 6, w * still);
+            c.leg(false, 0, -6, w * still);
             c.head(-40, 25 * Mth.sin(c.age * 0.03F) * (1.0F - amp), 0, w);
             Stances.drift(c, 1.2F, w * (1.0F - amp), true);
         }

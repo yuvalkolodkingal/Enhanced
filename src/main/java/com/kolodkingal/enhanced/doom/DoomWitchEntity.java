@@ -239,7 +239,8 @@ public class DoomWitchEntity extends PathfinderMob {
         // moment their master is any other hero (or none) they leave, however he changed.
         if (owner instanceof Player master
                 && com.kolodkingal.enhanced.ability.Demiurge.keysOf(com.kolodkingal.enhanced.power.Powers.get(master))
-                != com.kolodkingal.enhanced.power.Power.DOCTOR_DOOM) {
+                != com.kolodkingal.enhanced.power.Power.DOCTOR_DOOM
+                && !com.kolodkingal.enhanced.power.Powers.get(master).has(com.kolodkingal.enhanced.custom.HeroAbility.DOOM_WITCHES)) {
             vanish();
             return;
         }

@@ -19,7 +19,7 @@ with six suits; and in the End, **Eternity** grants one wish, which can make you
 and the **Stone Locator** points the way to them. In the woods, **Agatha**, her son **Nicky** and **Rio, the Green Witch**,
 live happily together, and when you die, Rio lets you choose where to start again. In Creative mode the **Hero Creator**
 turns you into any hero, or into a hero of your own.
-From the X-Men come **Storm**, **Iceman**, **Beast**, **Rogue** and **Nightcrawler**; in **Earth-828** a rocket makes you one of the
+From the X-Men come **Storm**, **Iceman**, **Beast**, **Rogue**, **Nightcrawler**, **Gambit** and **Mystique**; in **Earth-828** a rocket makes you one of the
 **Fantastic Four** (**Mister Fantastic**, the **Invisible Woman**, the **Human Torch**, **the Thing**); and in **Latveria** you can beat
 **Doctor Doom** to become him, or take his deal and become one of his witches.
 Three villains are bosses, and their powers are won only by beating them: **Thanos**, the Mad Titan,
@@ -74,6 +74,132 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Minecraft** 1.21.1, 1.21.4, 1.21.11 or 26.3 (the same jar)
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
+
+## What's new in 3.35.0
+
+**Gambit and Mystique join the X-Men, every ability is in the Hero Creator, and Mister Fantastic really swings.** Everything since 3.30.3. The server and every player need 3.35.0 (network protocol 61).
+
+**New heroes**
+
+* **[Gambit](docs/wiki/Gambit.md)** fills what he holds with pink energy and throws it, and it explodes where it lands: playing cards (one paper makes 64), swords, blocks. A steel staff that strikes and guards, and a touch that blows up an enemy or a wall. Two looks.
+* **[Become Gambit in survival](docs/wiki/Gambit.md#becoming-gambit)**, by a quest in the X-Men's universe (Earth-10005): find the abandoned temple of the Thieves' Guild, follow its two compasses to the Thieves' and the Assassins' Guild, rob both vaults, and craft the **Amulet of Union**. The buildings appear only where nobody has been yet.
+* **[Mystique](docs/wiki/Mystique.md)** (Choose a Hero in the Hero Creator) turns into a random animal, or into the very creature or player she looks at. As an animal she can do what it does, and no creature or boss attacks her until she attacks. Wings on G. Three looks.
+
+**Shapeshifters** (Mystique, Loki, the witches, custom heroes)
+
+* The animal **moves like the animal**: a rabbit hops, a frog leaps, a camel dashes, a horse rears up, wings beat in the air, a fish swims like a fish.
+* You are **as big as the creature**, hitbox and eyes, and **no name** shows over an animal. Mystique as an animal is off the other players' locator bar too (Minecraft 1.21.11 and later).
+
+**[Hero Creator](docs/wiki/Hero-Creator.md)**
+
+* **Every ability of every hero** is a card now: [61 new ones](docs/wiki/Hero-Abilities.md#every-ability-of-every-hero-3345), 386 in all, and seven new flight styles. Doctor Doom's and the Human Torch's powers now work in a hero of your own. Cards that need Ultimate work only for players who have it.
+
+**[Mister Fantastic](docs/wiki/Fantastic-Four.md#mister-fantastic-reed-richards)**
+
+* **Hold B to swing** like Spider-Man, from hold to hold; **tap B to grapple** straight to a block.
+* His ball stops only physical blows and arrows; magic, fire, energy and explosions hurt it. It squishes when it lands and wears his suit's blue, and so do the specks he throws off.
+* The glide is gone. His arm no longer loses a side in first person, and a right-click stretches it only to what is out of normal reach.
+
+**Fixes and looks**
+
+* **Doctor Doom always leaves his mask when he is beaten**, and the **Multiverse Portal** works for custom heroes and for Rogue with his power.
+* **Shields stop the Human Torch's fire**, shields held up and domes alike, and the **Invisible Woman's Force Shield** blocks everything from outside until its 78 health is gone.
+* **No more potion particles from powers** on a hero and his allies. Real potions still have theirs.
+* **Spider-Man** crawls on all four, and hangs by his legs when he stops.
+* The **Ethereal Witch's orb** looks like the orbs of Doctor Doom's witches, in her own colour. Its damage is the same.
+
+Known issue: how Mister Fantastic's neck and arms look when they stretch is still being worked on.
+
+## What's new in 3.34.6
+
+The server and every player need 3.34 (network protocol 60).
+
+* **The Ethereal Witch's orb looks like the orbs of Doctor Doom's witches**, without the dark part: a glowing ball with a bright rim, a trail and crackling lightning, in her own colour. A custom hero's Magic orb too. Its damage and everything else it does are the same.
+
+## What's new in 3.34.5
+
+**Every ability of every hero is in the Hero Creator.** The server and every player need 3.34.5.
+
+* **61 new cards, 386 in all** ([the list](docs/wiki/Hero-Abilities.md#every-ability-of-every-hero-3345)): the Scarlet Witch's and Wiccan's Ultimate powers, Cosmic Spider-Man's, Solar Jewel Vision's, Thor the All-Father, the moves of Iron Man's other suits and of the Hulkbuster, Doctor Doom's magic blade, and every Sneak variant that was missing.
+* Powers that did little or nothing in a hero of your own, such as Doctor Doom's and the Human Torch's, now work and look as they do for the hero himself.
+* **New flight styles**: Storm, Iceman, Jim Hammond, the Human Torch, Love, Doctor Doom and Mystique.
+* Cards that need **Ultimate** work only for players who have it.
+
+## What's new in 3.34.4
+
+**Fixes players asked for.** The network protocol stays 60.
+
+* **Doctor Doom always leaves his mask when he is beaten.** Beaten inside slowed time (Quicksilver, Tommy, the Time Stone), he mostly left none. If whoever beat him is far away or behind a wall, the mask now lands beside that player, and explosions no longer destroy it. In his second phase he no longer steps out through the walls of his hall.
+* **The Multiverse Portal works for custom heroes** (Doom's power, picked in the Hero Creator) and for Rogue with Doom's power: choosing a universe opens the way to it. Before, only Doctor Doom himself could go through.
+* **Portals to places nobody has been to** (another universe, a far saved place) let you through at once, not only when the land on the other side has finished loading.
+
+## What's new in 3.34.3
+
+The server and every player need 3.34.3 (network protocol 61).
+
+* **Mister Fantastic swings like Spider-Man.** Hold B to swing from what you aim at, and the hold no longer slips when you look around; tap B to pull yourself straight to it (a grapple).
+* **No more parachute.** Holding jump while falling no longer spreads him out to glide.
+* **His long arm** is drawn whole from your own eyes (one side used to vanish), and right-clicking only stretches it to things beyond a normal arm's reach.
+* **His ball** stops only physical blows and arrows (it is still knocked back); magic, fire, energy, explosions and the like hurt it. It squishes when it lands and wears his blue suit's colours. The specks he throws off are his suit's blue, not slime green.
+* **Spider-Man** crawls on all four, and when he stops he hangs by his legs: hands free on a wall, head down under a ceiling.
+
+## What's new in 3.34.2
+
+The server and every player need 3.34.2 (network protocol 60).
+
+* **A shapeshifter's animal moves like the animal** ([Mystique](docs/wiki/Mystique.md), Loki, the witches, custom heroes). A rabbit and a slime hop, a frog leaps, a camel dashes, a horse rears up, a fox pounces, a panda rolls, and wings beat in the air. A blow is a goat's lowered horns, a bear on its hind legs or a frog's tongue. Sneak on the spot and a wolf or a cat sits, a camel lies down, a horse and a sheep graze, an armadillo curls up and a sniffer digs.
+* **A shapeshifter is as big as the creature.** The hitbox and the eyes are the animal's: a rabbit fits through a hole one block high, and a horse needs a horse's room (with no room, you grow once there is).
+* **No name over an animal's head**, and Mystique in an animal's shape is not on the other players' locator bar (Minecraft 1.21.11 and later).
+
+## What's new in 3.34.1
+
+Works with 3.34.0 servers and players (network protocol 60, unchanged).
+
+* **No more potion particles from powers.** Whatever a hero's own power gives him or his allies no longer has potion swirls around it: Captain America's Assemble, Cyclops's Rally, Deadpool's Chimichanga Break, the tiredness after the Berserker Rage, the Snap and the Black Eyes, Apocalypse's gift, a custom hero's ward and drain, and getting back up with a healing factor. Real potions still have theirs, and so does what a power does to an enemy.
+* **[Mystique](docs/wiki/Mystique.md)'s animal shapes are not potions any more.** Fast swimming, breathing under water, fluttering down as a chicken and standing in fire are now part of her body, so they don't show in the list of effects. Only sight in the dark is still an effect, with no particles and no icon.
+
+## What's new in 3.34.0
+
+**Two new X-Men, Gambit and Mystique, and shields that really stop powers.** The server and every player need 3.34.0 (network protocol 60).
+
+* **You can become [Gambit](docs/wiki/Gambit.md#becoming-gambit) in survival**, by a quest in the X-Men's universe (Earth-10005). Find the **abandoned temple of the Thieves' Guild**: its chest holds the **Prophecy of the White Devil**, a book to open and read, and two **compasses**, one to the Thieves' Guild and one to the Assassins' Guild.
+* **The two guilds** are guarded, one by thieves and one by assassins. Each has a **vault** in its cellar: right-click it and stay close for eight seconds while the guards come at you, and its **emblem** is yours.
+* **The Amulet of Union:** in the crafting table, an emblem on each side and the prophecy in the middle. It is Gambit's eye, red with a black dot. Hold right-click for three seconds and you are Gambit.
+* The buildings appear in parts of the X-Men's universe that nobody has been to yet.
+* **[Gambit](docs/wiki/Gambit.md)'s powers:** he fills what he holds with pink energy and throws it, and it explodes where it lands: playing cards (one paper makes 64), swords, blocks. A steel staff that strikes and guards, and a touch that blows up an enemy or a wall. Two looks.
+* **[Mystique](docs/wiki/Mystique.md)** (Choose a Hero in the Hero Creator): she turns into a random animal, or into the very creature or player she looks at, and her scales flip over as she changes. An animal's shape gives her what the animal can do, and no creature or boss attacks her in it until she attacks. Wings on G. Three looks.
+* **Shields stop the Human Torch's fire**, shields held up and domes alike, and **the Invisible Woman's Force Shield** blocks everything from outside until its 78 health is gone.
+* Every shapeshifter's fish swims like a fish.
+
+## What's new in 3.33.0
+
+The server and every player need 3.33.0 (network protocol 59).
+
+* **[Mystique](docs/wiki/Mystique.md)'s scales flip over** in a wave from her eyes down as she changes shape, as in the films.
+* **An animal's shape gives her what the animal can do**: a bat flies, a horse runs, a goat jumps, a turtle has its shell, a fish breathes under water. A person's, a mutant's or a player's shape gives only the looks.
+* **No creature, monster or boss attacks her in an animal's shape** until she attacks it.
+* **G grows wings on her back**, and poison does nothing to her. Her Days of Future Past look has the face of the X-Men one.
+* **Every shapeshifter's fish swims like a fish** (Mystique, Loki, the witches, custom heroes): upright, tail beating, nose where it goes, instead of lying on its side.
+
+## What's new in 3.32.1
+
+The server and every player need 3.32.1 (network protocol 58).
+
+* **Shields stop the Human Torch's fire.** His Fire Blast, fireballs, Wall of Fire and Supernova (and Jim Hammond's fire) no longer hurt or burn someone who holds a shield up to them, and the blast ends at the shield instead of going on through it. Domes stop it too: the Invisible Woman's, Doctor Doom's, the Scarlet Witch's.
+* **The Invisible Woman's Force Shield works like a shield.** Powers, beams, shots, explosions, lightning, effects and pushes from outside all stop at the dome, nobody inside is set on fire through it, and no block inside is broken from outside. What it stops takes from its 78 health.
+
+## What's new in 3.32.0
+
+The server and every player need 3.32.0 (network protocol 58).
+
+* **[Mystique](docs/wiki/Mystique.md) is a hero** (Choose a Hero in the Hero Creator). R turns her into a random animal, another one each time; Sneak + R into the very creature or player she looks at, or back into herself. She has two more hearts, runs faster and hits harder. Three looks: Avengers: Doomsday, the X-Men comics, and Days of Future Past.
+
+## What's new in 3.31.1
+
+The server and every player need 3.31.1 (network protocol 57).
+
+* **[Gambit](docs/wiki/Gambit.md) is a hero** (Choose a Hero in the Hero Creator). R charges the thing in his hand with pink energy and throws it, and it explodes where it lands: the bigger it is, the longer the charge and the bigger the blast. G calls his steel staff, which strikes and guards (right click); B wraps it in his energy. V: his touch blows up an enemy, or a wall three seconds later. Armour as gold, a little faster, heals faster, and telepaths hold him half as long. Two looks: classic and comics.
+* **Playing cards:** one paper makes 64, Gambit's quickest throw.
 
 ## What's new in 3.30.3
 
@@ -465,7 +591,8 @@ Every hero was put through every ability key (alone and with Sneak) and every lo
 | **Falcon** | Take the **Falcon Exo-Wings** from the tower's observation deck (its highest room), then use the serum with the wings in your bag and choose **Falcon** (locked without them). Wear the wings on your chest: **Wrist Blasters** (Sneak: Wrist Rocket), flight (Sneak: Glide), the **Dive** (Sneak: Boost Climb), the **Wing Shield** (Sneak: Wing Slash), **Redwing** (Sneak: Redwing Strike). |
 | **Iron Man** | On Tony's desk in the tower's Iron Man workshop, take an **Arc Reactor** and **hold right-click for 2 seconds** (or wear the **Nano Arc Reactor**): any hero is replaced. Take the suits from the workshop's displays (one of each per player) and press **H** to suit up: each suit has its own moves on **R G V B N**. |
 | **Love** | In the End, find the **Shrine of the Cosmic Entities**, right-click **Eternity's altar** holding a key of the Bifrost (Stormbreaker, your Mjolnir, Hofund or your Gungnir), and in Eternity's realm wish to **become Love**: any hero is replaced, and you get a Stormbreaker. The **Axe Throw** (Sneak: Thunder Strike), flight with the axe, **Lightning**, the **Eye Laser**, the **Bifrost**. |
-| **Storm**, **Iceman**, **Rogue**, **Nightcrawler** | **Choose a Hero** in the **Hero Creator** (Creative or operator). |
+| **Storm**, **Iceman**, **Rogue**, **Nightcrawler**, **Mystique** | **Choose a Hero** in the **Hero Creator** (Creative or operator). |
+| **Gambit** | In the X-Men's universe, find the thieves' temple, break into the vaults of both guilds, craft the **Amulet of Union** and hold it. |
 | **Beast** | In the study of the **Mutant School** (the X-Men's universe), talk to the old **Professor X** and bring him 10 different potions, each at its highest level. |
 | **Mister Fantastic**, the **Invisible Woman**, the **Human Torch**, **the Thing** | In **Earth-828**, board the **rocket** by the Baxter Building and choose when the cosmic rays strike. |
 | **Doctor Doom** | In **Latveria**, refuse his deal, beat him, and use **Doom's Mask**. |

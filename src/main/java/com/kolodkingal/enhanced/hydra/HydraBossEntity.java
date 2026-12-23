@@ -165,7 +165,7 @@ public class HydraBossEntity extends HydraOfficerEntity {
             if (tickCount % 120 == 0) {
                 for (HydraSoldierEntity soldier : level.getEntitiesOfClass(HydraSoldierEntity.class, getBoundingBox().inflate(16.0),
                         s -> s != this)) {
-                    soldier.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 140, 0, true, true), this);
+                    soldier.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 140, 0, true, false), this);
                 }
             }
         }

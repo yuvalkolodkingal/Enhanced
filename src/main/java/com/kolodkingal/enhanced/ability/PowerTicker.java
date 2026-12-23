@@ -56,14 +56,16 @@ public final class PowerTicker {
         // (3.3: a power Agatha has drained does not fly either.)
         // (3.18: Cosmic Spider-Man flies, and a custom hero with the cosmic row while he is cosmic.)
         boolean cosmic = CosmicSpider.canFly(player);
-        boolean canFly = (power.canFly() || cosmic) && !(power == Power.THOR && !ThorAbilities.canFly(player, data))
-                && !(power == Power.CUSTOM && !cosmic && !CustomHeroes.canFly(player))
+        // (3.33: Mystique's wings, or the wings of the animal she is; a custom hero with her rows and Rogue with her power too)
+        boolean raven = com.kolodkingal.enhanced.mystique.MystiqueAbilities.flies(data);
+        boolean canFly = (power.canFly() || cosmic || raven) && !(power == Power.THOR && !ThorAbilities.canFly(player, data))
+                && !(power == Power.CUSTOM && !cosmic && !raven && !CustomHeroes.canFly(player))
                 // (3.8: Iron Man flies in a powered suit that flies, Falcon with his Exo-Wings on, Love with her axe.)
                 && !(power == Power.IRON_MAN && !com.kolodkingal.enhanced.ironman.IronSuits.canFly(player))
                 && !(power == Power.FALCON && !com.kolodkingal.enhanced.falcon.FalconWings.canFly(player))
                 && !(power == Power.LOVE && !com.kolodkingal.enhanced.love.LoveAbilities.canFly(player))
                 // (3.23.1: Rogue flies only with a flier's power on her keys)
-                && !(power == Power.ROGUE && !com.kolodkingal.enhanced.rogue.RogueAbilities.flies(player, data))
+                && !(power == Power.ROGUE && !raven && !com.kolodkingal.enhanced.rogue.RogueAbilities.flies(player, data))
                 && !HexRunes.silences(player) && !player.hasEffect(ModEffects.DRAINED); // 3.3: the Hex Runes hold a sorcerer's powers, flight too
         setModifier(player, Platform.get().attributes().creativeFlight(), FLIGHT_ID, 1.0, canFly);
 
@@ -72,6 +74,7 @@ public final class PowerTicker {
         // (3.8: Iron Man's speed is his suit's; Falcon's is 0 behind his Wing Shield: he hovers still.)
         float speed = !survivalLike || !canFly ? 0.05F : cosmic ? Math.max(CosmicSpider.flightSpeed(),
                 power == Power.CUSTOM && CustomHeroes.canFly(player) ? CustomHeroes.flightSpeed(player) : 0.0F)
+                : raven ? com.kolodkingal.enhanced.mystique.MystiqueAbilities.flightSpeed(data)
                 : power == Power.CUSTOM ? CustomHeroes.flightSpeed(player)
                 : power == Power.IRON_MAN ? com.kolodkingal.enhanced.ironman.IronSuits.flightSpeed(player)
                 : power == Power.FALCON ? com.kolodkingal.enhanced.falcon.FalconWings.flightSpeed(player)
@@ -125,13 +128,15 @@ public final class PowerTicker {
                 WandaAbilities.tick(player, data);
                 if (data.power() == Power.SCARLET_WITCH) {
                     UltimateWanda.tick(player, data); // (3.19: Ultimate checked, her upkeep)
+                } else if (data.power() == Power.CUSTOM) {
+                    UltimateWanda.customTick(player, data); // (3.34.5)
                 }
             }
             case QUICKSILVER -> QuicksilverAbilities.tick(player, data);
             case VISION -> VisionAbilities.tick(player, data);
             case BILLY -> {
                 BillyAbilities.tick(player, data);
-                if (data.power() == Power.BILLY) {
+                if (data.power() == Power.BILLY || data.power() == Power.CUSTOM) {
                     Demiurge.tick(player, data); // (3.18.1: Ultimate checked, the borrowed magic's upkeep)
                 }
             }
@@ -140,7 +145,7 @@ public final class PowerTicker {
             case THOR -> ThorAbilities.tick(player, data);
             case PHOENIX, SPIDER_MAN, THANOS, ULTRON, APOCALYPSE, AGATHA, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN,
                     HELA, DOCTOR_STRANGE, HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, IRON_MAN, FALCON,
-                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH -> HeroServers.tick(hero, player, data);
+                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH, GAMBIT, MYSTIQUE -> HeroServers.tick(hero, player, data);
             case NONE -> {
             }
         }
@@ -166,10 +171,11 @@ public final class PowerTicker {
                 BillyAbilities.endAll(player, data);
             }
             case TOMMY -> TommyAbilities.endAll(player, data);
+            case VISION -> VisionAbilities.endAll(player, data);
             case QUICKSILVER -> QuicksilverAbilities.endAll(player, data);
             case PHOENIX, SPIDER_MAN, THANOS, ULTRON, APOCALYPSE, AGATHA, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN,
                     HELA, DOCTOR_STRANGE, HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, IRON_MAN, FALCON,
-                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH -> HeroServers.endAll(hero, player, data);
+                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH, GAMBIT, MYSTIQUE -> HeroServers.endAll(hero, player, data);
             default -> {
             }
         }

@@ -2,6 +2,8 @@ package com.kolodkingal.enhanced.protect;
 
 import com.kolodkingal.enhanced.ability.BillyBarrier;
 import com.kolodkingal.enhanced.ability.WandaAbilities;
+import com.kolodkingal.enhanced.entity.JimFireballEntity;
+import com.kolodkingal.enhanced.fantastic.SueShield;
 import com.kolodkingal.enhanced.hex.Hex;
 import com.kolodkingal.enhanced.hex.HexManager;
 import com.kolodkingal.enhanced.platform.event.EntityJoinLevelEvent;
@@ -139,6 +141,18 @@ public final class ShelterEvents {
                 keepOut(event, pos -> hex.contains(pos));
             }
         }
+        // (3.32.1) Sue's force shield: no block in it breaks and nothing lying in it is thrown. The blast's harm to those in it
+        // is stopped, and paid for, where it would hurt them (SueShield#absorbs); one that comes from nobody, here.
+        for (SueShield.Dome dome : SueShield.domes(level)) {
+            if (!dome.contains(center)) {
+                event.getAffectedBlocks().removeIf(pos -> dome.contains(Vec3.atCenterOf(pos)));
+                boolean living = event.getAffectedEntities().stream().anyMatch(e -> e instanceof LivingEntity && dome.contains(Shelters.middle(e)));
+                event.getAffectedEntities().removeIf(e -> (cause == null || !(e instanceof LivingEntity)) && dome.contains(Shelters.middle(e)));
+                if (cause == null && living) {
+                    SueShield.strike(level, dome.owner(), SueShield.BLAST_COST, center);
+                }
+            }
+        }
         if (Shelters.hostile(cause) || DarkMagic.is(explosion.getDirectSourceEntity())) {
             for (Ward ward : Shelters.wards(level)) {
                 if (!ward.contains(center)) {
@@ -159,6 +173,10 @@ public final class ShelterEvents {
         if (event.getAffectedEntity() instanceof Player billy && !billy.level().isClientSide()
                 && BillyBarrier.isUp(billy) && BillyBarrier.covers(billy, event.getExplosion().center())) {
             event.setKnockbackVelocity(Vec3.ZERO);
+        }
+        Entity hit = event.getAffectedEntity();
+        if (!hit.level().isClientSide() && Shelters.forceAgainst(hit.level(), event.getExplosion().center(), Shelters.middle(hit)) != null) {
+            event.setKnockbackVelocity(Vec3.ZERO); // (3.32.1) nor does a blast outside Sue's dome throw whoever is in it
         }
     }
 
@@ -211,13 +229,16 @@ public final class ShelterEvents {
 
     /** Whether the level has any wall that keeps things out (a Hex, a ward): what a projectile asks first, every tick. */
     static boolean hasWalls(Level level) {
-        return !HexManager.data(level).hexes().isEmpty() || !Shelters.wards(level).isEmpty();
+        return !HexManager.data(level).hexes().isEmpty() || !Shelters.wards(level).isEmpty() || SueShield.any(level);
     }
 
     /** What reached a wall stops there: a projectile is neutralised in the wall's colour, a lit TNT fizzles out. */
     static void stopAt(ServerLevel level, Entity missile, Shelters.Stop stop) {
         Vec3 at = stop.point();
         Shelters.flash(level, stop);
+        if (stop.wall() == Shelters.Wall.FORCE_SHIELD && !(missile instanceof JimFireballEntity)) {
+            SueShield.strike(level, stop.id(), SueShield.SHOT_COST, at); // (a Torch's fireball pays for itself: JimFireballs)
+        }
         if (missile instanceof Projectile projectile) {
             projectile.setPos(at.x, at.y - projectile.getBbHeight() * 0.5, at.z);
             WandaAbilities.neutralize(level, projectile, stop.color());
@@ -261,7 +282,18 @@ public final class ShelterEvents {
     public static void onStruckByLightning(EntityStruckByLightningEvent event) {
         LightningBolt bolt = event.getLightning();
         Entity target = event.getEntity();
-        if (bolt.getCause() == null || !(target.level() instanceof ServerLevel level)) {
+        if (!(target.level() instanceof ServerLevel level)) {
+            return;
+        }
+        // (3.32.1) lightning comes from the sky: Sue's force shield takes it, unless whoever called it stands in there too
+        Vec3 sky = bolt.getCause() != null ? Shelters.middle(bolt.getCause()) : bolt.position().add(0, 64, 0);
+        SueShield.Dome dome = Shelters.forceAgainst(level, sky, Shelters.middle(target));
+        if (dome != null) {
+            event.setCanceled(true);
+            SueShield.strike(level, dome.owner(), SueShield.SHOT_COST, bolt.position().add(0, 64, 0));
+            return;
+        }
+        if (bolt.getCause() == null) {
             return;
         }
         if (Shelters.hexAgainst(level, bolt.getCause(), bolt.position(), Shelters.middle(target)) != null) {

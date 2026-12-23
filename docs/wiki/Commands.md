@@ -196,6 +196,8 @@ The `<power>` argument is one of:
 | `beast` | [Beast](Beast) (3.22) |
 | `rogue` | [Rogue](Rogue) (3.23) |
 | `nightcrawler` | [Nightcrawler](Nightcrawler) (3.24) |
+| `gambit` | [Gambit](Gambit) (3.31) |
+| `mystique` | [Mystique](Mystique) (3.32) |
 | `mister_fantastic` | [Mister Fantastic](Fantastic-Four) (3.26) |
 | `invisible_woman` | [Invisible Woman](Fantastic-Four) (3.26) |
 | `human_torch` | [Human Torch](Fantastic-Four) (3.26) |

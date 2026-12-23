@@ -216,7 +216,8 @@ public final class JimFx {
             PowerData data = Powers.get(player);
             // (3.26.1: and the Human Torch, who throws Jim's fireballs)
             boolean jim = data.power() == com.kolodkingal.enhanced.power.Power.JIM_HAMMOND
-                    || data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH;
+                    || data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH
+                    || data.has(com.kolodkingal.enhanced.custom.HeroAbility.JIM_FIREBALL); // (3.34.5: a custom hero who throws them)
             if (jim && data.is(Live.JIM_FIREBALL_CHARGING)) {
                 CHARGING.putIfAbsent(player.getId(), now);
             } else {
@@ -338,7 +339,7 @@ public final class JimFx {
             double far = EnhancedConfig.SPEC.isLoaded() ? JimConfig.NOVA_RANGE.get() : 96;
             double near = EnhancedConfig.SPEC.isLoaded() ? JimConfig.NOVA_MIN_RANGE.get() : 24;
             double range = Mth.lerp(charge, (float) near, (float) Math.max(near, far));
-            Vec3 end = com.kolodkingal.enhanced.ability.Raycasts.block(player, range, partialTick).getLocation();
+            Vec3 end = com.kolodkingal.enhanced.ability.FireStops.wallEnd(player, range, partialTick); // (3.32.1) it ends at a dome
             if (end.subtract(origin).length() < 5.0) {
                 end = origin.add(look.scale(5.0));
             }

@@ -1,0 +1,16 @@
+{
+  "type": "enhanced:template_site",
+  "biomes": "#enhanced:has_structure/gambit_quest",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "piece",
+      "spawns": []
+    }
+  },
+  "template": "enhanced:gambit/assassins_guild",
+  "floor": 6,
+  "max_slope": 9,
+  "processors": "enhanced:assassins_guild"
+}

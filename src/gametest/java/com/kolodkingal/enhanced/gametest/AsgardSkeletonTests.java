@@ -156,7 +156,8 @@ public final class AsgardSkeletonTests {
             // (3.17: what their bodies do is also a pick of its own each: Heimdall's safe falls, Odin's recovery,
             // Hela's two strengths of Asgard)
             int picks = god == Power.HELA ? 2 : 1;
-            check(rows.size() == 6 + picks, god + " has six rows (and " + picks + " passive picks): " + rows.size());
+            check(rows.size() == 6 + picks + (god == Power.HELA ? 4 : 5), god + " has six rows (and " + picks + " passive picks) and, since 3.34.5, a card for"
+                    + " each of the Sneak halves: " + rows.size());
             for (int home = 0; home <= 5; home++) {
                 check(HeroAbility.at(god, home) != null, god + " has a row on key " + home);
             }
