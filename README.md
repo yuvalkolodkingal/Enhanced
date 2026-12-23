@@ -79,7 +79,7 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 
 The server and every player need 3.34 (network protocol 60).
 
-* **The witches' orbs look like those of Doctor Doom's witches**, without the dark part: a glowing ball with a bright rim, a trail and crackling lightning, each in its own colour. The Scarlet Witch's in flight; the hand the Scarlet Witch, Billy and Agatha pour their beam from; and the Ethereal Orb. Their damage and everything else they do are the same.
+* **The Ethereal Witch's orb looks like the orbs of Doctor Doom's witches**, without the dark part: a glowing ball with a bright rim, a trail and crackling lightning, in her own colour. A custom hero's Magic orb too. Its damage and everything else it does are the same.
 
 ## What's new in 3.34.0
 

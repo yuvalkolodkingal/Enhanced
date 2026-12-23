@@ -529,29 +529,22 @@ public final class DoomFx {
 
     /** Green lightning crackling round a casting hand, with the glowing heart of the spell in the palm. */
     static void crackle(Matrix4f pose, VertexConsumer vc, Vec3 hand, int tint, int id, float t, float scale) {
-        crackle(pose, vc, hand, tint, CORE, id, t, scale);
-    }
-
-    /** The same with {@code core} for the pale colour of its heart. */
-    static void crackle(Matrix4f pose, VertexConsumer vc, Vec3 hand, int tint, int core, int id, float t, float scale) {
         float pulse = 0.85F + 0.15F * Mth.sin(t * 2.3F + id);
         DoomDraw.glow(pose, vc, hand, 0.75F * scale * pulse, DoomDraw.argb(tint, 0.35F));
-        DoomDraw.glow(pose, vc, hand, 0.32F * scale, DoomDraw.argb(core, 0.75F));
+        DoomDraw.glow(pose, vc, hand, 0.32F * scale, DoomDraw.argb(CORE, 0.75F));
         EnergyGeometry.veil(pose, vc, hand, 0.14F * scale, 10, 6, tint, 0.3F, 0.9F);
-        // (a small ball, close to the camera, has thin lightning)
-        float thin = Math.min(1.0F, scale);
         long step = (long) (t / 1.5F);
         RandomSource rs = RandomSource.create(id * 92821L + step);
         for (int i = 0; i < 5; i++) {
             Vec3 dir = new Vec3(rs.nextGaussian(), rs.nextGaussian() * 0.7, rs.nextGaussian()).normalize();
             float len = (0.35F + rs.nextFloat() * 0.6F) * scale;
-            EnergyGeometry.bolt(pose, vc, hand.add(dir.scale(0.08)), hand.add(dir.scale(len)), 0.035F * thin, 0.22F,
-                    DoomDraw.argb(i % 2 == 0 ? core : tint, 0.9F), id * 31L + step * 7L + i);
+            EnergyGeometry.bolt(pose, vc, hand.add(dir.scale(0.08)), hand.add(dir.scale(len)), 0.035F, 0.22F,
+                    DoomDraw.argb(i % 2 == 0 ? CORE : tint, 0.9F), id * 31L + step * 7L + i);
         }
         // now and then a longer arc leaps out from the hand
         if ((step + id) % 5 == 0) {
             Vec3 dir = new Vec3(rs.nextGaussian(), rs.nextGaussian(), rs.nextGaussian()).normalize();
-            EnergyGeometry.bolt(pose, vc, hand, hand.add(dir.scale(1.6 * scale)), 0.045F * thin, 0.4F, DoomDraw.argb(tint, 0.85F), id * 13L + step);
+            EnergyGeometry.bolt(pose, vc, hand, hand.add(dir.scale(1.6 * scale)), 0.045F, 0.4F, DoomDraw.argb(tint, 0.85F), id * 13L + step);
         }
     }
 

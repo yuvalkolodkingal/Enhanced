@@ -951,8 +951,8 @@ public final class MindTour {
      * Doctor Doom's cape and every one of his powers, and his witch.
      */
     /**
-     * (3.34.6) -Denhanced.mindtour.mode=witchorbs: the orbs of Wanda, Billy and Agatha (in flight, casting) and the Ethereal
-     * Orb, with an orb of Doctor Doom's witch to compare them with.
+     * (3.34.6) -Denhanced.mindtour.mode=witchorbs: the Ethereal Orb by night and by day, with the orbs of Doctor
+     * Doom's witch to compare it with.
      */
     private static void witchOrbs() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
@@ -996,38 +996,8 @@ public final class MindTour {
             }
             witchKey(3, false);
         }
-        server(p -> {
-            ServerLevel level = p.serverLevel();
-            level.setDayTime(13500);
-        }, 5);
         client(() -> {}, 60);
-        // the hands of each witch: her beam from the side and in first person
-        Power[] witches = {Power.SCARLET_WITCH, Power.BILLY, Power.AGATHA};
-        for (Power witch : witches) {
-            String name = witch.name().toLowerCase(java.util.Locale.ROOT);
-            server(p -> Powers.awaken(p, witch), 100);
-            sideCamera(2.6, 0.3, 0.6, 90.0F, 5.0F);
-            witchKey(1, true);
-            shot("w_" + name + "_beam_side", 12);
-            ownCamera();
-            shot("w_" + name + "_beam_first", 8);
-            witchKey(1, false);
-            client(() -> {}, 20);
-        }
-        // the Scarlet Witch in flight
-        server(p -> {
-            Powers.awaken(p, Power.SCARLET_WITCH);
-            p.teleportTo(p.getX(), p.getY() + 4.0, p.getZ());
-            p.getAbilities().mayfly = true;
-            p.getAbilities().flying = true;
-            p.onUpdateAbilities();
-            Powers.get(p).setFlying(true);
-        }, 100);
         ownCamera();
-        camera(CameraType.THIRD_PERSON_FRONT);
-        shot("w_scarlet_witch_flying", 20);
-        camera(CameraType.THIRD_PERSON_BACK);
-        shot("w_scarlet_witch_flying_back", 10);
         camera(CameraType.FIRST_PERSON);
     }
 

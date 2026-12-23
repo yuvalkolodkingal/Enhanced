@@ -5,7 +5,6 @@ import com.kolodkingal.enhanced.ability.WandaAbilities;
 import com.kolodkingal.enhanced.beam.BeamStyle;
 import com.kolodkingal.enhanced.beam.BeamStyles;
 import com.kolodkingal.enhanced.beam.ContinuousBeam;
-import com.kolodkingal.enhanced.client.doom.WitchOrbs;
 import com.kolodkingal.enhanced.custom.AbilityColors;
 import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.network.BeamPayload;
@@ -215,10 +214,6 @@ public final class BeamRenderer {
         float near = (float) Mth.clamp(a.length() / 2.5, 0.12, 1.0);
         flare(pose, vc, a, 0.2F * flicker * near, style);
         flare(pose, vc, b, 0.36F * flicker, style);
-        // (3.34.6) a witch's beam pours out of a crackling ball in the hand
-        if (style.id().equals("billy_hex") || style.id().equals("darkhold")) {
-            WitchOrbs.casting(pose, vc, a, style.main(), style.inner(), player.getId(), time);
-        }
     }
 
     /** The bolt in layers: the fringe outside, then the body, the main light, the inner light and the white-hot core. */
