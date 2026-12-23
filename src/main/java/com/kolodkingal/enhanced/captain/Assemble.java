@@ -42,8 +42,8 @@ public final class Assemble {
         List<Vec3> points = new ArrayList<>();
         int count = 0;
         for (LivingEntity ally : allies(player)) {
-            ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, ticks, 0), player);
-            ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, ticks, 0), player);
+            ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, ticks, 0, false, false, true), player);
+            ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, ticks, 0, false, false, true), player);
             if (points.size() < CaptainFxPayload.MAX_POINTS) {
                 points.add(ally.position());
             }

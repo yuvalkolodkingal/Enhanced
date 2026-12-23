@@ -87,7 +87,7 @@ public final class CosmicRays {
         Vec3 to = Vec3.atBottomCenterOf(Baxter.ARRIVAL).add(0, 30, 0);
         player.teleportTo(to.x, to.y, to.z);
         player.setYRot(0.0F);
-        player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 20, 0));
+        player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 20, 0, false, false, true));
         player.fallDistance = 0.0F;
         if (!changed) {
             player.displayClientMessage(Component.translatable("message.enhanced.rocket.home").withStyle(ChatFormatting.AQUA), true);

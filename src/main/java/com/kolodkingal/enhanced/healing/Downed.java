@@ -197,7 +197,7 @@ public final class Downed {
         player.setHealth(health);
         int resistance = riseResistanceTicks();
         if (resistance > 0) {
-            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, resistance, 0, false, true, true));
+            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, resistance, 0, false, false, true));
         }
         fx(player, HealingFxPayload.RISE, rescued ? 1 : 0);
         sound(player, ModSounds.HEALING_RISE.get(), 1.0F);

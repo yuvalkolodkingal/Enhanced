@@ -185,7 +185,7 @@ public class RocketEntity extends Entity {
             ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
             if (p != null && p.getVehicle() != this && !CosmicRays.pending(p) && p.level() == level && p.getY() > Baxter.GROUND + 20
                     && !p.hasEffect(MobEffects.SLOW_FALLING)) {
-                p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 40, 0));
+                p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 40, 0, false, false, true));
             }
         }
         if (stormed && (getPassengers().isEmpty() || t > CLIMB + WAIT)) {

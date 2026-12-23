@@ -117,7 +117,7 @@ public final class Taunt {
             if (!player.getAbilities().instabuild) {
                 snack.shrink(1);
             }
-            player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, ABSORPTION_TICKS, ABSORPTION_LEVEL));
+            player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, ABSORPTION_TICKS, ABSORPTION_LEVEL, false, false, true));
             DeadpoolAbilities.send(level, player, DeadpoolFxPayload.EAT, List.of(player.position()), 1);
             DeadpoolAbilities.sound(level, player.position(), ModSounds.CHIMICHANGA_MUNCH.get(), 1.0F, 1.0F);
             DeadpoolLines.say(player, DeadpoolLines.Group.CHIMICHANGA, true);

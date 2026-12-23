@@ -533,9 +533,9 @@ public final class CyclopsAbilities {
             if (ally.distanceTo(player) > radius) {
                 continue;
             }
-            ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, ticks, 0, false, true, true), player);
-            ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, ticks, 0, false, true, true), player);
-            ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, ticks, 0, false, true, true), player);
+            ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, ticks, 0, false, false, true), player);
+            ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, ticks, 0, false, false, true), player);
+            ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, ticks, 0, false, false, true), player);
             count++;
         }
         data.startCooldown(HeroAbility.CYCLOPS_RALLY, now, CyclopsConfig.RALLY_COOLDOWN.get());

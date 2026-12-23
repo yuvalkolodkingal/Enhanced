@@ -267,7 +267,7 @@ public final class Snap {
         if (player.getHealth() > left) {
             player.setHealth(left);
         }
-        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, WEAKNESS_TICKS, 1));
+        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, WEAKNESS_TICKS, 1, false, false, true));
     }
 
     private static void award(ServerPlayer player) {

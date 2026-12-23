@@ -1578,8 +1578,8 @@ public final class SpiderServer implements HeroServer {
         } else {
             int crash = SpiderConfig.BLACK_EYES_CRASH_TICKS.get();
             if (crash > 0) {
-                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, crash, CRASH_SLOWNESS));
-                player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, crash, 0));
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, crash, CRASH_SLOWNESS, false, false, true));
+                player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, crash, 0, false, false, true));
             }
             say(player, "message.enhanced.black_eyes.crash");
         }

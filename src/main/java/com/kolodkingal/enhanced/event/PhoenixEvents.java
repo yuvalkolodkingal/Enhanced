@@ -42,7 +42,8 @@ public final class PhoenixEvents {
     public static void onFire(LivingIncomingDamageEvent event) {
         DamageSource source = event.getSource();
         if (source.is(DamageTypeTags.IS_FIRE) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-                && PhoenixAbilities.isFireImmune(event.getEntity())) {
+                && (PhoenixAbilities.isFireImmune(event.getEntity())
+                || com.kolodkingal.enhanced.mystique.MystiqueAbilities.fireproof(event.getEntity()))) { // (3.34.1: as a blaze)
             event.setCanceled(true);
         }
     }

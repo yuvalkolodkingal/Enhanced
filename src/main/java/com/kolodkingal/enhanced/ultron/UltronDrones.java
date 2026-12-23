@@ -294,7 +294,7 @@ public final class UltronDrones {
             UltronFx.from(level, UltronFxPayload.NETWORK_FLASH, hero, hero.position().add(0, 1.0, 0), Vec3.ZERO, 3.0F,
                     10);
         }
-        hero.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 3));
+        hero.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 3, false, false, true));
         data.startCooldown(HeroAbility.ULTRON_UPLOAD, now, UltronConfig.SECOND_LIFE_COOLDOWN.get());
         return true;
     }

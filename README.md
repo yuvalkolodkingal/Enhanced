@@ -75,6 +75,13 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.34.1
+
+Works with 3.34.0 servers and players (network protocol 60, unchanged).
+
+* **No more potion particles from powers.** Whatever a hero's own power gives him or his allies no longer has potion swirls around it: Captain America's Assemble, Cyclops's Rally, Deadpool's Chimichanga Break, the tiredness after the Berserker Rage, the Snap and the Black Eyes, Apocalypse's gift, a custom hero's ward and drain, and getting back up with a healing factor. Real potions still have theirs, and so does what a power does to an enemy.
+* **[Mystique](docs/wiki/Mystique.md)'s animal shapes are not potions any more.** Fast swimming, breathing under water, fluttering down as a chicken and standing in fire are now part of her body, so they don't show in the list of effects. Only sight in the dark is still an effect, with no particles and no icon.
+
 ## What's new in 3.34.0
 
 The server and every player need 3.34.0 (network protocol 60).

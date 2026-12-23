@@ -36,6 +36,7 @@ public final class MystiqueServer implements HeroServer {
     public void endAll(ServerPlayer player, PowerData data) {
         MystiqueAbilities.endAll(data);
         Unnoticed.forget(player.getUUID());
+        AnimalGifts.forget(player.getUUID());
     }
 
     @Override

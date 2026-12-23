@@ -188,6 +188,84 @@ public final class MystiqueTests {
         helper.succeed();
     }
 
+    /** (3.34.1) What a shape gives is modifiers and rules, not potions: nothing on her but the unseen sight in the dark. */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void herShapesGiveNoPotionEffects(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer raven = FantasticTests.hero(f, 4.5, 4.5, Power.MYSTIQUE);
+        var swim = com.kolodkingal.enhanced.platform.Platform.get().attributes().swimSpeed();
+        double swims = raven.getAttributeValue(swim);
+        double gravity = raven.getAttributeValue(Attributes.GRAVITY);
+
+        shape(raven, EntityType.DOLPHIN);
+        raven.setAirSupply(20);
+        raven.doTick();
+        check(raven.getAttributeValue(swim) > swims * 2.0, "a dolphin swims fast: " + raven.getAttributeValue(swim));
+        check(raven.getAirSupply() >= raven.getMaxAirSupply() - 1, "and never runs out of air");
+        check(raven.getActiveEffects().isEmpty(), "with no potion effect: " + raven.getActiveEffects());
+
+        shape(raven, EntityType.BLAZE);
+        raven.doTick();
+        raven.invulnerableTime = 0;
+        float health = raven.getHealth();
+        raven.hurt(raven.damageSources().lava(), 4.0F);
+        check(raven.getHealth() == health, "lava does nothing to a blaze");
+        check(raven.getActiveEffects().isEmpty(), "with no potion effect: " + raven.getActiveEffects());
+
+        shape(raven, EntityType.CHICKEN);
+        Vec3 up = raven.position().add(0.0, 4.0, 0.0);
+        raven.setOnGround(false);
+        for (int i = 0; i < 3; i++) {
+            raven.setPos(up.x, up.y + i * 0.2, up.z);
+            shape(raven, EntityType.CHICKEN);
+            check(raven.getAttributeValue(Attributes.GRAVITY) == gravity, "on the way up a chicken weighs what she does");
+        }
+        raven.setPos(up.x, up.y, up.z);
+        shape(raven, EntityType.CHICKEN);
+        check(raven.getAttributeValue(Attributes.GRAVITY) < gravity * 0.2, "on the way down it flutters: "
+                + raven.getAttributeValue(Attributes.GRAVITY));
+        check(raven.getActiveEffects().isEmpty(), "with no potion effect: " + raven.getActiveEffects());
+        raven.setOnGround(true);
+        shape(raven, EntityType.CHICKEN);
+        check(raven.getAttributeValue(Attributes.GRAVITY) == gravity, "and lands");
+
+        shape(raven, EntityType.BAT);
+        raven.doTick();
+        check(raven.hasEffect(MobEffects.NIGHT_VISION)
+                && raven.getActiveEffects().stream().noneMatch(e -> e.isVisible() || e.showIcon()), "a bat's sight is unseen");
+
+        shape(raven, null);
+        check(raven.getAttributeValue(swim) == swims, "it all goes with the shape");
+        raven.invulnerableTime = 0;
+        raven.hurt(raven.damageSources().lava(), 4.0F);
+        check(raven.getHealth() < health, "and lava burns her again");
+        helper.succeed();
+    }
+
+    /** (3.34.1) Wings folded in the air: she comes down gently, by her weight and not by a potion. */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void foldedWingsLetHerDownGently(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer raven = FantasticTests.hero(f, 4.5, 4.5, Power.MYSTIQUE);
+        double gravity = raven.getAttributeValue(Attributes.GRAVITY);
+        WolverineTests.press(raven, 2, false);
+        Vec3 up = raven.position().add(0.0, 4.0, 0.0);
+        raven.setPos(up);
+        raven.setOnGround(false);
+        raven.getAbilities().flying = true;
+        WolverineTests.press(raven, 2, false);
+        raven.setPos(up.x, up.y - 0.1, up.z);
+        PowerTicker.applyPassives(raven, Powers.get(raven));
+        raven.setPos(up.x, up.y - 0.2, up.z);
+        PowerTicker.applyPassives(raven, Powers.get(raven));
+        check(raven.getAttributeValue(Attributes.GRAVITY) < gravity * 0.2, "gently: " + raven.getAttributeValue(Attributes.GRAVITY));
+        check(raven.getActiveEffects().isEmpty(), "with no potion effect: " + raven.getActiveEffects());
+        raven.setOnGround(true);
+        PowerTicker.applyPassives(raven, Powers.get(raven));
+        check(raven.getAttributeValue(Attributes.GRAVITY) == gravity, "until she lands");
+        helper.succeed();
+    }
+
     @EnhancedTest(template = ARENA, batch = BATCH)
     public static void nobodyAttacksAnAnimalUntilItAttacks(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
