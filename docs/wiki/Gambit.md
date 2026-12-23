@@ -2,6 +2,8 @@
 
 Hebrew: [עברית](Gambit-HE)
 
+![Gambit charges a card](images/120-gambit-card.png)
+
 Remy LeBeau, the Ragin' Cajun of the X-Men (3.31). He fills things with pink kinetic energy until they explode: a playing card, a sword, a block, a wall, an enemy.
 
 ## Becoming Gambit
@@ -28,6 +30,9 @@ One **paper** in the crafting table makes **64 playing cards**. They are Gambit'
 - The energy in him clouds his mind: a telepath (Professor X, Jean Grey) controls or freezes him for **half the time**, and nobody controls him for more than 10 seconds.
 
 ## Keys
+
+![A charged block explodes](images/121-gambit-explosion.png)
+
 | Key | Ability |
 | --- | --- |
 | R | **Kinetic Charge**: the thing in your hand glows and is thrown when it is full. It explodes where it lands. Tap R to throw as soon as it is ready, or hold R to aim and let go to throw. With playing cards, hold R to throw one after another. |
