@@ -21,6 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -2274,6 +2275,111 @@ public final class MindTour {
         shot("m5_herself_again", 6);
     }
 
+    /**
+     * (3.34.2) -Denhanced.mindtour.mode=animals: Mystique as each animal from the side: walking, jumping, striking and sneaking
+     * on the spot, and those with wings in the air; last her name over herself and over a rabbit (nothing).
+     */
+    private static void animals() {
+        client(() -> Minecraft.getInstance().options.fov().set(50), 1);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(4000);
+            BlockPos.betweenClosed(-12, 219, -12, 24, 219, 16).forEach(b -> level.setBlockAndUpdate(b,
+                    net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState()));
+            p.setGameMode(GameType.CREATIVE);
+            Powers.awaken(p, Power.MYSTIQUE);
+            p.teleportTo(p.serverLevel(), 0.5, 220, 0.5, 0.0F, 0.0F);
+        }, 100);
+        client(() -> { }, 40);
+        gambitCamera(-6.0, 0.0, 1.2, 0.0, 0.9, 1.2);
+        //#if <1.21.11
+        client(() -> Minecraft.getInstance().getEntityRenderDispatcher().setRenderHitBoxes(true), 1);
+        //#endif
+        for (String name : new String[]{"rabbit", "camel", "horse", "frog", "fox", "slime", "goat", "wolf", "cat", "panda", "polar_bear",
+                "armadillo", "sheep", "sniffer", "axolotl", "iron_golem", "llama"}) {
+            animal(name);
+            for (int i = 0; i < 5; i++) {
+                animalStep(0.13, 3);
+                shot("a_" + name + "_1walk_" + i, 0);
+            }
+            animalStand();
+            client(() -> Minecraft.getInstance().player.jumpFromGround(), 6);
+            for (int i = 0; i < 4; i++) {
+                animalStep(0.1, 3);
+                shot("a_" + name + "_2jump_" + i, 0);
+            }
+            animalStand();
+            client(() -> { }, 25);
+            client(() -> Minecraft.getInstance().player.swing(net.minecraft.world.InteractionHand.MAIN_HAND), 1);
+            shot("a_" + name + "_3strike_0", 4);
+            shot("a_" + name + "_3strike_1", 4);
+            client(() -> Minecraft.getInstance().options.keyShift.setDown(true), 10);
+            shot("a_" + name + "_4sneak_0", 22);
+            shot("a_" + name + "_4sneak_1", 40);
+            client(() -> Minecraft.getInstance().options.keyShift.setDown(false), 1);
+        }
+        for (String name : new String[]{"bat", "parrot", "bee", "phantom", "chicken", "allay"}) {
+            animal(name);
+            client(() -> {
+                Minecraft.getInstance().player.getAbilities().flying = true;
+                Minecraft.getInstance().player.setPos(0.5, 221.0, 0.5);
+            }, 2);
+            for (int i = 0; i < 6; i++) {
+                animalStep(0.1, 2);
+                shot("a_" + name + "_5fly_" + i, 0);
+            }
+            client(() -> Minecraft.getInstance().player.getAbilities().flying = false, 1);
+        }
+        client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = false; }, 1);
+        animal("rabbit");
+        shot("b_name_rabbit", 5);
+        server(MindTour::logLocator, 1);
+        server(p -> Powers.get(p).setForm(""), 5);
+        client(() -> { }, 60);
+        shot("b_name_herself", 40);
+        server(MindTour::logLocator, 1);
+    }
+
+    /** Whether the other players' locator bars show her (1.21.11 and later). */
+    private static void logLocator(ServerPlayer p) {
+        //#if >=1.21.11
+        //$$ com.kolodkingal.enhanced.Enhanced.LOGGER.info("Mind tour: as '{}' on the locator bar: {}", Powers.get(p).form(), p.isTransmittingWaypoint());
+        //#endif
+    }
+
+    private static void animal(String name) {
+        server(p -> Powers.get(p).setForm(com.kolodkingal.enhanced.power.LokiForm.creature(EntityType.byString(name).orElseThrow())
+                .serialize()), 1);
+        animalStand();
+        client(() -> { }, 30);
+        client(() -> {
+            var me = Minecraft.getInstance().player;
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("Mind tour: {} is {} wide and {} high, eyes at {}", name, me.getBbWidth(), me.getBbHeight(),
+                    me.getEyeHeight());
+        }, 1);
+    }
+
+    /** Back to the middle, facing the right of the picture. */
+    private static void animalStand() {
+        client(() -> {
+            var me = Minecraft.getInstance().player;
+            me.setDeltaMovement(Vec3.ZERO);
+            me.moveTo(0.5, 220.0, 0.5, 0.0F, 0.0F);
+            me.setYHeadRot(0.0F);
+            me.setYBodyRot(0.0F);
+        }, 1);
+    }
+
+    /** So many ticks onwards (its own keys don't move a player that another's eyes look at). */
+    private static void animalStep(double speed, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            client(() -> {
+                var me = Minecraft.getInstance().player;
+                me.setDeltaMovement(0.0, me.getDeltaMovement().y, speed);
+            }, 1);
+        }
+    }
+
     /** The change into the creature (or herself), a picture every few ticks. */
     private static void mystiqueFlip(String name, net.minecraft.world.entity.EntityType<?> type) {
         server(p -> Powers.get(p).setForm(type == null ? "" : com.kolodkingal.enhanced.power.LokiForm.creature(type).serialize()), 1);
@@ -2574,6 +2680,10 @@ public final class MindTour {
         }
         if ("gambitquest".equals(System.getProperty("enhanced.mindtour.mode"))) {
             gambitQuest();
+            return;
+        }
+        if ("animals".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            animals();
             return;
         }
         if ("mystique".equals(System.getProperty("enhanced.mindtour.mode"))) {

@@ -106,6 +106,7 @@ public final class AnimalGifts {
     /** Gravity while she flutters down: 0.01 of the usual 0.08, as in the game's slow falling. */
     private static final double FLUTTER_GRAVITY = -0.875;
 
+    private static final ResourceLocation LOCATOR = Enhanced.id("mystique_unseen_on_locator_bar");
     /** (night vision flickers in its last ten seconds) */
     private static final int NIGHT_TICKS = 260;
     private static final int STING_TICKS = 120;
@@ -218,6 +219,11 @@ public final class AnimalGifts {
         if (flutters) {
             player.fallDistance = 0.0F;
         }
+        //#if >=1.21.11
+        //$$ // (3.34.2, Yuval) an animal is not a player on anyone's locator bar
+        //$$ attribute(player, Attributes.WAYPOINT_TRANSMIT_RANGE, LOCATOR, MystiqueAbilities.inCreatureShape(data) ? -1.0 : 0.0,
+        //$$         Operation.ADD_MULTIPLIED_TOTAL);
+        //#endif
     }
 
     /**

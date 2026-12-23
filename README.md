@@ -75,6 +75,24 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.34.3
+
+The server and every player need 3.34.3 (network protocol 61).
+
+* **Mister Fantastic swings like Spider-Man.** Hold B to swing from what you aim at, and the hold no longer slips when you look around; tap B to pull yourself straight to it (a grapple).
+* **No more parachute.** Holding jump while falling no longer spreads him out to glide.
+* **His long arm** is drawn whole from your own eyes (one side used to vanish), and right-clicking only stretches it to things beyond a normal arm's reach.
+* **His ball** stops only physical blows and arrows (it is still knocked back); magic, fire, energy, explosions and the like hurt it. It squishes when it lands and wears his blue suit's colours. The specks he throws off are his suit's blue, not slime green.
+* **Spider-Man** crawls on all four, and when he stops he hangs by his legs: hands free on a wall, head down under a ceiling.
+
+## What's new in 3.34.2
+
+The server and every player need 3.34.2 (network protocol 60).
+
+* **A shapeshifter's animal moves like the animal** ([Mystique](docs/wiki/Mystique.md), Loki, the witches, custom heroes). A rabbit and a slime hop, a frog leaps, a camel dashes, a horse rears up, a fox pounces, a panda rolls, and wings beat in the air. A blow is a goat's lowered horns, a bear on its hind legs or a frog's tongue. Sneak on the spot and a wolf or a cat sits, a camel lies down, a horse and a sheep graze, an armadillo curls up and a sniffer digs.
+* **A shapeshifter is as big as the creature.** The hitbox and the eyes are the animal's: a rabbit fits through a hole one block high, and a horse needs a horse's room (with no room, you grow once there is).
+* **No name over an animal's head**, and Mystique in an animal's shape is not on the other players' locator bar (Minecraft 1.21.11 and later).
+
 ## What's new in 3.34.1
 
 Works with 3.34.0 servers and players (network protocol 60, unchanged).

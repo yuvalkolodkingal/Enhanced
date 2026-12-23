@@ -5,6 +5,7 @@ import com.kolodkingal.enhanced.ability.LokiAbilities;
 import com.kolodkingal.enhanced.client.render.ScaleFlip;
 import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.platform.event.Priority;
+import com.kolodkingal.enhanced.platform.event.TriState;
 import com.kolodkingal.enhanced.platform.event.Side;
 import com.kolodkingal.enhanced.platform.event.Subscribe;
 import com.kolodkingal.enhanced.platform.event.Subscriber;
@@ -32,6 +33,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -90,6 +92,7 @@ public final class Shapeshifts {
         pose.pushPose();
         try {
             swimPose(body, partialTick, pose);
+            ShapeMoves.pose(body, partialTick, pose);
             render(body, Mth.lerp(partialTick, player.yRotO, player.getYRot()), partialTick, pose, buffers, light);
         } catch (RuntimeException e) {
             Enhanced.LOGGER.warn("Couldn't draw Loki as {}; drawing him as himself", EntityType.getKey(body.getType()), e);
@@ -154,7 +157,7 @@ public final class Shapeshifts {
     private static final Set<EntityType<?>> STILL = new HashSet<>();
     /** Monsters that move by themselves too; the other monsters' ticks do more than move them. */
     private static final Set<EntityType<?>> LIVELY = Set.of(EntityType.GUARDIAN, EntityType.PHANTOM, EntityType.BLAZE, EntityType.SLIME,
-            EntityType.MAGMA_CUBE);
+            EntityType.MAGMA_CUBE, EntityType.HOGLIN, EntityType.ZOGLIN, EntityType.RAVAGER, EntityType.IRON_GOLEM);
     /** How each creature in water swims (one a stand-in body). */
     private static final Map<LivingEntity, Swim> SWIMS = new WeakHashMap<>();
 
@@ -169,10 +172,11 @@ public final class Shapeshifts {
         boolean wet;
     }
 
-    private static boolean lively(EntityType<?> type) {
+    private static boolean lively(LivingEntity body) {
+        EntityType<?> type = body.getType();
         MobCategory kind = type.getCategory();
         return !STILL.contains(type) && EntityType.getKey(type).getNamespace().equals("minecraft")
-                && (kind != MobCategory.MONSTER && kind != MobCategory.MISC || LIVELY.contains(type));
+                && (kind != MobCategory.MONSTER && kind != MobCategory.MISC || LIVELY.contains(type) || body instanceof AbstractHorse);
     }
 
     /** A creature of the water: it swims with its whole body, nose first. */
@@ -199,14 +203,18 @@ public final class Shapeshifts {
     public static void animate(Player player, LivingEntity body) {
         EntityType<?> type = body.getType();
         Vec3 way = new Vec3(player.getX() - player.xo, player.getY() - player.yo, player.getZ() - player.zo);
-        if (lively(type)) {
+        body.tickCount = player.tickCount; // (its movements are timed by it)
+        boolean paced = false;
+        if (lively(body)) {
             follow(player, body);
+            ShapeMoves.tick(player, body, way);
             body.noPhysics = true;
             body.setSilent(true);
             body.setDeltaMovement(way);
             body.setAirSupply(body.getMaxAirSupply());
             try {
                 body.tick();
+                paced = true; // (it walks at its own pace: a camel strides, a dashing one does not)
             } catch (RuntimeException e) {
                 Enhanced.LOGGER.warn("Couldn't move the shape of {} by itself", EntityType.getKey(type), e);
                 STILL.add(type);
@@ -214,8 +222,9 @@ public final class Shapeshifts {
             follow(player, body);
             body.setDeltaMovement(way);
         }
-        body.tickCount = player.tickCount;
-        body.walkAnimation.update(player.walkAnimation.speed(), 1.0F);
+        if (!paced) {
+            body.walkAnimation.update(player.walkAnimation.speed(), 1.0F);
+        }
         if (swims(type)) {
             swim(player, body, way);
         }
@@ -275,13 +284,15 @@ public final class Shapeshifts {
         }
     }
 
-    /** A copied player's name over Loki's head. */
+    /** A copied player's name over Loki's head; none over an animal's (3.34.2, Yuval: "so you look like a normal animal"). */
     @Subscribe
     public static void onRenderNameTag(RenderNameTagEvent event) {
         if (event.getEntity() instanceof Player player) {
             LokiForm form = playerForm(player);
             if (form != null) {
                 event.setContent(Component.literal(form.name()));
+            } else if (body(player) != null) {
+                event.setCanRender(TriState.FALSE);
             }
         }
     }
@@ -300,6 +311,7 @@ public final class Shapeshifts {
     public static void clear() {
         BODIES.clear();
         SWIMS.clear();
+        ShapeMoves.clear();
         ScaleFlip.clear();
     }
 
