@@ -238,8 +238,10 @@ public final class FantasticFx {
             if (data.power() == com.kolodkingal.enhanced.power.Power.HUMAN_TORCH && data.is(Live.BEAM_FIRING)) {
                 Vec3 from = p.getEyePosition();
                 Vec3 look = p.getLookAngle();
+                // (3.32.1) none beyond the shield that ends it (they drift 3 blocks or so on)
+                double far = Mth.clamp(com.kolodkingal.enhanced.ability.FireStops.streamEnd(p, 19.5, 1.0F).distanceTo(from) - 3.0, 1.5, 16.5);
                 for (int i = 0; i < 6; i++) {
-                    double d = 1.5 + mc.level.random.nextDouble() * 18.0;
+                    double d = 1.5 + mc.level.random.nextDouble() * (far - 1.5);
                     Vec3 at = from.add(look.scale(d));
                     double spread = 0.1 + d * 0.06;
                     mc.level.addParticle(i % 3 == 0 ? ParticleTypes.LAVA : ParticleTypes.FLAME,

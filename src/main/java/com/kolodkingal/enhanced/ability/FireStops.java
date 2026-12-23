@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.ability;
 
+import com.kolodkingal.enhanced.platform.Platform;
 import com.kolodkingal.enhanced.protect.Shelters;
 import com.kolodkingal.enhanced.registry.ModDamageTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -28,12 +29,21 @@ public final class FireStops {
 
     /** Whether {@code target} holds a shield up towards {@code from} (what vanilla's shield covers: the half before him). */
     public static boolean heldUp(Entity target, Vec3 from) {
-        if (!(target instanceof LivingEntity living) || !living.isBlocking()) {
+        if (!(target instanceof LivingEntity living) || !living.isBlocking() && !seenBlocking(living)) {
             return false;
         }
         float yaw = living.getYHeadRot() * net.minecraft.util.Mth.DEG_TO_RAD;
         Vec3 to = from.subtract(living.position());
         return to.x * -net.minecraft.util.Mth.sin(yaw) + to.z * net.minecraft.util.Mth.cos(yaw) > 1.0E-6;
+    }
+
+    /**
+     * Client: whether he is seen with a shield up. One who had it up before he came into view is told of late: this client
+     * does not know what he uses, only that he uses what is in that hand.
+     */
+    private static boolean seenBlocking(LivingEntity living) {
+        return living.level().isClientSide() && living.isUsingItem() && living.getUseItem().isEmpty()
+                && Platform.get().hooks().isShield(living.getItemInHand(living.getUsedItemHand()));
     }
 
     /** Where a stream of fire from {@code from} to {@code to} meets the first shield held up against it, or {@code to}. Both sides. */
@@ -53,10 +63,14 @@ public final class FireStops {
 
     /** Where the held stream of fire is seen to end: at a block, a wall or a dome, or a shield held up (the client's). */
     public static Vec3 streamEnd(Player torch, double range, float partialTick) {
-        Vec3 eye = torch.getEyePosition(partialTick);
-        Vec3 end = Raycasts.block(torch, range, partialTick).getLocation();
-        WandaAbilities.ShieldStop wall = WandaAbilities.shieldAcross(torch.level(), torch, eye, end, partialTick);
-        return heldEnd(torch, eye, wall != null ? wall.point() : end);
+        return heldEnd(torch, torch.getEyePosition(partialTick), wallEnd(torch, range, partialTick));
+    }
+
+    /** Where one great shot (a charged beam) is seen to end: at a block, a wall or a dome. It goes on past a shield held up. */
+    public static Vec3 wallEnd(Player player, double range, float partialTick) {
+        Vec3 end = Raycasts.block(player, range, partialTick).getLocation();
+        WandaAbilities.ShieldStop wall = WandaAbilities.shieldAcross(player.level(), player, player.getEyePosition(partialTick), end, partialTick);
+        return wall != null ? wall.point() : end;
     }
 
     /**
