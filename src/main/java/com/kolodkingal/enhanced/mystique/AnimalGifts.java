@@ -2,6 +2,7 @@ package com.kolodkingal.enhanced.mystique;
 
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.custom.HeroAbility;
+import com.kolodkingal.enhanced.platform.Platform;
 import com.kolodkingal.enhanced.power.LokiForm;
 import com.kolodkingal.enhanced.power.PowerData;
 import net.minecraft.core.Holder;
@@ -29,6 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * What an animal's shape gives Mystique (3.33, Yuval: "when she transforms into animal she gets their abilities but not if
@@ -37,6 +39,9 @@ import java.util.Set;
  *
  * <p>The table is by the creature's id, so that a creature only some versions have can be in it. Whatever is not in it
  * still has what the game itself says of its kind: breathing under water, no harm from a fall, no harm from fire.
+ *
+ * <p>(3.34.1, Yuval: "not be actual potions, just be modifiers") None of it is a potion effect: it is attribute modifiers
+ * and rules of its own. Only sight in the dark is still the game's effect, unseen, because the game has no attribute for it.
  */
 public final class AnimalGifts {
     public enum Trait {
@@ -93,13 +98,24 @@ public final class AnimalGifts {
     private static final ResourceLocation KNOCKBACK = Enhanced.id("mystique_shape_knockback");
     private static final ResourceLocation STEP = Enhanced.id("mystique_shape_step");
     private static final ResourceLocation FALL = Enhanced.id("mystique_shape_fall");
+    private static final ResourceLocation SWIM_SPEED = Enhanced.id("mystique_shape_swim");
+    private static final ResourceLocation GRAVITY = Enhanced.id("mystique_shape_gravity");
 
-    private static final int EFFECT_TICKS = 40;
+    /** With this, swimming is as fast as with a dolphin's grace. */
+    private static final double SWIM_BONUS = 1.5;
+    /** Gravity while she flutters down: 0.01 of the usual 0.08, as in the game's slow falling. */
+    private static final double FLUTTER_GRAVITY = -0.875;
+
     /** (night vision flickers in its last ten seconds) */
     private static final int NIGHT_TICKS = 260;
     private static final int STING_TICKS = 120;
     private static final double RAM_PUSH = 1.6;
     private static final double SCARE_RANGE = 8.0;
+
+    /** Until when (game time) someone who lost her wings in the air comes down gently. */
+    private static final Map<UUID, Long> LANDING = new HashMap<>();
+    /** Where someone who may flutter was last seen: lower than that, she is falling. */
+    private static final Map<UUID, Double> HEIGHT = new HashMap<>();
 
     static {
         // ---- the animals of R ----
@@ -195,6 +211,48 @@ public final class AnimalGifts {
         attribute(player, Attributes.STEP_HEIGHT, STEP, gift.step(), Operation.ADD_VALUE);
         attribute(player, Attributes.FALL_DAMAGE_MULTIPLIER, FALL, gift.is(Trait.SOFT_FALL) || gift.is(Trait.CLIMB) ? -1.0 : 0.0,
                 Operation.ADD_MULTIPLIED_TOTAL);
+        attribute(player, Platform.get().attributes().swimSpeed(), SWIM_SPEED, gift.is(Trait.SWIM) ? SWIM_BONUS : 0.0,
+                Operation.ADD_MULTIPLIED_BASE);
+        boolean flutters = flutters(player, gift);
+        attribute(player, Attributes.GRAVITY, GRAVITY, flutters ? FLUTTER_GRAVITY : 0.0, Operation.ADD_MULTIPLIED_TOTAL);
+        if (flutters) {
+            player.fallDistance = 0.0F;
+        }
+    }
+
+    /**
+     * Whether she comes down slowly now: a chicken's shape (unless she sneaks), or wings just folded in the air. Only on the
+     * way down, so that it never makes a jump higher.
+     */
+    private static boolean flutters(ServerPlayer player, Gift gift) {
+        UUID id = player.getUUID();
+        Long landing = LANDING.get(id);
+        if (landing != null && (player.onGround() || player.level().getGameTime() >= landing)) {
+            LANDING.remove(id);
+            landing = null;
+        }
+        boolean may = landing != null || gift.is(Trait.FLUTTER) && !player.isShiftKeyDown();
+        if (!may || player.onGround() || player.isInWater() || player.getAbilities().flying || player.isSpectator()) {
+            HEIGHT.remove(id);
+            return false;
+        }
+        double y = player.getY();
+        Double before = HEIGHT.put(id, y);
+        if (before == null) {
+            return false;
+        }
+        // (no word from her game since the last look: as it was)
+        return y < before || y == before && player.getAttribute(Attributes.GRAVITY).hasModifier(GRAVITY);
+    }
+
+    /** She lost her wings in the air: for this long, or until she lands, she comes down gently. */
+    static void landGently(ServerPlayer player, int ticks) {
+        LANDING.put(player.getUUID(), player.level().getGameTime() + ticks);
+    }
+
+    static void forget(UUID player) {
+        LANDING.remove(player);
+        HEIGHT.remove(player);
     }
 
     private static void attribute(ServerPlayer player, Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
@@ -209,25 +267,17 @@ public final class AnimalGifts {
             return;
         }
         long now = player.level().getGameTime();
-        if (gift.is(Trait.FLUTTER) && !player.onGround() && !player.isShiftKeyDown()) {
-            effect(player, MobEffects.SLOW_FALLING, 5);
-        }
         if (gift.is(Trait.SWIM)) {
             player.setAirSupply(player.getMaxAirSupply());
-            if (player.isInWater()) {
-                effect(player, MobEffects.DOLPHINS_GRACE, EFFECT_TICKS);
-                effect(player, MobEffects.WATER_BREATHING, EFFECT_TICKS);
-            }
         }
         if (gift.is(Trait.FIREPROOF)) {
-            effect(player, MobEffects.FIRE_RESISTANCE, EFFECT_TICKS);
-            player.clearFire();
+            player.clearFire(); // (and fire's damage: MystiqueAbilities.fireproof)
         }
         if (gift.is(Trait.WARM)) {
             player.setTicksFrozen(0);
         }
         if (gift.is(Trait.NIGHT_EYES)) {
-            effect(player, MobEffects.NIGHT_VISION, NIGHT_TICKS);
+            seeInTheDark(player);
         }
         if (gift.is(Trait.REGROW) && player.isInWater() && now % 30 == 0) {
             player.heal(1.0F);
@@ -259,11 +309,11 @@ public final class AnimalGifts {
         }
     }
 
-    /** A hidden effect kept on her while the shape lasts; it runs out by itself soon after. */
-    private static void effect(ServerPlayer player, Holder<MobEffect> effect, int ticks) {
-        MobEffectInstance now = player.getEffect(effect);
-        if (now == null || now.getDuration() >= 0 && now.getDuration() < ticks - Math.min(20, ticks / 2)) {
-            player.addEffect(new MobEffectInstance(effect, ticks, 0, false, false, false));
+    /** Night vision with no particles and no icon, kept on her while the shape lasts. */
+    private static void seeInTheDark(ServerPlayer player) {
+        MobEffectInstance now = player.getEffect(MobEffects.NIGHT_VISION);
+        if (now == null || now.getDuration() >= 0 && now.getDuration() < NIGHT_TICKS - 20) {
+            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, NIGHT_TICKS, 0, false, false, false));
         }
     }
 

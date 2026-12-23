@@ -466,6 +466,7 @@ public final class CyclopsTests {
         for (LivingEntity ally : List.of(hero, friend)) {
             check(ally.hasEffect(MobEffects.MOVEMENT_SPEED) && ally.hasEffect(MobEffects.DAMAGE_BOOST) && ally.hasEffect(MobEffects.DAMAGE_RESISTANCE),
                     ally.getName().getString() + " is rallied");
+            check(ally.getActiveEffects().stream().noneMatch(net.minecraft.world.effect.MobEffectInstance::isVisible), "with no potion particles");
         }
         check(!husk.hasEffect(MobEffects.DAMAGE_BOOST), "a husk is not his side");
         check(CyclopsAbilities.rally(hero, data) == 0, "not again before the cooldown");

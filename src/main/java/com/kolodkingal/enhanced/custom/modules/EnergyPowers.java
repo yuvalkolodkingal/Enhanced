@@ -323,8 +323,8 @@ public final class EnergyPowers {
                     continue;
                 }
                 if (e instanceof Player) {
-                    e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 40, amplifier, true, true));
-                    e.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 0, true, true));
+                    e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 40, amplifier, true, false, true));
+                    e.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 0, true, false, true));
                 } else if (e instanceof Enemy && AreaTargets.mayHurt(c.player, e, false)) {
                     Shots.push(e, ward.center(), 0.6, 0.2);
                 }
@@ -428,14 +428,14 @@ public final class EnergyPowers {
                 List<MobEffectInstance> stolen = new ArrayList<>();
                 for (MobEffectInstance effect : target.getActiveEffects()) {
                     if (effect.getEffect().value().getCategory() == MobEffectCategory.BENEFICIAL) {
-                        stolen.add(new MobEffectInstance(effect.getEffect(), Math.min(effect.getDuration(), 400), effect.getAmplifier()));
+                        stolen.add(new MobEffectInstance(effect.getEffect(), Math.min(effect.getDuration(), 400), effect.getAmplifier(), false, false, true));
                     }
                 }
                 for (MobEffectInstance effect : stolen) {
                     target.removeEffect(effect.getEffect());
                     p.addEffect(effect);
                 }
-                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0));
+                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0, false, false, true));
             }
             Shots.line(c.level(), aim.end(), Shots.hand(p), c.color(), c.glow());
             c.sound(ModSounds.CUSTOM_SPELL.get(), 1.0F, 0.5F);

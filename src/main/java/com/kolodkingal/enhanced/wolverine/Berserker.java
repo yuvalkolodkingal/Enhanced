@@ -91,7 +91,7 @@ public final class Berserker {
     private static void end(ServerPlayer player) {
         int tired = WolverineAbilities.cfg(WolverineConfig.BERSERK_TIRED_TICKS, 100);
         if (tired > 0) {
-            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, tired, 0));
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, tired, 0, false, false, true));
         }
         WolverineAbilities.send(player.serverLevel(), player, WolverineFxPayload.BERSERK_OFF,
                 List.of(player.position()), 0);

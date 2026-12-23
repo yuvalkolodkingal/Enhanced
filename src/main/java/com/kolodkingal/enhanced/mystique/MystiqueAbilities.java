@@ -8,6 +8,7 @@ import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.power.Live;
 import com.kolodkingal.enhanced.power.LokiForm;
 import com.kolodkingal.enhanced.power.PowerData;
+import com.kolodkingal.enhanced.power.Powers;
 import com.kolodkingal.enhanced.registry.ModTags;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -16,10 +17,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -115,7 +116,7 @@ public final class MystiqueAbilities {
     /** She can't fly any more: in the air, she comes down gently. */
     private static void land(ServerPlayer player) {
         if (player.getAbilities().flying && !player.isCreative() && !player.isSpectator()) {
-            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, LANDING_TICKS, 0, false, false, false));
+            AnimalGifts.landGently(player, LANDING_TICKS);
         }
     }
 
@@ -132,6 +133,11 @@ public final class MystiqueAbilities {
     /** Whether she climbs walls: a spider's shape. Both sides. */
     public static boolean climbs(PowerData data) {
         return AnimalGifts.of(data).is(AnimalGifts.Trait.CLIMB);
+    }
+
+    /** Whether fire does nothing to them: Mystique in the shape of a creature it does nothing to. */
+    public static boolean fireproof(LivingEntity entity) {
+        return entity instanceof ServerPlayer player && AnimalGifts.of(Powers.get(player)).is(AnimalGifts.Trait.FIREPROOF);
     }
 
     /** Whether poison does nothing to this player. */
