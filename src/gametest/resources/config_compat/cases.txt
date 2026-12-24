@@ -1,6 +1,6 @@
-case default SERVER input=854ae2f8e2e5a8c1 output=854ae2f8e2e5a8c1 backup=false recreated=false values=83b691b74de24b43
-case missing SERVER input=none output=854ae2f8e2e5a8c1 backup=false recreated=false values=83b691b74de24b43
-case values_in_range SERVER input=fe5991b37ce88325 output=fe5991b37ce88325 backup=false recreated=false values=7a09f4c0cef1ec52
+case default SERVER input=14e9cc6315368aed output=14e9cc6315368aed backup=false recreated=false values=f52181edaa7a93a0
+case missing SERVER input=none output=14e9cc6315368aed backup=false recreated=false values=f52181edaa7a93a0
+case values_in_range SERVER input=31f6076c89ee8cdb output=31f6076c89ee8cdb backup=false recreated=false values=e784fe647c0ed5b7
   magneto.flightSpeed=Double:0.2
   magneto.telekinesisRange=Integer:64
   magneto.pullTakesBuiltMetal=Boolean:false
@@ -9,51 +9,51 @@ case values_in_range SERVER input=fe5991b37ce88325 output=fe5991b37ce88325 backu
   build_magic.fullContainers=Enum:SPILL
   build_magic.deniedDimensions=List[String:minecraft:the_end]
   darkhold.poisonTarget=Enum:HOLDER
-case out_of_range SERVER input=128b24c38204feac output=fb4495c2efb4dd73 backup=true recreated=false values=c78e0933c7951832
+case out_of_range SERVER input=7af21bdc507471fb output=7c6ab02e0c73027c backup=true recreated=false values=b2c7e9648dea9c7b
   magneto.flightSpeed=Double:0.5
   magneto.telekinesisRange=Integer:128
   magneto.throwSpeed=Double:0.5
   magneto.shrapnelPierce=Integer:1
-case wrong_types SERVER input=a301f7565714a997 output=6d6f6204850af5ae backup=true recreated=false values=8d1e706510d3094f
+case wrong_types SERVER input=69b7e745e6810090 output=5f4611917c9eede2 backup=true recreated=false values=8ea7e65a24d809f8
   build_magic.deniedDimensions=List[String:minecraft:the_end]
-case loose_types SERVER input=32ff105fec022791 output=32ff105fec022791 backup=false recreated=false values=039149059ed2489b
+case loose_types SERVER input=929cfcc7a0d1901e output=929cfcc7a0d1901e backup=false recreated=false values=a22ea88a672a03c3
   build_magic.fullContainers=Enum:SPILL
   darkhold.poisonTarget=Enum:HOLDER
-case string_boolean SERVER input=a7f93d0027647a80 output=a7f93d0027647a80 backup=false recreated=false values=69e7dbf600094906
+case string_boolean SERVER input=0bc1125ad3e37902 output=0bc1125ad3e37902 backup=false recreated=false values=5ef2f556993bf531
   magneto.pullTakesBuiltMetal=String:false
-case number_syntax SERVER input=a09ef8559866bb85 output=a09ef8559866bb85 backup=false recreated=false values=319f39c8b6364af7
+case number_syntax SERVER input=67ab1e46b2f7dbee output=67ab1e46b2f7dbee backup=false recreated=false values=73904b5cc91cda71
   magneto.telekinesisRange=Integer:64
   magneto.shrapnelDamage=Double:10.0
   magneto.shrapnelPierce=Integer:10
   magneto.shrapnelFireInterval=Integer:3
   magneto.disarmRange=Integer:48
   magneto.disarmCooldown=Integer:15
-case inf_nan SERVER input=3c87b264e52cfc67 output=3f564c763ce40aa7 backup=true recreated=false values=0e2cc283793e84e3
+case inf_nan SERVER input=bf24717def39f0f5 output=16b8092c2261fd95 backup=true recreated=false values=85ebb5ff4da35004
   magneto.throwSpeed=Double:NaN
   magneto.shrapnelDamage=Double:100.0
   magneto.shieldReflectChance=Double:0.0
-case unknown_keys SERVER input=b978a904abcb6408 output=854ae2f8e2e5a8c1 backup=true recreated=false values=83b691b74de24b43
-case missing_keys SERVER input=e9838fdc6ca43bf0 output=89afa4d5b4829473 backup=true recreated=false values=83b691b74de24b43
-case comments_edited SERVER input=140f32a037258aaa output=854ae2f8e2e5a8c1 backup=true recreated=false values=83b691b74de24b43
-case trailing_comment SERVER input=a1542e88c68ef04b output=be1bb737538dcbdd backup=true recreated=false values=a84a1f90b0c69e87
+case unknown_keys SERVER input=81ace469e6e26944 output=14e9cc6315368aed backup=true recreated=false values=f52181edaa7a93a0
+case missing_keys SERVER input=7c182df8bb886ca2 output=467b4cc187b5a260 backup=true recreated=false values=f52181edaa7a93a0
+case comments_edited SERVER input=7ff59c1bfba74257 output=14e9cc6315368aed backup=true recreated=false values=f52181edaa7a93a0
+case trailing_comment SERVER input=18150a55300fee0a output=d6a4de56c7f333ab backup=true recreated=false values=e846744b113664a1
   magneto.flightSpeed=Double:0.2
-case crlf SERVER input=12bb5a3a79f172d9 output=12bb5a3a79f172d9 backup=false recreated=false values=83b691b74de24b43
-case spaces SERVER input=5389254ddab52b97 output=854ae2f8e2e5a8c1 backup=true recreated=false values=83b691b74de24b43
-case quoted_keys SERVER input=96d0eec1233a6fb1 output=96d0eec1233a6fb1 backup=false recreated=false values=c1b994bff467ebf0
+case crlf SERVER input=bc2f48ac53ca7254 output=bc2f48ac53ca7254 backup=false recreated=false values=f52181edaa7a93a0
+case spaces SERVER input=73fe2902ca9072cd output=14e9cc6315368aed backup=true recreated=false values=f52181edaa7a93a0
+case quoted_keys SERVER input=48f3b662cf0f8742 output=48f3b662cf0f8742 backup=false recreated=false values=2e98e224c9dc897c
   magneto.flightSpeed=Double:0.2
   magneto.telekinesisRange=Integer:40
-case reordered SERVER input=affd0fff0194903d output=affd0fff0194903d backup=false recreated=false values=83b691b74de24b43
-case strings SERVER input=0ade009f0b304297 output=0ade009f0b304297 backup=false recreated=false values=a6057a058bd95522
+case reordered SERVER input=0b60507d6fac45d0 output=0b60507d6fac45d0 backup=false recreated=false values=f52181edaa7a93a0
+case strings SERVER input=785837835d47211c output=785837835d47211c backup=false recreated=false values=308d33836d2400fc
   spider_man.webAssistOpenLand=String:zip
   apocalypse_boss.ritualDimensions=List[String:minecraft:overworld, String:minecraft:the_end, String:a	b"c\d]
   build_magic.fullContainers=Enum:SPILL
-case multiline_array SERVER input=4cdc0b829d29c8e6 output=4cdc0b829d29c8e6 backup=false recreated=false values=5beeca5bc542c1c1
+case multiline_array SERVER input=6d5f330cd6a4ff72 output=6d5f330cd6a4ff72 backup=false recreated=false values=260dde610f879855
   apocalypse_boss.ritualDimensions=List[String:minecraft:overworld, String:minecraft:the_nether]
-case tables_inside SERVER input=142398c078c99323 output=854ae2f8e2e5a8c1 backup=true recreated=false values=83b691b74de24b43
-case empty_file SERVER input=e3b0c44298fc1c14 output=854ae2f8e2e5a8c1 backup=true recreated=false values=83b691b74de24b43
-case syntax_error SERVER input=fc47186184a92b6e output=854ae2f8e2e5a8c1 backup=true recreated=true values=83b691b74de24b43
-case duplicate_key SERVER input=50db1a7b907e56d7 output=854ae2f8e2e5a8c1 backup=true recreated=true values=83b691b74de24b43
-case old_a SERVER input=659f61a61d19797d output=82f769724bc9148c backup=true recreated=false values=d8ef18df1f24dfa8
+case tables_inside SERVER input=9df7789aa0292a4b output=14e9cc6315368aed backup=true recreated=false values=f52181edaa7a93a0
+case empty_file SERVER input=e3b0c44298fc1c14 output=14e9cc6315368aed backup=true recreated=false values=f52181edaa7a93a0
+case syntax_error SERVER input=29677c192facda85 output=14e9cc6315368aed backup=true recreated=true values=f52181edaa7a93a0
+case duplicate_key SERVER input=6f2c09ef5aecdae1 output=14e9cc6315368aed backup=true recreated=true values=f52181edaa7a93a0
+case old_a SERVER input=659f61a61d19797d output=bc9d3af34810bd97 backup=true recreated=false values=e8e319e3beafca8e
   quicksilver.slowMotionFactor=Integer:5
   apocalypse_shield.shieldRegenDelayTicks=Integer:160
   apocalypse_shield.shieldRegenFraction=Double:0.03
@@ -71,13 +71,13 @@ case old_a SERVER input=659f61a61d19797d output=82f769724bc9148c backup=true rec
   apocalypse_boss.mindCrushNauseaTicks=Integer:120
   apocalypse_boss.horsemanHealthFactor=Double:2.0
   apocalypse_boss.horsemanDamageBonus=Double:4.0
-case old_b SERVER input=9e8a6667e1b0ae2a output=4584b97c515942c3 backup=true recreated=false values=2e4af456e40ed8b2
+case old_b SERVER input=9e8a6667e1b0ae2a output=27ca4298138e43ee backup=true recreated=false values=09c778b51535a85d
   quicksilver.slowMotionFactor=Integer:5
-case client_default CLIENT input=aaf22052d3edd141 output=aaf22052d3edd141 backup=false recreated=false values=0c058ffd41bdd4ed
-case client_missing CLIENT input=none output=aaf22052d3edd141 backup=false recreated=false values=0c058ffd41bdd4ed
-case client_values CLIENT input=35fdc4fdd4ab4aa5 output=35fdc4fdd4ab4aa5 backup=false recreated=false values=875f51aa3d7234c6
+case client_default CLIENT input=5fce01786a02e9a6 output=5fce01786a02e9a6 backup=false recreated=false values=ae3ef984e86b4101
+case client_missing CLIENT input=none output=5fce01786a02e9a6 backup=false recreated=false values=ae3ef984e86b4101
+case client_values CLIENT input=3609ae90c0ad9b24 output=3609ae90c0ad9b24 backup=false recreated=false values=4e95bfcf02217161
   animation.animations=Boolean:false
   build_magic.ghostDetail=Integer:1000
   music.quicksilverSong=String:sweet_dreams
-case client_bad CLIENT input=2e72dccddc3f07f5 output=b5106945b9788ae3 backup=true recreated=false values=66876dac8c7345d0
+case client_bad CLIENT input=9591861008962744 output=3236815f84564bda backup=true recreated=false values=b36de94bef605545
   build_magic.ghostDetail=Integer:0
