@@ -38,13 +38,20 @@ import java.util.List;
  */
 public final class ShangChiFx {
     static final ResourceLocation METAL = Enhanced.id("textures/entity/shang_chi/ring.png");
-    private static final int GOLD = 0xFFB52E;
+    private static final int GOLD = 0xFFA024;
     private static final int AIR = 0xF4FAFF;
     private static final double MAX_DISTANCE = 128.0;
     private static final int SEGMENTS = 18;
     /** How long a burst of air lasts (ticks), and the blast of the vortex. */
     private static final int BURST_TICKS = 9;
     private static final int BOOM_TICKS = 14;
+    /** Energy closer to the eyes than this is drawn thinner, and a ring closer than the second is not drawn (blocks). */
+    private static final double NEAR = 4.5;
+    private static final double NEAREST = 1.3;
+    /** How much of its light the energy adds over its own gold (all of it would turn the gold lemon yellow). */
+    private static final float ADDED_LIGHT = 0.4F;
+    /** What is being drawn now: all of the colour, or only its {@link #ADDED_LIGHT}. */
+    private static float light = 1.0F;
     private static final Vec3 UP = new Vec3(0.0, 1.0, 0.0);
 
     /** A moment in the world: a burst, or rings flying back. */
@@ -125,8 +132,50 @@ public final class ShangChiFx {
         }
         List<Ring> rings = new ArrayList<>();
 
-        // 1: the energy and where the rings are
-        VertexConsumer glow = buffers.getBuffer(EnhancedRenderTypes.ENERGY_BEAM);
+        // 1: the energy and where the rings are. Light added to a bright sky is only white, so the gold is laid under it first
+        for (RenderType type : List.of(EnhancedRenderTypes.ENERGY_VEIL, EnhancedRenderTypes.ENERGY_BEAM)) {
+            light = type == EnhancedRenderTypes.ENERGY_BEAM ? ADDED_LIGHT : 1.0F;
+            rings.clear();
+            energy(mc, level, away, acting, rings, pose, buffers.getBuffer(type), camera, partialTick, time);
+            buffers.endBatch(type);
+        }
+        light = 1.0F;
+
+        // 2: the rings themselves
+        if (!rings.isEmpty()) {
+            RenderType type = RenderType.entityCutoutNoCull(METAL);
+            VertexConsumer metal = buffers.getBuffer(type);
+            for (Ring r : rings) {
+                if (r.at.distanceToSqr(camera) < NEAREST * NEAREST) {
+                    continue; // (in his own eyes: it would fill the screen)
+                }
+                torus(pose, metal, r.at.subtract(camera), r.normal, r.radius, r.thick);
+            }
+            buffers.endBatch(type);
+        }
+
+        // 3: the air
+        VertexConsumer air = buffers.getBuffer(EnhancedRenderTypes.ENERGY_VEIL);
+        for (Moment m : MOMENTS) {
+            float t = (level.getGameTime() - m.born + partialTick) / m.ticks;
+            if (t >= 0.0F && t < 1.0F && m.kind != RingsFxPayload.RETURN) {
+                burst(m, t, pose, air, camera);
+            }
+        }
+        for (AbstractClientPlayer player : acting) {
+            if (ShangChiActing.view(player).act == Act.SHIELD) {
+                Vec3[] f = frame(mc, player, partialTick);
+                int color = AbilityColors.color(player, HeroAbility.SHANG_CHI_SHIELD, GOLD);
+                boolean own = own(mc, player);
+                disc(pose, air, f[0].subtract(camera), f[1], f[2], shieldRadius(own) + 0.3F, color, own ? 0.05F : 0.16F, own ? 0.14F : 0.34F);
+            }
+        }
+        buffers.endBatch(EnhancedRenderTypes.ENERGY_VEIL);
+    }
+
+    /** All the energy of the Rings, and into {@code rings} the metal that belongs to it. */
+    private static void energy(Minecraft mc, ClientLevel level, List<RingEntity> away, List<AbstractClientPlayer> acting, List<Ring> rings,
+                               Matrix4f pose, VertexConsumer glow, Vec3 camera, float partialTick, float time) {
         for (RingEntity ring : away) {
             awayRing(level, ring, rings, pose, glow, camera, partialTick);
         }
@@ -157,35 +206,6 @@ public final class ShangChiFx {
                 boom(m, t, pose, glow, camera, time);
             }
         }
-        buffers.endBatch(EnhancedRenderTypes.ENERGY_BEAM);
-
-        // 2: the rings themselves
-        if (!rings.isEmpty()) {
-            RenderType type = RenderType.entityCutoutNoCull(METAL);
-            VertexConsumer metal = buffers.getBuffer(type);
-            for (Ring r : rings) {
-                torus(pose, metal, r.at.subtract(camera), r.normal, r.radius, r.thick);
-            }
-            buffers.endBatch(type);
-        }
-
-        // 3: the air
-        VertexConsumer air = buffers.getBuffer(EnhancedRenderTypes.ENERGY_VEIL);
-        for (Moment m : MOMENTS) {
-            float t = (level.getGameTime() - m.born + partialTick) / m.ticks;
-            if (t >= 0.0F && t < 1.0F && m.kind != RingsFxPayload.RETURN) {
-                burst(m, t, pose, air, camera);
-            }
-        }
-        for (AbstractClientPlayer player : acting) {
-            if (ShangChiActing.view(player).act == Act.SHIELD) {
-                Vec3[] f = frame(mc, player, partialTick);
-                int color = AbilityColors.color(player, HeroAbility.SHANG_CHI_SHIELD, GOLD);
-                boolean own = own(mc, player);
-                disc(pose, air, f[0].subtract(camera), f[1], f[2], shieldRadius(own) + 0.3F, color, own ? 0.05F : 0.16F, own ? 0.14F : 0.34F);
-            }
-        }
-        buffers.endBatch(EnhancedRenderTypes.ENERGY_VEIL);
     }
 
     private static HeroAbility rowOf(Act act) {
@@ -200,6 +220,27 @@ public final class ShangChiFx {
 
     private static boolean own(Minecraft mc, Player player) {
         return player == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson();
+    }
+
+    // ---- energy that does not fill the screen when it starts at one's own hand ----
+
+    /** How wide energy is drawn this far from the eyes: thinner and thinner within {@link #NEAR} blocks. */
+    private static float near(Vec3 seen, float width) {
+        return width * (float) Mth.clamp(seen.length() / NEAR, 0.12, 1.0);
+    }
+
+    private static int argb(int color, float alpha) {
+        return EnergyGeometry.argb(color, Math.min(1.0F, alpha) * light);
+    }
+
+    private static void ribbon(Matrix4f pose, VertexConsumer glow, Vec3 a, Vec3 b, float wideA, float wideB, int colorA, int colorB) {
+        EnergyGeometry.ribbon(pose, glow, a, b, near(a, wideA), near(b, wideB), colorA, colorB);
+    }
+
+    private static void line(Matrix4f pose, VertexConsumer glow, List<Vec3> path, float wide, int color) {
+        for (int i = 1; i < path.size(); i++) {
+            ribbon(pose, glow, path.get(i - 1), path.get(i), wide, wide, color, color);
+        }
     }
 
     /** The middle of one of his fists. */
@@ -241,9 +282,9 @@ public final class ShangChiFx {
             // the gold energy that holds his weight, inside the ring and in a thin line round it
             for (int i = 1; i <= 3; i++) {
                 float k = ((age * 0.05F + i / 3.0F) % 1.0F);
-                EnergyGeometry.ring(pose, glow, c, UP, radius * (1.0F - k), 0.05F, SEGMENTS, EnergyGeometry.argb(color, pulse * k * grow));
+                EnergyGeometry.ring(pose, glow, c, UP, radius * (1.0F - k), 0.05F, SEGMENTS, argb(color, pulse * k * grow));
             }
-            EnergyGeometry.ring(pose, glow, c, UP, radius + 0.06F, 0.12F, SEGMENTS, EnergyGeometry.argb(color, pulse));
+            EnergyGeometry.ring(pose, glow, c, UP, radius + 0.06F, 0.12F, SEGMENTS, argb(color, pulse));
             return;
         }
         // in flight: whirling, with a tail of energy behind it
@@ -256,8 +297,8 @@ public final class ShangChiFx {
         rings.add(new Ring(mid, normal, 0.26F, 0.1F));
         Vec3 c = mid.subtract(camera);
         double tail = Math.min(3.0, moved.length() * 1.8);
-        EnergyGeometry.ribbon(pose, glow, c, c.subtract(way.scale(tail)), 0.34F, 0.02F, EnergyGeometry.argb(color, 0.7F), EnergyGeometry.argb(color, 0.0F));
-        EnergyGeometry.ring(pose, glow, c, normal, 0.32F, 0.1F, SEGMENTS, EnergyGeometry.argb(color, 0.6F));
+        ribbon(pose, glow, c, c.subtract(way.scale(tail)), 0.34F, 0.02F, argb(color, 0.7F), argb(color, 0.0F));
+        EnergyGeometry.ring(pose, glow, c, normal, 0.32F, 0.1F, SEGMENTS, argb(color, 0.6F));
     }
 
     /** While he walks on the Rings, the ones that are not a step now wait at his feet. */
@@ -292,7 +333,7 @@ public final class ShangChiFx {
             float s = i / (float) n;
             // the farther along the whip, the later it follows the hand
             float u = Mth.clamp((t - 2.6F * s) / ShangChiAbilities.WHIP_CRACK, 0.0F, 1.6F);
-            double angle = Math.toRadians(125.0 - 135.0 * u);
+            double angle = Math.toRadians(125.0 - 118.0 * u);
             Vec3 way = look.scale(Math.cos(angle)).add(side.scale(Math.sin(angle)));
             double lift = 0.9 * Math.sin(Math.PI * s) * (1.0 - u * 0.7) + 0.16 * Math.sin(s * 9.0 - t * 1.4) * s;
             line.add(from.add(way.scale(reach * s)).add(up.scale(lift)));
@@ -306,9 +347,9 @@ public final class ShangChiFx {
         for (Vec3 p : line) {
             seen.add(p.subtract(camera));
         }
-        EnergyGeometry.polyline(pose, glow, seen, 0.26F, EnergyGeometry.argb(color, 0.35F * alpha));
-        EnergyGeometry.polyline(pose, glow, seen, 0.09F, EnergyGeometry.argb(color, 0.95F * alpha));
-        EnergyGeometry.polyline(pose, glow, seen, 0.035F, EnergyGeometry.argb(0xFFF6D8, alpha));
+        line(pose, glow, seen, 0.26F, argb(color, 0.35F * alpha));
+        line(pose, glow, seen, 0.09F, argb(color, 0.95F * alpha));
+        line(pose, glow, seen, 0.035F, argb(0xFFF6D8, alpha));
         int last = line.size() - 1;
         for (int i = 1; i <= ShangChiAbilities.WHIP_RINGS; i++) {
             int k = Math.max(1, last * i / ShangChiAbilities.WHIP_RINGS);
@@ -317,11 +358,11 @@ public final class ShangChiFx {
                 way = UP;
             }
             rings.add(new Ring(line.get(k), way.normalize(), 0.2F, 0.085F));
-            EnergyGeometry.ring(pose, glow, seen.get(k), way, 0.27F, 0.07F, 12, EnergyGeometry.argb(color, 0.6F * alpha));
+            EnergyGeometry.ring(pose, glow, seen.get(k), way, 0.27F, 0.07F, 12, argb(color, 0.6F * alpha));
         }
         long seed = (long) (time / 2.0F);
         for (int i = 0; i + 5 < line.size(); i += 5) {
-            EnergyGeometry.bolt(pose, glow, seen.get(i), seen.get(i + 5), 0.025F, 0.22F, EnergyGeometry.argb(color, 0.7F * alpha), seed * 31L + i);
+            EnergyGeometry.bolt(pose, glow, seen.get(i), seen.get(i + 5), 0.025F, 0.22F, argb(color, 0.7F * alpha), seed * 31L + i);
         }
     }
 
@@ -359,9 +400,9 @@ public final class ShangChiFx {
         float pulse = 0.8F + 0.2F * Mth.sin(time * 0.8F);
         for (List<Vec3> path : List.of(seen, coil)) {
             if (path.size() > 1) {
-                EnergyGeometry.polyline(pose, glow, path, 0.24F, EnergyGeometry.argb(color, 0.35F * pulse));
-                EnergyGeometry.polyline(pose, glow, path, 0.08F, EnergyGeometry.argb(color, 0.95F));
-                EnergyGeometry.polyline(pose, glow, path, 0.03F, EnergyGeometry.argb(0xFFF6D8, 1.0F));
+                line(pose, glow, path, 0.24F, argb(color, 0.35F * pulse));
+                line(pose, glow, path, 0.08F, argb(color, 0.95F));
+                line(pose, glow, path, 0.03F, argb(0xFFF6D8, 1.0F));
             }
         }
         for (int i = 0; i < 2; i++) {
@@ -409,12 +450,12 @@ public final class ShangChiFx {
                 Vec3 before = round(f, radius, a).subtract(camera);
                 for (int k = 1; k <= 6; k++) {
                     Vec3 next = round(f, radius, a - Math.signum(spin) * k * 0.17F).subtract(camera);
-                    EnergyGeometry.ribbon(pose, glow, before, next, 0.32F, 0.32F, EnergyGeometry.argb(color, dim * 0.4F * (1.0F - (k - 1) / 6.0F)),
-                            EnergyGeometry.argb(color, dim * 0.4F * (1.0F - k / 6.0F)));
+                    ribbon(pose, glow, before, next, 0.32F, 0.32F, argb(color, dim * 0.4F * (1.0F - (k - 1) / 6.0F)),
+                            argb(color, dim * 0.4F * (1.0F - k / 6.0F)));
                     before = next;
                 }
             }
-            EnergyGeometry.ring(pose, glow, f[0].subtract(camera), look, radius + 0.3F, 0.06F, 32, EnergyGeometry.argb(color, dim * 0.8F));
+            EnergyGeometry.ring(pose, glow, f[0].subtract(camera), look, radius + 0.3F, 0.06F, 32, argb(color, dim * 0.8F));
         }
     }
 
@@ -475,8 +516,8 @@ public final class ShangChiFx {
                 Vec3 to = at;
                 at = from.lerp(to, own).add(bow);
                 Vec3 behind = from.lerp(to, Math.max(0.0F, own - 0.16F)).add(bow.scale(0.8));
-                EnergyGeometry.ribbon(pose, glow, at.subtract(camera), behind.subtract(camera), 0.3F, 0.02F, EnergyGeometry.argb(color, 0.7F),
-                        EnergyGeometry.argb(color, 0.0F));
+                ribbon(pose, glow, at.subtract(camera), behind.subtract(camera), 0.3F, 0.02F, argb(color, 0.7F),
+                        argb(color, 0.0F));
             } else {
                 Vec3 before = at.subtract(camera);
                 int steps = 10;
@@ -484,8 +525,8 @@ public final class ShangChiFx {
                     Vec3 next = orbit(mid, i, radius, a - arc * k / steps).subtract(camera);
                     float f0 = 1.0F - (k - 1) / (float) steps;
                     float f1 = 1.0F - k / (float) steps;
-                    EnergyGeometry.ribbon(pose, glow, before, next, 0.3F * f0 + 0.03F, 0.3F * f1 + 0.03F, EnergyGeometry.argb(color, 0.75F * f0),
-                            EnergyGeometry.argb(color, 0.75F * f1));
+                    ribbon(pose, glow, before, next, 0.3F * f0 + 0.03F, 0.3F * f1 + 0.03F, argb(color, 0.75F * f0),
+                            argb(color, 0.75F * f1));
                     before = next;
                 }
             }
@@ -506,19 +547,19 @@ public final class ShangChiFx {
                 double b = spin + Math.PI * h / 3.0 + s * 4.2;
                 stream.add(mid.add(Math.cos(b) * w, (s - 0.5) * radius * 1.8, Math.sin(b) * w).subtract(camera));
             }
-            EnergyGeometry.polyline(pose, glow, stream, 0.22F + 0.2F * power, EnergyGeometry.argb(color, alpha * 0.6F));
-            EnergyGeometry.polyline(pose, glow, stream, 0.05F, EnergyGeometry.argb(0xFFF0C0, alpha));
+            line(pose, glow, stream, 0.22F + 0.2F * power, argb(color, alpha * 0.6F));
+            line(pose, glow, stream, 0.05F, argb(0xFFF0C0, alpha));
         }
         if (power > 0.25F) {
             long seed = (long) (level.getGameTime() / 2);
             for (int i = 0; i < 2 + (int) (6 * power); i++) {
                 Vec3 p = orbit(mid, i, radius, a).subtract(camera);
-                EnergyGeometry.bolt(pose, glow, p, mid.subtract(camera), 0.04F, 0.5F, EnergyGeometry.argb(color, 0.8F * power), seed * 17L + i);
+                EnergyGeometry.bolt(pose, glow, p, mid.subtract(camera), 0.04F, 0.5F, argb(color, 0.8F * power), seed * 17L + i);
             }
         }
         if (v.act == Act.VORTEX_CRUSH) {
             float in = Mth.clamp(t / ShangChiAbilities.VORTEX_CRUSH, 0.0F, 1.0F);
-            EnergyGeometry.veil(pose, glow, mid.subtract(camera), radius * 0.9F, 14, 8, color, 0.15F + 0.35F * in, 0.4F + 0.5F * in);
+            EnergyGeometry.veil(pose, glow, mid.subtract(camera), radius * 0.9F, 14, 8, color, (0.15F + 0.35F * in) * light, (0.4F + 0.5F * in) * light);
         }
     }
 
@@ -545,8 +586,8 @@ public final class ShangChiFx {
             Vec3 behind = m.at.lerp(to, before).add(bow.scale(Math.sin(Math.PI * before)));
             float a = (t * m.ticks) * 1.1F + i;
             rings.add(new Ring(at, new Vec3(Math.cos(a), Math.sin(a), 0.4 * Math.sin(a * 0.7)).normalize(), 0.24F, 0.1F));
-            EnergyGeometry.ribbon(pose, glow, at.subtract(camera), behind.subtract(camera), 0.26F, 0.02F, EnergyGeometry.argb(color, 0.6F),
-                    EnergyGeometry.argb(color, 0.0F));
+            ribbon(pose, glow, at.subtract(camera), behind.subtract(camera), 0.26F, 0.02F, argb(color, 0.6F),
+                    argb(color, 0.0F));
         }
     }
 
@@ -556,16 +597,16 @@ public final class ShangChiFx {
         float out = 1.0F - (1.0F - t) * (1.0F - t);
         float fade = 1.0F - t;
         float radius = 0.4F + m.size * out;
-        EnergyGeometry.veil(pose, glow, c, radius, 20, 12, GOLD, 0.35F * fade, 0.8F * fade);
-        EnergyGeometry.veil(pose, glow, c, radius * 0.6F, 16, 10, 0xFFF0C0, 0.7F * fade * fade, 0.9F * fade * fade);
+        EnergyGeometry.veil(pose, glow, c, radius, 20, 12, GOLD, 0.35F * fade * light, 0.8F * fade * light);
+        EnergyGeometry.veil(pose, glow, c, radius * 0.6F, 16, 10, 0xFFF0C0, 0.7F * fade * fade * light, 0.9F * fade * fade * light);
         for (int i = 0; i < 4; i++) {
             Vec3 n = new Vec3(Math.sin(i * 1.9) * 0.7, 1.0 - 0.3 * i, Math.cos(i * 1.9) * 0.7);
-            EnergyGeometry.ring(pose, glow, c, n, radius * (1.1F + 0.15F * i), 0.28F * fade + 0.03F, 36, EnergyGeometry.argb(GOLD, 0.9F * fade));
+            EnergyGeometry.ring(pose, glow, c, n, radius * (1.1F + 0.15F * i), 0.28F * fade + 0.03F, 36, argb(GOLD, 0.9F * fade));
         }
         for (int i = 0; i < 10; i++) {
             RandomSource r = RandomSource.create(m.born * 31L + i);
             Vec3 d = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize();
-            EnergyGeometry.bolt(pose, glow, c, c.add(d.scale(radius * 1.2)), 0.07F, 0.7F, EnergyGeometry.argb(0xFFE3A0, fade), (long) (time / 2.0F) * 13L + i);
+            EnergyGeometry.bolt(pose, glow, c, c.add(d.scale(radius * 1.2)), 0.07F, 0.7F, argb(0xFFE3A0, fade), (long) (time / 2.0F) * 13L + i);
         }
     }
 
@@ -579,18 +620,18 @@ public final class ShangChiFx {
                 for (int i = 0; i < 4; i++) {
                     float far = Math.max(0.0F, out * 1.2F - i * 0.14F);
                     EnergyGeometry.ring(pose, air, c.add(m.dir.scale(m.size * far)), m.dir, 0.8F + m.size * 0.45F * far, 0.12F + 0.5F * far, 36,
-                            EnergyGeometry.argb(AIR, 0.6F * fade));
+                            argb(AIR, 0.6F * fade));
                 }
             }
             case RingsFxPayload.BLAST, RingsFxPayload.PUNCH, RingsFxPayload.HURL -> {
                 for (int i = 0; i < 3; i++) {
                     float far = Math.max(0.0F, out * 1.15F - i * 0.18F);
                     EnergyGeometry.ring(pose, air, c.add(m.dir.scale(m.size * 0.9 * far)), m.dir, 0.25F + m.size * 0.55F * far, 0.1F + 0.3F * far, 28,
-                            EnergyGeometry.argb(AIR, 0.75F * fade));
+                            argb(AIR, 0.75F * fade));
                 }
             }
-            case RingsFxPayload.LEAP -> EnergyGeometry.ring(pose, air, c, UP, 0.5F + 1.1F * out, 0.14F, 28, EnergyGeometry.argb(AIR, 0.6F * fade));
-            case RingsFxPayload.BOOM -> EnergyGeometry.ring(pose, air, c, UP, m.size * 1.5F * out, 0.5F, 40, EnergyGeometry.argb(AIR, 0.6F * fade));
+            case RingsFxPayload.LEAP -> EnergyGeometry.ring(pose, air, c, UP, 0.5F + 1.1F * out, 0.14F, 28, argb(AIR, 0.6F * fade));
+            case RingsFxPayload.BOOM -> EnergyGeometry.ring(pose, air, c, UP, m.size * 1.5F * out, 0.5F, 40, argb(AIR, 0.6F * fade));
             default -> {
             }
         }
@@ -599,8 +640,8 @@ public final class ShangChiFx {
     /** A see-through disc, clearer in the middle than at its rim. */
     private static void disc(Matrix4f pose, VertexConsumer vc, Vec3 c, Vec3 side, Vec3 up, float radius, int color, float middle, float rim) {
         int n = 28;
-        int inner = EnergyGeometry.argb(color, middle);
-        int outer = EnergyGeometry.argb(color, rim);
+        int inner = argb(color, middle);
+        int outer = argb(color, rim);
         for (int i = 0; i < n; i++) {
             float a = Mth.TWO_PI * i / n;
             float b = Mth.TWO_PI * (i + 1) / n;

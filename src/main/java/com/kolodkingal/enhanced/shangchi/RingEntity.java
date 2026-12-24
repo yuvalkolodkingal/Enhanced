@@ -32,7 +32,7 @@ public class RingEntity extends Entity {
     public static final int GROW_TICKS = 4;
     private static final float SHOT_SIZE = 0.5F;
 
-    public static final double SHOT_SPEED = 1.7;
+    public static final double SHOT_SPEED = 1.35;
     public static final double SHOT_RANGE = 26.0;
     /** However far he has gone, a ring is back on his arm after this long. */
     private static final int LONGEST_WAY_BACK = 60;
@@ -129,7 +129,7 @@ public class RingEntity extends Entity {
 
     private void home(ServerPlayer owner) {
         Vec3 to = owner.position().add(0.0, owner.getBbHeight() * 0.6, 0.0).subtract(position());
-        double speed = Math.min(3.0, 0.9 + backTicks * 0.12);
+        double speed = Math.min(3.0, 0.7 + backTicks * 0.1);
         if (to.length() <= speed + 0.4 || ++backTicks > LONGEST_WAY_BACK) {
             discard();
             ShangChiAbilities.ringHome(owner, this);

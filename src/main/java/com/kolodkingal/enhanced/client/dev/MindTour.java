@@ -2594,6 +2594,160 @@ public final class MindTour {
         }, 10);
     }
 
+    /**
+     * (3.36) -Denhanced.mindtour.mode=shangchi: his three looks with the Ten Rings on his arms, then each of his powers from
+     * the side in slow motion and with his own eyes.
+     */
+    private static void shangChi() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        for (String look : new String[]{"mcu", "doomsday", "comics"}) {
+            shangStage(look, 0);
+            gambitCamera(2.6, -0.4, 0.9, 0.0, 1.05, 0.0);
+            shot("s0_" + look + "_front", 4);
+            gambitCamera(-2.4, -0.3, -1.2, 0.0, 1.05, 0.0);
+            shot("s0_" + look + "_back", 4);
+        }
+        shangStage("mcu", 3);
+        gambitCamera(3.2, 0.2, -5.0, 3.0, 1.1, 0.0);
+        gambitKey(1, true, 0);
+        gambitBurst("s1_shot", 24, 1);
+        shangOwnEyes("mcu", 3);
+        gambitKey(1, true, 0);
+        gambitBurst("s1_own_shot", 14, 1);
+
+        shangStage("doomsday", 2);
+        gambitCamera(-2.6, 0.6, -3.4, 3.4, 1.1, 0.0);
+        gambitKey(3, true, 0);
+        gambitBurst("s2_whip", 18, 1);
+        shangOwnEyes("doomsday", 2);
+        gambitKey(3, true, 0);
+        gambitBurst("s2_own_whip", 14, 1);
+
+        shangStage("comics", 1);
+        gambitCamera(2.0, 0.4, -4.6, 2.4, 1.1, 0.0);
+        server(p -> {
+            p.setShiftKeyDown(true);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true);
+            p.setShiftKeyDown(false);
+        }, 0);
+        gambitBurst("s3_catch", 10, 2);
+        gambitKey(3, true, 0);
+        gambitBurst("s3_hurl", 10, 1);
+
+        shangStage("mcu", 3);
+        gambitCamera(-3.0, 0.8, -3.6, 3.0, 1.0, 0.0);
+        gambitKey(4, true, 0);
+        gambitBurst("s4_shield", 14, 1);
+        gambitKey(4, false, 20);
+        shangOwnEyes("mcu", 3);
+        gambitKey(4, true, 0);
+        gambitBurst("s4_own_shield", 8, 2);
+        gambitKey(4, false, 20);
+
+        shangStage("mcu", 1);
+        gambitCamera(3.0, 0.6, -6.0, 3.6, 1.2, 0.0);
+        gambitKey(5, true, 0);
+        gambitBurst("s5_vortex_fly", 10, 1);
+        gambitBurst("s5_vortex_spin", 12, 5);
+        gambitBurst("s5_vortex_boom", 24, 1);
+        shangOwnEyes("mcu", 1);
+        gambitKey(5, true, 30);
+        gambitBurst("s5_own_vortex", 5, 3);
+
+        shangStage("comics", 1);
+        server(p -> p.teleportTo(2.4, 150, 5.5), 6);
+        gambitCamera(0.9, 0.1, -2.9, 0.9, 1.1, 0.0);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(4.0)).forEach(p::attack);
+        }, 0);
+        gambitBurst("s6_punch", 10, 1);
+
+        // walking and leaping on the Rings, over nothing
+        shangStage("mcu", 0);
+        server(p -> {
+            BlockPos.betweenClosed(-2, 149, -8, 22, 149, 13).forEach(b -> p.serverLevel().setBlock(b,
+                    net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2));
+            BlockPos.betweenClosed(-2, 148, -8, 22, 148, 13).forEach(b -> p.serverLevel().setBlock(b,
+                    net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2));
+            p.setGameMode(GameType.SURVIVAL);
+        }, 5);
+        gambitKey(2, true, 8);
+        client(() -> Minecraft.getInstance().setCameraEntity(Minecraft.getInstance().player), 1);
+        camera(CameraType.THIRD_PERSON_BACK);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(true), 1);
+        for (int i = 0; i < 14; i++) {
+            shot(String.format(java.util.Locale.ROOT, "s7_walk_%02d", i), 3);
+        }
+        for (int i = 0; i < 10; i++) {
+            client(() -> Minecraft.getInstance().options.keyJump.setDown(true), 2);
+            client(() -> Minecraft.getInstance().options.keyJump.setDown(false), 3);
+            shot(String.format(java.util.Locale.ROOT, "s7_leap_%02d", i), 4);
+        }
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 10);
+        shot("s7_stand", 5);
+        camera(CameraType.FIRST_PERSON);
+        client(() -> Minecraft.getInstance().player.setXRot(50.0F), 5);
+        shot("s7_own_stand", 5);
+    }
+
+    /** A stone field, him in it in this look facing east, so many husks six blocks before him. */
+    private static void shangStage(String look, int foes) {
+        client(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.setCameraEntity(mc.player);
+        }, 1);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            p.getServer().tickRateManager().setTickRate(20.0F);
+            level.setDayTime(3500);
+            level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(-60, 100, -60, 60, 200, 60),
+                    e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(net.minecraft.world.entity.Entity::discard);
+            BlockPos.betweenClosed(-22, 149, -8, 22, 149, 13).forEach(b -> level.setBlock(b,
+                    net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState(), 2));
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            if (Powers.power(p) != Power.SHANG_CHI) {
+                Powers.awaken(p, Power.SHANG_CHI);
+            }
+            Powers.setVariant(p, com.kolodkingal.enhanced.power.Variants.get(Power.SHANG_CHI, look));
+            p.getInventory().clearContent();
+            p.teleportTo(level, -1.5, 150, 5.5, -90.0F, 0.0F);
+            for (int i = 0; i < foes; i++) {
+                net.minecraft.world.entity.monster.Husk husk = net.minecraft.world.entity.EntityType.HUSK.create(level);
+                if (husk != null) {
+                    husk.moveTo(4.5 + 0.5 * i, 150, 5.5 + (i == 0 ? 0.0 : i == 1 ? 1.6 : -1.6), 90.0F, 0.0F);
+                    husk.setYHeadRot(90.0F);
+                    husk.setYBodyRot(90.0F);
+                    husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400.0);
+                    husk.setHealth(400.0F);
+                    husk.goalSelector.removeAllGoals(goal -> true);
+                    husk.targetSelector.removeAllGoals(goal -> true);
+                    husk.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+                    level.addFreshEntity(husk);
+                }
+            }
+        }, 40);
+        server(p -> com.kolodkingal.enhanced.custom.HeroAbility.of(Power.SHANG_CHI)
+                .forEach(a -> Powers.get(p).startCooldown(a, 0L, 0)), 2);
+        client(() -> {
+            var me = Minecraft.getInstance().player;
+            me.setYRot(-90.0F);
+            me.setXRot(0.0F);
+            me.setYHeadRot(-90.0F);
+            me.setYBodyRot(-90.0F);
+        }, 8);
+    }
+
+    private static void shangOwnEyes(String look, int foes) {
+        shangStage(look, foes);
+        client(() -> { }, 40);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+    }
+
     private static void gambitKey(int ability, boolean down, int wait) {
         server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, ability, down), wait);
     }
@@ -2795,6 +2949,10 @@ public final class MindTour {
         }
         if ("gambit".equals(System.getProperty("enhanced.mindtour.mode"))) {
             gambitPowers();
+            return;
+        }
+        if ("shangchi".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            shangChi();
             return;
         }
         if ("gambitquest".equals(System.getProperty("enhanced.mindtour.mode"))) {
