@@ -49,7 +49,7 @@ All four wear the *First Steps* suits (**H** switches to your own skin).
 |---|---|
 | **R** (hold) | **Fire Blast**: a wide stream of fire from his hand that burns what it hits. |
 | **G** (toggle) | **Flame Flight**: he flies with his whole body on fire. |
-| **Sneak + G** | **Thermal Vision**: the world as a thermal camera sees it. Everything has its own temperature, warm bodies stand out, and invisible people show too. |
+| **Sneak + G** | **Thermal Vision**: the world as a thermal camera sees it. Everything has its own temperature, warm bodies stand out, and invisible people show too. Or, in the mod's client settings (*Thermal vision*), **Through walls**: the picture stays as it is and every living thing glows through the walls. |
 | **V** (hold) | **Fireball**: hold to make it grow in his hand, let go to throw it. |
 | **B** | **Wall of Fire**: 9 blocks wide where he looks, for 10 seconds. |
 | **N** | **Supernova**: a huge ring of fire in every direction. Afterwards he has no powers for 5 seconds. |

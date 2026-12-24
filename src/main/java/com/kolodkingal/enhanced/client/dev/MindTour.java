@@ -2728,7 +2728,71 @@ public final class MindTour {
         shot("q4_" + name + "_guard", 5);
     }
 
+    /** (3.35.1) The two styles of thermal vision before the same wall, their setting, and Jean Grey's force field with its HUD. */
+    private static void fix3351() {
+        server(p -> {
+            Powers.setPower(p, Power.ICEMAN);
+            surface(p, p.getX() + 30, p.getZ());
+            p.setYRot(0.0F);
+            p.setXRot(5.0F);
+            net.minecraft.core.BlockPos base = p.blockPosition();
+            for (int x = -10; x <= 10; x++) {
+                for (int z = -3; z <= 16; z++) {
+                    p.level().setBlockAndUpdate(base.offset(x, -1, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+                    for (int y = 0; y <= 8; y++) {
+                        boolean wall = z == 6 && x <= 1 && y <= 4;
+                        p.level().setBlockAndUpdate(base.offset(x, y, z), (wall ? net.minecraft.world.level.block.Blocks.STONE_BRICKS
+                                : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState());
+                    }
+                }
+            }
+            net.minecraft.world.entity.EntityType<?>[] types = {net.minecraft.world.entity.EntityType.COW, net.minecraft.world.entity.EntityType.VILLAGER,
+                    net.minecraft.world.entity.EntityType.ZOMBIE, net.minecraft.world.entity.EntityType.CREEPER, net.minecraft.world.entity.EntityType.PIG,
+                    net.minecraft.world.entity.EntityType.SNOW_GOLEM};
+            for (int i = 0; i < types.length; i++) {
+                net.minecraft.world.entity.Entity e = types[i].create(p.level());
+                e.moveTo(p.getX() - 5 + i * 2, p.getY(), p.getZ() + 9, 180, 0);
+                if (e instanceof net.minecraft.world.entity.Mob m) {
+                    m.setNoAi(true);
+                }
+                p.level().addFreshEntity(e);
+            }
+        }, 40);
+        shot("w01_normal", 5);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 80);
+        shot("w02_thermal_camera", 5);
+        client(() -> com.kolodkingal.enhanced.client.EnhancedClientConfig.THERMAL_STYLE.set(
+                com.kolodkingal.enhanced.client.ThermalVision.Style.THROUGH_WALLS), 30);
+        shot("w03_thermal_through_walls", 5);
+        client(() -> {
+            var file = com.kolodkingal.enhanced.config.core.Configs.of(com.kolodkingal.enhanced.config.core.ConfigFile.Type.CLIENT).get(0);
+            Minecraft.getInstance().setScreen(new com.kolodkingal.enhanced.config.screen.ConfigSectionScreen(null, file,
+                    java.util.List.of("thermal_vision"), net.minecraft.network.chat.Component.translatable("enhanced.configuration.thermal_vision")));
+        }, 30);
+        shot("w04_setting", 5);
+        client(() -> {
+            Minecraft.getInstance().setScreen(null);
+            com.kolodkingal.enhanced.client.EnhancedClientConfig.THERMAL_STYLE.set(com.kolodkingal.enhanced.client.ThermalVision.Style.CAMERA);
+        }, 20);
+        server(p -> {
+            Powers.setPower(p, Power.PHOENIX);
+            p.setGameMode(GameType.SURVIVAL);
+        }, 40);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 10);
+        server(p -> p.hurt(p.damageSources().generic(), 50.0F), 10);
+        shot("w05_field_120", 5);
+        server(p -> {
+            p.invulnerableTime = 0;
+            p.hurt(p.damageSources().generic(), 121.0F);
+        }, 20);
+        shot("w06_field_broken", 5);
+    }
+
     private static void script() {
+        if ("fix3351".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            fix3351();
+            return;
+        }
         if ("gambit".equals(System.getProperty("enhanced.mindtour.mode"))) {
             gambitPowers();
             return;

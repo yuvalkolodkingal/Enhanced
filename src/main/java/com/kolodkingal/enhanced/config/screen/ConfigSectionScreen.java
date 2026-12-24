@@ -205,7 +205,8 @@ public class ConfigSectionScreen extends OptionsSubScreen {
             List<Enum<?>> choices = new ArrayList<>(Arrays.stream(enumValue.enumClass().getEnumConstants())
                     .filter(valueSpec::test).map(e -> (Enum<?>) e).toList());
             Enum<?> current = (Enum<?>) enumValue.getRaw();
-            return CycleButton.<Enum<?>>builder(e -> Component.literal(e.name())).withValues(choices)
+            return CycleButton.<Enum<?>>builder(e -> Component.translatableWithFallback(
+                            translationKey + "." + e.name().toLowerCase(java.util.Locale.ROOT), e.name())).withValues(choices)
                     .withInitialValue(current).displayOnlyValue().withTooltip(v -> Tooltip.create(tooltip))
                     .create(0, 0, Button.DEFAULT_WIDTH, Button.DEFAULT_HEIGHT, name, (b, v) -> apply(target, v));
         }

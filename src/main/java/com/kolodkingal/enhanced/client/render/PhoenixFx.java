@@ -773,6 +773,10 @@ public final class PhoenixFx {
         FireSheet.draw(pass, pose, vc, base, right, up, time, seed0 + 9.1F, 0.05F, 0.9F);
     }
 
+    /** (3.35.1) What is left of the local player's own force field, as the server last told it. */
+    @org.jetbrains.annotations.Nullable
+    public static com.kolodkingal.enhanced.network.PhoenixShieldPayload shieldHud;
+
     private PhoenixFx() {
     }
 }
