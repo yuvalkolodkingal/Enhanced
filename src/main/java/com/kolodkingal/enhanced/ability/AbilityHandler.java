@@ -51,6 +51,10 @@ public final class AbilityHandler {
         if (down && player.hasEffect(ModEffects.ENTOMBED)) {
             return;
         }
+        // 3.36: bound by Shang-Chi's Ten Rings, the whip round the limbs or the vortex round the body.
+        if (down && player.hasEffect(ModEffects.RING_BOUND)) {
+            return;
+        }
         // 3.3: Power Absorption has taken this hero's powers for a moment.
         if (down && com.kolodkingal.enhanced.custom.CustomHeroes.isSuppressed(player)) {
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.enhanced.custom.suppressed")
@@ -128,7 +132,7 @@ public final class AbilityHandler {
             // The heroes of 3.0 are plug-ins (HeroServer): their keys are theirs.
             case PHOENIX, SPIDER_MAN, THANOS, ULTRON, APOCALYPSE, AGATHA, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN,
                     HELA, DOCTOR_STRANGE, HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, IRON_MAN, FALCON,
-                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH, GAMBIT, MYSTIQUE -> HeroServers.onKey(hero, player, data, ability, down, alt);
+                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH, GAMBIT, MYSTIQUE, SHANG_CHI -> HeroServers.onKey(hero, player, data, ability, down, alt);
             case NONE -> {
             }
         }

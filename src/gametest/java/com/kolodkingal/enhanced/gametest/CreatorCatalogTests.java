@@ -170,6 +170,7 @@ public final class CreatorCatalogTests {
         rows(Power.IRON_MAN);
         rows(Power.DOCTOR_DOOM);
         rows(Power.MYSTIQUE);
+        rows(Power.SHANG_CHI);
     }
 
     /** A hero whose table is its rows (every Sneak half must still be a card: {@link #everySneakVariantIsACardOfItsOwn}), and the flight. */

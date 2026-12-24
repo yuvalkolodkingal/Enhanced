@@ -574,6 +574,8 @@ public final class GestureRoutes {
             case GAMBIT -> "none: the charge is a stance (BEAM_HAND) while the thing glows in his hand, the throw and the touch are"
                     + " the gesture GAMBIT_THROW, played by the state GAMBIT_THROWING; the staff is an item he swings and guards with";
             // ===== mystique (3.32) =====
+            case SHANG_CHI -> "none: the payloads of the Rings start his gestures (SC_*, ShangChiActing), the shield and the vortex are"
+                    + " stances (SHANG_SHIELD, SHANG_VORTEX) while the server says they last; the steps are drawn (ShangChiFx)";
             case MYSTIQUE -> "none: her change of shape is drawn by ScaleFlip (her scales turning over), her wings by MystiqueWingsLayer";
             // ===== doctor doom (3.29) =====
             // (His casts are stances of DoomClients, told by his Live states; what flies and stands is its own entity.)

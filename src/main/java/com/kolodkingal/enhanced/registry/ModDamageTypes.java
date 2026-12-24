@@ -196,6 +196,8 @@ public final class ModDamageTypes {
 
     /** 3.31: a thing Gambit charged explodes. */
     public static final ResourceKey<DamageType> GAMBIT_BLAST = key("gambit_blast");
+    /** 3.36: struck by Shang-Chi's Ten Rings (a ring in flight, the whip, the vortex). */
+    public static final ResourceKey<DamageType> TEN_RINGS = key("ten_rings");
 
     private static ResourceKey<DamageType> key(String name) {
         return ResourceKey.create(Registries.DAMAGE_TYPE, Enhanced.id(name));

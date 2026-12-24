@@ -251,6 +251,18 @@ public final class Variants {
         doctorDoom();
         gambit();
         mystique();
+        shangChi();
+    }
+
+    private static void shangChi() {
+        // ===== shang-chi (3.36) =====
+        // Eilon's three looks, his skins as he sent them (only the two gold bands painted on the arms of the Doomsday one are
+        // gone: the Ten Rings are real there, and leave his arms).
+        add(Power.SHANG_CHI,
+                new Variant("mcu", Power.SHANG_CHI, Variant.suit("shang_chi_mcu"), null, true, 0xE08A1E, 0xFFE3A0),
+                new Variant("doomsday", Power.SHANG_CHI, Variant.suit("shang_chi_doomsday"), null, true, 0xE08A1E, 0x8A4BE0),
+                new Variant("comics", Power.SHANG_CHI, Variant.suit("shang_chi_comics"), null, true, 0xE08A1E, 0xC8102E),
+                own(Power.SHANG_CHI));
     }
 
     private static void mystique() {

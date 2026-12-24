@@ -978,7 +978,26 @@ public enum HeroAbility implements CatalogEntry {
     IRON_NANO_CANNON(Power.IRON_MAN, 5, "nano_cannon", hold().extra().cost(3).group(Group.ENERGY).icon("minecraft:dispenser")),
     HULKBUSTER_PUNCH(Power.IRON_MAN, 1, "hulkbuster_punch", press().extra().cost(3).group(Group.BODY).icon("minecraft:piston")),
     HULKBUSTER_GRAB(Power.IRON_MAN, 4, "hulkbuster_grab", press().extra().cost(3).group(Group.BODY).icon("minecraft:sticky_piston")),
-    HULKBUSTER_ARM(Power.IRON_MAN, 5, "veronica_arm", press().extra().cost(2).group(Group.BODY).icon("minecraft:smithing_table"));
+    HULKBUSTER_ARM(Power.IRON_MAN, 5, "veronica_arm", press().extra().cost(2).group(Group.BODY).icon("minecraft:smithing_table")),
+
+    // ===== shang-chi (3.36) =====
+    // (Every power of the Ten Rings takes some of the ten off his arms until they are back: shangchi/RingPool.)
+    /** R: two rings fly out, throw the enemy far and come back. */
+    SHANG_CHI_SHOT(Power.SHANG_CHI, 1, "ring_shot", press().cost(2).group(Group.ENERGY).icon("minecraft:wind_charge")),
+    /** G: two rings lie down in the air under his feet wherever he jumps. */
+    SHANG_CHI_STEPS(Power.SHANG_CHI, 2, "ring_steps", toggle().cost(2).group(Group.MOVE).icon("minecraft:golden_boots").fixed()),
+    /** V: five rings lash as a whip; Sneak + V: {@link #SHANG_CHI_CATCH}. */
+    SHANG_CHI_WHIP(Power.SHANG_CHI, 3, "ring_whip", press().alt(Act.PRESS).cost(2).group(Group.ENERGY).icon("minecraft:lead")),
+    /** B, held: all ten spin before him, a shield on that side, and throw back who stands there. */
+    SHANG_CHI_SHIELD(Power.SHANG_CHI, 4, "ring_shield", hold().cost(2).group(Group.ENERGY).icon("minecraft:shield")),
+    /** N: all ten round a creature, faster and faster, and then into it at once. */
+    SHANG_CHI_VORTEX(Power.SHANG_CHI, 5, "energy_vortex", press().cost(3).group(Group.ENERGY).icon("minecraft:nether_star")),
+    /** A bare fist with rings on its arm: harder, and it throws far. */
+    SHANG_CHI_PUNCH(Power.SHANG_CHI, 0, "ring_punch", body().cost(2).group(Group.BODY).icon("minecraft:gold_ingot")),
+    /** Faster, much stronger, four more hearts. */
+    SHANG_CHI_BODY(Power.SHANG_CHI, 0, "body", body().cost(2).group(Group.BODY).icon("minecraft:golden_chestplate")),
+    /** Sneak + V: the whip wraps round a creature, holds it and tears its weapon away; V again hurls it. */
+    SHANG_CHI_CATCH(SHANG_CHI_WHIP, "ring_catch", variant(SHANG_CHI_WHIP).icon("minecraft:chain"));
 
     /** The table's short names of how a Sneak variant acts (the generic modules' kinds). */
     private static final class Act {

@@ -623,6 +623,21 @@ public enum GestureId {
     // ===== gambit (3.31) =====
     /** His throw of a charged thing (and his charged touch): a quick flick of the arm from behind the shoulder. */
     GAMBIT_THROW(Group.CAST, 8, 1, 3, true),
+    // ===== shang-chi (3.36) =====
+    /** The Ring Shot: both arms drawn back, then both palms thrust out. */
+    SC_SHOT(Group.CAST, 10, 1, 4, true),
+    /** A blow of the ringed fist, from the hip with the whole waist behind it. */
+    SC_PUNCH(Group.CAST, 9, 1, 3, true),
+    /** The Ring Whip swept round and cracked. */
+    SC_WHIP(Group.CAST, 14, 1, 4, true),
+    /** What the whip holds is swung and let go. */
+    SC_HURL(Group.CAST, 12, 1, 4, true),
+    /** All ten rings sent off in a wide circle of both arms. */
+    SC_LAUNCH(Group.CAST, 10, 1, 3, true),
+    /** The fists closed and pulled in to the chest, and the blast. */
+    SC_CRUSH(Group.CAST, 20, 1, 6, true),
+    /** A leap off a ring in the air. */
+    SC_LEAP(Group.CAST, 9, 1, 3, false),
     // (3.8: each lane appends its gestures in its region, with their keys in Gestures in the same commit:
     // AnimationMathTests wants keys for every gesture.)
     ;
