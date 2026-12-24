@@ -81,6 +81,7 @@ The server and every player need 3.35.1 (network protocol 62).
 
 * **[Jean Grey](docs/wiki/Phoenix.md) can be beaten.** Her force field of fire (Sneak + G) takes 170 damage, then it breaks and needs 20 seconds before the next; the powers panel shows what is left of it. Her body is armoured like iron, not diamond, and she heals 2.5 health a second (it was 4).
 * **Choose your thermal vision** (Iceman's and the Human Torch's) in the client settings: a thermal camera, as now, or every living thing glowing through the walls, as it was at first.
+* **Latveria:** Doom's statue and the great tapestry each drop one of themselves when broken, not one for every block.
 
 ## What's new in 3.35.0
 

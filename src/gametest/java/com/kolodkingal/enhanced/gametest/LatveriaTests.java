@@ -229,4 +229,49 @@ public final class LatveriaTests {
                 .anyMatch(o -> o.key().equals("reed_rocket")), "the rocket one step further");
         helper.succeed();
     }
+
+    /** (3.35.1, Yuval) A statue dropped one of itself for each of its four parts, and the tapestry one for each square. */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void theStatueAndTheTapestryDropOneOfThemselves(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = f.player(3.5, FLOOR, 3.5, Power.NONE);
+        BlockPos at = helper.absolutePos(new BlockPos(10, 2, 10));
+        net.minecraft.core.Direction south = net.minecraft.core.Direction.SOUTH;
+        var statue = ModBlocks.SOVEREIGN_STATUE.get();
+        var tapestry = ModBlocks.LATVERIA_TAPESTRY.get();
+        for (net.minecraft.world.level.GameType mode : new net.minecraft.world.level.GameType[]{
+                net.minecraft.world.level.GameType.SURVIVAL, net.minecraft.world.level.GameType.CREATIVE}) {
+            player.setGameMode(mode);
+            int wanted = mode == net.minecraft.world.level.GameType.SURVIVAL ? 1 : 0;
+            for (int part = 0; part < 4; part++) {
+                level.setBlock(at, statue.part(south, 0), 2);
+                statue.setPlacedBy(level, at, statue.part(south, 0), null, net.minecraft.world.item.ItemStack.EMPTY);
+                player.gameMode.destroyBlock(at.above(part));
+                check(drops(level, at) == wanted, mode + ", the statue's part " + part + " broken: " + wanted + " dropped");
+                for (int i = 0; i < 4; i++) {
+                    check(level.getBlockState(at.above(i)).isAir(), "the whole statue is gone");
+                }
+            }
+            for (int[] square : new int[][]{{0, 0}, {3, 4}, {5, 7}}) {
+                level.setBlock(at, tapestry.square(south, 0, 0), 2);
+                tapestry.setPlacedBy(level, at, tapestry.square(south, 0, 0), null, net.minecraft.world.item.ItemStack.EMPTY);
+                player.gameMode.destroyBlock(com.kolodkingal.enhanced.latveria.world.TapestryBlock.square(at, south, square[0], square[1]));
+                check(drops(level, at) == wanted, mode + ", the tapestry's square " + square[0] + "," + square[1] + " broken: " + wanted + " dropped");
+                check(level.getBlockState(at).isAir() && level.getBlockState(com.kolodkingal.enhanced.latveria.world.TapestryBlock
+                        .square(at, south, 5, 7)).isAir(), "the whole tapestry is down");
+            }
+        }
+        helper.succeed();
+    }
+
+    /** How many items lie round {@code at}; they are taken away. */
+    private static int drops(ServerLevel level, BlockPos at) {
+        int count = 0;
+        for (var item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(at).inflate(10.0))) {
+            count += item.getItem().getCount();
+            item.discard();
+        }
+        return count;
+    }
 }

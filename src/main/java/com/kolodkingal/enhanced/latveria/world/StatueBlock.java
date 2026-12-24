@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -72,6 +73,21 @@ public class StatueBlock extends HorizontalDirectionalBlock {
         for (int i = 1; i < PARTS; i++) {
             level.setBlock(pos.above(i), state.setValue(PART, i), 3);
         }
+    }
+
+    /**
+     * (3.35.1) The statue drops one item, its lowest part's (the loot table), whichever part is broken. In Creative that one goes
+     * first and drops nothing, as a door's lower half does.
+     */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide() && player.isCreative()) {
+            BlockPos base = pos.below(state.getValue(PART));
+            if (!base.equals(pos) && level.getBlockState(base).is(this)) {
+                level.setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+            }
+        }
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     /** A part whose neighbour above or below is no longer the statue's next part goes with it. */

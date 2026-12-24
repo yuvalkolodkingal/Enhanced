@@ -11,6 +11,14 @@
       ],
       "conditions": [
         {
+          "condition": "minecraft:block_state_property",
+          "block": "enhanced:latveria_tapestry",
+          "properties": {
+            "column": "0",
+            "row": "0"
+          }
+        },
+        {
           "condition": "minecraft:survives_explosion"
         }
       ]
