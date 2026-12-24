@@ -6962,7 +6962,7 @@
   "hero_module.enhanced.shang_chi.ring_punch": "אגרוף טבעות",
   "hero_module.enhanced.shang_chi.ring_punch.desc": "כשיש טבעות על היד, מכת אגרוף עושה יותר נזק (יותר עם כל טבעת), בולמת את האוויר ומעיפה את היריב רחוק יותר. בלי טבעות על היד הזאת זה אגרוף רגיל.",
   "hero_module.enhanced.shang_chi.body": "אמן קונג פו",
-  "hero_module.enhanced.shang_chi.body.desc": "תמיד מהיר וחזק יותר, עם ארבעה לבבות נוספים.",
+  "hero_module.enhanced.shang_chi.body.desc": "תמיד מהיר וחזק יותר.",
   "hero_module.enhanced.shang_chi.ring_catch": "שוט טבעות: לכידה",
   "hero_module.enhanced.shang_chi.ring_catch.desc": "השוט נכרך סביב היצור שמסתכלים עליו: הוא לא יכול לזוז או להכות, ומה שהחזיק נתלש לו מהיד. לוחצים שוב כדי להעיף אותו.",
   "message.enhanced.shang_chi.not_enough": "אין מספיק טבעות: זה דורש %s ויש לך %s. צריך לחכות שהן יחזרו",

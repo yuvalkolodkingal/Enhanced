@@ -76,10 +76,10 @@ public final class ShangChiAbilities {
     // ---- the body ----
     private static final ResourceLocation BODY_SPEED = Enhanced.id("shang_chi_speed");
     private static final ResourceLocation BODY_STRENGTH = Enhanced.id("shang_chi_strength");
-    private static final ResourceLocation BODY_HEALTH = Enhanced.id("shang_chi_health");
+    /** The extra health of the first builds, which worlds may still have saved on a player: only ever taken away. */
+    public static final ResourceLocation OLD_HEALTH = Enhanced.id("shang_chi_health");
     public static final double SPEED_BONUS = 0.35;
     public static final double STRENGTH_BONUS = 6.0;
-    public static final double HEALTH_BONUS = 8.0;
 
     // ---- the punch ----
     /** What each ring on the arm that strikes adds to the blow. */
@@ -926,7 +926,7 @@ public final class ShangChiAbilities {
         double k = on ? data.bodyScale(HeroAbility.SHANG_CHI_BODY) : 0.0;
         set(player, Attributes.MOVEMENT_SPEED, BODY_SPEED, SPEED_BONUS * k, on, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         set(player, Attributes.ATTACK_DAMAGE, BODY_STRENGTH, STRENGTH_BONUS * k, on, AttributeModifier.Operation.ADD_VALUE);
-        set(player, Attributes.MAX_HEALTH, BODY_HEALTH, HEALTH_BONUS * k, on, AttributeModifier.Operation.ADD_VALUE);
+        set(player, Attributes.MAX_HEALTH, OLD_HEALTH, 0.0, false, AttributeModifier.Operation.ADD_VALUE);
     }
 
     private static void set(LivingEntity entity, Holder<Attribute> attribute, ResourceLocation id, double amount,

@@ -6962,7 +6962,7 @@
   "hero_module.enhanced.shang_chi.ring_punch": "Ringed Fist",
   "hero_module.enhanced.shang_chi.ring_punch.desc": "With rings on your arm, a blow of your bare fist does more damage (more for every ring), bursts the air and throws the enemy farther. With no rings on that arm it is an ordinary punch.",
   "hero_module.enhanced.shang_chi.body": "Master of Kung Fu",
-  "hero_module.enhanced.shang_chi.body.desc": "Always faster and stronger, with four more hearts.",
+  "hero_module.enhanced.shang_chi.body.desc": "Always faster and stronger.",
   "hero_module.enhanced.shang_chi.ring_catch": "Ring Whip: Capture",
   "hero_module.enhanced.shang_chi.ring_catch.desc": "Wrap the whip round the creature you look at: it cannot move or strike, and what it held is torn from its hand. Press again to hurl it away.",
   "message.enhanced.shang_chi.not_enough": "Not enough rings: this takes %s and you have %s. Wait for them to come back",

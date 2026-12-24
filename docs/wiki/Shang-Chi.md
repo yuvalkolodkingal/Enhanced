@@ -11,7 +11,7 @@ The master of the Ten Rings (3.36). He wears five rings on each arm, and every p
 Pick him under **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator). Operators: `/enhanced power set <player> shang_chi`. There is no item or place for him in survival yet.
 
 ## Body
-35% faster, four more hearts, and his blows do 6 more damage.
+35% faster, and his blows do 6 more damage.
 
 **Ringed Fist**: a blow of his bare fist does 1.4 more damage for every ring on that arm, bursts the air and throws the enemy farther. With no rings on that arm it is an ordinary punch.
 

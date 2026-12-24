@@ -2,9 +2,11 @@ package com.kolodkingal.enhanced.gametest;
 
 import com.kolodkingal.enhanced.ability.AbilityHandler;
 import com.kolodkingal.enhanced.ability.HeroLifecycle;
+import com.kolodkingal.enhanced.ability.PowerTicker;
 import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.platform.test.EnhancedTest;
 import com.kolodkingal.enhanced.power.Power;
+import com.kolodkingal.enhanced.power.Powers;
 import com.kolodkingal.enhanced.power.Variant;
 import com.kolodkingal.enhanced.power.Variants;
 import com.kolodkingal.enhanced.registry.ModEffects;
@@ -16,6 +18,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.item.ItemStack;
@@ -38,6 +41,10 @@ public final class ShangChiTests {
     private static ServerPlayer shangChi(TestKit.Fixture f, double x, double z) {
         ServerPlayer shang = f.player(x, FLOOR, z, Power.SHANG_CHI);
         f.onClose(() -> HeroLifecycle.onLogout(shang));
+        // (a world of the first builds still has their extra health saved on him: it must go)
+        shang.getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(
+                new AttributeModifier(ShangChiAbilities.OLD_HEALTH, 8.0, AttributeModifier.Operation.ADD_VALUE));
+        PowerTicker.applyPassives(shang, Powers.get(shang));
         shang.doTick();
         shang.setHealth(shang.getMaxHealth());
         return shang;
@@ -74,7 +81,8 @@ public final class ShangChiTests {
     public static void theShotStrikesAndComesBack(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer shang = shangChi(f, 2.5, 5.5);
-        check(shang.getMaxHealth() >= 28.0F && shang.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.13
+        check(shang.getMaxHealth() == 20.0F, "no extra health: " + shang.getMaxHealth());
+        check(shang.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.13
                 && shang.getAttributeValue(Attributes.ATTACK_DAMAGE) >= 7.0, "fast and strong");
         Husk husk = WolverineTests.husk(helper, 9.5, 5.5);
         TestKit.lookAt(shang, husk);
