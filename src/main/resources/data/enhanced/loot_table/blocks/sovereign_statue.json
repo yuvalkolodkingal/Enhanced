@@ -11,6 +11,13 @@
       ],
       "conditions": [
         {
+          "condition": "minecraft:block_state_property",
+          "block": "enhanced:sovereign_statue",
+          "properties": {
+            "part": "0"
+          }
+        },
+        {
           "condition": "minecraft:survives_explosion"
         }
       ]

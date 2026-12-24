@@ -45,7 +45,7 @@ final class PhoenixView {
     static Component status(LocalPlayer player, PowerData data, int ability, long now) {
         return switch (ability) {
             case 1 -> reading(data, now);
-            case 2 -> onOff(data.flying());
+            case 2 -> flight(data, now);
             case 3 -> data.heldEntityId() != -1 ? Component.translatable("hud.enhanced.holding").withStyle(ChatFormatting.AQUA) : null;
             case 4 -> control(data, now);
             case 5 -> burst(player, data, now);
@@ -62,6 +62,22 @@ final class PhoenixView {
                     String.format(Locale.ROOT, "%.1fs", left / 20.0)).withStyle(ChatFormatting.GRAY));
         }
         return status;
+    }
+
+    /** Flight on or off, and (3.35.1) her force field: what it can still take ("120/170"), or how long until it can be raised again. */
+    private static Component flight(PowerData data, long now) {
+        Component status = onOff(data.flying());
+        long wait = data.cooldownUntil(2) - now;
+        Component field = null;
+        if (data.is(Live.PHOENIX_SHIELD) && PhoenixFx.shieldHud != null) {
+            float share = PhoenixFx.shieldHud.left() / (float) PhoenixFx.shieldHud.max();
+            field = Component.translatable("hud.enhanced.phoenix_shield", PhoenixFx.shieldHud.left(), PhoenixFx.shieldHud.max())
+                    .withStyle(share > 0.5F ? ChatFormatting.GREEN : share > 0.25F ? ChatFormatting.YELLOW : ChatFormatting.RED);
+        } else if (wait > 0) {
+            field = Component.translatable("hud.enhanced.phoenix_shield_wait", String.format(Locale.ROOT, "%.1fs", wait / 20.0))
+                    .withStyle(ChatFormatting.GRAY);
+        }
+        return field == null ? status : status.copy().append(Component.literal("  ")).append(field);
     }
 
     /** The cooldown of Mind Control and the Psionic Field, and the name of the creature she has taken. */

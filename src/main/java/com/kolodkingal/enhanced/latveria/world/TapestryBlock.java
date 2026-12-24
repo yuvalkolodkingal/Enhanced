@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -101,6 +102,21 @@ public class TapestryBlock extends HorizontalDirectionalBlock {
                 }
             }
         }
+    }
+
+    /**
+     * (3.35.1) The tapestry drops one item, its lowest left square's (the loot table), whichever part is broken. In Creative that one goes
+     * first and drops nothing, as a door's lower half does.
+     */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide() && player.isCreative()) {
+            BlockPos base = origin(pos, state);
+            if (!base.equals(pos) && level.getBlockState(base).is(this)) {
+                level.setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+            }
+        }
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     /** A square whose neighbour in the picture is gone goes with it (so the whole cloth comes down). */

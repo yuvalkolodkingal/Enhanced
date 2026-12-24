@@ -162,18 +162,18 @@ public final class PhoenixAbilities {
         return e instanceof LivingEntity living && (MagnetoAbilities.wearsHelmet(living) || com.kolodkingal.enhanced.doom.DoomsMind.is(living));
     }
 
-    /** (3.19.3) She heals a heart's half every this many ticks while she is hurt: sixteen times a player's natural healing (80). */
-    public static final int REGEN_PERIOD = 5;
-    /** (3.19.3) Her body is as well protected as one in a full set of diamond armour (20 armour, 8 toughness). */
-    public static final double BODY_ARMOR = 20.0;
-    public static final double BODY_TOUGHNESS = 8.0;
+    /**
+     * (3.19.3) She heals half a heart every this many ticks while she is hurt. 3.35.1 (Yuval): 2.5 health a second, two and a
+     * half times Deadpool's healing in a fight ({@code healing_factor.regenPerSecond}); it was 4.
+     */
+    public static final int REGEN_PERIOD = 8;
+    /** (3.35.1, Yuval) Her body is as well protected as one in a full set of iron armour (it was diamond: 20 and 8). */
+    public static final double BODY_ARMOR = 15.0;
     private static final ResourceLocation ARMOR_ID = Enhanced.id("phoenix_body_armor");
-    private static final ResourceLocation TOUGHNESS_ID = Enhanced.id("phoenix_body_toughness");
 
-    /** (3.19.3) Her diamond-like protection, on while she has her body's powers, off otherwise (never saved with the player). */
+    /** (3.19.3) Her armour-like protection, on while she has her body's powers, off otherwise (never saved with the player). */
     public static void bodyArmor(ServerPlayer player, boolean on) {
         armorModifier(player, Attributes.ARMOR, ARMOR_ID, BODY_ARMOR, on);
-        armorModifier(player, Attributes.ARMOR_TOUGHNESS, TOUGHNESS_ID, BODY_TOUGHNESS, on);
     }
 
     private static void armorModifier(ServerPlayer player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
@@ -190,7 +190,7 @@ public final class PhoenixAbilities {
         }
     }
 
-    /** (3.19.2) Her own healing, five times a player's: half a heart every {@link #REGEN_PERIOD} ticks while she is hurt. */
+    /** (3.19.2) Her own healing: half a heart every {@link #REGEN_PERIOD} ticks while she is hurt. */
     private static void regenerate(ServerPlayer player, long now) {
         if (now % REGEN_PERIOD == 0 && player.isAlive() && player.getHealth() < player.getMaxHealth()
                 && player.getFoodData().getFoodLevel() > 0) {

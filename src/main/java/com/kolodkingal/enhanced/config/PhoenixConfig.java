@@ -24,6 +24,9 @@ public final class PhoenixConfig {
     public static ConfigSpec.BooleanValue FIRE_IMMUNE;
     /** (3.19.3) Matter Manipulation (her Build Magic) has no limit, as the Scarlet Witch's; off: Billy's rules at her rank. */
     public static ConfigSpec.BooleanValue MATTER_UNLIMITED;
+    // (3.35.1) Her force field of fire (Sneak + G)
+    public static ConfigSpec.DoubleValue SHIELD_HEALTH;
+    public static ConfigSpec.IntValue SHIELD_COOLDOWN;
 
     // ---- Mind Reading (R) and Mind Sense (Sneak + R) ----
     public static ConfigSpec.IntValue MIND_READ_RANGE;
@@ -78,6 +81,10 @@ public final class PhoenixConfig {
                 .define("fireImmunity", true); // (3.19.2: a new key, so an old file's "false" no longer switches it off)
         MATTER_UNLIMITED = builder.comment("Matter Manipulation (Sneak + N or the Build Magic key: the Scarlet Witch's Build Magic, in orange) has no limit. If false, Billy's rules apply at her rank: the meter and his caps.")
                 .define("matterUnlimited", true);
+        SHIELD_HEALTH = builder.comment("How much damage her force field of fire (Sneak + G) takes before it breaks.")
+                .defineInRange("shieldHealth", 170.0, 1.0, 10000.0);
+        SHIELD_COOLDOWN = builder.comment("Ticks before a force field that broke (or was lowered worn) can be raised again (400 = 20 s).")
+                .defineInRange("shieldCooldown", 400, 0, 72000);
 
         MIND_READ_RANGE = builder.comment("How far (blocks) Mind Reading reaches (line of sight needed).")
                 .defineInRange("mindReadRange", 24, 4, 64);

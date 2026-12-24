@@ -34,6 +34,7 @@ public final class EnhancedClientConfig {
     public static final ConfigSpec.EnumValue<com.kolodkingal.enhanced.client.hud.PowerPanels.Style> HUD_STYLE;
     public static final ConfigSpec.BooleanValue HUD_RIGHT;
     public static final ConfigSpec.EnumValue<com.kolodkingal.enhanced.client.hud.PassiveHudRules.Mode> PASSIVE_HUD;
+    public static final ConfigSpec.EnumValue<ThermalVision.Style> THERMAL_STYLE;
     public static final ConfigSpec.BooleanValue OFFICIAL_SERVER;
     public static final ConfigSpec.BooleanValue ADDED_OFFICIAL_SERVER;
 
@@ -163,6 +164,14 @@ public final class EnhancedClientConfig {
                 .translation("config.enhanced.passive_hud")
                 .defineEnum("showAlwaysOn", com.kolodkingal.enhanced.client.hud.PassiveHudRules.Mode.BRIEFLY);
         BUILDER.pop();
+        // (3.35.1) Iceman's and the Human Torch's thermal vision
+        BUILDER.push("thermal_vision");
+        THERMAL_STYLE = BUILDER.comment("What Iceman's and the Human Torch's thermal vision (Sneak + G) shows. CAMERA: the whole picture as a thermal",
+                        "camera sees it; walls hide what is behind them. THROUGH_WALLS: the picture stays as it is and every living thing",
+                        "glows through the walls.")
+                .translation("config.enhanced.thermal_style")
+                .defineEnum("thermalStyle", ThermalVision.Style.CAMERA);
+        BUILDER.pop();
         // (3.16.1) the official server, added to the Multiplayer list once (OfficialServer)
         BUILDER.push("official_server");
         OFFICIAL_SERVER = BUILDER.comment("Add the official Enhanced server to your Multiplayer list the first time the game starts with",
@@ -176,6 +185,11 @@ public final class EnhancedClientConfig {
     }
 
     public static final ConfigSpec SPEC = BUILDER.build();
+
+    /** What thermal vision shows (the camera until the config has loaded). */
+    public static ThermalVision.Style thermalStyle() {
+        return SPEC.isLoaded() ? THERMAL_STYLE.get() : ThermalVision.Style.CAMERA;
+    }
 
     /** Whether the hero animation runs at all (true until the config has loaded). */
     public static boolean animations() {

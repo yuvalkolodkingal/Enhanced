@@ -503,9 +503,9 @@ Since 3.34.5 nothing a hero can do is missing from the Hero Creator: **386 cards
 | **Fenris (Hela)** `hela.fenris` | `hela.army` + Sneak | Call the giant wolf Fenris to fight for you. |
 | **Track (Beast)** `beast.track` | `beast.scent` + Sneak | Follow the scent of the creature you look at, wherever it goes. |
 | **Magic Blade (Doctor Doom)** `doctor_doom.magic_blade` | Sneak + G | A blade of green magic on your arm: every blow is a slash. |
-| **Thermal Vision (Iceman)** `iceman.thermal_vision` | Sneak + G | See warm bodies through walls and in the dark. |
-| **Thermal Vision (Human Torch)** `human_torch.thermal_vision` | Sneak + G | See warm bodies through walls and in the dark. |
-| **Force Field (Jean Grey)** `phoenix.force_field` | Sneak + G | A psionic field round you stops what is thrown at you. |
+| **Thermal Vision (Iceman)** `iceman.thermal_vision` | Sneak + G | See the heat of the living, also in the dark. In the client settings: like a camera, or through walls. |
+| **Thermal Vision (Human Torch)** `human_torch.thermal_vision` | Sneak + G | See the heat of the living, also in the dark. In the client settings: like a camera, or through walls. |
+| **Force Field (Jean Grey)** `phoenix.force_field` | Sneak + G | A sphere of fire takes every blow for you, up to 170 damage. Then it needs 20 seconds. |
 | **Matter Manipulation (Jean Grey)** `phoenix.matter` | Sneak + N | Reshape the block you look at: into the block in your hand, or sand to glass, cobblestone to stone... |
 | **Wing Flight (Falcon)** `falcon.glide` | Sneak + G | Spread your wings and glide. Wear the Falcon Exo-Wings for it. |
 | **Ultimate Form (Scarlet Witch)** `wanda.ultimate_form` | G | Become as strong as Ultimate Wanda: every power hits far harder. Press again to let it go. Needs Ultimate. |

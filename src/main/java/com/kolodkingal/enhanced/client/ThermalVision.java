@@ -26,6 +26,8 @@ import net.minecraft.world.entity.LivingEntity;
  *   camera sees no heat through a wall, and neither does this.</li>
  *   <li>The undead and the creatures of snow have no warmth: they stay as cold as the world.</li>
  * </ul>
+ * (3.35.1) That is {@link Style#CAMERA}. A player may choose {@link Style#THROUGH_WALLS} instead, drawn by {@code EntityGlow}
+ * ({@code IcemanFx.thermalReveals}).
  */
 public final class ThermalVision {
     //#if >=1.21.4
@@ -35,11 +37,28 @@ public final class ThermalVision {
     //#endif
     private static boolean active;
 
+    /** (3.35.1, Yuval) How thermal vision shows things: each player's own choice, in the client settings. */
+    public enum Style {
+        /** The whole picture is a thermal camera's; walls hide what is behind them. */
+        CAMERA,
+        /** As it was at first (3.21): the picture stays, and every living thing glows through the walls. */
+        THROUGH_WALLS
+    }
+
     private ThermalVision() {
     }
 
-    /** Whether the local player sees through thermal vision now. */
+    /** Whether the local player sees through the thermal camera now. */
     public static boolean on(Minecraft mc) {
+        return using(mc) && EnhancedClientConfig.thermalStyle() == Style.CAMERA;
+    }
+
+    /** Whether the local player sees the living glow through the walls now. */
+    public static boolean throughWalls(Minecraft mc) {
+        return using(mc) && EnhancedClientConfig.thermalStyle() == Style.THROUGH_WALLS;
+    }
+
+    private static boolean using(Minecraft mc) {
         return mc.player != null && mc.level != null && Powers.get(mc.player).is(Live.ICEMAN_THERMAL);
     }
 

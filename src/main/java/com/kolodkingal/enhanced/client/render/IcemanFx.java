@@ -786,18 +786,30 @@ public final class IcemanFx {
 
     // ---- thermal vision (here, not in IcemanClient: the server loads that one) ----
 
-    /** Whether the local player's thermal vision shows this creature through the walls. */
+    /**
+     * Whether the local player's thermal vision shows this creature through the walls: every living thing in range, if that is
+     * the style chosen in the settings (3.35.1); a thermal camera (the default) sees no heat through a wall.
+     */
     public static boolean thermalReveals(Entity entity) {
-        // (3.27.7, Yuval: thermal vision that makes sense) a thermal camera sees no heat through walls: no outlines
-        // through them; the creatures in sight show as their own warm shapes (ThermalVision.shape)
-        return false;
+        Minecraft mc = Minecraft.getInstance();
+        if (!(entity instanceof LivingEntity) || entity instanceof net.minecraft.world.entity.decoration.ArmorStand
+                || entity == mc.player || !entity.isAlive() || !com.kolodkingal.enhanced.client.ThermalVision.throughWalls(mc)) {
+            return false;
+        }
+        double range = EnhancedConfig.SPEC.isLoaded() ? IcemanConfig.THERMAL_RANGE.get() : 48;
+        return entity.distanceToSqr(mc.player) <= range * range;
     }
 
-    /**
-     * (3.27.2) Seen through walls, a warm creature's outline is in the thermal camera's key colour (it comes out hot, orange
-     * to yellow, like its body of heat); the cold ones (the undead, the creatures of snow) are a cold blue.
-     */
+    /** Warm creatures glow orange and red; the cold ones (the undead, the creatures of snow) blue. */
     public static int thermalColor(Entity entity) {
-        return 0x3050A0;
+        if (entity.getType().is(net.minecraft.tags.EntityTypeTags.UNDEAD)
+                || entity.getType() == net.minecraft.world.entity.EntityType.SNOW_GOLEM
+                || entity.getType() == net.minecraft.world.entity.EntityType.STRAY) {
+            return 0x4FA8FF;
+        }
+        if (entity instanceof Player) {
+            return 0xFF4A1A;
+        }
+        return entity instanceof net.minecraft.world.entity.monster.Enemy ? 0xFF7A1E : 0xFFC23A;
     }
 }

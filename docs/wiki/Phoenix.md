@@ -39,7 +39,8 @@ Let go early and the flames sputter out, and nothing is used up. A hero who trie
 ## The Phoenix's body
 
 * **She can't be burned.** Fire, lava and burning don't hurt her (the server option `phoenix.fireImmune`, on by default). Damage that goes through everything (the void, `/kill`) still hurts.
-* Everything else about her is an ordinary player's: 20 health, no extra armour.
+* **Her body is armoured like iron armour** (15 armour), with nothing on, and she has a player's 20 health.
+* **She heals 2.5 health a second**, also in a fight: two and a half times Deadpool's healing in a fight.
 
 ## Abilities
 
@@ -52,6 +53,10 @@ Let go early and the flames sputter out, and nothing is used up. A hero who trie
 | 3 | **V** | Telekinesis | Wanda's telekinesis in violet. See below. **Sneak + V** sets down what you hold. |
 | 4 | **B** | Mind Control | Take over the creature you look at (up to 10 blocks) for 15 seconds. **Sneak + B:** the **Psionic Field**. See below. |
 | 5 | **N** (hold) | Phoenix Burst | Hold to charge, let go to unleash. See below. |
+
+### The force field of fire (Sneak + G)
+
+A sphere of the Phoenix's fire round her. It takes every blow for her, throws projectiles back and pushes hostile creatures out, until it has taken **170 damage** (each projectile it throws back costs it 6). Then it breaks, and she can raise it again after **20 seconds**. Lowering it after it took damage starts the same 20 seconds. The powers panel shows what is left of it. It does not stop falling, drowning, hunger or what goes through everything. While her mind is in another body it guards her own by itself. Options: `phoenix.shieldHealth`, `phoenix.shieldCooldown`.
 
 ### Mind Reading and Mind Sense (R)
 

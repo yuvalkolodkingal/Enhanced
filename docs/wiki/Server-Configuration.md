@@ -324,6 +324,8 @@ Section `[phoenix]`. The hero's page is [Phoenix](Phoenix). Her telekinesis has 
 |---|---|---|---|
 | `phoenix.flightSpeed` | `0.09` | 0.01 to 0.5 | The Phoenix's flying speed (Creative flight is 0.05). |
 | `phoenix.fireImmune` | `true` | `true` or `false` | If `true` (the default), fire, lava and burning cannot hurt the Phoenix (damage that goes through everything still does). |
+| `phoenix.shieldHealth` | `170` | 1 to 10000 | How much damage her force field of fire (Sneak + G) takes before it breaks. |
+| `phoenix.shieldCooldown` | `400` | 0 to 72000 | Ticks before a force field that broke (or was lowered worn) can be raised again (400 = 20 s). |
 | `phoenix.mindReadRange` | `24` | 4 to 64 | How far (in blocks) Mind Reading reaches. It needs a line of sight. |
 | `phoenix.mindReadPlayers` | `true` | `true` or `false` | If `false`, Mind Reading cannot read players' minds (the panel says the server keeps them private). |
 | `phoenix.mindReadInventory` | `true` | `true` or `false` | If `true` (the default) the panel lists a player's whole inventory; if `false`, only the hands and the armour. |

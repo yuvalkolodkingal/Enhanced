@@ -167,7 +167,7 @@ pois\.getFreeTickets\(pos\) < type\.get\(\)\.value\(\)\.maxTickets\(\) => pois.g
 \bInputConstants\.isKeyDown\(([\w.]+(?:\(\))?)\.getWindow\(\)\.getWindow\(\), => InputConstants.isKeyDown($1.getWindow(),
 \blong window = mc\.getWindow\(\)\.getWindow\(\); => com.mojang.blaze3d.platform.Window window = mc.getWindow();
 \)\s*\.alignLeft\(\) => )
-\bCycleButton\.<Enum<\?>>builder\(e -> Component\.literal\(e\.name\(\)\)\)\.withValues\(choices\)\s*\.withInitialValue\(current\) => CycleButton.<Enum<?>>builder(e -> Component.literal(e.name()), current).withValues(choices)
+\bCycleButton\.<Enum<\?>>builder\(label\)\.withValues\(choices\)\s*\.withInitialValue\(current\) => CycleButton.<Enum<?>>builder(label, current).withValues(choices)
 \b(\w+)\.matches\((keyCode|key), (scanCode|scan)\) => $1.matches(new net.minecraft.client.input.KeyEvent($2, $3, 0))
 \bInputConstants\.getKey\(event\.getKey\(\), event\.getScanCode\(\)\) => InputConstants.getKey(new net.minecraft.client.input.KeyEvent(event.getKey(), event.getScanCode(), 0))
 \b(g|graphics)\.renderTooltip\(font, => $1.setTooltipForNextFrame(font, 

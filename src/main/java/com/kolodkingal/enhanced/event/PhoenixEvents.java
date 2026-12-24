@@ -50,11 +50,16 @@ public final class PhoenixEvents {
 
     // ---- (3.19.2) her psionic force field ----
 
-    /** A blow that reaches Jean through her psionic force field is cut to a third. */
+    /** (3.35.1) Her force field takes the blows to her until its strength runs out. */
     @Subscribe(priority = Priority.HIGH)
     public static void onPsionicShield(LivingIncomingDamageEvent event) {
         if (PhoenixShield.guarded(event.getEntity())) {
-            event.setAmount(PhoenixShield.filter(event.getEntity(), event.getSource(), event.getAmount()));
+            float rest = PhoenixShield.filter(event.getEntity(), event.getSource(), event.getAmount());
+            if (rest <= 0.0F) {
+                event.setCanceled(true);
+            } else {
+                event.setAmount(rest);
+            }
         }
     }
 
