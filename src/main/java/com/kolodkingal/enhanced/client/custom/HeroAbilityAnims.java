@@ -168,6 +168,15 @@ public final class HeroAbilityAnims {
         row(HeroAbility.SHANG_CHI_VORTEX).stances(Stance.SHANG_VORTEX);
         row(HeroAbility.SHANG_CHI_PUNCH);
         row(HeroAbility.SHANG_CHI_BODY);
+        // (3.37) the Sentry: a look needs no gesture; the payloads start the flying punch's
+        row(HeroAbility.SENTRY_GAZE);
+        row(HeroAbility.SENTRY_TELEKINESIS).stances(Stance.TK_HOLD);
+        row(HeroAbility.SENTRY_PUNCH);
+        row(HeroAbility.SENTRY_BODY);
+        row(HeroAbility.SENTRY_BULLETPROOF);
+        row(HeroAbility.SENTRY_BREAKER);
+        row(HeroAbility.SENTRY_REACH);
+        row(HeroAbility.SENTRY_VOID);
         // ===== billy =====
         // (The Hex Beam begins with the bolt's cast, and with billy.beam off R is the single bolt, told by its cooldown.)
         row(HeroAbility.BILLY_HEX_BEAM).mainCd(GestureId.BILLY_BOLT).stances(Stance.BEAM_HAND);

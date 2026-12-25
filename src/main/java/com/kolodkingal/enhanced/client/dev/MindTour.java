@@ -2691,8 +2691,104 @@ public final class MindTour {
         shot("s7_own_stand", 5);
     }
 
-    /** A stone field, him in it in this look facing east, so many husks six blocks before him. */
+    /** (3.37) -Denhanced.mindtour.mode=sentry: the Sentry's looks and the Void's, his powers, and the meter as it fills. */
+    private static void sentry() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        for (String look : new String[]{"mcu", "comics"}) {
+            sentryStage(look, 0, 0);
+            gambitCamera(2.6, -0.4, 0.9, 0.0, 1.05, 0.0);
+            shot("b0_" + look + "_front", 4);
+            gambitCamera(-2.4, -0.3, -1.2, 0.0, 1.05, 0.0);
+            shot("b0_" + look + "_back", 4);
+        }
+        sentryStage("mcu", 1, 0);
+        gambitCamera(3.0, 0.2, -4.4, 3.0, 1.1, 0.0);
+        gambitKey(1, true, 0);
+        gambitBurst("b1_gaze", 8, 2);
+        gambitCamera(1.6, 0.1, 0.4, 0.0, 1.5, 0.0);
+        shot("b1_gaze_eyes", 4);
+        gambitKey(1, false, 50);
+        sentryOwnEyes();
+        gambitKey(1, true, 0);
+        gambitBurst("b1_own_gaze", 5, 3);
+        gambitKey(1, false, 5);
+
+        sentryStage("mcu", 1, 60);
+        gambitCamera(3.0, 0.4, -5.0, 3.0, 1.6, 0.0);
+        gambitKey(3, true, 0);
+        gambitKey(3, false, 0);
+        server(p -> p.setXRot(-20.0F), 20);
+        shot("b2_telekinesis", 4);
+        gambitKey(3, true, 0);
+        gambitKey(3, false, 20);
+
+        sentryStage("mcu", 1, 0);
+        gambitCamera(8.0, 5.0, -15.0, 8.0, 7.0, 0.0);
+        gambitKey(4, true, 0);
+        gambitKey(4, false, 0);
+        gambitBurst("b3_punch", 44, 1);
+        sentryOwnEyes();
+        server(MindTour::sentryRested, 1);
+        gambitKey(4, true, 0);
+        gambitKey(4, false, 0);
+        gambitBurst("b3_own_punch", 24, 2);
+
+        for (int level : new int[]{20, 100, 200, 290}) {
+            sentryStage("mcu", 0, level);
+            sentryOwnEyes();
+            shot("b4_meter_" + level, 12);
+        }
+
+        for (String look : new String[]{"mcu", "comics"}) {
+            sentryStage(look, 0, 0);
+            gambitCamera(3.4, 0.0, 1.6, 0.0, 1.1, 0.0);
+            server(p -> com.kolodkingal.enhanced.sentry.SentryVoid.setLevel(p, Powers.get(p), 300.0F), 0);
+            gambitBurst("b5_" + look + "_comes", 14, 3);
+        }
+        sentryStage("mcu", 3, 0);
+        gambitCamera(4.0, 1.6, -7.0, 4.0, 1.6, 0.0);
+        server(p -> com.kolodkingal.enhanced.sentry.SentryVoid.setLevel(p, Powers.get(p), 300.0F), 24);
+        gambitBurst("b6_rampage", 40, 4);
+        sentryStage("comics", 3, 0);
+        sentryOwnEyes();
+        server(p -> com.kolodkingal.enhanced.sentry.SentryVoid.setLevel(p, Powers.get(p), 300.0F), 24);
+        gambitBurst("b6_own_rampage", 16, 5);
+    }
+
+    /** Shang-Chi's stage with the Sentry on it: his look, so many husks, and his meter this full. */
+    private static void sentryStage(String look, int foes, int level) {
+        server(p -> {
+            if (Powers.power(p) != Power.SENTRY) {
+                Powers.awaken(p, Power.SENTRY);
+            }
+            com.kolodkingal.enhanced.sentry.SentryVoid.setLevel(p, Powers.get(p), 0.0F);
+        }, 1);
+        stage(Power.SENTRY, look, foes);
+        server(p -> {
+            sentryRested(p);
+            com.kolodkingal.enhanced.sentry.SentryVoid.setLevel(p, Powers.get(p), level);
+        }, 8);
+    }
+
+    private static void sentryRested(ServerPlayer p) {
+        long now = p.level().getGameTime();
+        Powers.get(p).startCooldown(com.kolodkingal.enhanced.custom.HeroAbility.SENTRY_GAZE, now, 0);
+        Powers.get(p).startCooldown(com.kolodkingal.enhanced.custom.HeroAbility.SENTRY_PUNCH, now, 0);
+    }
+
+    /** Seen with his own eyes, facing what stands before him. */
+    private static void sentryOwnEyes() {
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+        server(p -> p.teleportTo(p.serverLevel(), -1.5, 150, 5.5, -90.0F, 0.0F), 6);
+    }
+
     private static void shangStage(String look, int foes) {
+        stage(Power.SHANG_CHI, look, foes);
+    }
+
+    /** A stone field, this hero in it in this look facing east, so many husks six blocks before him. */
+    private static void stage(Power hero, String look, int foes) {
         client(() -> {
             Minecraft mc = Minecraft.getInstance();
             mc.setCameraEntity(mc.player);
@@ -2708,10 +2804,10 @@ public final class MindTour {
             p.setGameMode(GameType.CREATIVE);
             p.getAbilities().flying = false;
             p.onUpdateAbilities();
-            if (Powers.power(p) != Power.SHANG_CHI) {
-                Powers.awaken(p, Power.SHANG_CHI);
+            if (Powers.power(p) != hero) {
+                Powers.awaken(p, hero);
             }
-            Powers.setVariant(p, com.kolodkingal.enhanced.power.Variants.get(Power.SHANG_CHI, look));
+            Powers.setVariant(p, com.kolodkingal.enhanced.power.Variants.get(hero, look));
             p.getInventory().clearContent();
             p.teleportTo(level, -1.5, 150, 5.5, -90.0F, 0.0F);
             for (int i = 0; i < foes; i++) {
@@ -2730,7 +2826,7 @@ public final class MindTour {
                 }
             }
         }, 40);
-        server(p -> com.kolodkingal.enhanced.custom.HeroAbility.of(Power.SHANG_CHI)
+        server(p -> com.kolodkingal.enhanced.custom.HeroAbility.of(hero)
                 .forEach(a -> Powers.get(p).startCooldown(a, 0L, 0)), 2);
         client(() -> {
             var me = Minecraft.getInstance().player;
@@ -2949,6 +3045,10 @@ public final class MindTour {
         }
         if ("gambit".equals(System.getProperty("enhanced.mindtour.mode"))) {
             gambitPowers();
+            return;
+        }
+        if ("sentry".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            sentry();
             return;
         }
         if ("shangchi".equals(System.getProperty("enhanced.mindtour.mode"))) {

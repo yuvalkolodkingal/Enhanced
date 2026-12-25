@@ -56,6 +56,8 @@ public final class HeroClients {
         register(new GambitClient());
         // 3.36: Shang-Chi.
         register(new ShangChiClient());
+        // 3.37: the Sentry.
+        register(new SentryClient());
         // 3.32: Mystique.
         register(new MystiqueClient());
         // 3.24: Nightcrawler.

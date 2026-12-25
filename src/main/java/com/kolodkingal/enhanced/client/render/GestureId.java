@@ -638,6 +638,13 @@ public enum GestureId {
     SC_CRUSH(Group.CAST, 20, 1, 6, true),
     /** A leap off a ring in the air. */
     SC_LEAP(Group.CAST, 9, 1, 3, false),
+    // ===== the sentry (3.37) =====
+    /** The Flying Punch: he flies at the enemy fist first, and the fist drives it up into the sky. */
+    SENTRY_STRIKE(Group.CAST, 12, 1, 4, true),
+    /** Behind it in the sky: both fists over his head, and down. */
+    SENTRY_SMASH(Group.CAST, 12, 1, 4, true),
+    /** The Void comes out: he doubles over, and his arms are flung wide. */
+    SENTRY_VOID(Group.CAST, 40, 2, 8, true),
     // (3.8: each lane appends its gestures in its region, with their keys in Gestures in the same commit:
     // AnimationMathTests wants keys for every gesture.)
     ;

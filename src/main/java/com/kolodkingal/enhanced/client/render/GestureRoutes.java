@@ -576,6 +576,10 @@ public final class GestureRoutes {
             // ===== mystique (3.32) =====
             case SHANG_CHI -> "none: the payloads of the Rings start his gestures (SC_*, ShangChiActing), the shield and the vortex are"
                     + " stances (SHANG_SHIELD, SHANG_VORTEX) while the server says they last; the steps are drawn (ShangChiFx)";
+            // ===== the sentry (3.37) =====
+            case SENTRY -> ability == 2 ? "flight" : ability == 5 ? "none: N is empty"
+                    : "none: his look and his hold need no hand (SentryFx, TK_HOLD), and the payloads of the Flying Punch start its gestures"
+                    + " (SENTRY_STRIKE, SENTRY_SMASH, SentryActing)";
             case MYSTIQUE -> "none: her change of shape is drawn by ScaleFlip (her scales turning over), her wings by MystiqueWingsLayer";
             // ===== doctor doom (3.29) =====
             // (His casts are stances of DoomClients, told by his Live states; what flies and stands is its own entity.)

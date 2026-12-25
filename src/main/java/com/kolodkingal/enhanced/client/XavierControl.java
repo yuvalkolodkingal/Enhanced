@@ -91,10 +91,10 @@ public final class XavierControl {
         return mc.level == null ? 0 : Math.max(0, linkStart + linkTicks - mc.level.getGameTime());
     }
 
-    /** Whether Professor X steers the local player's body right now. */
+    /** Whether the local player's body is not theirs right now: Professor X steers it, or (3.37) the Void has the Sentry. */
     public static boolean controlled() {
         LocalPlayer player = Minecraft.getInstance().player;
-        return player != null && Powers.get(player).is(Live.MIND_CONTROLLED);
+        return player != null && (Powers.get(player).is(Live.MIND_CONTROLLED) || Powers.get(player).isVoid());
     }
 
     /** The ticks since he was last thrown out (for the flash). */

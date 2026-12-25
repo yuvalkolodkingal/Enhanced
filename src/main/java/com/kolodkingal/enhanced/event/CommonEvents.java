@@ -266,7 +266,8 @@ public final class CommonEvents {
         DamageSource source = event.getSource();
         boolean unstoppable = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
 
-        if (VisionAbilities.isPhased(player) && !unstoppable) {
+        if (VisionAbilities.isPhased(player) && !unstoppable
+                && !com.kolodkingal.enhanced.sentry.SentryEvents.reachesPhased(source)) { // (3.37: the Sentry's blows land on him all the same)
             event.setCanceled(true);
             return;
         }

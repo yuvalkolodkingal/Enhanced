@@ -198,6 +198,10 @@ public final class ModDamageTypes {
     public static final ResourceKey<DamageType> GAMBIT_BLAST = key("gambit_blast");
     /** 3.36: struck by Shang-Chi's Ten Rings (a ring in flight, the whip, the vortex). */
     public static final ResourceKey<DamageType> TEN_RINGS = key("ten_rings");
+    /** 3.37: burned by the Sentry's look (energy_damage; heat no fire resistance stops, no damage cooldown). */
+    public static final ResourceKey<DamageType> SUN_GAZE = key("sun_gaze");
+    /** 3.37: the Sentry's fists: the Flying Punch, its landing, and the blows of the Void (melee_blows). */
+    public static final ResourceKey<DamageType> SENTRY_PUNCH = key("sentry_punch");
 
     private static ResourceKey<DamageType> key(String name) {
         return ResourceKey.create(Registries.DAMAGE_TYPE, Enhanced.id(name));

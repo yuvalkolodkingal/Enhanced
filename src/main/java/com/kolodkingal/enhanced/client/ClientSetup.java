@@ -630,6 +630,8 @@ public final class ClientSetup {
         registrar.guiLayer(Enhanced.id("powers"), HudAnchor.BELOW, VanillaHud.DEBUG_OVERLAY, new PowerHud());
         // ===== shang-chi (3.36): how many rings are on his arms =====
         registrar.guiLayer(Enhanced.id("ten_rings"), HudAnchor.BELOW, VanillaHud.DEBUG_OVERLAY, new RingsHud());
+        // ===== the sentry (3.37): how full of the Void he is =====
+        registrar.guiLayer(Enhanced.id("void_meter"), HudAnchor.BELOW, VanillaHud.DEBUG_OVERLAY, new VoidMeterHud());
         registrar.guiLayer(Enhanced.id("slow_motion"), HudAnchor.ABOVE, VanillaHud.CAMERA_OVERLAYS,
                 new SlowMotionOverlay());
         // 3.3: the speed lines of a speedster running on a wall or a ceiling.

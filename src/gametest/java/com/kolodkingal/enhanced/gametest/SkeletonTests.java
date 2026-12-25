@@ -662,7 +662,9 @@ public final class SkeletonTests {
                 // (3.8: Red Hulk's Ground Smash, Iron Man's energy blades and the Hulkbuster's punch.)
                 "enhanced:red_hulk_smash", "enhanced:iron_blade", "enhanced:hulkbuster_punch",
                 // (3.8.1: Captain America's combo and flip kick.)
-                "enhanced:cap_combo");
+                "enhanced:cap_combo",
+                // (3.37: the Sentry's Flying Punch.)
+                "enhanced:sentry_punch");
         Zombie attacker = TestKit.spawnWithNoFreeWill(helper, EntityType.ZOMBIE, new Vec3(5.5, FLOOR, 5.5));
         Set<String> inTag = new LinkedHashSet<>();
         for (Holder.Reference<DamageType> holder : registry.holders().toList()) {

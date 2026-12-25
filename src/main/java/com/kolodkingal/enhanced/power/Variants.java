@@ -263,6 +263,12 @@ public final class Variants {
                 new Variant("doomsday", Power.SHANG_CHI, Variant.suit("shang_chi_doomsday"), null, true, 0xE08A1E, 0x8A4BE0),
                 new Variant("comics", Power.SHANG_CHI, Variant.suit("shang_chi_comics"), null, true, 0xE08A1E, 0xC8102E),
                 own(Power.SHANG_CHI));
+        // ===== the sentry (3.37) =====
+        // Eilon's skins as he sent them. Each look has its Void ("_void", SuitSkins), which it turns into by itself.
+        add(Power.SENTRY,
+                new Variant("mcu", Power.SENTRY, Variant.suit("sentry_mcu"), null, false, 0xF2B705, 0xFFF3B0),
+                new Variant("comics", Power.SENTRY, Variant.suit("sentry_comics"), null, false, 0xF2B705, 0x2E6BD6),
+                own(Power.SENTRY));
     }
 
     private static void mystique() {

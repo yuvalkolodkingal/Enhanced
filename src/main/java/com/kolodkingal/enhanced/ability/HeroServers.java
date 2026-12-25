@@ -63,6 +63,8 @@ public final class HeroServers {
         register(new com.kolodkingal.enhanced.gambit.GambitServer());
         // 3.36: Shang-Chi.
         register(new com.kolodkingal.enhanced.shangchi.ShangChiServer());
+        // 3.37: the Sentry.
+        register(new com.kolodkingal.enhanced.sentry.SentryServer());
         // 3.32: Mystique.
         register(new com.kolodkingal.enhanced.mystique.MystiqueServer());
         // 3.29: Doctor Doom and his witch.

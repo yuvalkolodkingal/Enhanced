@@ -179,6 +179,8 @@ public final class WorldEffectsRenderer {
         com.kolodkingal.enhanced.client.doom.DoomFx.render(mc, level, buffers, pose, camera, partialTick, time);
         // (3.36) Shang-Chi: the Ten Rings away from his arms, the whip, the shield, the vortex and the bursts of air.
         ShangChiFx.render(mc, level, buffers, pose, camera, partialTick, time);
+        // (3.37) the Sentry: the heat of his gaze, his flying punch, and the shadows of the Void.
+        SentryFx.render(mc, level, buffers, pose, camera, partialTick, time);
         // (3.34.6) the witches' Ethereal Orbs in flight.
         com.kolodkingal.enhanced.client.doom.WitchOrbs.render(level, buffers, pose, camera, partialTick);
         // The Magnetic Pull: its pulse and lines of force, then the items flying to his hand (it ends its own batches).
@@ -646,7 +648,7 @@ public final class WorldEffectsRenderer {
         // The Phoenix's telekinesis is of the mind: violet, where the others' take their hero's colour.
         // (3.4: a custom hero's in his own colours, the Phoenix's grip in hers.)
         boolean mind = data.has(HeroAbility.PHOENIX_TELEKINESIS);
-        if (mind) {
+        if (mind || data.has(HeroAbility.SENTRY_TELEKINESIS)) { // (3.37: nor the Sentry's)
             return; // (3.19.2) Jean lifts with her mind and her eyes: no line of energy, no lightning (her arms glow orange)
         }
         int main = mind ? PhoenixAbilities.PSY_MAIN : CustomActing.tint(player, power.color, false);

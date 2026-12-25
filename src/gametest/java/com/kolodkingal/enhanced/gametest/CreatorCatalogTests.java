@@ -65,7 +65,7 @@ public final class CreatorCatalogTests {
     static final Map<Power, List<Item>> AUDIT = new EnumMap<>(Power.class);
     /** The fliers of after 3.4 whose way of flying is a style (3.34.5). */
     private static final Set<Power> FLIGHT_STYLES_SINCE = Set.of(Power.ICEMAN, Power.HUMAN_TORCH, Power.JIM_HAMMOND, Power.STORM,
-            Power.LOVE, Power.FALCON, Power.IRON_MAN, Power.DOCTOR_DOOM, Power.MYSTIQUE);
+            Power.LOVE, Power.FALCON, Power.IRON_MAN, Power.DOCTOR_DOOM, Power.MYSTIQUE, Power.SENTRY);
 
     static {
         hero(Power.MAGNETO, "metal control: grab and throw metal", "magneto.metal",
@@ -171,6 +171,7 @@ public final class CreatorCatalogTests {
         rows(Power.DOCTOR_DOOM);
         rows(Power.MYSTIQUE);
         rows(Power.SHANG_CHI);
+        rows(Power.SENTRY);
     }
 
     /** A hero whose table is its rows (every Sneak half must still be a card: {@link #everySneakVariantIsACardOfItsOwn}), and the flight. */

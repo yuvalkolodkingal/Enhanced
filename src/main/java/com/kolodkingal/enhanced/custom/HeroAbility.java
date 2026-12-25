@@ -997,7 +997,27 @@ public enum HeroAbility implements CatalogEntry {
     /** Faster, much stronger, four more hearts. */
     SHANG_CHI_BODY(Power.SHANG_CHI, 0, "body", body().cost(2).group(Group.BODY).icon("minecraft:golden_chestplate")),
     /** Sneak + V: the whip wraps round a creature, holds it and tears its weapon away; V again hurls it. */
-    SHANG_CHI_CATCH(SHANG_CHI_WHIP, "ring_catch", variant(SHANG_CHI_WHIP).icon("minecraft:chain"));
+    SHANG_CHI_CATCH(SHANG_CHI_WHIP, "ring_catch", variant(SHANG_CHI_WHIP).icon("minecraft:chain")),
+
+    // ===== the sentry (3.37) =====
+    // (G is his flight, the Flight module's. Every use of a power fills the Void's meter, for who has SENTRY_VOID: sentry/SentryVoid.)
+    /** R, held: whatever he looks at burns; there is no beam. */
+    SENTRY_GAZE(Power.SENTRY, 1, "sun_gaze", hold().cost(3).group(Group.ENERGY).icon("minecraft:sunflower")),
+    /** V: things simply rise where he looks, and fly where he throws them. */
+    SENTRY_TELEKINESIS(Power.SENTRY, 3, "telekinesis", press().cost(2).group(Group.MIND).icon("minecraft:end_rod")
+            .res(Resource.GRIP).family(Family.TELEKINESIS)),
+    /** B: a blow into the sky, he flies behind the enemy, and smashes it down into the ground. */
+    SENTRY_PUNCH(Power.SENTRY, 4, "flying_punch", press().cost(3).group(Group.BODY).icon("minecraft:mace")),
+    /** Immense strength, and skin as hard as a full suit of netherite. */
+    SENTRY_BODY(Power.SENTRY, 0, "body", body().cost(3).group(Group.BODY).icon("minecraft:netherite_chestplate")),
+    /** Guns and bombs do nothing to him. */
+    SENTRY_BULLETPROOF(Power.SENTRY, 0, "bulletproof", body().cost(2).group(Group.BODY).icon("minecraft:tnt")),
+    /** A weapon that strikes him wears out seven times as fast. */
+    SENTRY_BREAKER(Power.SENTRY, 0, "weapon_breaker", body().cost(1).group(Group.BODY).icon("minecraft:anvil")),
+    /** His blows land even on who has phased out of reach (Vision). */
+    SENTRY_REACH(Power.SENTRY, 0, "phase_breaker", body().cost(1).group(Group.BODY).icon("minecraft:tinted_glass")),
+    /** The Void's meter: every power fills it; full, the Void takes him for ten minutes. And his mind is an open door. */
+    SENTRY_VOID(Power.SENTRY, 0, "the_void", body().cost(1).group(Group.BODY).icon("minecraft:wither_rose"));
 
     /** The table's short names of how a Sneak variant acts (the generic modules' kinds). */
     private static final class Act {

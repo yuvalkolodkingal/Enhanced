@@ -1151,6 +1151,33 @@ def m_sc_vortex(p):
         p.disc(50 + math.cos(a) * 31, 50 + math.sin(a) * 31, 4)
 
 
+# ---- the Sentry (3.37) ----
+def m_sentry_gaze(p):
+    p.poly([(18, 54), (34, 40), (50, 35), (66, 40), (82, 54), (66, 67), (50, 71), (34, 67)])
+    p.disc(50, 53, 14, p.dark)
+    p.disc(50, 53, 8, p.accent)
+    for i in range(5):
+        a = math.radians(-150 + i * 30)
+        p.line([(50 + math.cos(a) * 26, 50 + math.sin(a) * 26), (50 + math.cos(a) * 35, 50 + math.sin(a) * 35)], 4, p.accent)
+
+
+def m_sentry_rise(p):
+    p.rect(38, 24, 62, 48)
+    for x, y in ((32, 58), (50, 54), (68, 58)):
+        p.line([(x - 6, y + 8), (x, y), (x + 6, y + 8)], 4, p.accent)
+        p.line([(x, y + 2), (x, y + 20)], 4, p.accent)
+
+
+def m_sentry_punch(p):
+    p.rect(33, 48, 65, 66)
+    for i in range(4):
+        p.disc(37 + i * 8, 48, 5)
+    p.rect(42, 66, 58, 78, p.accent)
+    for x, top in ((26, 34), (50, 18), (74, 34)):
+        p.line([(x, top + 14), (x, top)], 4, p.accent)
+        p.line([(x - 6, top + 6), (x, top), (x + 6, top + 6)], 4, p.accent)
+
+
 MOTIFS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("m_") and callable(fn)}
 
 

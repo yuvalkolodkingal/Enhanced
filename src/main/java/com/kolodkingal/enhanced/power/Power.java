@@ -107,7 +107,9 @@ public enum Power implements StringRepresentable {
     // the light catches them.
     MYSTIQUE(0x2F6FD6, 0xCFE4FF),
     // The hero of 3.36, appended after MYSTIQUE: Shang-Chi, the master of the Ten Rings: their glowing gold.
-    SHANG_CHI(0xE08A1E, 0xFFE3A0);
+    SHANG_CHI(0xE08A1E, 0xFFE3A0),
+    // The hero of 3.37, appended after SHANG_CHI: the Sentry, with the power of a million exploding suns: their yellow.
+    SENTRY(0xF2B705, 0xFFF3B0);
 
     /**
      * By name. A name this version does not know (a hero it no longer has) reads as {@link #NONE} instead of
@@ -177,6 +179,7 @@ public enum Power implements StringRepresentable {
             case GAMBIT -> 0xF06BE6;
             case MYSTIQUE -> 0x5C9BF5;
             case SHANG_CHI -> 0xFFB52E;
+            case SENTRY -> 0xFFD21F;
             default -> color;
         };
     }
@@ -223,7 +226,7 @@ public enum Power implements StringRepresentable {
         return switch (this) {
             // (A custom hero flies only if Flight is one of its powers: PowerTicker asks its definition.)
             case MAGNETO, SCARLET_WITCH, VISION, BILLY, THOR, PHOENIX, ULTRON, APOCALYPSE, AGATHA, CUSTOM,
-                    DOCTOR_STRANGE, IRON_MAN, FALCON, LOVE, JIM_HAMMOND, STORM, ICEMAN, ROGUE, HUMAN_TORCH, DOCTOR_DOOM, DOOM_WITCH -> true;
+                    DOCTOR_STRANGE, IRON_MAN, FALCON, LOVE, JIM_HAMMOND, STORM, ICEMAN, ROGUE, HUMAN_TORCH, DOCTOR_DOOM, DOOM_WITCH, SENTRY -> true;
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, HEIMDALL, ODIN, HELA,
                     HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST, GAMBIT, MYSTIQUE, SHANG_CHI, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN,
                     THING -> false;
@@ -257,6 +260,7 @@ public enum Power implements StringRepresentable {
             case HUMAN_TORCH -> com.kolodkingal.enhanced.config.JimConfig.FLIGHT_SPEED.get().floatValue();
             // (3.29: Doctor Doom and his witches fly as Agatha does)
             case DOCTOR_DOOM, DOOM_WITCH -> AgathaConfig.FLIGHT_SPEED.get().floatValue();
+            case SENTRY -> com.kolodkingal.enhanced.sentry.SentryAbilities.FLIGHT_SPEED;
             case ROGUE -> 0.05F; // (3.23.1: she flies only with a flier's power, at his speed: PowerTicker asks RogueAbilities)
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, HEIMDALL, ODIN, HELA,
                     HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, BEAST, GAMBIT, MYSTIQUE, SHANG_CHI, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN,
@@ -269,7 +273,7 @@ public enum Power implements StringRepresentable {
         return switch (this) {
             case MAGNETO -> 5;
             case SCARLET_WITCH, VISION, BILLY, THOR, PHOENIX, ULTRON, APOCALYPSE, AGATHA, DOCTOR_STRANGE, IRON_MAN,
-                    FALCON, LOVE, JIM_HAMMOND, STORM, ICEMAN, HUMAN_TORCH, DOCTOR_DOOM, DOOM_WITCH -> 2;
+                    FALCON, LOVE, JIM_HAMMOND, STORM, ICEMAN, HUMAN_TORCH, DOCTOR_DOOM, DOOM_WITCH, SENTRY -> 2;
             // (A custom hero's Flight is on whichever key its player put it; 3.6: all five of the Hulk's keys are
             // rows; 3.7: and Wolverine's and Deadpool's; 3.8: and Captain America's and Red Hulk's.)
             case NONE, QUICKSILVER, TOMMY, LOKI, SPIDER_MAN, THANOS, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN, HELA,
