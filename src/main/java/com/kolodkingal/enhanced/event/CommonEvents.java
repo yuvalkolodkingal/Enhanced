@@ -254,6 +254,8 @@ public final class CommonEvents {
             event.setAmount(com.kolodkingal.enhanced.ability.Demiurge.outgoing(event.getEntity(), event.getSource(), event.getAmount()));
             // (3.19) and Ultimate Wanda's (and a body she steers)
             event.setAmount(com.kolodkingal.enhanced.ability.UltimateWanda.outgoing(event.getEntity(), event.getSource(), event.getAmount()));
+            // (3.38) and whoever is in a universe of his own making is mightier there
+            event.setAmount(com.kolodkingal.enhanced.multiverse.made.MadeLife.blow(event.getEntity(), event.getSource(), event.getAmount()));
             // (3.33) whom Mystique strikes knows her; who still takes her for an animal doesn't strike her
             if (com.kolodkingal.enhanced.mystique.Unnoticed.onBlow(event.getEntity(), event.getSource())) {
                 event.setCanceled(true);

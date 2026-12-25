@@ -376,6 +376,9 @@ public final class ClientSetup {
         // ===== the nexus (3.19.2) =====
         registrar.dimensionEffects(Enhanced.id("nexus"),
                 new com.kolodkingal.enhanced.client.nexus.NexusSkyEffects());
+        // ===== the universes Wanda and Billy make (3.38) =====
+        registrar.dimensionEffects(Enhanced.id("made"),
+                new com.kolodkingal.enhanced.client.world.MadeSkyEffects());
     }
 
     /** Frost Giant skins are painted from the current textures, so new resource packs mean painting them again. */

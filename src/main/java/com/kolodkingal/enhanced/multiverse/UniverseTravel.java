@@ -1,6 +1,8 @@
 package com.kolodkingal.enhanced.multiverse;
 
 import com.kolodkingal.enhanced.ability.Demiurge;
+import com.kolodkingal.enhanced.multiverse.made.MadeUniverses;
+import com.kolodkingal.enhanced.multiverse.made.UniverseRules;
 import com.kolodkingal.enhanced.network.UniverseScreenPayload;
 import com.kolodkingal.enhanced.platform.net.Net;
 import com.kolodkingal.enhanced.hex.HexManager;
@@ -103,6 +105,9 @@ public final class UniverseTravel {
         }
         List<Integer> universes = new ArrayList<>(Multiverse.DESTINATIONS);
         universes.add(whatIf);
+        // (3.38) and the universes he made himself, the newest first (the older ones by their names)
+        MadeUniverses.of(player.getUUID(), false).stream().limit(UniverseScreenPayload.MAX_MADE)
+                .forEach(made -> universes.add(made.universe()));
         List<UniverseScreenPayload.UniverseOption> options = new ArrayList<>();
         for (int universe : universes) {
             String reason = reasonAgainst(player, universe);
@@ -156,7 +161,9 @@ public final class UniverseTravel {
         if (pending == null || player.level().getGameTime() > pending.until() || words.isBlank() || player.isSpectator()) {
             return;
         }
-        go(player, pending, Multiverse.named(words));
+        // (3.38) a universe someone made is reached by its name
+        MadeUniverses.Made made = MadeUniverses.named(words, player.getUUID());
+        go(player, pending, made != null ? made.universe() : Multiverse.named(words));
     }
 
     private static void go(ServerPlayer player, Pending pending, int universe) {
@@ -202,8 +209,14 @@ public final class UniverseTravel {
             level.getChunk(arrival);
             return new SpaceRealms.Arrival(level, gate, com.kolodkingal.enhanced.latveria.world.LatveriaPlan.ARRIVAL_YAW);
         }
+        if (level.dimension() == MadeUniverses.ASGARD_KEY) {
+            return new SpaceRealms.Arrival(level, MadeUniverses.city(universe), 180.0F);
+        }
         BlockPos around;
-        if (Multiverse.isWhatIf(universe)) {
+        if (MadeUniverses.isNumber(universe)) {
+            // (3.38) the first time its middle, always the same place; then where he last was
+            around = LAST.getOrDefault(player.getUUID(), Map.of()).getOrDefault(universe, MadeUniverses.centre(universe));
+        } else if (Multiverse.isWhatIf(universe)) {
             BlockPos centre = Multiverse.centreOf(universe);
             around = centre.offset(player.getRandom().nextInt(129) - 64, 0, player.getRandom().nextInt(129) - 64);
         } else if (sameEarth) {
@@ -234,12 +247,12 @@ public final class UniverseTravel {
             return floor == null ? null : new SpaceRealms.Arrival(level, floor, player.getYRot());
         }
         BlockPos land = land(level, around);
-        boolean islands = level.dimension() == Multiverse.VOID_KEY;
+        boolean islands = level.dimension() == Multiverse.VOID_KEY || level.dimension() == MadeUniverses.END_KEY;
         Vec3 spot = SpaceRealms.surfaceNear(level, player, land, land.equals(around) && !islands ? 24 : 8);
         if (spot == null && !land.equals(around) && !islands) {
             spot = SpaceRealms.surfaceNear(level, player, around, 8);
         }
-        if (spot == null && Multiverse.isRandomDimension(level.dimension())) {
+        if (spot == null && (Multiverse.isRandomDimension(level.dimension()) || MadeUniverses.isDimension(level.dimension()))) {
             // Islands over the void with none near, or a hollow world without a floor: a landing of the land's own stone.
             spot = landing(level, around.atY(islands ? 70 : Math.max(level.getSeaLevel() + 8, 72)));
         }
@@ -385,6 +398,49 @@ public final class UniverseTravel {
     }
 
     /**
+     * (3.38) Whether the player can make universes of his own (and summon people into them): Wanda or Billy, any form of
+     * them, or a custom hero with their chaos portal. Not Doctor Doom, whose portal is only a way.
+     */
+    public static boolean makesUniverses(Player player) {
+        com.kolodkingal.enhanced.power.Power power = com.kolodkingal.enhanced.power.Powers.power(player);
+        return power == com.kolodkingal.enhanced.power.Power.SCARLET_WITCH || power == com.kolodkingal.enhanced.power.Power.BILLY
+                || chaosCard(player) != null;
+    }
+
+    /** Player -> when he may make the next universe (game time): the button is not a flood of worlds. */
+    private static final Map<UUID, Long> MAKING = new HashMap<>();
+    private static final int MAKE_PAUSE = 60;
+
+    /**
+     * (3.38) "Create World": a universe by the rules the player chose, his own, and a pair of portals to it. Returns it, or
+     * null when he may not make one.
+     */
+    @Nullable
+    public static MadeUniverses.Made make(ServerPlayer player, UniverseRules rules) {
+        long now = player.level().getGameTime();
+        Long next = MAKING.get(player.getUUID());
+        if (!makesUniverses(player) || player.isSpectator() || next != null && now < next && next - now <= MAKE_PAUSE) {
+            return null;
+        }
+        MAKING.put(player.getUUID(), now + MAKE_PAUSE);
+        UniverseRules sane = rules.sane();
+        if (player.server.getLevel(MadeUniverses.KEYS.get(sane.style())) == null) {
+            player.displayClientMessage(Component.translatable("message.enhanced.multiverse.no_world"), true);
+            return null;
+        }
+        MadeUniverses.Made made = MadeUniverses.add(player, sane);
+        if (made == null) {
+            player.displayClientMessage(Component.translatable("message.enhanced.made_universe.too_many", MadeUniverses.EACH), true);
+            return null;
+        }
+        PENDING.remove(player.getUUID());
+        player.displayClientMessage(Component.translatable("message.enhanced.made_universe.made", Component.literal(made.rules().name()))
+                .withStyle(ChatFormatting.AQUA), false);
+        portals(player, made.universe(), chaosColor(player));
+        return made;
+    }
+
+    /**
      * Whether the player is Wanda or Billy (any form of them), whose own magic opens portals to other universes (3.29: or
      * Doctor Doom, whose Sneak + V opens them in his green; 3.34.4: or anyone else with his portal, {@link #doomsPortal}).
      */
@@ -434,6 +490,12 @@ public final class UniverseTravel {
      * magic. Returns whether it opened (else the key is their telekinesis, as ever).
      */
     public static boolean chaosKey(ServerPlayer player) {
+        // (3.38) looking straight up instead, in a universe of one's own: whom to summon there
+        if (player.getXRot() <= -LOOK_DOWN && com.kolodkingal.enhanced.multiverse.made.Summons.can(player)
+                && !com.kolodkingal.enhanced.ability.Telekinesis.isHolding(player)) {
+            Net.sendToPlayer(player, new com.kolodkingal.enhanced.network.SummonScreenPayload());
+            return true;
+        }
         if (!chaosWitch(player) || !looksDown(player) || player.isSpectator()
                 || com.kolodkingal.enhanced.ability.Telekinesis.isHolding(player)) {
             return false;
@@ -505,6 +567,7 @@ public final class UniverseTravel {
 
     static void forget(Player player) {
         PENDING.remove(player.getUUID());
+        MAKING.remove(player.getUUID());
     }
 
     /** A rising spiral of light round someone who goes or comes. */

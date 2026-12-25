@@ -84,6 +84,7 @@ event net.neoforged.neoforge.event.entity.ProjectileImpactEvent -> com.kolodking
     NORMAL - com.kolodkingal.enhanced.shangchi.ShangChiEvents#onProjectile
 event net.neoforged.neoforge.event.entity.item.ItemTossEvent -> com.kolodkingal.enhanced.platform.event.ItemTossEvent
     HIGHEST - com.kolodkingal.enhanced.road.RoadRules#onToss
+    NORMAL - com.kolodkingal.enhanced.multiverse.made.MadeLife#onToss
 event net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent -> com.kolodkingal.enhanced.platform.event.FinalizeSpawnEvent
     NORMAL - com.kolodkingal.enhanced.asgard.AsgardRules#onFinalizeSpawn
     NORMAL - com.kolodkingal.enhanced.vishanti.WardEvents#onFinalizeSpawn
@@ -320,6 +321,7 @@ event net.neoforged.neoforge.event.entity.player.PlayerEvent$PlayerLoggedInEvent
     NORMAL - com.kolodkingal.enhanced.eternity.EternityEvents#onLogin
     NORMAL - com.kolodkingal.enhanced.mind.MindEvents#onLogin
     NORMAL - com.kolodkingal.enhanced.balance.BalanceEvents#onLogin
+    NORMAL - com.kolodkingal.enhanced.multiverse.made.MadeLife#onLogin
 event net.neoforged.neoforge.event.entity.player.PlayerEvent$PlayerLoggedOutEvent -> com.kolodkingal.enhanced.platform.event.PlayerEvent$PlayerLoggedOutEvent
     NORMAL - com.kolodkingal.enhanced.asgard.npc.AsgardNpcEvents#onLogout
     NORMAL - com.kolodkingal.enhanced.school.LabEvents#onLogout
@@ -466,6 +468,7 @@ event net.neoforged.neoforge.event.server.ServerStartedEvent -> com.kolodkingal.
     NORMAL - com.kolodkingal.enhanced.stones.StoneSites#onServerStarted
     NORMAL - com.kolodkingal.enhanced.road.RoadEvents#onServerStarted
     NORMAL - com.kolodkingal.enhanced.music.MusicEvents#onServerStarted
+    NORMAL - com.kolodkingal.enhanced.multiverse.made.MadeLife#onServerStarted
 event net.neoforged.neoforge.event.server.ServerStartingEvent -> com.kolodkingal.enhanced.platform.event.ServerStartingEvent
     HIGH - com.kolodkingal.enhanced.boss.ArenaLoansRecovery#onServerStarting
     HIGH - com.kolodkingal.enhanced.boss.ArenaJournalWriter#onServerStarting
@@ -885,6 +888,7 @@ event net.neoforged.neoforge.event.entity.ProjectileImpactEvent -> com.kolodking
     NORMAL - com.kolodkingal.enhanced.shangchi.ShangChiEvents#onProjectile
 event net.neoforged.neoforge.event.entity.item.ItemTossEvent -> com.kolodkingal.enhanced.platform.event.ItemTossEvent
     HIGHEST - com.kolodkingal.enhanced.road.RoadRules#onToss
+    NORMAL - com.kolodkingal.enhanced.multiverse.made.MadeLife#onToss
 event net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent -> com.kolodkingal.enhanced.platform.event.FinalizeSpawnEvent
     NORMAL - com.kolodkingal.enhanced.asgard.AsgardRules#onFinalizeSpawn
     NORMAL - com.kolodkingal.enhanced.vishanti.WardEvents#onFinalizeSpawn
@@ -1119,6 +1123,7 @@ event net.neoforged.neoforge.event.entity.player.PlayerEvent$PlayerLoggedInEvent
     NORMAL - com.kolodkingal.enhanced.eternity.EternityEvents#onLogin
     NORMAL - com.kolodkingal.enhanced.mind.MindEvents#onLogin
     NORMAL - com.kolodkingal.enhanced.balance.BalanceEvents#onLogin
+    NORMAL - com.kolodkingal.enhanced.multiverse.made.MadeLife#onLogin
 event net.neoforged.neoforge.event.entity.player.PlayerEvent$PlayerLoggedOutEvent -> com.kolodkingal.enhanced.platform.event.PlayerEvent$PlayerLoggedOutEvent
     NORMAL - com.kolodkingal.enhanced.asgard.npc.AsgardNpcEvents#onLogout
     NORMAL - com.kolodkingal.enhanced.school.LabEvents#onLogout
@@ -1265,6 +1270,7 @@ event net.neoforged.neoforge.event.server.ServerStartedEvent -> com.kolodkingal.
     NORMAL - com.kolodkingal.enhanced.stones.StoneSites#onServerStarted
     NORMAL - com.kolodkingal.enhanced.road.RoadEvents#onServerStarted
     NORMAL - com.kolodkingal.enhanced.music.MusicEvents#onServerStarted
+    NORMAL - com.kolodkingal.enhanced.multiverse.made.MadeLife#onServerStarted
 event net.neoforged.neoforge.event.server.ServerStartingEvent -> com.kolodkingal.enhanced.platform.event.ServerStartingEvent
     HIGH - com.kolodkingal.enhanced.boss.ArenaLoansRecovery#onServerStarting
     HIGH - com.kolodkingal.enhanced.boss.ArenaJournalWriter#onServerStarting

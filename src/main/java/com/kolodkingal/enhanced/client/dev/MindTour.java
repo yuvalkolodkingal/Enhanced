@@ -2691,6 +2691,98 @@ public final class MindTour {
         shot("s7_own_stand", 5);
     }
 
+    /**
+     * (3.38) -Denhanced.mindtour.mode=worlds: Wanda's Multiverse screen, the maker's screen page by page (each page is
+     * reached by a click on its button), a universe of each style by day and at night, and the people summoned into one.
+     */
+    private static void worlds() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            p.getAbilities().mayfly = true;
+            com.kolodkingal.enhanced.power.Powers.setPower(p, com.kolodkingal.enhanced.power.Power.SCARLET_WITCH);
+        }, 20);
+        chaosScreen("a1_screen");
+        client(com.kolodkingal.enhanced.client.screen.UniverseMakerScreen::open, 10);
+        shot("a2_rules", 4);
+        press("screen.enhanced.universe_maker.style.asgard");
+        press("screen.enhanced.universe_maker.gravity.on");
+        shot("a3_rules_asgard", 4);
+        press("screen.enhanced.universe_maker.page.sky");
+        client(() -> {
+            var screen = Minecraft.getInstance().screen;
+            screen.mouseClicked(screen.width / 2.0 - 150.0, 75.0, 0);
+        }, 5);
+        shot("a4_sky", 4);
+        press("screen.enhanced.universe_maker.page.creatures");
+        client(() -> {
+            var screen = Minecraft.getInstance().screen;
+            screen.mouseClicked(screen.width / 2.0, 80.0, 0);
+        }, 10);
+        shot("a5_creatures", 4);
+        client(() -> Minecraft.getInstance().screen.mouseScrolled(100.0, 100.0, 0.0, -1.0), 10);
+        shot("a6_creatures", 4);
+        client(() -> Minecraft.getInstance().setScreen(null), 2);
+        int[][] looks = {{0, 0xE53935, 0x43A047, 0xD81B60}, {1, 0x8E24AA, 0x00ACC1, 0xFDD835}, {2, 0xFB8C00, 0xFFFFFF, 0x3FA9F5},
+                {3, 0x00ACC1, 0xE53935, 0xA5E887}};
+        String[] names = {"normal", "nether", "end", "asgard"};
+        for (int[] look : looks) {
+            int style = look[0];
+            server(p -> {
+                var made = com.kolodkingal.enhanced.multiverse.made.MadeUniverses.add(p, com.kolodkingal.enhanced.multiverse.made.UniverseRules.DEFAULT
+                        .withStyle(style).withResources(10).withGravity(style != 0).withColours(look[1], look[2], look[3]).withName("World " + names[style]));
+                var arrival = com.kolodkingal.enhanced.multiverse.UniverseTravel.arrival(p, made.universe());
+                p.server.overworld().setDayTime(1500L);
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+                p.teleportTo(arrival.level(), arrival.spot().x, arrival.spot().y + (style == 3 ? 12.0 : 5.0), arrival.spot().z, style == 3 ? 180.0F : -90.0F, -8.0F);
+            }, 200);
+            shot("b" + style + "_" + names[style] + "_day", 4);
+            server(p -> p.server.overworld().setDayTime(13800L), 40);
+            shot("b" + style + "_" + names[style] + "_night", 4);
+            if (style == 0) {
+                server(p -> {
+                    p.server.overworld().setDayTime(4000L);
+                    p.setXRot(35.0F);
+                    p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot(), 35.0F);
+                }, 20);
+                client(com.kolodkingal.enhanced.client.screen.SummonScreen::open, 20);
+                shot("c1_summon", 4);
+                client(() -> Minecraft.getInstance().screen.mouseScrolled(100.0, 100.0, 0.0, -1.0), 10);
+                shot("c2_summon", 4);
+                client(() -> Minecraft.getInstance().setScreen(null), 2);
+                server(p -> {
+                    for (int kind : new int[]{0, 1, 10, 11, 12, 13}) {
+                        com.kolodkingal.enhanced.multiverse.made.Summons.choose(p, kind, false);
+                    }
+                    for (int i = 0; i < 8; i++) {
+                        p.drop(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND), true, true);
+                    }
+                }, 40);
+                shot("c3_summoned", 4);
+                chaosScreen("c4_screen_in_own");
+                client(() -> Minecraft.getInstance().setScreen(null), 2);
+            }
+        }
+        client(() -> Minecraft.getInstance().stop(), 40);
+    }
+
+    /** Presses the button with these words on the open screen. */
+    private static void press(String key) {
+        client(() -> {
+            String words = net.minecraft.network.chat.Component.translatable(key).getString();
+            for (var child : java.util.List.copyOf(Minecraft.getInstance().screen.children())) {
+                if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget && widget.getMessage().getString().equals(words)) {
+                    double x = widget.getX() + 3.0;
+                    double y = widget.getY() + 3.0;
+                    widget.mouseClicked(x, y, 0);
+                    return;
+                }
+            }
+            com.kolodkingal.enhanced.Enhanced.LOGGER.error("Mind tour: no button {}", words);
+        }, 4);
+    }
+
     /** (3.37) -Denhanced.mindtour.mode=sentry: the Sentry's looks and the Void's, his powers, and the meter as it fills. */
     private static void sentry() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
@@ -3045,6 +3137,10 @@ public final class MindTour {
         }
         if ("gambit".equals(System.getProperty("enhanced.mindtour.mode"))) {
             gambitPowers();
+            return;
+        }
+        if ("worlds".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            worlds();
             return;
         }
         if ("sentry".equals(System.getProperty("enhanced.mindtour.mode"))) {

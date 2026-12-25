@@ -3,6 +3,7 @@ package com.kolodkingal.enhanced.asgard.build;
 import com.kolodkingal.enhanced.asgard.AsgardTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -18,9 +19,14 @@ import org.jetbrains.annotations.Nullable;
  * never outside it, so any chunk is built alone. Blocks with a block entity get its data (or an empty one, made when the
  * chunk is finished); fences, panes, walls and stairs are marked so that their shapes join their neighbours when the
  * chunk is finished. The land's columns of the chunk and its border are cached ({@link #column}).
+ *
+ * <p>(3.38) The city can stand elsewhere (a universe of Asgard's style, {@code multiverse.made}): the canvas keeps the
+ * plan's own coordinates, and writes into a chunk that lies {@code shiftX}, {@code shiftZ} blocks (whole chunks) from them.
  */
 public final class CityCanvas {
     private final ChunkAccess chunk;
+    private final int shiftX;
+    private final int shiftZ;
     private final int minX;
     private final int minZ;
     private final BoundingBox box;
@@ -28,14 +34,26 @@ public final class CityCanvas {
     private final AsgardTerrain.Column[] columns = new AsgardTerrain.Column[18 * 18];
 
     public CityCanvas(ChunkAccess chunk) {
+        this(chunk, 0, 0);
+    }
+
+    public CityCanvas(ChunkAccess chunk, int shiftX, int shiftZ) {
         this.chunk = chunk;
-        this.minX = chunk.getPos().getMinBlockX();
-        this.minZ = chunk.getPos().getMinBlockZ();
+        this.shiftX = shiftX;
+        this.shiftZ = shiftZ;
+        this.minX = chunk.getPos().getMinBlockX() - shiftX;
+        this.minZ = chunk.getPos().getMinBlockZ() - shiftZ;
         this.box = new BoundingBox(minX, chunk.getMinBuildHeight(), minZ, minX + 15, chunk.getMaxBuildHeight() - 1, minZ + 15);
     }
 
+    /** The chunk that is built. */
     public ChunkAccess chunk() {
         return chunk;
+    }
+
+    /** The chunk of the plan that is drawn here ({@code ChunkPos.toLong}): the chunk's own, unless the city is moved. */
+    public long planChunk() {
+        return ChunkPos.asLong(minX >> 4, minZ >> 4);
     }
 
     /** The chunk's box (all heights). */
@@ -80,7 +98,7 @@ public final class CityCanvas {
         if (!contains(x, y, z)) {
             return Blocks.AIR.defaultBlockState();
         }
-        return chunk.getBlockState(at.set(x, y, z));
+        return chunk.getBlockState(at.set(x + shiftX, y, z + shiftZ));
     }
 
     /** Sets a block (inside the chunk only). */
@@ -93,13 +111,13 @@ public final class CityCanvas {
         if (!contains(x, y, z)) {
             return;
         }
-        at.set(x, y, z);
+        at.set(x + shiftX, y, z + shiftZ);
         BlockState old = chunk.setBlockState(at, state, false);
         if (state.hasBlockEntity()) {
             CompoundTag tag = data == null ? new CompoundTag() : data.copy();
-            tag.putInt("x", x);
+            tag.putInt("x", x + shiftX);
             tag.putInt("y", y);
-            tag.putInt("z", z);
+            tag.putInt("z", z + shiftZ);
             if (!tag.contains("id")) {
                 tag.putString("id", "DUMMY");
             }

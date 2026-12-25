@@ -120,6 +120,7 @@ public final class BillyAbilities {
             case 2 -> PowerTicker.toggleFlight(player);
             case 3 -> {
                 // (3.27.2) Sneak + V looking straight down, nothing in his grip: his portals to the other universes
+                // (3.38: looking straight up in a universe of his own: whom to summon there)
                 if (alt && com.kolodkingal.enhanced.multiverse.UniverseTravel.chaosKey(player)) {
                     return;
                 }
@@ -174,7 +175,8 @@ public final class BillyAbilities {
      */
     public static boolean blockLiftReady(ServerPlayer player) {
         Spells spells = SPELLS.get(player.getUUID());
-        return spells == null || player.level().getGameTime() >= spells.blockReady;
+        return spells == null || player.level().getGameTime() >= spells.blockReady
+                || com.kolodkingal.enhanced.multiverse.made.MadeUniverses.inOwn(player); // (3.38: no waiting in a universe of his own)
     }
 
     /** He just tore a block out of the ground: the next one waits for {@code billy.blockLiftCooldown}. */
