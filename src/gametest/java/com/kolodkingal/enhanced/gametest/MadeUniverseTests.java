@@ -230,6 +230,12 @@ public final class MadeUniverseTests {
         check(Limits.of(billy).limited(), "Billy has his limits at home");
         enter(billy, UniverseRules.DEFAULT);
         check(!Limits.of(billy).limited(), "and none in the universe he made");
+        BlockPos before = BlockPos.containing(billy.getEyePosition()).above(3);
+        billy.serverLevel().setBlock(before, Blocks.OBSIDIAN.defaultBlockState(), 3);
+        TestKit.lookAt(billy, Vec3.atCenterOf(before));
+        com.kolodkingal.enhanced.ability.BlockLifting.tryLift(billy, com.kolodkingal.enhanced.ability.Telekinesis.Mode.BILLY);
+        check(billy.serverLevel().getBlockState(before).isAir() && com.kolodkingal.enhanced.ability.Telekinesis.isHolding(billy),
+                "he tears obsidian out of it");
         guest.teleportTo(billy.serverLevel(), billy.getX(), billy.getY(), billy.getZ(), 0.0F, 0.0F);
         check(Limits.of(guest).limited(), "a guest has his own as ever");
         net.minecraft.world.damagesource.DamageSource his = billy.damageSources().playerAttack(billy);

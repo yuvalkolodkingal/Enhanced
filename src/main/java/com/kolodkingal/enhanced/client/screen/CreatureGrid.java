@@ -29,8 +29,8 @@ import java.util.function.IntPredicate;
  * their page is first shown and are in no world; one that cannot be drawn leaves its box with its name alone.
  */
 final class CreatureGrid {
-    /** Someone in the grid: his name, and what makes his model. */
-    record Entry(Component name, Function<Level, ? extends net.minecraft.world.entity.Entity> maker) {
+    /** Someone in the grid: his name, his model's size (1: by its box; one drawn bigger than his box has less) and its maker. */
+    record Entry(Component name, float scale, Function<Level, ? extends net.minecraft.world.entity.Entity> maker) {
     }
 
     private static final int GAP = 4;
@@ -112,8 +112,11 @@ final class CreatureGrid {
             int room = cellHeight - NAME - 6;
             LivingEntity model = model(index);
             if (model != null) {
-                float tall = Math.max(model.getBbHeight(), model.getBbWidth() * 0.8F);
-                float size = Math.min(room / Math.max(0.4F, tall), room * 1.1F);
+                // (a model is a little taller than its box, and an animal twice as long, with its head before it)
+                boolean person = model.getBbHeight() > model.getBbWidth() * 2.0F;
+                float tall = model.getBbHeight() * (person ? 1.18F : 1.3F);
+                float wide = model.getBbWidth() * (person ? 1.6F : 2.1F);
+                float size = Math.min(Math.min(room / tall, (cellWidth - 4) / wide), room * 1.1F) * entry.scale();
                 g.enableScissor(left + 1, top + 1, left + cellWidth - 1, top + cellHeight - NAME);
                 if (!draw(g, model, left + cellWidth / 2, top + cellHeight - NAME - 3, size, (ticks + partialTick) * 1.6F + slot * 25.0F,
                         partialTick)) {

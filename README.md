@@ -75,6 +75,20 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.38.0
+
+The server and every player need 3.38.0 (network protocol 65).
+
+**[Make your own universe](docs/wiki/Multiverse.md#a-universe-by-your-own-rules)**, as the Scarlet Witch or Billy. Sneak + V at your feet opens the Multiverse screen, and its last window is new: **Create a universe**.
+
+* **You write its rules:** monsters or none, gravity or none (what you throw floats, you jump sky high and sink slowly), how rich it is from 1 to 10 (ores, food, plants, forests), and whether its Infinity Stones are in it.
+* **Its land:** the normal world, the Nether, the End or Asgard with its city.
+* **Its animals:** look at every one of them, live, and cross out whoever should not be there.
+* **Its sky:** choose the colour of the sky, of the sun and of the moon.
+* **Create World** makes it and opens a portal to it. You can go back to it from the Multiverse screen at any time.
+* **It is yours:** there you hit twice as hard, take half the damage, and your Build Magic has no limits.
+* **Summon characters** into it: Professor X, Heimdall, Odin and the people of Asgard, of Hydra's world, of the zombies' and more, thirty in all.
+
 ## What's new in 3.37.0
 
 The server and every player need 3.37.0 (network protocol 64).

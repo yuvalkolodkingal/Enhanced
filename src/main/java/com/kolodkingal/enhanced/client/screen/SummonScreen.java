@@ -21,7 +21,7 @@ public class SummonScreen extends Screen {
     private static boolean crowd;
 
     private final CreatureGrid grid = new CreatureGrid(Summons.KINDS.stream()
-            .map(kind -> new CreatureGrid.Entry(kind.name(), level -> kind.maker().apply(level, 0))).toList());
+            .map(kind -> new CreatureGrid.Entry(kind.name(), kind.id().equals("ben") ? 0.75F : 1.0F, level -> kind.maker().apply(level, 0))).toList());
 
     public SummonScreen() {
         super(Component.translatable("screen.enhanced.summon.title"));
@@ -57,8 +57,8 @@ public class SummonScreen extends Screen {
         }).selected(crowd));
         addRenderableWidget(new CreatorUi.BigButton(x + w - side, foot, side, 20, Component.translatable("screen.enhanced.summon.away"), null,
                 0xFF7070, () -> send(Summons.AWAY)));
-        addRenderableWidget(new CreatorUi.BigButton(width / 2 - 48, foot, 20, 20, Component.literal("<"), null, ACCENT, () -> grid.turn(-1)));
-        addRenderableWidget(new CreatorUi.BigButton(width / 2 + 28, foot, 20, 20, Component.literal(">"), null, ACCENT, () -> grid.turn(1)));
+        addRenderableWidget(new CreatorUi.BigButton(width / 2 - 48, foot, 20, 20, Component.literal("\u25C0"), null, ACCENT, () -> grid.turn(-1)));
+        addRenderableWidget(new CreatorUi.BigButton(width / 2 + 28, foot, 20, 20, Component.literal("\u25B6"), null, ACCENT, () -> grid.turn(1)));
     }
 
     private void send(int index) {

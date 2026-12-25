@@ -253,14 +253,14 @@ public class UniverseMakerScreen extends Screen {
         if (grid == null || kinds.isEmpty() || gridMonsters != rules.monsters()) {
             listKinds();
             gridMonsters = rules.monsters();
-            grid = new CreatureGrid(kinds.stream().map(type -> new CreatureGrid.Entry(type.getDescription(), level -> type.create(level))).toList());
+            grid = new CreatureGrid(kinds.stream().map(type -> new CreatureGrid.Entry(type.getDescription(), 1.0F, level -> type.create(level))).toList());
         }
         int y = TOP + 14;
         grid.layout(x, y, right() - x, height - FOOT - 22 - y);
         int row = height - FOOT - 19;
         int side = Math.min(100, (right() - x) / 4);
-        addRenderableWidget(new CreatorUi.BigButton(width / 2 - 52, row, 20, 18, Component.literal("<"), null, ACCENT, () -> grid.turn(-1)));
-        addRenderableWidget(new CreatorUi.BigButton(width / 2 + 32, row, 20, 18, Component.literal(">"), null, ACCENT, () -> grid.turn(1)));
+        addRenderableWidget(new CreatorUi.BigButton(width / 2 - 52, row, 20, 18, Component.literal("\u25C0"), null, ACCENT, () -> grid.turn(-1)));
+        addRenderableWidget(new CreatorUi.BigButton(width / 2 + 32, row, 20, 18, Component.literal("\u25B6"), null, ACCENT, () -> grid.turn(1)));
         addRenderableWidget(new CreatorUi.BigButton(x, row, side, 18, Component.translatable("screen.enhanced.universe_maker.all"), null,
                 GOOD, () -> set(rules.withBanned(java.util.Set.of()))));
         addRenderableWidget(new CreatorUi.BigButton(right() - side, row, side, 18, Component.translatable("screen.enhanced.universe_maker.none"),

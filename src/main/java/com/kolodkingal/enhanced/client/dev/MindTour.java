@@ -2732,17 +2732,26 @@ public final class MindTour {
                 var made = com.kolodkingal.enhanced.multiverse.made.MadeUniverses.add(p, com.kolodkingal.enhanced.multiverse.made.UniverseRules.DEFAULT
                         .withStyle(style).withResources(10).withGravity(style != 0).withColours(look[1], look[2], look[3]).withName("World " + names[style]));
                 var arrival = com.kolodkingal.enhanced.multiverse.UniverseTravel.arrival(p, made.universe());
-                p.server.overworld().setDayTime(1500L);
+                p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack().withSuppressedOutput(), "time set 1500");
                 p.getAbilities().flying = true;
                 p.onUpdateAbilities();
                 p.teleportTo(arrival.level(), arrival.spot().x, arrival.spot().y + (style == 3 ? 12.0 : 5.0), arrival.spot().z, style == 3 ? 180.0F : -90.0F, -8.0F);
             }, 200);
             shot("b" + style + "_" + names[style] + "_day", 4);
-            server(p -> p.server.overworld().setDayTime(13800L), 40);
+            server(p -> p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack().withSuppressedOutput(), "time set 13800"), 40);
             shot("b" + style + "_" + names[style] + "_night", 4);
+            if (style == 3) {
+                server(p -> {
+                    p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack().withSuppressedOutput(), "time set 4000");
+                    BlockPos centre = com.kolodkingal.enhanced.multiverse.made.MadeUniverses.centre(
+                            com.kolodkingal.enhanced.multiverse.Multiverse.universeAt(p.level(), p.blockPosition()));
+                    p.connection.teleport(centre.getX() + 90.0, 150.0, centre.getZ() + 90.0, 135.0F, 20.0F);
+                }, 260);
+                shot("b3_asgard_city", 4);
+            }
             if (style == 0) {
                 server(p -> {
-                    p.server.overworld().setDayTime(4000L);
+                    p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack().withSuppressedOutput(), "time set 4000");
                     p.setXRot(35.0F);
                     p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot(), 35.0F);
                 }, 20);

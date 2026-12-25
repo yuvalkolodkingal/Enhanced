@@ -56,7 +56,7 @@ public final class BlockLifting {
         boolean magneto = mode == Telekinesis.Mode.MAGNETO;
         BlockHitResult hit = magneto
                 ? Raycasts.metalBlock(player, EnhancedConfig.MAGNETO_BLOCK_LIFT_RANGE.get(), 1.0F)
-                : Raycasts.block(player, billy ? EnhancedConfig.BILLY_BLOCK_LIFT_RANGE.get() : EnhancedConfig.BLOCK_LIFT_RANGE.get(), 1.0F);
+                : Raycasts.block(player, unbound(player) ? UNBOUND_RANGE : billy ? EnhancedConfig.BILLY_BLOCK_LIFT_RANGE.get() : EnhancedConfig.BLOCK_LIFT_RANGE.get(), 1.0F);
         if (hit.getType() != HitResult.Type.BLOCK) {
             return false;
         }
@@ -70,7 +70,7 @@ public final class BlockLifting {
         // A door's upper half leaves with it: what is asked of the cell is asked of both.
         BlockPos top = isDoor(state) ? pos.above() : null;
         String refused = magneto ? metalRefusal(level, pos, state) : null;
-        if (refused == null && !canLift(level, pos, state, mode)) {
+        if (refused == null && !(unbound(player) ? canLift(level, pos, state, mode, true) : canLift(level, pos, state, mode))) {
             refused = "message.enhanced.telekinesis.too_strong";
         }
         if (refused == null && (BossFights.hidesGround(level, pos) || (top != null && BossFights.hidesGround(level, top)))) {
@@ -110,6 +110,15 @@ public final class BlockLifting {
         level.addFreshEntity(entity);
         take(player, entity, state, mode);
         return true;
+    }
+
+    /** How far Wanda and Billy take a block from in a universe they made. */
+    private static final double UNBOUND_RANGE = 64.0;
+
+    /** (3.38) Whether nothing limits what he tears out: Wanda or Billy in a universe he made himself. */
+    private static boolean unbound(ServerPlayer player) {
+        return com.kolodkingal.enhanced.multiverse.made.MadeUniverses.inOwn(player)
+                && com.kolodkingal.enhanced.multiverse.UniverseTravel.makesUniverses(player);
     }
 
     /** The lifted block is held: piglins whose gold it was are angered, and Billy's magic needs its moment. */
@@ -174,7 +183,13 @@ public final class BlockLifting {
      * lower half at {@code pos}, with its upper half above.
      */
     public static boolean canLift(ServerLevel level, BlockPos pos, BlockState state, Telekinesis.Mode mode) {
-        if (state.isAir() || state.getBlock() instanceof LiquidBlock || state.hasBlockEntity() || state.is(ModTags.TELEKINESIS_IMMOVABLE)) {
+        return canLift(level, pos, state, mode, false);
+    }
+
+    /** The same; {@code unbound}, however hard the block is, short of one that nothing breaks (3.38). */
+    private static boolean canLift(ServerLevel level, BlockPos pos, BlockState state, Telekinesis.Mode mode, boolean unbound) {
+        if (state.isAir() || state.getBlock() instanceof LiquidBlock || state.hasBlockEntity()
+                || state.is(ModTags.TELEKINESIS_IMMOVABLE) && !unbound) {
             return false;
         }
         // Two-block-tall things (doors, tall flowers) and beds would be torn in half; Magneto takes a metal door out whole.
@@ -196,7 +211,7 @@ public final class BlockLifting {
             case WANDA, JEAN, CUSTOM, CUSTOM_BLOCKS, DOOM, SENTRY -> EnhancedConfig.BLOCK_LIFT_MAX_HARDNESS.get();
         };
         float hardness = state.getDestroySpeed(level, pos);
-        return hardness >= 0 && hardness <= maxHardness;
+        return hardness >= 0 && (unbound || hardness <= maxHardness);
     }
 
     /**

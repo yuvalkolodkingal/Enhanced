@@ -74,14 +74,17 @@ public class MadeSkyEffects extends DimensionSpecialEffects {
         if (day < 1.0F) {
             RenderSystem.setShader(GameRenderer::getPositionShader);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (1.0F - day) * 0.8F);
+            // (their faces look outwards)
+            RenderSystem.disableCull();
             stars.bind();
             stars.drawWithShader(pose.last().pose(), projectionMatrix, GameRenderer.getPositionShader());
             VertexBuffer.unbind();
+            RenderSystem.enableCull();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
         // the sun and the moon as they were painted, over the sky (not added to it: a dark sun is a dark sun)
         RenderSystem.defaultBlendFunc();
-        texturedQuad(pose.last().pose(), SUN, 100.0F, 60.0F, rules.sun());
+        texturedQuad(pose.last().pose(), SUN, 100.0F, 48.0F, rules.sun());
         pose.mulPose(Axis.XP.rotationDegrees(180.0F));
         texturedQuad(pose.last().pose(), MOON, 100.0F, 40.0F, rules.moon());
         pose.popPose();

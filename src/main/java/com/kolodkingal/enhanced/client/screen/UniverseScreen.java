@@ -123,21 +123,22 @@ public class UniverseScreen extends Screen {
 
     @Override
     protected void init() {
-        int boxWidth = Math.min(220, width - 40);
+        Minecraft mc = Minecraft.getInstance();
+        // (3.38) in a universe of one's own, beside the box: whom to call into it
+        Component summon = Component.translatable("screen.enhanced.summon.open");
+        int button = maker && mc.player != null && MadeUniverses.inOwn(mc.player) ? font.width(summon) + 14 : 0;
+        int boxWidth = Math.min(220, width - 40 - button);
         int boxTop = top(columns() * (rows() - 1)) + windowHeight() + LABEL_SPACE + 2;
-        nameBox = new EditBox(font, (width - boxWidth) / 2, Math.min(height - 34, boxTop), boxWidth, 18,
+        nameBox = new EditBox(font, (width - boxWidth - button) / 2, Math.min(height - 34, boxTop), boxWidth, 18,
                 Component.translatable("screen.enhanced.multiverse.name"));
         nameBox.setMaxLength(UniverseNamePayload.MAX);
         nameBox.setHint(Component.translatable("screen.enhanced.multiverse.name_hint").withStyle(ChatFormatting.DARK_GRAY));
         nameBox.setValue(typed);
         nameBox.setResponder(value -> typed = value);
         addRenderableWidget(nameBox);
-        Minecraft mc = Minecraft.getInstance();
-        if (maker && mc.player != null && MadeUniverses.inOwn(mc.player)) {
-            // (3.38) in a universe of one's own: whom to call into it
-            int w = Math.min(120, (width - boxWidth) / 2 - 8);
-            addRenderableWidget(new CreatorUi.BigButton(width - w - 4, nameBox.getY(), w, 18,
-                    Component.translatable("screen.enhanced.summon.open"), null, 0xD8A6FF, SummonScreen::open));
+        if (button > 0) {
+            addRenderableWidget(new CreatorUi.BigButton(nameBox.getX() + boxWidth + 4, nameBox.getY(), button - 4, 18, summon, null, 0xD8A6FF,
+                    SummonScreen::open));
         }
     }
 
@@ -208,9 +209,9 @@ public class UniverseScreen extends Screen {
                 default -> MadeUniverses.isNumber(realm.universe()) ? MadeUniverses.name(realm.universe())
                         : Component.translatable("screen.enhanced.multiverse.earth", realm.universe());
             };
-            Component name = realm == NEW ? label.copy().withStyle(ChatFormatting.BOLD) : Component.literal((i + 1) + ". ").append(label);
-            if (font.width(name) > w + GAP) {
-                CreatorUi.drawFitted(g, font, name, x - GAP / 2, y + h + 4, w + GAP, realm.allowed() ? 0xFFFFFF : 0x8890A0);
+            Component name = realm == NEW ? label : Component.literal((i + 1) + ". ").append(label);
+            if (font.width(name) > w) {
+                CreatorUi.drawFitted(g, font, name, x, y + h + 4, w, realm.allowed() ? 0xFFFFFF : 0x8890A0);
             } else {
                 g.drawCenteredString(font, name, x + w / 2, y + h + 4, realm == NEW ? 0xFFE08A : realm.allowed() ? 0xFFFFFF : 0x8890A0);
             }

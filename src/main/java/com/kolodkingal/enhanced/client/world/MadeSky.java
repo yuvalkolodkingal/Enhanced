@@ -14,7 +14,7 @@ public final class MadeSky {
 
     /** The sky overhead: the maker's colour by day, a dark shade of it at night. */
     public static int zenith(int sky, float day) {
-        return scale(sky, 0.05F + 0.95F * day);
+        return scale(sky, 0.12F + 0.88F * day);
     }
 
     /** The sky at the horizon, and the air: paler by day. */
@@ -24,7 +24,7 @@ public final class MadeSky {
             int c = sky >> shift & 255;
             pale |= (c + (255 - c) * 35 / 100) << shift;
         }
-        return scale(pale, 0.06F + 0.94F * day);
+        return scale(pale, 0.15F + 0.85F * day);
     }
 
     private static int scale(int rgb, float by) {
