@@ -1110,6 +1110,74 @@ def m_mystique_wings(p):
         p.line([at(3, 46), at(16, 22)], 5, p.light)
 
 
+# ---- shang-chi (3.36): the Ten Rings ----
+def m_sc_shot(p):
+    for x, y in ((62, 34), (66, 64)):
+        p.ring(x, y, 13, 6, p.accent)
+        p.line([(18, y), (x - 20, y)], 4)
+        p.line([(26, y + 9), (x - 20, y + 9)], 3)
+
+
+def m_sc_steps(p):
+    for i, (x, y) in enumerate(((30, 74), (50, 56), (70, 38))):
+        p.d.ellipse([P(x - 15, y - 6), P(x + 15, y + 6)], outline=p.accent if i < 2 else p.light, width=int(5 * S / 100))
+    p.line([(60, 20), (70, 32), (80, 20)], 4)
+
+
+def m_sc_whip(p):
+    p.wave(20, 80, 52, 16, 1.25, 4, phase=math.pi)
+    for x, y in ((28, 40), (50, 53), (72, 64)):
+        p.ring(x, y, 8, 5, p.accent)
+
+
+def m_sc_shield(p):
+    for i in range(5):
+        a = i * math.pi * 2 / 5 - math.pi / 2
+        p.ring(50 + math.cos(a) * 27, 50 + math.sin(a) * 27, 9, 4, p.accent)
+    for i in range(5):
+        a = i * math.pi * 2 / 5 + math.pi / 2
+        p.ring(50 + math.cos(a) * 11, 50 + math.sin(a) * 11, 5, 3)
+
+
+def m_sc_vortex(p):
+    p.ring(50, 50, 31, 4, p.accent)
+    for i in range(3):
+        a = i * 120
+        p.arc(50, 50, 21, a, a + 80, 5)
+        p.arc(50, 50, 12, a + 50, a + 130, 5, p.accent)
+    p.star(50, 50, 9, 4, 0.35, p.light)
+    for i in range(10):
+        a = i * math.pi / 5
+        p.disc(50 + math.cos(a) * 31, 50 + math.sin(a) * 31, 4)
+
+
+# ---- the Sentry (3.37) ----
+def m_sentry_gaze(p):
+    p.poly([(18, 54), (34, 40), (50, 35), (66, 40), (82, 54), (66, 67), (50, 71), (34, 67)])
+    p.disc(50, 53, 14, p.dark)
+    p.disc(50, 53, 8, p.accent)
+    for i in range(5):
+        a = math.radians(-150 + i * 30)
+        p.line([(50 + math.cos(a) * 26, 50 + math.sin(a) * 26), (50 + math.cos(a) * 35, 50 + math.sin(a) * 35)], 4, p.accent)
+
+
+def m_sentry_rise(p):
+    p.rect(38, 24, 62, 48)
+    for x, y in ((32, 58), (50, 54), (68, 58)):
+        p.line([(x - 6, y + 8), (x, y), (x + 6, y + 8)], 4, p.accent)
+        p.line([(x, y + 2), (x, y + 20)], 4, p.accent)
+
+
+def m_sentry_punch(p):
+    p.rect(33, 48, 65, 66)
+    for i in range(4):
+        p.disc(37 + i * 8, 48, 5)
+    p.rect(42, 66, 58, 78, p.accent)
+    for x, top in ((26, 34), (50, 18), (74, 34)):
+        p.line([(x, top + 14), (x, top)], 4, p.accent)
+        p.line([(x - 6, top + 6), (x, top), (x + 6, top + 6)], 4, p.accent)
+
+
 MOTIFS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("m_") and callable(fn)}
 
 

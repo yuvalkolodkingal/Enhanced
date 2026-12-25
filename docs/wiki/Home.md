@@ -54,6 +54,8 @@ Hebrew: [עברית, דף הבית](Home-HE)
 | [Nightcrawler](Nightcrawler) | Kurt Wagner (3.24) | **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator); no item or place in survival yet. | *BAMF*: teleporting, alone or with friends, a tail that fights, walls and ceilings, the shadows |
 | [Gambit](Gambit) | Remy LeBeau (3.31) | The [thieves' temple and the two guilds](Gambit#becoming-gambit) in the X-Men's universe: craft the **Amulet of Union** and hold it (3.34). | Charges anything with energy and throws it to explode: playing cards, swords, blocks; a steel staff; a touch that blows up walls |
 | [Mystique](Mystique) | Raven Darkhölme (3.32) | **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator); no item or place in survival yet. | Changes shape: a random animal, or the very creature or player she looks at, with what the animal can do; grows wings; strong and quick |
+| [Shang-Chi](Shang-Chi) | Shang-Chi, the master of the Ten Rings (3.36) | **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator); no item or place in survival yet. | Ten rings, five on each arm: throws them, walks on them, whips, shields and traps enemies with them; quick and strong |
+| [Sentry](Sentry) | The Sentry, and the Void inside him (3.37) | **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator); no item or place in survival yet. | Immense strength, netherite skin, the fastest flight, a look that burns and the Flying Punch; but every power fills the Void's meter |
 | [The Fantastic Four](Fantastic-Four) | Mister Fantastic, the Invisible Woman, the Human Torch and the Thing (3.26) | In [Earth-828](Fantastic-Four), board the **rocket** by the Baxter Building and choose when the cosmic rays strike. Any hero is replaced. | Stretching, invisibility and force fields, living fire, a body of rock |
 | [Doctor Doom](Doctor-Doom) | Victor von Doom (a boss, 3.29) | Beat him in [Latveria](Latveria) and use **Doom's Mask** | Dark magic, a magic blade, shields, his three witches, rune traps, absorbing powers |
 | [Witch of Latveria](Doctor-Doom) | A masked witch of Doom's court (3.29) | Accept **Doom's deal** | Dark orbs, the rotting barrage, flight, shapeshifting; three colours |
@@ -68,6 +70,8 @@ How each hero is unlocked, step by step, is on [Becoming a Hero](Becoming-a-Hero
 
 * **[Gambit](Gambit):** cards, swords and blocks that explode, and [a quest in the X-Men's universe](Gambit#becoming-gambit) to become him.
 * **[Mystique](Mystique):** she becomes an animal, a creature or another player, with what the animal can do, and grows wings.
+* **[Shang-Chi](Shang-Chi):** ten rings on his arms that fly out, become steps, a whip, a shield and a golden vortex, and only ten of them for everything.
+* **[Sentry](Sentry):** a look that burns, a punch out of the sky, and a meter from yellow to black: when it is full, the Void takes him for ten minutes.
 * **Shields stop the Human Torch's fire**, and the [Invisible Woman's](Fantastic-Four#the-invisible-woman-sue-storm) Force Shield blocks everything from outside until it breaks.
 * **[The Hero Creator](Hero-Creator) has [every ability of every hero](Hero-Abilities#every-ability-of-every-hero-3345)**: 386 cards.
 * **Shapeshifters move like the animal they are**, are as big as it, and show no name.

@@ -101,7 +101,9 @@ public final class Telekinesis {
         /** 3.3: a custom hero's Telekinesis "everything": blocks too, as Wanda's. */
         CUSTOM_BLOCKS(Power.CUSTOM, null),
         /** 3.29: Doctor Doom's Magic Throw: blocks and creatures in his green-black magic. */
-        DOOM(Power.DOCTOR_DOOM, com.kolodkingal.enhanced.doom.DoomMagic.DOOM_GREEN, HeroAbility.DOOM_THROW);
+        DOOM(Power.DOCTOR_DOOM, com.kolodkingal.enhanced.doom.DoomMagic.DOOM_GREEN, HeroAbility.DOOM_THROW),
+        /** 3.37: the Sentry's: the thing simply rises, with no lightning and no line of energy. */
+        SENTRY(Power.SENTRY, HeroAbility.SENTRY_TELEKINESIS);
 
         final Power power;
         /** The colour of the particles, the tether and the block it lifts. */
@@ -303,7 +305,7 @@ public final class Telekinesis {
             }
             return;
         }
-        if (mode == Mode.BILLY || mode == Mode.JEAN || mode == Mode.MAGNETO || mode.power == Power.CUSTOM) {
+        if (mode == Mode.BILLY || mode == Mode.JEAN || mode == Mode.SENTRY || mode == Mode.MAGNETO || mode.power == Power.CUSTOM) {
             // Arrows are small and fast: aim a little more generously at them (Magneto: at the metal ones).
             hit = Raycasts.entity(player, range, 1.0, e -> e instanceof Projectile && canLift(player, e, mode), 1.0F);
             if (hit != null && !Shelters.keepsOut(player.level(), player, player.getEyePosition(), Shelters.middle(hit.getEntity()), false)) {
@@ -425,7 +427,7 @@ public final class Telekinesis {
         return switch (mode) {
             case MAGNETO -> Metal.isMagnetic(e);
             case WANDA -> isLoose(e);
-            case BILLY, JEAN, CUSTOM, CUSTOM_BLOCKS, DOOM -> isLoose(e) || (e instanceof Projectile projectile && Metal.inFlight(projectile));
+            case BILLY, JEAN, CUSTOM, CUSTOM_BLOCKS, DOOM, SENTRY -> isLoose(e) || (e instanceof Projectile projectile && Metal.inFlight(projectile));
         };
     }
 
@@ -664,7 +666,13 @@ public final class Telekinesis {
                 block.keepHeld();
             }
         }
-        if (grip.mode == Mode.JEAN) {
+        if (grip.mode == Mode.SENTRY) {
+            // (3.37) His thing simply rises; only the Void's hold is seen, a little shadow round it.
+            if (data.isVoid() && grip.ticks % 3 == 0) {
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, e.getX(), e.getY() + e.getBbHeight() * 0.5, e.getZ(), 2,
+                        e.getBbWidth() * 0.5, e.getBbHeight() * 0.4, e.getBbWidth() * 0.5, 0.01);
+            }
+        } else if (grip.mode == Mode.JEAN) {
             // (3.19.2) Hers shows almost nothing: now and then a faint orange shimmer.
             if (grip.ticks % 10 == 0) {
                 level.sendParticles(new EnergyParticleOptions(grip.mode.colorOf(player), 0.6F),

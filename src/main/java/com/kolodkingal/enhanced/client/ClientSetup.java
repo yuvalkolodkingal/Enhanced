@@ -238,6 +238,7 @@ public final class ClientSetup {
         // ===== asgard (3.5) =====
         registrar.entityRenderer(ModEntities.SEAT, NoopRenderer::new);
         registrar.entityRenderer(ModEntities.ICE_SLIDE, NoopRenderer::new);
+        registrar.entityRenderer(ModEntities.TEN_RING, NoopRenderer::new); // (3.36: ShangChiFx draws it)
         // ===== the fantastic four (3.26) =====
         registrar.entityRenderer(ModEntities.FLYING_CAR, com.kolodkingal.enhanced.client.fantastic.FlyingCarRenderer::new);
         registrar.entityRenderer(ModEntities.FANTASTIC_ROCKET, com.kolodkingal.enhanced.client.fantastic.RocketRenderer::new);
@@ -576,6 +577,8 @@ public final class ClientSetup {
                 renderer.addLayer(new com.kolodkingal.enhanced.client.render.NightcrawlerLayer(renderer));
                 // ===== mystique (3.33): the wings she grows =====
                 renderer.addLayer(new com.kolodkingal.enhanced.client.render.MystiqueWingsLayer(renderer));
+                // ===== shang-chi (3.36): the Ten Rings on his arms =====
+                renderer.addLayer(new com.kolodkingal.enhanced.client.render.ShangChiRingsLayer(renderer));
                 // ===== doctor doom (3.29): his long green cape and the Magic Blade =====
                 renderer.addLayer(new com.kolodkingal.enhanced.client.doom.DoomLayer(renderer));
                 // ===== custom hero (3.4): the layers of his look =====
@@ -625,6 +628,10 @@ public final class ClientSetup {
 
     static void registerGui(ClientRegistrar registrar) {
         registrar.guiLayer(Enhanced.id("powers"), HudAnchor.BELOW, VanillaHud.DEBUG_OVERLAY, new PowerHud());
+        // ===== shang-chi (3.36): how many rings are on his arms =====
+        registrar.guiLayer(Enhanced.id("ten_rings"), HudAnchor.BELOW, VanillaHud.DEBUG_OVERLAY, new RingsHud());
+        // ===== the sentry (3.37): how full of the Void he is =====
+        registrar.guiLayer(Enhanced.id("void_meter"), HudAnchor.BELOW, VanillaHud.DEBUG_OVERLAY, new VoidMeterHud());
         registrar.guiLayer(Enhanced.id("slow_motion"), HudAnchor.ABOVE, VanillaHud.CAMERA_OVERLAYS,
                 new SlowMotionOverlay());
         // 3.3: the speed lines of a speedster running on a wall or a ceiling.
