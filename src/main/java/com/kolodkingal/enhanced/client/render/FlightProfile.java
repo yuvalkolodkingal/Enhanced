@@ -274,9 +274,11 @@ public final class FlightProfile {
             case HUMAN_TORCH -> IRON_MAN;
             // ===== doctor doom (3.29): upright and regal, his cape below him, as Vision flies =====
             case DOCTOR_DOOM, DOOM_WITCH -> VISION;
+            // ===== the sentry (3.37): head first, one fist out, as fast as they come =====
+            case SENTRY -> IRON_MAN;
             // A custom hero flies with the profile of his flight style (3.4: of(HeroAnimState)); the plain style is the
             // game's own pose.
-            case NONE, QUICKSILVER, TOMMY, LOKI, CUSTOM, BEAST, GAMBIT, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, THING -> null; // (3.22: Beast leaps and climbs)
+            case NONE, QUICKSILVER, TOMMY, LOKI, CUSTOM, BEAST, GAMBIT, SHANG_CHI, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, THING -> null; // (3.22: Beast leaps and climbs)
         };
     }
 

@@ -1,7 +1,10 @@
 package com.kolodkingal.enhanced.client.screen;
 
+import com.kolodkingal.enhanced.client.custom.CreatorUi;
 import com.kolodkingal.enhanced.multiverse.Multiverse;
 import com.kolodkingal.enhanced.multiverse.UniverseRecipe;
+import com.kolodkingal.enhanced.multiverse.UniverseTravel;
+import com.kolodkingal.enhanced.multiverse.made.MadeUniverses;
 import com.kolodkingal.enhanced.network.UniverseNamePayload;
 import com.kolodkingal.enhanced.network.UniverseChoicePayload;
 import com.kolodkingal.enhanced.network.UniverseScreenPayload;
@@ -29,7 +32,8 @@ import java.util.List;
  * dimmed, with the reason on it. Choosing one (a click, or the keys 1-7) sends {@link UniverseChoicePayload}; typing a
  * name in the box under the windows and pressing Enter (3.19.1) sends {@link UniverseNamePayload}, the universe those
  * words make. The server checks again. The title says how one travels (the Darkhold's Dream Walking, the Sling Ring,
- * Reed Richards' bridge).
+ * Reed Richards' bridge). (3.38) For Wanda and Billy the universes they made are here too, and a last window that makes a
+ * new one ({@link UniverseMakerScreen}).
  */
 public class UniverseScreen extends Screen {
     /** The multiverse's blue, for the frames. */
@@ -40,10 +44,14 @@ public class UniverseScreen extends Screen {
     private int hovered = -1;
     private EditBox nameBox;
     private String typed = "";
+    /** (3.38) Whether the last window makes a new universe (Wanda's and Billy's own magic), and is not one there is. */
+    private final boolean maker;
 
     private UniverseScreen(int mode, List<UniverseScreenPayload.UniverseOption> realms) {
         super(Component.translatable("screen.enhanced.multiverse.title." + (mode == 0 ? "dream" : mode == 1 ? "ring" : mode == 3 ? "chaos" : "bridge")));
         this.realms = realms;
+        Minecraft mc = Minecraft.getInstance();
+        this.maker = mode == UniverseTravel.CHAOS && mc.player != null && UniverseTravel.makesUniverses(mc.player);
     }
 
     /** The server asks for the screen with the universes it allows now. */
@@ -63,7 +71,16 @@ public class UniverseScreen extends Screen {
     // ---- layout ----
 
     private int count() {
-        return Math.min(UniverseScreenPayload.MAX, realms.size());
+        return Math.min(UniverseScreenPayload.MAX, realms.size()) + (maker ? 1 : 0);
+    }
+
+    /** (3.38) Whether the window makes a new universe. */
+    private boolean makes(int index) {
+        return maker && index == count() - 1;
+    }
+
+    private boolean allowed(int index) {
+        return makes(index) || realms.get(index).allowed();
     }
 
     /** Room above the windows for the title, under each window for its name, between the rows, for the name box and the hint. */
@@ -71,16 +88,20 @@ public class UniverseScreen extends Screen {
     private static final int LABEL_SPACE = 16;
     private static final int ROW_GAP = 6;
     private static final int HINT_SPACE = 44;
-    /** (3.29.1) Two rows: four windows a row up to eight, five for nine or ten (Latveria and the What If). */
+    /** (3.29.1) Two rows: four windows a row up to eight, five for nine or ten; (3.38) then a third row. */
     private int columns() {
-        return Math.max(4, (count() + 1) / 2);
+        return count() <= 10 ? Math.max(4, (count() + 1) / 2) : (count() + 2) / 3;
+    }
+
+    private int rows() {
+        return Math.max(2, (count() + columns() - 1) / columns());
     }
 
     private static final int GAP = 12;
 
     /** The windows' width: as wide as the screen allows, but low enough that both rows, names, box and hint fit. */
     private int windowWidth() {
-        int byHeight = (height - TITLE_SPACE - HINT_SPACE - 2 * LABEL_SPACE - ROW_GAP - 8) / 2 * 5 / 3;
+        int byHeight = (height - TITLE_SPACE - HINT_SPACE - rows() * LABEL_SPACE - (rows() - 1) * ROW_GAP - 8) / rows() * 5 / 3;
         return Mth.clamp(Math.min((width - 24 - GAP * (columns() - 1)) / columns(), byHeight), 50, 130);
     }
 
@@ -96,21 +117,29 @@ public class UniverseScreen extends Screen {
 
     private int top(int index) {
         int row = windowHeight() + LABEL_SPACE + ROW_GAP;
-        int block = TITLE_SPACE + 2 * row - ROW_GAP + HINT_SPACE;
+        int block = TITLE_SPACE + rows() * row - ROW_GAP + HINT_SPACE;
         return Math.max(0, (height - block) / 2) + TITLE_SPACE + (index / columns()) * row;
     }
 
     @Override
     protected void init() {
-        int boxWidth = Math.min(220, width - 40);
-        int boxTop = top(columns()) + windowHeight() + LABEL_SPACE + 2;
-        nameBox = new EditBox(font, (width - boxWidth) / 2, Math.min(height - 34, boxTop), boxWidth, 18,
+        Minecraft mc = Minecraft.getInstance();
+        // (3.38) in a universe of one's own, beside the box: whom to call into it
+        Component summon = Component.translatable("screen.enhanced.summon.open");
+        int button = maker && mc.player != null && MadeUniverses.inOwn(mc.player) ? font.width(summon) + 14 : 0;
+        int boxWidth = Math.min(220, width - 40 - button);
+        int boxTop = top(columns() * (rows() - 1)) + windowHeight() + LABEL_SPACE + 2;
+        nameBox = new EditBox(font, (width - boxWidth - button) / 2, Math.min(height - 34, boxTop), boxWidth, 18,
                 Component.translatable("screen.enhanced.multiverse.name"));
         nameBox.setMaxLength(UniverseNamePayload.MAX);
         nameBox.setHint(Component.translatable("screen.enhanced.multiverse.name_hint").withStyle(ChatFormatting.DARK_GRAY));
         nameBox.setValue(typed);
         nameBox.setResponder(value -> typed = value);
         addRenderableWidget(nameBox);
+        if (button > 0) {
+            addRenderableWidget(new CreatorUi.BigButton(nameBox.getX() + boxWidth + 4, nameBox.getY(), button - 4, 18, summon, null, 0xD8A6FF,
+                    SummonScreen::open));
+        }
     }
 
     private int at(double mouseX, double mouseY) {
@@ -148,7 +177,7 @@ public class UniverseScreen extends Screen {
         g.drawCenteredString(font, title.copy().withStyle(ChatFormatting.BOLD), width / 2, Math.max(4, top(0) - 18),
                 PALE);
         for (int i = 0; i < count(); i++) {
-            UniverseScreenPayload.UniverseOption realm = realms.get(i);
+            UniverseScreenPayload.UniverseOption realm = makes(i) ? NEW : realms.get(i);
             int x = left(i);
             int y = top(i);
             int w = windowWidth();
@@ -157,7 +186,13 @@ public class UniverseScreen extends Screen {
             int frame = hover ? 0xFFFFFFFF : realm.allowed() ? argb(BLUE, 1.0F) : 0xFF4A5060;
             g.fill(x - 2, y - 2, x + w + 2, y + h + 2, frame);
             g.enableScissor(x, y, x + w, y + h);
-            picture(g, realm.universe(), x, y, w, h, time);
+            if (realm == NEW) {
+                newWorld(g, x, y, w, h, time);
+            } else if (MadeUniverses.isNumber(realm.universe())) {
+                UniversePicture.draw(g, MadeUniverses.rules(realm.universe(), true), x, y, w, h, time);
+            } else {
+                picture(g, realm.universe(), x, y, w, h, time);
+            }
             g.disableScissor();
             if (!realm.allowed()) {
                 g.fill(x, y, x + w, y + h, 0xA0101018);
@@ -170,11 +205,17 @@ public class UniverseScreen extends Screen {
                 case Multiverse.FANTASTIC -> Component.translatable("screen.enhanced.multiverse.fantastic");
                 case Multiverse.LATVERIA -> Component.translatable("screen.enhanced.multiverse.latveria");
                 case Multiverse.ULTRON -> Component.translatable("screen.enhanced.multiverse.ultron");
-                default -> Component.translatable("screen.enhanced.multiverse.earth", realm.universe());
+                case 0 -> Component.translatable("screen.enhanced.multiverse.create");
+                default -> MadeUniverses.isNumber(realm.universe()) ? MadeUniverses.name(realm.universe())
+                        : Component.translatable("screen.enhanced.multiverse.earth", realm.universe());
             };
-            Component name = Component.literal((i + 1) + ". ").append(label);
-            g.drawCenteredString(font, name, x + w / 2, y + h + 4, realm.allowed() ? 0xFFFFFF : 0x8890A0);
-            if (Multiverse.isWhatIf(realm.universe())) {
+            Component name = realm == NEW ? label : Component.literal((i + 1) + ". ").append(label);
+            if (font.width(name) > w) {
+                CreatorUi.drawFitted(g, font, name, x, y + h + 4, w, realm.allowed() ? 0xFFFFFF : 0x8890A0);
+            } else {
+                g.drawCenteredString(font, name, x + w / 2, y + h + 4, realm == NEW ? 0xFFE08A : realm.allowed() ? 0xFFFFFF : 0x8890A0);
+            }
+            if (realm != NEW && Multiverse.isWhatIf(realm.universe())) {
                 List<FormattedCharSequence> what = font.split(UniverseRecipe.of(realm.universe()).title(), w + 10);
                 if (!what.isEmpty()) {
                     g.drawCenteredString(font, what.get(0), x + w / 2, y + 3, 0xFFF2C0);
@@ -189,6 +230,27 @@ public class UniverseScreen extends Screen {
         }
         g.drawCenteredString(font, Component.translatable("screen.enhanced.multiverse.hint"), width / 2,
                 Math.min(height - 12, nameBox.getY() + 24), 0x8AA0C0);
+    }
+
+    /** (3.38) The window of a universe that is not made yet. */
+    private static final UniverseScreenPayload.UniverseOption NEW = new UniverseScreenPayload.UniverseOption(0, true, "");
+
+    /** (3.38) A universe not made yet: chaos magic turning round a seed of light, and a plus. */
+    private static void newWorld(GuiGraphics g, int x, int y, int w, int h, float time) {
+        g.fillGradient(x, y, x + w, y + h, 0xFF14061E, 0xFF3A0A2A);
+        int cx = x + w / 2;
+        int cy = y + h / 2;
+        for (int i = 0; i < 60; i++) {
+            float turn = i * 0.42F + time * 0.04F;
+            float out = i / 60.0F;
+            int px = cx + (int) (Mth.cos(turn) * out * w * 0.45F);
+            int py = cy + (int) (Mth.sin(turn) * out * h * 0.45F);
+            g.fill(px, py, px + 2, py + 2, argb(i % 2 == 0 ? 0xFF3050 : 0x50A8FF, 1.0F - out * 0.7F));
+        }
+        int arm = h / 6;
+        disc(g, cx, cy, arm + 4, argb(0xFFF0C0, 0.25F + 0.1F * Mth.sin(time * 0.1F)));
+        g.fill(cx - arm, cy - 1, cx + arm + 1, cy + 2, 0xFFFFFFFF);
+        g.fill(cx - 1, cy - arm, cx + 2, cy + arm + 1, 0xFFFFFFFF);
     }
 
     /** The universe's picture, in its window. */
@@ -453,7 +515,7 @@ public class UniverseScreen extends Screen {
             return super.mouseClicked(mouseX, mouseY, button);
         }
         int index = at(mouseX, mouseY);
-        if (button == 0 && index >= 0 && realms.get(index).allowed()) {
+        if (button == 0 && index >= 0 && allowed(index)) {
             choose(index);
             return true;
         }
@@ -471,7 +533,7 @@ public class UniverseScreen extends Screen {
         }
         // 1-7 choose a universe from the keyboard.
         int index = key - GLFW.GLFW_KEY_1;
-        if (index >= 0 && index < count() && realms.get(index).allowed()) {
+        if (index >= 0 && index < Math.min(9, count()) && allowed(index)) {
             choose(index);
             return true;
         }
@@ -488,6 +550,10 @@ public class UniverseScreen extends Screen {
 
     private void choose(int index) {
         Minecraft mc = Minecraft.getInstance();
+        if (makes(index)) {
+            UniverseMakerScreen.open();
+            return;
+        }
         mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.SPACE_STONE.get(), 0.8F, 0.6F));
         Net.sendToServer(new UniverseChoicePayload(index));
         onClose();

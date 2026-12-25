@@ -88,6 +88,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.UUID;
 
 import static com.kolodkingal.enhanced.gametest.BuildTestSupport.ENDLESS;
@@ -989,17 +990,27 @@ public final class BuildSpellTests {
         wanda.getInventory().setItem(2, new ItemStack(Items.STICK));
         wanda.getInventory().setItem(3, new ItemStack(Blocks.BEDROCK));
         BoundingBox mixed = new BoundingBox(5, 2, 10, 8, 2, 13);
-        long seed = 1234L;
-        cast(wanda, recipe(Spell.FILL).box(abs(f, mixed)).at(abs(f, 5, 2, 10), Direction.UP).mix().seed(seed).build());
-        finish(wanda);
         SpellMath.Mix mix = new SpellMath.Mix(List.of(new SpellMath.Mix.Part(Blocks.STONE.defaultBlockState(), 3),
                 new SpellMath.Mix.Part(Blocks.OAK_PLANKS.defaultBlockState(), 1)));
+        // (the arena stands somewhere else every run: with one fixed seed all 16 cells are stone once in a hundred runs)
+        long tried = 1234L;
+        while (BlockPos.betweenClosedStream(abs(f, mixed)).noneMatch(planksAt(mix, tried))
+                || BlockPos.betweenClosedStream(abs(f, mixed)).allMatch(planksAt(mix, tried))) {
+            tried++;
+        }
+        long seed = tried;
+        cast(wanda, recipe(Spell.FILL).box(abs(f, mixed)).at(abs(f, 5, 2, 10), Direction.UP).mix().seed(seed).build());
+        finish(wanda);
         for (BlockPos pos : BlockPos.betweenClosed(abs(f, 5, 2, 10), abs(f, 8, 2, 13))) {
             BlockState expected = mix.pick(pos.getX(), pos.getY(), pos.getZ(), seed);
             check(level.getBlockState(pos) == expected, "the mix's block at " + pos + ": " + level.getBlockState(pos) + ", not " + expected);
         }
         check(count(f, mixed, Blocks.STONE) > 0 && count(f, mixed, Blocks.OAK_PLANKS) > 0, "both blocks of the mix");
         helper.succeed();
+    }
+
+    private static Predicate<BlockPos> planksAt(SpellMath.Mix mix, long seed) {
+        return pos -> mix.pick(pos.getX(), pos.getY(), pos.getZ(), seed).is(Blocks.OAK_PLANKS);
     }
 
     // B32

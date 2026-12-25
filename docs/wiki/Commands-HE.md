@@ -200,6 +200,8 @@
 | `nightcrawler` | [נייטקרולר](Nightcrawler-HE) (3.24) |
 | `gambit` | [גמביט](Gambit-HE) (3.31) |
 | `mystique` | [מיסטיק](Mystique-HE) (3.32) |
+| `shang_chi` | [שאנג-צ'י](Shang-Chi-HE) (3.36) |
+| `sentry` | [סנטרי](Sentry-HE) (3.37) |
 | `mister_fantastic` | [מיסטר פנטסטיק](Fantastic-Four-HE) (3.26) |
 | `invisible_woman` | [האישה הבלתי נראית](Fantastic-Four-HE) (3.26) |
 | `human_torch` | [הלפיד האנושי](Fantastic-Four-HE) (3.26) |

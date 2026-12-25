@@ -64,6 +64,12 @@ public final class SuitSkins {
     private static final PlayerSkin WANDA_ULTIMATE_COMICS = new PlayerSkin(
             Enhanced.id("textures/entity/suit/scarlet_witch_sorcerer_supreme_dark.png"), null, null, null, PlayerSkin.Model.SLIM, true);
 
+    /** (3.37) The Void of each of the Sentry's looks. */
+    private static final PlayerSkin VOID_MCU = new PlayerSkin(
+            Enhanced.id("textures/entity/suit/sentry_mcu_void.png"), null, null, null, PlayerSkin.Model.WIDE, true);
+    private static final PlayerSkin VOID_COMICS = new PlayerSkin(
+            Enhanced.id("textures/entity/suit/sentry_comics_void.png"), null, null, null, PlayerSkin.Model.SLIM, true);
+
     private static final PlayerSkin JIM_HUMAN = new PlayerSkin(
             Enhanced.id("textures/entity/suit/jim_human.png"), null, null, null, PlayerSkin.Model.WIDE, true);
 
@@ -113,6 +119,10 @@ public final class SuitSkins {
         if (power == Power.ICEMAN && Powers.get(player).is(com.kolodkingal.enhanced.power.Live.ICEMAN_ICE)) {
             Variant look = Powers.variant(player);
             return iceForm(look.ownSkin() || Powers.get(player).ownSkin() ? com.kolodkingal.enhanced.power.Variants.get(Power.ICEMAN, "film") : look);
+        }
+        // (3.37) while the Void has the Sentry he looks the Void of his look (in his own skin, or as a custom hero, the films')
+        if (Powers.get(player).isVoid()) {
+            return "comics".equals(Powers.variant(player).id()) ? VOID_COMICS : VOID_MCU;
         }
         if (power.hasPowers() && Powers.get(player).ownSkin()) {
             // (3.17: he chose his own skin: any hero, built-in or custom, wears it instead of the suit)

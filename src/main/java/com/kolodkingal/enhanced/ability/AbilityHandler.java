@@ -51,6 +51,10 @@ public final class AbilityHandler {
         if (down && player.hasEffect(ModEffects.ENTOMBED)) {
             return;
         }
+        // 3.36: bound by Shang-Chi's Ten Rings, the whip round the limbs or the vortex round the body.
+        if (down && player.hasEffect(ModEffects.RING_BOUND)) {
+            return;
+        }
         // 3.3: Power Absorption has taken this hero's powers for a moment.
         if (down && com.kolodkingal.enhanced.custom.CustomHeroes.isSuppressed(player)) {
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.enhanced.custom.suppressed")
@@ -63,6 +67,12 @@ public final class AbilityHandler {
         }
         // 3.3: a body Professor X steers is not its own: its keys do nothing until he lets go.
         if (down && MindLink.isHost(player)) {
+            return;
+        }
+        // 3.37: while the Void has the Sentry, nothing he presses is heard.
+        if (down && com.kolodkingal.enhanced.sentry.SentryVoid.has(player)) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.enhanced.sentry.no_control")
+                    .withStyle(net.minecraft.ChatFormatting.DARK_GRAY), true);
             return;
         }
         // 3.7: a healer who is DOWN (healing/Downed) does nothing until he rises. (A release still goes through.)
@@ -128,7 +138,7 @@ public final class AbilityHandler {
             // The heroes of 3.0 are plug-ins (HeroServer): their keys are theirs.
             case PHOENIX, SPIDER_MAN, THANOS, ULTRON, APOCALYPSE, AGATHA, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN,
                     HELA, DOCTOR_STRANGE, HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, IRON_MAN, FALCON,
-                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH, GAMBIT, MYSTIQUE -> HeroServers.onKey(hero, player, data, ability, down, alt);
+                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH, GAMBIT, MYSTIQUE, SHANG_CHI, SENTRY -> HeroServers.onKey(hero, player, data, ability, down, alt);
             case NONE -> {
             }
         }
