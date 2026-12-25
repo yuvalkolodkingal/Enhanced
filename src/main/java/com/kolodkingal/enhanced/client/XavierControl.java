@@ -94,7 +94,13 @@ public final class XavierControl {
     /** Whether the local player's body is not theirs right now: Professor X steers it, or (3.37) the Void has the Sentry. */
     public static boolean controlled() {
         LocalPlayer player = Minecraft.getInstance().player;
-        return player != null && (Powers.get(player).is(Live.MIND_CONTROLLED) || Powers.get(player).isVoid());
+        return player != null && (steered() || Powers.get(player).isVoid());
+    }
+
+    /** Whether it is another mind that steers it (the Void has a look of its own: VoidMeterHud). */
+    public static boolean steered() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player != null && Powers.get(player).is(Live.MIND_CONTROLLED);
     }
 
     /** The ticks since he was last thrown out (for the flash). */

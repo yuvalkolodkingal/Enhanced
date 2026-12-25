@@ -147,7 +147,7 @@ public final class SentryActing {
         float a = r.nextFloat() * Mth.TWO_PI;
         double out = 0.7 + 0.5 * r.nextDouble();
         double y = player.getY() + (ownEyes ? 0.2 : 1.3) * r.nextDouble();
-        level.addParticle(player.tickCount % 3 == 0 ? ParticleTypes.SQUID_INK : ParticleTypes.SMOKE, player.getX() + Mth.cos(a) * out, y,
+        level.addParticle(!ownEyes && player.tickCount % 3 == 0 ? ParticleTypes.SQUID_INK : ParticleTypes.SMOKE, player.getX() + Mth.cos(a) * out, y,
                 player.getZ() + Mth.sin(a) * out, -Mth.sin(a) * 0.04, 0.02, Mth.cos(a) * 0.04);
     }
 

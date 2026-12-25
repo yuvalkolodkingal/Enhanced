@@ -67,7 +67,9 @@ public final class SentryFx {
                 }
             }
             case SentryFxPayload.CRASH -> {
-                level.addParticle(ParticleTypes.EXPLOSION_EMITTER, p.at().x, p.at().y + 0.4, p.at().z, 0.0, 0.0, 0.0);
+                if (!dark) {
+                    level.addParticle(ParticleTypes.EXPLOSION_EMITTER, p.at().x, p.at().y + 0.4, p.at().z, 0.0, 0.0, 0.0);
+                }
                 BlockState ground = level.getBlockState(net.minecraft.core.BlockPos.containing(p.at().x, p.at().y - 0.3, p.at().z));
                 for (int i = 0; i < n * 2; i++) {
                     float a = Mth.TWO_PI * i / (n * 2);

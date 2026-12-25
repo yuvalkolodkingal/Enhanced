@@ -28,7 +28,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -89,6 +88,9 @@ public final class SentryAbilities {
     public static final double PUNCH_RANGE = 16.0;
     public static final double PUNCH_ARM = 2.6;
     public static final int PUNCH_REST = 80;
+    private static final double DASH_SPEED = 1.8;
+    /** The ticks his own computer may take to do and tell what it was told. */
+    private static final int DASH_LAG = 5;
     /** The longest he flies at the enemy, and how long it rises. */
     public static final int DASH_TICKS = 20;
     public static final int RISE_TICKS = 14;
@@ -122,6 +124,9 @@ public final class SentryAbilities {
         int punchTicks;
         @Nullable
         LivingEntity target;
+        /** How far he has still to be told to fly at it, and for how many ticks he has been told it all. */
+        double dashLeft;
+        int dashLate;
         /** The way he struck it, level. */
         Vec3 way = Vec3.ZERO;
         long softUntil = Long.MIN_VALUE;
@@ -279,7 +284,9 @@ public final class SentryAbilities {
             return false;
         }
         boolean landed = StonePowers.hurt(level, player, target, ModDamageTypes.SUN_GAZE, GAZE_DAMAGE, null);
-        FireStops.burn(target, landed, GAZE_FIRE);
+        if (!SentryVoid.has(player)) {
+            FireStops.burn(target, landed, GAZE_FIRE); // (no flame is black: the Void's look burns without one)
+        }
         return landed;
     }
 
@@ -394,12 +401,20 @@ public final class SentryAbilities {
         double reach = PUNCH_ARM + target.getBbWidth() * 0.5;
         Vec3 flat = to.multiply(1.0, 0.0, 1.0);
         if (state.punchTicks == 1) {
+            state.dashLeft = to.length() - reach + 0.5;
+            state.dashLate = 0;
             state.way = flat.lengthSqr() < 1.0E-4 ? player.getLookAngle().multiply(1.0, 0.0, 1.0).normalize() : flat.normalize();
         }
-        // (what he is told to do is seen here a little later: he slows down before it, and one he has flown past is reached)
+        // (what he is told to do is seen here a few ticks later: so he is told to fly just as far as it was, and not on past it)
         boolean past = flat.dot(state.way) < 0.0;
         if (to.length() > reach && !past && state.punchTicks < DASH_TICKS) {
-            move(player, to.normalize().scale(Mth.clamp((to.length() - reach) * 0.45, 0.35, 2.0)));
+            double step = Math.min(DASH_SPEED, state.dashLeft);
+            state.dashLeft -= step;
+            if (state.dashLeft <= 0.0 && ++state.dashLate > DASH_LAG) {
+                state.dashLeft = to.length() - reach + 0.5; // (it moved away: after it again)
+                state.dashLate = 0;
+            }
+            move(player, to.normalize().scale(step));
             return;
         }
         move(player, Vec3.ZERO);
@@ -425,7 +440,9 @@ public final class SentryAbilities {
         state.punch = Punch.RISE;
         state.punchTicks = 0;
         throwAt(target, rising(state, 0));
-        level.sendParticles(ParticleTypes.GUST, target.getX(), target.getY() + 0.5, target.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+        if (!SentryVoid.has(player)) {
+            level.sendParticles(ParticleTypes.GUST, target.getX(), target.getY() + 0.5, target.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+        }
     }
 
     /** How it moves in this tick of its way up: fast at first, almost still at the top. */
