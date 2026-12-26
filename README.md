@@ -79,6 +79,10 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 
 * **Choose what happens to your [upgrades](docs/wiki/Hero-Upgrades.md) when you change heroes.** Server Settings > Hero upgrades > *Progress when changing heroes*: **Normal** (lost on every change, the default), **Easier** (kept only of a hero whose abilities are all open) or **Easy** (always kept). The upgrade menu says which one is on.
 
+## What's new in 3.40.1
+
+* **[Phoenix](docs/wiki/Looks.md)**: a new look, the green suit. It is the last look she unlocks in the upgrade menu.
+
 ## What's new in 3.40.0
 
 The server and every player need 3.40.0 (network protocol 67).

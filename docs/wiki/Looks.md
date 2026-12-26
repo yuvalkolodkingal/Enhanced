@@ -115,6 +115,7 @@ Frost Giant is ability 5 (**N**) in every look of Loki.
 | **X-Men: Apocalypse** (default) | `apocalypse` | The blue uniform of the last scene of *X-Men: Apocalypse* (a brighter blue with grey side panels and two yellow stripes, a yellow collar, a black belt and black gloves and boots) and red hair in big waves. Her power is the gold and orange of the Phoenix fire. |
 | **Spider-Man: Brand New Day** | `brand_new_day` | The hooded telepath of the film: an olive hood with a mustard lining over a ginger fringe, a mustard hoodie, a dark worn leather jacket with an orange topstitch and a brass zipper, freckles and silver rings. The generic sparks of this look (the awakening, the look change) are gold with a pale green. |
 | **X-Men '97** | `xmen_97` | The blue and yellow uniform of the series, with long orange hair. |
+| **Phoenix (green suit)** | `green` | A green suit with gold gloves, boots and sash, and long red hair. |
 | **Your own skin** | `own` | The Phoenix's powers and colours in your own skin. |
 
 Her eyes glow **violet** while she reads minds, senses them, takes one over or freezes the field, and **burn gold** while she charges the Phoenix Burst, in every look. The fire of the Burst stays gold and orange in the Brand New Day look too.
