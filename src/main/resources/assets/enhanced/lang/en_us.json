@@ -7203,5 +7203,18 @@
   "upgrade.enhanced.red_skull.dust": "Dust of Death",
   "upgrade.enhanced.red_skull.dust.desc": "A red cloud that poisons everyone in it.",
   "upgrade.enhanced.red_skull.jump": "Tesseract Jump",
-  "upgrade.enhanced.red_skull.jump.desc": "The Tesseract takes you to where you look."
+  "upgrade.enhanced.red_skull.jump.desc": "The Tesseract takes you to where you look.",
+  "message.enhanced.upgrade.keep.normal": "Changing heroes loses these upgrades",
+  "message.enhanced.upgrade.keep.easier": "Kept only when all is open",
+  "message.enhanced.upgrade.keep.easy": "Kept when you change heroes",
+  "enhanced.configuration.upgrades": "Hero upgrades",
+  "enhanced.configuration.upgrades.tooltip": "A new hero starts with one ability and buys the others with experience.",
+  "enhanced.configuration.upgrades.button": "Edit…",
+  "enhanced.configuration.keepProgress": "Progress when changing heroes",
+  "enhanced.configuration.keepProgress.tooltip": "1 Normal: lost every time you become another hero.\n2 Easier: kept only of a hero whose abilities are all open.\n3 Easy: always kept.",
+  "enhanced.configuration.keepProgress.normal": "1 Normal",
+  "enhanced.configuration.keepProgress.easier": "2 Easier",
+  "enhanced.configuration.keepProgress.easy": "3 Easy",
+  "enhanced.configuration.costScale": "Price of upgrades",
+  "enhanced.configuration.costScale.tooltip": "Multiplies the experience levels every upgrade costs (0: free)."
 }

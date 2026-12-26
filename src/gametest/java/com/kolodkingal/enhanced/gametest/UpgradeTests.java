@@ -269,6 +269,7 @@ public final class UpgradeTests {
     @EnhancedTest(template = ARENA, batch = BATCH)
     public static void aHeroFromBeforeKeepsEverything(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
+        f.config(UpgradeConfig.KEEP_PROGRESS, UpgradeConfig.KeepProgress.EASY);
         ServerPlayer bob = f.player(5.5, FLOOR, 5.5, Power.MAGNETO);
         f.onClose(() -> HeroLifecycle.onLogout(bob));
         check(Upgrades.active(bob) == null && Upgrades.locked(bob, 5, false) == null, "a Magneto from before 3.39 has all of it");
@@ -288,6 +289,73 @@ public final class UpgradeTests {
         HeroUpgrades saved = ModAttachments.UPGRADES.get(bob);
         HeroUpgrades read = HeroUpgrades.CODEC.parse(JsonOps.INSTANCE, HeroUpgrades.CODEC.encodeStart(JsonOps.INSTANCE, saved).getOrThrow()).getOrThrow();
         check(read.of(Power.MAGNETO).equals(saved.of(Power.MAGNETO)) && read.of(Power.THANOS).full(), "it is saved as it is");
+        helper.succeed();
+    }
+
+    /** Buys the first abilities of the hero he is, becomes Loki and comes back: whether they are still his. */
+    private static boolean comesBackWith(ServerPlayer bob, Power hero, String node) {
+        Powers.awaken(bob, Power.LOKI);
+        Powers.awaken(bob, hero);
+        return progress(bob).nodes().contains(node);
+    }
+
+    /** Yuval's three settings: progress lost on every change of hero, kept of a finished hero only, or always kept. */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void whatStaysWhenHeChangesHeroes(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        check(UpgradeConfig.KEEP_PROGRESS.getDefault() == UpgradeConfig.KeepProgress.NORMAL, "normal by default");
+        ServerPlayer bob = hero(f, Power.THANOS);
+        bob.setExperienceLevels(100);
+        f.config(UpgradeConfig.KEEP_PROGRESS, UpgradeConfig.KeepProgress.NORMAL);
+        check(Upgrades.buy(bob, "titan_slam"), "bought");
+        Powers.setPower(bob, Power.NONE);
+        Powers.awaken(bob, Power.THANOS);
+        check(progress(bob).nodes().contains("titan_slam"), "the same hero again is no change");
+        check(!comesBackWith(bob, Power.THANOS, "titan_slam"), "normal: gone");
+
+        f.config(UpgradeConfig.KEEP_PROGRESS, UpgradeConfig.KeepProgress.EASIER);
+        bob.setExperienceLevels(100);
+        check(Upgrades.buy(bob, "titan_slam") && !comesBackWith(bob, Power.THANOS, "titan_slam"), "easier: gone in the middle");
+        HeroProgress whole = progress(bob);
+        for (UpgradeNode node : UpgradeTree.of(Power.THANOS)) {
+            whole = whole.withNode(node.id());
+        }
+        ModAttachments.UPGRADES.set(bob, ModAttachments.UPGRADES.get(bob).with(Power.THANOS, whole));
+        check(comesBackWith(bob, Power.THANOS, "titan_slam"), "easier: a finished hero stays");
+        f.config(UpgradeConfig.KEEP_PROGRESS, UpgradeConfig.KeepProgress.NORMAL);
+        check(!comesBackWith(bob, Power.THANOS, "titan_slam"), "normal: a finished one goes too");
+
+        f.config(UpgradeConfig.KEEP_PROGRESS, UpgradeConfig.KeepProgress.EASY);
+        bob.setExperienceLevels(100);
+        check(Upgrades.buy(bob, "titan_slam") && comesBackWith(bob, Power.THANOS, "titan_slam"), "easy: always his");
+        helper.succeed();
+    }
+
+    /** The same for the witches' levels. */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void whatStaysOfAWitchsMagic(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer bob = f.player(5.5, FLOOR, 5.5);
+        f.onClose(() -> HeroLifecycle.onLogout(bob));
+        f.config(UpgradeConfig.KEEP_PROGRESS, UpgradeConfig.KeepProgress.NORMAL);
+        Spellbooks.become(bob, Spellbook.ETHEREAL);
+        bob.setExperienceLevels(100);
+        check(Upgrades.buy(bob, "ethereal_2") && WitchLevels.level(bob) == 2, "her level rises, and nothing is lost by it");
+        Spellbooks.become(bob, Spellbook.GREEN);
+        Spellbooks.become(bob, Spellbook.ETHEREAL);
+        check(WitchLevels.level(bob) == 1, "normal: another book, and it is gone");
+        f.config(UpgradeConfig.KEEP_PROGRESS, UpgradeConfig.KeepProgress.EASIER);
+        WitchLevels.setLevel(bob, Spellbook.ETHEREAL.id, 5);
+        Powers.awaken(bob, Power.LOKI);
+        Powers.setPower(bob, Power.NONE);
+        Spellbooks.become(bob, Spellbook.ETHEREAL);
+        check(WitchLevels.level(bob) == 5, "easier: all five levels stay");
+        f.config(UpgradeConfig.KEEP_PROGRESS, UpgradeConfig.KeepProgress.EASY);
+        WitchLevels.setLevel(bob, Spellbook.ETHEREAL.id, 3);
+        Powers.awaken(bob, Power.LOKI);
+        Powers.setPower(bob, Power.NONE);
+        Spellbooks.become(bob, Spellbook.ETHEREAL);
+        check(WitchLevels.level(bob) == 3, "easy: whatever she had");
         helper.succeed();
     }
 

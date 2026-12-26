@@ -2872,6 +2872,12 @@ public final class MindTour {
         upgradePage(Power.DOCTOR_DOOM, 5, 0, 4, "doctor_doom");
         upgradePage(Power.THING, 1, 0, 1, "thing");
         upgradePage(Power.VISION, 9, 2, 0, "vision_looks");
+        client(() -> { // (3.41: what stays of the upgrades is a setting)
+            var file = com.kolodkingal.enhanced.config.core.Configs.of(com.kolodkingal.enhanced.config.core.ConfigFile.Type.SERVER).get(0);
+            Minecraft.getInstance().setScreen(new com.kolodkingal.enhanced.config.screen.ConfigSectionScreen(null, file, java.util.List.of("upgrades"),
+                    net.minecraft.network.chat.Component.translatable("enhanced.configuration.upgrades")));
+        }, 4);
+        shot("u_settings", 10);
         upgradePage(Power.SHANG_CHI, 0, 0, 1, "shang_chi_new");
         client(() -> Minecraft.getInstance().setScreen(null), 4);
         shot("u_shang_chi_hud_new", 10);

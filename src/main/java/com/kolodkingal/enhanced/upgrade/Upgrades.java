@@ -8,6 +8,7 @@ import com.kolodkingal.enhanced.ability.UltimateWanda;
 import com.kolodkingal.enhanced.boss.BossKind;
 import com.kolodkingal.enhanced.captain.RedSkull;
 import com.kolodkingal.enhanced.config.UpgradeConfig;
+import com.kolodkingal.enhanced.config.UpgradeConfig.KeepProgress;
 import com.kolodkingal.enhanced.power.EarnedLooks;
 import com.kolodkingal.enhanced.power.Power;
 import com.kolodkingal.enhanced.power.PowerData;
@@ -22,6 +23,7 @@ import com.kolodkingal.enhanced.ultimate.Ultimate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -32,6 +34,8 @@ import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * The hero upgrades (3.39, Yuval): a player who becomes a hero starts with one basic ability and one look. The other abilities
@@ -232,11 +236,63 @@ public final class Upgrades {
         }
     }
 
+    /** The setting of the server: what stays of a hero's upgrades when the player becomes another. */
+    public static KeepProgress keepProgress() {
+        return EnhancedConfig.SPEC.isLoaded() ? UpgradeConfig.KEEP_PROGRESS.get() : KeepProgress.EASY;
+    }
+
+    /** That setting in a line of words, for the menu and for who has just become a hero. */
+    public static MutableComponent keepLine() {
+        return Component.translatable("message.enhanced.upgrade.keep." + keepProgress().name().toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * (3.41) He has become another hero: what he had bought with those before goes, unless the server's setting keeps it. What
+     * was open without upgrades (a hero from before them, an operator's gift) stays. Losing a power and getting the same one
+     * back is no change of hero.
+     *
+     * @param now the entry of {@link HeroUpgrades} he goes on with, or "" (a hero of his own)
+     */
+    private static void forgetOthers(ServerPlayer player, String now) {
+        if (!enabled() || keepProgress() == KeepProgress.EASY) {
+            return;
+        }
+        HeroUpgrades all = ModAttachments.UPGRADES.get(player);
+        HeroUpgrades kept = all;
+        for (Map.Entry<String, HeroProgress> entry : all.heroes().entrySet()) {
+            Power hero = Power.byName(entry.getKey());
+            if (hero == null || entry.getKey().equals(now) || entry.getValue().full()
+                    || keepProgress() == KeepProgress.EASIER && complete(hero, entry.getValue())) {
+                continue; // (a witch's entry has no hero: WitchUpgrades looks after it)
+            }
+            kept = kept.without(entry.getKey());
+            if (hero == Power.THOR) {
+                ThorAllFather.lose(player);
+            }
+        }
+        kept = WitchUpgrades.forgetOthers(player, kept, now);
+        if (kept != all) {
+            ModAttachments.UPGRADES.set(player, kept);
+        }
+    }
+
+    /** Whether every ability of the hero is bought. */
+    private static boolean complete(Power hero, HeroProgress progress) {
+        return UpgradeTree.of(hero).stream().allMatch(n -> progress.nodes().contains(n.id()));
+    }
+
+    /** He has just become a hero of his own making, or a witch (or a witch's level has changed). */
+    public static void beginCustom(ServerPlayer player) {
+        int witch = WitchUpgrades.source(player);
+        forgetOthers(player, witch == 0 ? "" : WitchUpgrades.key(witch));
+    }
+
     /** He has just become this hero: a new one begins with his first ability and look, a known one goes on. */
     public static void begin(ServerPlayer player, Power hero) {
         if (!UpgradeTree.has(hero)) {
             return;
         }
+        forgetOthers(player, hero.getSerializedName());
         HeroProgress progress = ModAttachments.UPGRADES.get(player).of(hero);
         if (progress == null) {
             if (!enabled()) {
@@ -248,6 +304,7 @@ public final class Upgrades {
             switches(player);
             player.sendSystemMessage(Component.translatable("message.enhanced.upgrade.begin", shown(player, UpgradeTree.first(hero)).name(),
                     Component.keybind("key.enhanced.upgrades")).withStyle(ChatFormatting.YELLOW));
+            player.sendSystemMessage(keepLine().withStyle(ChatFormatting.GRAY));
         }
     }
 

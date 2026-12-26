@@ -75,6 +75,10 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.41.0
+
+* **Choose what happens to your [upgrades](docs/wiki/Hero-Upgrades.md) when you change heroes.** Server Settings > Hero upgrades > *Progress when changing heroes*: **Normal** (lost on every change, the default), **Easier** (kept only of a hero whose abilities are all open) or **Easy** (always kept). The upgrade menu says which one is on.
+
 ## What's new in 3.40.0
 
 The server and every player need 3.40.0 (network protocol 67).

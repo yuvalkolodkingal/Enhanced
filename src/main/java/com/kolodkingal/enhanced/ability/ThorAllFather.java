@@ -140,6 +140,11 @@ public final class ThorAllFather {
     /** He is Thor no more: the Odin Force leaves him (held Gungnir again as Thor, he takes it up again). */
     public static void forget(ServerPlayer player, PowerData data) {
         data.set(Live.THOR_ALLFATHER, false);
+        lose(player);
+    }
+
+    /** The Odin Force is not his any more, whoever he is now. */
+    public static void lose(ServerPlayer player) {
         AsgardProgress progress = ModAttachments.ASGARD.get(player);
         if (progress.has(AsgardProgress.ALLFATHER)) {
             ModAttachments.ASGARD.set(player, progress.without(AsgardProgress.ALLFATHER));

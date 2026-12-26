@@ -1,10 +1,12 @@
 package com.kolodkingal.enhanced.upgrade;
 
+import com.kolodkingal.enhanced.config.UpgradeConfig.KeepProgress;
 import com.kolodkingal.enhanced.power.Power;
 import com.kolodkingal.enhanced.power.Powers;
 import com.kolodkingal.enhanced.registry.ModAttachments;
 import com.kolodkingal.enhanced.spellbook.SpellLevels;
 import com.kolodkingal.enhanced.spellbook.Spellbook;
+import com.kolodkingal.enhanced.spellbook.SpellbookData;
 import com.kolodkingal.enhanced.spellbook.WitchLevelView;
 import com.kolodkingal.enhanced.spellbook.WitchLevels;
 import net.minecraft.server.level.ServerPlayer;
@@ -105,6 +107,33 @@ public final class WitchUpgrades {
         }
         HeroProgress kept = ModAttachments.UPGRADES.get(player).heroes().get(key(source));
         return new HeroProgress(false, nodes, Set.of(), kept == null ? Set.of() : kept.missions(), kept == null ? Map.of() : kept.kills());
+    }
+
+    /**
+     * What a player who became another hero (or another witch) keeps of the magic he had: by the server's setting, like a hero's
+     * upgrades ({@link Upgrades#keepProgress}). Magic that goes is back at level 1, its missions undone.
+     */
+    static HeroUpgrades forgetOthers(ServerPlayer player, HeroUpgrades upgrades, String now) {
+        if (!WitchLevels.enabled()) {
+            return upgrades;
+        }
+        SpellbookData data = ModAttachments.SPELLBOOK.get(player);
+        for (int source = 1; source <= GIFT; source++) {
+            String magic = magic(source);
+            if (key(source).equals(now) || !data.begun(magic) || Upgrades.keepProgress() == KeepProgress.EASIER
+                    && WitchLevels.level(data, magic) >= Math.min(SpellLevels.MAX, WitchLevels.maxLevel())) {
+                continue;
+            }
+            // (to 0, not away: magic never begun is that of a witch from before the levels, who has all of it)
+            if (data.xp(magic) > 0) {
+                data = data.withXp(magic, 0);
+                ModAttachments.SPELLBOOK.set(player, data);
+            }
+            if (upgrades.heroes().containsKey(key(source))) {
+                upgrades = upgrades.without(key(source));
+            }
+        }
+        return upgrades;
     }
 
     /** Her magic rises to the level of a panel she bought. */

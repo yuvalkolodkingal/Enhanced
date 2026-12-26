@@ -36,4 +36,10 @@ public record HeroUpgrades(Map<String, HeroProgress> heroes) {
         more.put(entry, progress);
         return new HeroUpgrades(more);
     }
+
+    public HeroUpgrades without(String entry) {
+        Map<String, HeroProgress> fewer = new HashMap<>(heroes);
+        fewer.remove(entry);
+        return new HeroUpgrades(fewer);
+    }
 }

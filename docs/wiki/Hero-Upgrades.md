@@ -81,6 +81,16 @@ The items are not taken: it is enough to have them all on you at one time. A bos
 | Shang-Chi | Get 100 Gold Ingot; defeat the Ender Dragon |
 | Sentry | Get 32 Sunflower; defeat the Warden |
 
+## Changing heroes (3.41)
+
+What happens to a hero's upgrades when you become another hero is a server setting: Mods > Enhanced > Config > Server Settings > Hero upgrades > **Progress when changing heroes**. The menu shows which one is on.
+
+* **1 Normal** (default): they are lost every time you become another hero, missions and looks included.
+* **2 Easier**: kept only of a hero whose abilities are all open.
+* **3 Easy**: always kept.
+
+The levels of the spellbooks' witches follow it too. Losing your power and getting the same hero back is not a change. In multiplayer only an operator can change it.
+
 ## Heroes from before 3.39
 
 A hero you already were keeps every ability and look. The menu has a button that starts that hero from the beginning. A hero of your own from the [Hero Creator](Hero-Creator) has no upgrades, unless a spellbook made them a witch.
@@ -89,4 +99,4 @@ A hero you already were keeps every ability and look. The menu has a button that
 
 * `/enhanced upgrades unlock <players>` opens everything of the hero they are.
 * `/enhanced upgrades reset <players>` starts that hero from the beginning.
-* The server config's section `[upgrades]`: `enabled` (off: every hero has everything) and `costScale` (multiplies every price).
+* The server config's section `[upgrades]`: `enabled` (off: every hero has everything), `keepProgress` (`NORMAL`, `EASIER`, `EASY`) and `costScale` (multiplies every price).

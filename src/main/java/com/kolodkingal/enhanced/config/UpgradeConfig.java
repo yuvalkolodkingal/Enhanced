@@ -8,6 +8,17 @@ import com.kolodkingal.enhanced.config.core.ConfigSpec;
  * players bought is kept for when it is on again).
  */
 public final class UpgradeConfig {
+    /** What becomes of a hero's upgrades when the player becomes another hero (3.41). */
+    public enum KeepProgress {
+        /** They are gone: the hero starts from the beginning if he comes back. */
+        NORMAL,
+        /** Kept only of a hero all of whose abilities are open. */
+        EASIER,
+        /** Always kept. */
+        EASY
+    }
+
+    public static ConfigSpec.EnumValue<KeepProgress> KEEP_PROGRESS;
     public static ConfigSpec.BooleanValue ENABLED;
     public static ConfigSpec.DoubleValue COST_SCALE;
 
@@ -18,6 +29,9 @@ public final class UpgradeConfig {
                 .define("enabled", true);
         COST_SCALE = builder.comment("Multiplies the experience levels every upgrade costs (0: upgrades are free).")
                 .defineInRange("costScale", 1.0, 0.0, 10.0);
+        KEEP_PROGRESS = builder.comment("What becomes of a hero's upgrades when the player becomes another hero.",
+                        "NORMAL: they are lost on every change. EASIER: kept only of a hero whose abilities are all open. EASY: always kept.")
+                .defineEnum("keepProgress", KeepProgress.NORMAL);
         builder.pop();
     }
 

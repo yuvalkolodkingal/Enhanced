@@ -563,7 +563,7 @@ public class UpgradeScreen extends Screen {
         int far = h;
         picture(g, RAYS, -far, -far, far * 2, far * 2, 256, 256);
         g.pose().popPose();
-        int footer = progress == null ? 58 : 48;
+        int footer = 58;
         if (puppet != null) {
             float size = Math.min((h - footer - 34) / 2.05F, w / 1.35F);
             float yaw = still() ? -20.0F : -20.0F + 16.0F * Mth.sin((clock + partialTick) * 0.04F);
@@ -596,6 +596,8 @@ public class UpgradeScreen extends Screen {
             g.fillGradient(bx + 2, fy + 20, bx + 2 + (bw - 4) * have / all, fy + 25, 0xFFFFE24A, 0xFFFF8A1F);
             words(g, Component.translatable("screen.enhanced.upgrades.progress", have, all), x + w / 2.0F, fy + 31, w - 14, 1.0F,
                     0xFFFFFFFF, true);
+            // (3.41) what becomes of it when he changes heroes
+            words(g, Upgrades.keepLine(), x + w / 2.0F, fy + 43, w - 12, 1.0F, 0xFFFFE9A0, true);
         }
         g.pose().popPose();
     }

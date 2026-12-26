@@ -102,6 +102,7 @@ public final class WitchHeroTests {
     @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 200)
     public static void choosingAWitchInTheCreatorMakesHerAtHerLevel(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
+        f.config(com.kolodkingal.enhanced.config.UpgradeConfig.KEEP_PROGRESS, com.kolodkingal.enhanced.config.UpgradeConfig.KeepProgress.EASY);
         ServerPlayer player = f.player(8.5, FLOOR, 8.5, GameType.CREATIVE);
         HeroCreatorPayload.handle(HeroCreatorPayload.chooseWitch(Spellbook.GREEN), ctx(player));
         check(Powers.power(player) == Power.CUSTOM && Spellbook.of(player) == Spellbook.GREEN, "she is the Green witch");

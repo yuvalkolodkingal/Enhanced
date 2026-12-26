@@ -7203,5 +7203,18 @@
   "upgrade.enhanced.red_skull.dust": "אבק המוות",
   "upgrade.enhanced.red_skull.dust.desc": "ענן אדום שמרעיל את כל מי שבתוכו.",
   "upgrade.enhanced.red_skull.jump": "קפיצת הטסרקט",
-  "upgrade.enhanced.red_skull.jump.desc": "הטסרקט מעביר אתכם למקום שאתם מסתכלים אליו."
+  "upgrade.enhanced.red_skull.jump.desc": "הטסרקט מעביר אתכם למקום שאתם מסתכלים אליו.",
+  "message.enhanced.upgrade.keep.normal": "מעבר לדמות אחרת מוחק את השדרוגים",
+  "message.enhanced.upgrade.keep.easier": "נשמר רק אם פתחתם הכול",
+  "message.enhanced.upgrade.keep.easy": "נשמר גם כשמחליפים דמות",
+  "enhanced.configuration.upgrades": "שדרוג דמויות",
+  "enhanced.configuration.upgrades.tooltip": "דמות חדשה מתחילה עם יכולת אחת וקונה את השאר עם XP.",
+  "enhanced.configuration.upgrades.button": "עריכה…",
+  "enhanced.configuration.keepProgress": "ההתקדמות כשמחליפים דמות",
+  "enhanced.configuration.keepProgress.tooltip": "1 רגיל: נמחקת בכל פעם שעוברים דמות.\n2 קל יותר: נשמרת רק בדמות שכל היכולות שלה פתוחות.\n3 קליל: נשמרת תמיד.",
+  "enhanced.configuration.keepProgress.normal": "1 רגיל",
+  "enhanced.configuration.keepProgress.easier": "2 קל יותר",
+  "enhanced.configuration.keepProgress.easy": "3 קליל",
+  "enhanced.configuration.costScale": "מחיר השדרוגים",
+  "enhanced.configuration.costScale.tooltip": "מכפיל את רמות ה-XP שכל שדרוג עולה (0: חינם)."
 }
