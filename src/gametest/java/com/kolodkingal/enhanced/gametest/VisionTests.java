@@ -44,6 +44,9 @@ public final class VisionTests {
         PowerTicker.tick(player);
         assertNear(player.getAttributeValue(Attributes.MAX_HEALTH), 30.0, 1.0E-6, "a synthetic body: 15 hearts");
         assertNear(player.getAttributeValue(Attributes.ARMOR), 8.0, 1.0E-6, "with vibranium skin");
+        check(!player.mayFly(), "a new hero has still to buy the flight");
+        com.kolodkingal.enhanced.upgrade.Upgrades.unlockAll(player);
+        PowerTicker.tick(player);
         check(player.mayFly(), "Vision flies");
 
         // Touching the stone again is safe for Vision.

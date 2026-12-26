@@ -234,6 +234,9 @@ public final class ThorTests {
         PowerTicker.tick(player);
         check(Powers.is(player, Power.THOR), "the worthy become Thor");
         assertNear(player.getAttributeValue(Attributes.MAX_HEALTH), 30.0, 1.0E-6, "an Asgardian body: 30 health");
+        check(!player.mayFly(), "a new hero has still to buy the flight");
+        com.kolodkingal.enhanced.upgrade.Upgrades.unlockAll(player);
+        PowerTicker.tick(player);
         check(player.mayFly(), "with Mjolnir in hand he can fly");
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         PowerTicker.tick(player);

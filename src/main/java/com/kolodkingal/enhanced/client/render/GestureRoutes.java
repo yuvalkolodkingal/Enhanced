@@ -594,6 +594,11 @@ public final class GestureRoutes {
         };
     }
 
+    /** Why a toggle has no gesture and no ability that owns it, or null when it has. */
+    public static String reason(Toggle toggle) {
+        return toggle == Toggle.SHANG_CHI_NO_RINGS ? "no key switches it: the upgrade menu does, when he gets the Ten Rings" : null;
+    }
+
     /** Why a momentary state has no gesture of its own (it is acted by something else), or null when it has one. */
     public static String reason(Live live) {
         return switch (live) {
