@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Every hero's looks, in the order the Change Look key cycles through them. The first one is the default. Heroes
- * without a list (Quicksilver) keep their single suit, which they put on with his goggles (3.27: Magneto chooses his, worn with his helmet). The
+ * Every hero's looks, in the order the Change Look key cycles through them. The first one is the default. Magneto
+ * and Quicksilver choose their suit too, and put it on with the helmet and the goggles. The
  * Scarlet Witch puts hers on with her crown too, and chooses which: her own suit, the Sorceress Supreme's or one of the four of 3.38.1.
  */
 public final class Variants {
@@ -34,6 +34,13 @@ public final class Variants {
         add(Power.MAGNETO,
                 new Variant("suit", Power.MAGNETO, Variant.suit("magneto"), Variant.suit("magneto_cape"), false, Power.MAGNETO.color, Power.MAGNETO.glow),
                 new Variant("doomsday", Power.MAGNETO, Variant.suit("magneto_doomsday"), null, true, Power.MAGNETO.color, Power.MAGNETO.glow));
+
+        // ===== quicksilver (3.38.2) =====
+        // His own suit and the two skins Yuval gave (tools/edit_given_skins.py), worn only with his goggles on, like Magneto's.
+        add(Power.QUICKSILVER,
+                new Variant("suit", Power.QUICKSILVER, Variant.suit("quicksilver"), null, false, Power.QUICKSILVER.color, Power.QUICKSILVER.glow),
+                new Variant("apocalypse", Power.QUICKSILVER, Variant.suit("quicksilver_apocalypse"), null, false, Power.QUICKSILVER.color, Power.QUICKSILVER.glow),
+                new Variant("comics", Power.QUICKSILVER, Variant.suit("quicksilver_comics"), null, false, Power.QUICKSILVER.color, Power.QUICKSILVER.glow));
 
         add(Power.SCARLET_WITCH,
                 new Variant("suit", Power.SCARLET_WITCH, Variant.suit("scarlet_witch"), Variant.suit("scarlet_witch_cape"), true, Power.SCARLET_WITCH.color, Power.SCARLET_WITCH.glow),
@@ -305,6 +312,8 @@ public final class Variants {
         // the grey armour. His long green cape is a cloth of its own (client.doom.DoomCape), not the vanilla cape.
         add(Power.DOCTOR_DOOM,
                 new Variant("doomsday", Power.DOCTOR_DOOM, Variant.suit("doctor_doom_doomsday"), null, false, 0x2BD957, 0xB8FFC8),
+                // (3.38.2) The skin Yuval gave, its cape painted on it (tools/edit_given_skins.py)
+                new Variant("comics", Power.DOCTOR_DOOM, Variant.suit("doctor_doom_comics"), null, false, 0x2BD957, 0xB8FFC8),
                 own(Power.DOCTOR_DOOM));
         // The witches of his court (tools/doom/gen_witches.py): three dark sorceresses' suits, purple, green and orange,
         // each with the smooth black mask that shows no eyes (Sneak + use on the Dark Book takes it off: "_bare").

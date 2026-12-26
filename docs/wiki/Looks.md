@@ -39,6 +39,24 @@ Every look list of the newer heroes ends with **Your own skin**: the hero's powe
 
 All of them are worn only while her crown is on (without it she is herself, in her own skin). As the Sorceress Supreme her cloak moves by itself: at rest it hangs round her hips and trails behind her; while she flies or uses a power it grows a third longer and fans out, its edges lifting like wings, with a burst of chaos magic as it spreads, and rings of red energy turn at her hands.
 
+### Quicksilver ([page](Quicksilver))
+
+| Look | Id | What it is |
+|---|---|---|
+| **Quicksilver** (default) | `suit` | His own outfit, described below. |
+| **X-Men: Apocalypse** | `apocalypse` | A dark blue suit with light panels and steel-grey trousers. |
+| **Comics** | `comics` | A blue suit with a white lightning bolt. |
+
+All three are worn only while his goggles are on.
+
+### Doctor Doom ([page](Doctor-Doom))
+
+| Look | Id | What it is |
+|---|---|---|
+| **Doomsday suit** (default) | `doomsday` | The suit of *Avengers: Doomsday*, with a cape that moves. |
+| **Comics** | `comics` | Iron armour under a green tunic, hood and cape. |
+| **Your own skin** | `own` | His powers in your own skin. |
+
 ### Vision ([page](Vision))
 
 | Look | Id | What it is |

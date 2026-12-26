@@ -126,7 +126,10 @@ public final class PhoenixAssetTests {
     public static void theSkinsOf3381AreWholeAndLeaveTheGlowingEyesFree(GameTestHelper helper) throws IOException {
         List<Variant> looks = List.of(Variants.get(Power.PHOENIX, "xmen_97"), Variants.get(Power.SCARLET_WITCH, "civil_war"),
                 Variants.get(Power.SCARLET_WITCH, "classic"), Variants.get(Power.SCARLET_WITCH, "modern"),
-                Variants.get(Power.SCARLET_WITCH, "house_of_m"));
+                Variants.get(Power.SCARLET_WITCH, "house_of_m"),
+                // (3.38.2)
+                Variants.get(Power.QUICKSILVER, "apocalypse"), Variants.get(Power.QUICKSILVER, "comics"),
+                Variants.get(Power.DOCTOR_DOOM, "comics"));
         for (Variant look : looks) {
             BufferedImage skin = image(look.skin().getPath());
             check(skin.getWidth() == 64 && skin.getHeight() == 64, look.id() + " is 64 by 64");

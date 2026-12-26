@@ -287,8 +287,10 @@ public final class CustomHeroDataTests {
                 }
             }
         }
-        check(HeroLooks.of(Power.QUICKSILVER).size() == 1 && HeroLooks.of(Power.QUICKSILVER).get(0).id().equals(HeroLooks.SUIT),
-                "Quicksilver's single suit");
+        check(HeroLooks.of(Power.QUICKSILVER).size() == 3 && HeroLooks.of(Power.QUICKSILVER).get(0).id().equals(HeroLooks.SUIT),
+                "Quicksilver's suit first");
+        check(HeroLooks.byRef("quicksilver/apocalypse") != null && HeroLooks.byRef("quicksilver/comics") != null
+                && HeroLooks.byRef("doctor_doom/comics") != null, "and the looks of 3.38.2");
         // (3.27: Magneto has his suit first, then the Doomsday one)
         check(HeroLooks.of(Power.MAGNETO).size() == 2 && HeroLooks.of(Power.MAGNETO).get(0).id().equals(HeroLooks.SUIT)
                 && HeroLooks.byRef("magneto/doomsday") != null, "Magneto's suit, then the Doomsday look");

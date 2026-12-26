@@ -75,12 +75,14 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
-## What's new in 3.38.1
+## What's new in 3.38.2
 
-Five new [looks](docs/wiki/Looks.md) (the Change Look key goes through them):
+Eight new [looks](docs/wiki/Looks.md) (the Change Look key goes through them):
 
 * **Scarlet Witch**, with her crown on: Captain America: Civil War, Classic comics, Modern comics and House of M.
 * **Phoenix**: X-Men '97.
+* **Quicksilver**, with his goggles on: X-Men: Apocalypse and Comics. He can change his look now.
+* **Doctor Doom**: Comics.
 
 ## What's new in 3.38.0
 

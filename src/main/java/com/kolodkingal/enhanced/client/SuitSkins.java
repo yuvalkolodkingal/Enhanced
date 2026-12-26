@@ -143,7 +143,9 @@ public final class SuitSkins {
             return chosen.skin() == null || "suit".equals(chosen.id()) ? SCARLET_WITCH : skinOf(chosen);
         }
         if (power == Power.QUICKSILVER && QuicksilverAbilities.wearsGoggles(player)) {
-            return QUICKSILVER;
+            // (3.38.2) his goggles put on the look he chose
+            Variant chosen = Powers.variant(player);
+            return chosen.skin() == null || "suit".equals(chosen.id()) ? QUICKSILVER : skinOf(chosen);
         }
         if (power == Power.VISION && Powers.get(player).disguise()) {
             // In disguise Vision looks human (WandaVision).
