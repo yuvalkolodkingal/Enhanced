@@ -901,6 +901,7 @@ public final class ThanosTests {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer player = f.player(10.5, FLOOR, 10.5);
         Powers.awaken(player, Power.THANOS);
+        com.kolodkingal.enhanced.upgrade.Upgrades.unlockAll(player);
         check(Powers.power(player) == Power.THANOS, "he is Thanos");
         check(Variants.of(Power.THANOS).size() == 3, "three looks");
         check(Powers.variant(player).id().equals("infinity_war"), "he starts in the Infinity War look");

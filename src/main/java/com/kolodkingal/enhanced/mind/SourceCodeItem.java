@@ -48,6 +48,12 @@ public class SourceCodeItem extends Item {
             server.displayClientMessage(Component.translatable("message.enhanced.source_code.already"), true);
             return InteractionResultHolder.pass(stack);
         }
+        // (3.39: a Vision who upgrades takes the Source Code in from his menu, the last of his upgrades)
+        if (!com.kolodkingal.enhanced.upgrade.Upgrades.open(server, com.kolodkingal.enhanced.upgrade.UpgradeTree.VISION_SOURCE)) {
+            server.displayClientMessage(Component.translatable("message.enhanced.upgrade.source_code",
+                    Component.keybind("key.enhanced.upgrades")), true);
+            return InteractionResultHolder.fail(stack);
+        }
         if (!"white_vision".equals(Powers.get(server).variant())) {
             server.displayClientMessage(Component.translatable("message.enhanced.source_code.not_white"), true);
             return InteractionResultHolder.fail(stack);

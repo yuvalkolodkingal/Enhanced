@@ -81,6 +81,7 @@ public final class CommonEvents {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             PowerTicker.tick(player);
+            com.kolodkingal.enhanced.upgrade.Upgrades.tick(player);
         }
     }
 
@@ -217,6 +218,8 @@ public final class CommonEvents {
             MjolnirPin.onOwnerGone(player);
             HeroLifecycle.onDeath(player);
         }
+        // (3.39) the missions of the hero who defeated it
+        com.kolodkingal.enhanced.upgrade.Upgrades.onDeath(event.getEntity(), event.getSource().getEntity());
         // (3.18.1) a witch's kill by a spell, or a boss's fall, earns the witches experience
         com.kolodkingal.enhanced.spellbook.WitchLevels.onDeath(event.getEntity(), event.getSource());
     }

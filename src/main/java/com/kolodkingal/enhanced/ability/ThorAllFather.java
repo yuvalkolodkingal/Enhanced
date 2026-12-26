@@ -87,12 +87,19 @@ public final class ThorAllFather {
         return GungnirItem.isGungnir(player.getOffhandItem());
     }
 
+    /** (3.39) Whether the Odin Force comes to him: Gungnir calls it, and for a Thor who upgrades, the menu's All-Father. */
+    private static boolean worthy(ServerPlayer player) {
+        return Powers.is(player, Power.THOR) && com.kolodkingal.enhanced.upgrade.Upgrades.active(player) != null
+                ? com.kolodkingal.enhanced.upgrade.Upgrades.open(player, com.kolodkingal.enhanced.upgrade.UpgradeTree.THOR_ALLFATHER)
+                : carriesGungnir(player);
+    }
+
     /** Every tick of Thor: the first time Gungnir comes to him he takes up the Odin Force, and keeps it from then on. */
     public static void tick(ServerPlayer player, PowerData data) {
         AsgardProgress progress = ModAttachments.ASGARD.get(player);
         boolean thor = data.power() == Power.THOR
                 || data.power() == Power.CUSTOM && data.has(com.kolodkingal.enhanced.custom.HeroAbility.THOR_ALLFATHER); // (3.34.5)
-        if (thor && !progress.has(AsgardProgress.ALLFATHER) && !player.isSpectator() && carriesGungnir(player)) {
+        if (thor && !progress.has(AsgardProgress.ALLFATHER) && !player.isSpectator() && worthy(player)) {
             progress = progress.with(AsgardProgress.ALLFATHER);
             ModAttachments.ASGARD.set(player, progress);
             rise(player);

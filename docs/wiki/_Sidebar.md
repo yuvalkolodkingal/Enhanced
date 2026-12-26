@@ -3,6 +3,7 @@
 * [Installation](Installation)
 * [Becoming a Hero](Becoming-a-Hero)
 * [Controls](Controls)
+* [Hero Upgrades](Hero-Upgrades)
 * [Looks](Looks)
 * [Meeting Death](Meeting-Death)
 
@@ -100,6 +101,7 @@
 * [התקנה](Installation-HE)
 * [איך הופכים לגיבור](Becoming-a-Hero-HE)
 * [שליטה ומקשים](Controls-HE)
+* [שדרוג דמויות](Hero-Upgrades-HE)
 * [מראות](Looks-HE)
 * [הפגישה עם המוות](Meeting-Death-HE)
 

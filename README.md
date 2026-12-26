@@ -75,6 +75,21 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.39.0
+
+The server and every player need 3.39.0 (network protocol 66).
+
+**Hero upgrades.** From now on a new hero starts with **one basic ability** and one look, and grows. Press **O** to open the upgrade menu, a page of a comic book with a symbol of its own for every ability.
+
+* **Abilities cost XP levels:** the stronger the ability, the more it costs. One you have not bought is marked as locked on the panel.
+* **Looks are unlocked on the way.** The Scarlet Witch starts in her Civil War look and goes on to the classic comics, House of M, her *WandaVision* suit and the modern comics.
+* **Missions** stand before the strongest abilities. Every hero has his own: the Scarlet Witch defeats Thanos, Jean Grey defeats Apocalypse, Thor defeats Hela and gets Gungnir to become the All-Father, Vision gets the Source Code, Iron Man brings a beacon, iron and gold and defeats Ultron, Spider-Man collects 50 cobwebs, Magneto 200 iron ingots, Beast brews a potion. The items are not taken.
+* **Shang-Chi starts without the Ten Rings**, with his kung fu only. The rings are his first upgrade.
+* **The witches of the spellbooks** buy the five levels of their magic in the same menu. Practising still raises them too.
+* **The Scarlet Witch's Ultimate Form** can be earned: it is her last upgrade.
+* **Heroes you already are keep everything.** A button in the menu starts one of them from the beginning, if you like.
+* Operators: `/enhanced upgrades unlock <players>` and `/enhanced upgrades reset <players>`. The server config has a section `[upgrades]`: `enabled` and `costScale`.
+
 ## What's new in 3.38.2
 
 Eight new [looks](docs/wiki/Looks.md) (the Change Look key goes through them):

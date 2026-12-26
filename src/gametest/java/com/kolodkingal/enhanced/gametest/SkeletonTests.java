@@ -220,7 +220,8 @@ public final class SkeletonTests {
         for (Power hero : NEW_HEROES) {
             run(player, "enhanced power set " + player.getGameProfile().getName() + " " + hero.getSerializedName());
             check(Powers.power(player) == hero, "the command makes " + hero + ", not " + Powers.power(player));
-            check(Powers.variant(player).equals(Variants.of(hero).get(0)), hero + " starts in its first look");
+            check(Powers.variant(player).equals(com.kolodkingal.enhanced.upgrade.UpgradeTree.looks(hero).stream().findFirst()
+                    .orElse(Variants.of(hero).get(0))), hero + " starts in its first look");
             String look = Variants.of(hero).get(1).id();
             run(player, "enhanced power set " + player.getGameProfile().getName() + " " + hero.getSerializedName() + " " + look);
             check(Powers.variant(player).id().equals(look), hero + " takes the look " + look);

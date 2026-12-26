@@ -2792,6 +2792,74 @@ public final class MindTour {
         }, 4);
     }
 
+    /** The upgrade menu (3.39): a new hero's page, an ability bought, the missions and the looks. */
+    private static void upgrades() {
+        upgradePage(Power.SCARLET_WITCH, 0, 0, 0, "wanda_new");
+        server(p -> {
+            p.setExperienceLevels(60);
+            com.kolodkingal.enhanced.upgrade.Upgrades.buy(p, "flight");
+        }, 3);
+        for (int i = 0; i < 6; i++) {
+            shot("u_wanda_buy_" + i, 4);
+        }
+        upgradePage(Power.SCARLET_WITCH, 4, 0, 6, "wanda_some");
+        upgradePage(Power.SCARLET_WITCH, 4, 1, 0, "wanda_missions");
+        upgradePage(Power.SCARLET_WITCH, 4, 2, 0, "wanda_looks");
+        upgradePage(Power.IRON_MAN, 3, 1, 0, "iron_man_missions");
+        upgradePage(Power.THOR, 5, 0, 7, "thor");
+        upgradePage(Power.SPIDER_MAN, 2, 0, 1, "spider_man");
+        upgradePage(Power.DOCTOR_DOOM, 5, 0, 4, "doctor_doom");
+        upgradePage(Power.THING, 1, 0, 1, "thing");
+        upgradePage(Power.VISION, 9, 2, 0, "vision_looks");
+        upgradePage(Power.SHANG_CHI, 0, 0, 1, "shang_chi_new");
+        client(() -> Minecraft.getInstance().setScreen(null), 4);
+        shot("u_shang_chi_hud_new", 10);
+        upgradePage(Power.SHANG_CHI, 3, 0, 2, "shang_chi_rings");
+        client(() -> Minecraft.getInstance().setScreen(null), 4);
+        shot("u_shang_chi_hud_rings", 10);
+        server(p -> {
+            com.kolodkingal.enhanced.spellbook.Spellbooks.become(p, com.kolodkingal.enhanced.spellbook.Spellbook.ETHEREAL);
+            p.setExperienceLevels(30);
+            com.kolodkingal.enhanced.upgrade.Upgrades.buy(p, "ethereal_2");
+        }, 20);
+        client(() -> com.kolodkingal.enhanced.client.screen.UpgradeScreen.open(), 1);
+        shot("u_witch", 40);
+        client(() -> {
+            if (Minecraft.getInstance().screen instanceof com.kolodkingal.enhanced.client.screen.UpgradeScreen menu) {
+                menu.show(1, 0);
+            }
+        }, 1);
+        shot("u_witch_missions", 40);
+        client(() -> Minecraft.getInstance().setScreen(null), 4);
+        shot("u_hud", 10);
+    }
+
+    /** This hero with so many abilities bought, and the menu open at a page. */
+    private static void upgradePage(Power hero, int bought, int page, int panel, String name) {
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            if (Powers.power(p) != hero) {
+                Powers.awaken(p, hero);
+            }
+            p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 40));
+            p.setExperienceLevels(200);
+            for (com.kolodkingal.enhanced.upgrade.UpgradeNode node : com.kolodkingal.enhanced.upgrade.UpgradeTree.of(hero)) {
+                if (com.kolodkingal.enhanced.upgrade.Upgrades.active(p).nodes().size() <= bought) {
+                    com.kolodkingal.enhanced.upgrade.Upgrades.buy(p, node.id());
+                }
+            }
+            p.setExperienceLevels(12);
+        }, 6);
+        client(() -> {
+            com.kolodkingal.enhanced.client.screen.UpgradeScreen.open();
+            if (Minecraft.getInstance().screen instanceof com.kolodkingal.enhanced.client.screen.UpgradeScreen menu) {
+                menu.show(page, panel);
+            }
+        }, 1);
+        shot("u_" + name + "_opening", 6);
+        shot("u_" + name, 40);
+    }
+
     /** (3.37) -Denhanced.mindtour.mode=sentry: the Sentry's looks and the Void's, his powers, and the meter as it fills. */
     private static void sentry() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
@@ -3150,6 +3218,10 @@ public final class MindTour {
         }
         if ("worlds".equals(System.getProperty("enhanced.mindtour.mode"))) {
             worlds();
+            return;
+        }
+        if ("upgrades".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            upgrades();
             return;
         }
         if ("sentry".equals(System.getProperty("enhanced.mindtour.mode"))) {

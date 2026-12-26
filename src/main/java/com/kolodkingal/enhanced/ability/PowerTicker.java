@@ -66,6 +66,8 @@ public final class PowerTicker {
                 && !(power == Power.LOVE && !com.kolodkingal.enhanced.love.LoveAbilities.canFly(player))
                 // (3.23.1: Rogue flies only with a flier's power on her keys)
                 && !(power == Power.ROGUE && !raven && !com.kolodkingal.enhanced.rogue.RogueAbilities.flies(player, data))
+                // (3.39: one who has still to buy his flight in the upgrade menu stays on the ground)
+                && (cosmic || raven || com.kolodkingal.enhanced.upgrade.Upgrades.flies(player))
                 && !HexRunes.silences(player) && !player.hasEffect(ModEffects.DRAINED); // 3.3: the Hex Runes hold a sorcerer's powers, flight too
         setModifier(player, Platform.get().attributes().creativeFlight(), FLIGHT_ID, 1.0, canFly);
 

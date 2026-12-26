@@ -149,6 +149,14 @@ public final class ModAttachments {
                     .sync(SyncTo.SELF, net.minecraft.network.codec.ByteBufCodecs.BOOL)
                     .build();
 
+    /** 3.39: how far the player has come with each hero (his upgrade menu). Saved, kept on death, synced to him alone. */
+    public static final AttachKey<com.kolodkingal.enhanced.upgrade.HeroUpgrades> UPGRADES =
+            Attach.builder("upgrades", () -> com.kolodkingal.enhanced.upgrade.HeroUpgrades.EMPTY)
+                    .serialize(com.kolodkingal.enhanced.upgrade.HeroUpgrades.CODEC, data -> !data.heroes().isEmpty())
+                    .copyOnDeath()
+                    .sync(SyncTo.SELF, com.kolodkingal.enhanced.upgrade.HeroUpgrades.STREAM_CODEC)
+                    .build();
+
     public static final AttachKey<com.kolodkingal.enhanced.spellbook.SpellbookData> SPELLBOOK =
             Attach.builder("spellbook", () -> com.kolodkingal.enhanced.spellbook.SpellbookData.EMPTY)
                     .serialize(com.kolodkingal.enhanced.spellbook.SpellbookData.CODEC, data -> !data.isEmpty())

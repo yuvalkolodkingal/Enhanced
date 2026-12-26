@@ -216,6 +216,8 @@ public final class GestureRoutes {
             // ===== nightcrawler (3.24) =====
             // (Wall climb on or off: a hand hooked high, as Beast's.)
             case NIGHTCRAWLER_CLIMB_OFF -> power == Power.NIGHTCRAWLER ? GestureId.WOLVERINE_CLIMB : null;
+            // (3.39: the Ten Rings come with an upgrade, not a gesture)
+            case SHANG_CHI_NO_RINGS -> null;
         };
     }
 

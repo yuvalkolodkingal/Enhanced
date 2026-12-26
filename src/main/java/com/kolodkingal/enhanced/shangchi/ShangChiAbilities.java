@@ -9,7 +9,9 @@ import com.kolodkingal.enhanced.mixin.ServerGamePacketListenerImplAccessor;
 import com.kolodkingal.enhanced.network.RingsFxPayload;
 import com.kolodkingal.enhanced.network.RingsPayload;
 import com.kolodkingal.enhanced.platform.net.Net;
+import com.kolodkingal.enhanced.power.Power;
 import com.kolodkingal.enhanced.power.PowerData;
+import com.kolodkingal.enhanced.power.Toggle;
 import com.kolodkingal.enhanced.power.Powers;
 import com.kolodkingal.enhanced.protect.Shelters;
 import com.kolodkingal.enhanced.registry.ModDamageTypes;
@@ -180,6 +182,9 @@ public final class ShangChiAbilities {
 
     /** Whether the player wears the Ten Rings: he has any of their powers (Shang-Chi, or a custom hero who picked one). */
     public static boolean wears(PowerData data) {
+        if (data.power() == Power.SHANG_CHI && data.toggle(Toggle.SHANG_CHI_NO_RINGS)) {
+            return false; // (3.39: he has still to earn them)
+        }
         return data.has(HeroAbility.SHANG_CHI_SHOT) || data.has(HeroAbility.SHANG_CHI_STEPS) || data.has(HeroAbility.SHANG_CHI_WHIP)
                 || data.has(HeroAbility.SHANG_CHI_CATCH) || data.has(HeroAbility.SHANG_CHI_SHIELD)
                 || data.has(HeroAbility.SHANG_CHI_VORTEX) || data.has(HeroAbility.SHANG_CHI_PUNCH);
@@ -829,7 +834,7 @@ public final class ShangChiAbilities {
 
     /** What the rings on the striking arm add to a blow of his bare fist (0: none there). */
     static float punch(ServerPlayer player, PowerData data) {
-        if (!data.has(HeroAbility.SHANG_CHI_PUNCH) || !player.getMainHandItem().isEmpty()) {
+        if (!data.has(HeroAbility.SHANG_CHI_PUNCH) || !wears(data) || !player.getMainHandItem().isEmpty()) {
             return 0.0F;
         }
         return state(player).pool.main() * PUNCH_PER_RING * (float) data.bodyScale(HeroAbility.SHANG_CHI_PUNCH);

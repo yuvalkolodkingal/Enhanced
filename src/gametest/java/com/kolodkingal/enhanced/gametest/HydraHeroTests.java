@@ -44,6 +44,7 @@ public final class HydraHeroTests {
     private static ServerPlayer hero(TestKit.Fixture f, double x, double z, String look) {
         ServerPlayer player = f.player(x, FLOOR, z, Power.NONE);
         Powers.awaken(player, Power.CAPTAIN_AMERICA, look, false);
+        com.kolodkingal.enhanced.upgrade.Upgrades.unlockAll(player);
         PowerTicker.tick(player);
         return player;
     }

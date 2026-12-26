@@ -858,6 +858,10 @@ public class DoomBossEntity extends Monster implements BossHooks {
         domeTicks = 0;
         secondVolley = 0;
         setDeltaMovement(Vec3.ZERO);
+        // (3.39) a mission of the heroes who stood against him in his hall
+        for (ServerPlayer hero : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(48.0), p -> !p.isSpectator())) {
+            com.kolodkingal.enhanced.upgrade.Upgrades.bossBeaten(hero, "doctor_doom_boss");
+        }
         CourtWitches.get().dismiss(level, this);
         Court.announce(level, position(), 48.0, "npc.enhanced.doctor_doom.fallen");
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.WITHER_DEATH, SoundSource.HOSTILE, 0.7F, 0.6F);

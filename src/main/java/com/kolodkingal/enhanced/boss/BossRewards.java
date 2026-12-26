@@ -64,6 +64,13 @@ public final class BossRewards {
      */
     static List<BossFight.Participant> reward(BossFight fight) {
         MinecraftServer server = fight.server();
+        // (3.39) the missions of the heroes who fought him count it, in Creative too
+        for (BossFight.Participant participant : fight.participants()) {
+            ServerPlayer hero = server.getPlayerList().getPlayer(participant.id());
+            if (hero != null && !hero.isSpectator() && (participant.wasCreative() || earns(fight, participant))) {
+                com.kolodkingal.enhanced.upgrade.Upgrades.bossBeaten(hero, fight.kind());
+            }
+        }
         List<BossFight.Participant> rewarded = eligible(fight);
         for (BossFight.Participant participant : rewarded) {
             for (ItemStack stack : fight.rewards(participant)) {

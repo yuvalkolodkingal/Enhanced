@@ -183,6 +183,15 @@ public final class RogueAbilities {
         Power active = RogueState.active(data);
         boolean first = !held.containsKey(taken);
         Long before = held.get(taken);
+        // (3.39) how many powers she holds, and whether for ever, are her upgrades
+        if (first && held.size() >= com.kolodkingal.enhanced.upgrade.Upgrades.roguePowers(rogue)) {
+            say(rogue, Component.translatable("message.enhanced.upgrade.rogue_full", held.size(), Component.keybind("key.enhanced.upgrades")),
+                    ChatFormatting.GOLD);
+            return 0;
+        }
+        if (hold == RogueState.PERMANENT && !com.kolodkingal.enhanced.upgrade.Upgrades.open(rogue, com.kolodkingal.enhanced.upgrade.UpgradeTree.ROGUE_FOREVER)) {
+            hold = THREE_HOURS;
+        }
         long until = hold == RogueState.PERMANENT ? RogueState.PERMANENT : now + hold;
         if (before != null && (before == RogueState.PERMANENT || until != RogueState.PERMANENT && before > until)) {
             until = before;

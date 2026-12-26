@@ -93,6 +93,10 @@ public final class AbilityHandler {
         if (MindLink.isLinked(player) && MindLink.bodyKey(player, ability, down, player.isShiftKeyDown())) {
             return;
         }
+        // (3.39) an ability he has not bought in the upgrade menu yet
+        if (down && com.kolodkingal.enhanced.upgrade.Upgrades.refuse(player, ability, player.isShiftKeyDown())) {
+            return;
+        }
         PowerData data = Powers.get(player);
         if (ability == com.kolodkingal.enhanced.custom.HeroKeys.Y) {
             com.kolodkingal.enhanced.custom.HeroKeys.pressY(player, data, down, player.isShiftKeyDown());

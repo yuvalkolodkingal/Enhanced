@@ -555,6 +555,11 @@ public final class BuildMagic {
             leaveMode(player, true);
             return;
         }
+        // (3.39) Billy and the Scarlet Witch buy it in the upgrade menu, Jean Grey as her Matter Manipulation
+        boolean jean = com.kolodkingal.enhanced.power.Powers.is(player, com.kolodkingal.enhanced.power.Power.PHOENIX);
+        if (com.kolodkingal.enhanced.upgrade.Upgrades.refuse(player, jean ? 5 : com.kolodkingal.enhanced.custom.HeroKeys.Y, jean)) {
+            return;
+        }
         int code = BuildRules.switches(player, limits);
         if (code == BuildRules.OK && !player.mayBuild()) {
             code = BuildVerdictPayload.ADVENTURE;

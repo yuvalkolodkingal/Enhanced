@@ -95,6 +95,9 @@ public enum Toggle {
     // ===== nightcrawler (3.24) =====
     /** Nightcrawler: climbing walls is switched off (it is on unless he turns it off, G). */
     NIGHTCRAWLER_CLIMB_OFF,
+    // ===== hero upgrades (3.39) =====
+    /** Shang-Chi: the Ten Rings are not his yet (his first upgrade brings them). */
+    SHANG_CHI_NO_RINGS,
     ;
 
     final int bit() {

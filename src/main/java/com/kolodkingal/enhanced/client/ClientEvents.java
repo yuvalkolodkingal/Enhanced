@@ -335,6 +335,13 @@ public final class ClientEvents {
         if (lookClicked && mine && power.hasPowers() && mc.screen == null && !player.isSpectator()) {
             Net.sendToServer(new ChangeLookPayload(player.isShiftKeyDown() ? -1 : 1));
         }
+        boolean upgradesClicked = false;
+        while (KeyBindings.UPGRADES.consumeClick()) {
+            upgradesClicked = true;
+        }
+        if (upgradesClicked && mc.screen == null && !player.isSpectator()) {
+            com.kolodkingal.enhanced.client.screen.UpgradeScreen.open();
+        }
         boolean readClicked = false;
         while (KeyBindings.READ_BOOK.consumeClick()) {
             readClicked = true;
@@ -362,6 +369,12 @@ public final class ClientEvents {
             boolean sneak = PRESS_SNEAK[i] != 0 ? PRESS_SNEAK[i] == 2 : mc.options.keyShift.isDown();
             PRESS_SNEAK[i] = 0;
             if (usable && clicked && !SENT_DOWN[i]) {
+                // (3.39) an ability he has still to buy: the menu is where it is
+                var locked = com.kolodkingal.enhanced.upgrade.Upgrades.locked(player, i, sneak);
+                if (locked != null) {
+                    player.displayClientMessage(com.kolodkingal.enhanced.upgrade.Upgrades.lockedLine(locked), true);
+                    continue;
+                }
                 if (HexScreen.opens(player, i, sneak)) { // (3.4: a custom hero's Hex key too)
                     mc.setScreen(new HexScreen());
                     continue;

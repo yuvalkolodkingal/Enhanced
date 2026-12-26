@@ -1,0 +1,448 @@
+{
+  "magneto": {
+    "metal": "halo sword@50,50,0.8,35 magnet@34,66,0.62",
+    "magnetic_pull": "waves magnet@50,48,0.8,180",
+    "shrapnel": "redstar shards",
+    "disarm": "speed sword@62,34,0.66,60 palm@36,64,0.66",
+    "scrap_storm": "vortex shards@50,50,0.9",
+    "shield": "halo barrier@50,50,0.82",
+    "flight": "fall flier"
+  },
+  "scarlet_witch": {
+    "chaos_beam": "beam palm@24,60,0.6,60",
+    "flight": "fall flier",
+    "telekinesis": "halo grip@50,58,0.8 block@50,24,0.42",
+    "chaos_shield": "bubble person@50,54,0.62",
+    "hex": "night hexagon@50,50,0.86 cityface@50,50,0.42",
+    "build_magic": "glowstar block@34,62,0.5 block@66,62,0.5 block@50,34,0.5",
+    "chaos_portal": "portal",
+    "ultimate_form": "nova horns@50,50,0.72"
+  },
+  "quicksilver": {
+    "time": "speed clock@58,50,0.8",
+    "walkman": "cassette notes@74,26,0.5",
+    "speed": "speed runner@60,50,0.88",
+    "dash": "speed punch@62,50,0.7",
+    "blitz": "star runner@50,50,0.76 bolt@80,28,0.4",
+    "pickpocket": "speed bag@62,54,0.7",
+    "wall_run": "bricks runner@52,48,0.82,-25",
+    "barrage": "redstar punch@40,30,0.56 punch@58,52,0.56 punch@40,74,0.56"
+  },
+  "vision": {
+    "mind_beam": "beam gem_mind@22,50,0.44",
+    "flight": "fall flier",
+    "phase": "bricks dashed@50,50,0.86",
+    "charged_beam": "nova gem_mind@50,50,0.54",
+    "disguise": "coat mask@72,72,0.5",
+    "mind_palace": "night cityface@50,54,0.76",
+    "source_code": "glowstar code@50,50,0.74"
+  },
+  "billy": {
+    "hex_beam": "beam hexagon@24,50,0.5",
+    "flight": "fall flier",
+    "telekinesis": "halo grip@50,58,0.8 rock@50,24,0.4",
+    "freeze": "snow person@50,52,0.6",
+    "hex_barrier": "hexagon shield@50,50,0.56",
+    "noise": "waves brain@50,50,0.74",
+    "build_magic": "glowstar block@34,62,0.5 block@66,62,0.5 block@50,34,0.5",
+    "chaos_portal": "portal star@50,50,0.4"
+  },
+  "tommy": {
+    "time": "speed clock@58,50,0.8",
+    "wall_run": "bricks runner@52,48,0.82,-25",
+    "speed": "speed runner@60,50,0.88",
+    "dash": "speed bolt@60,50,0.84",
+    "whirlwind": "tornado",
+    "sonic_boom": "nova speed@36,50,0.6 punch@60,50,0.58",
+    "vibrate": "waves dashed@50,50,0.8",
+    "disarm_blitz": "star runner@42,56,0.68 sword@76,34,0.5,50",
+    "accelerate": "speed clock@44,54,0.6 up@76,46,0.6"
+  },
+  "loki": {
+    "daggers": "halo dagger@38,50,0.86,-25 dagger@62,50,0.86,25",
+    "dagger_fan": "redstar dagger@28,52,0.76,-40 dagger@72,52,0.76,40 dagger@50,42,0.8",
+    "duplicates": "dashed@24,46,0.66 dashed@76,46,0.66 person@50,56,0.82",
+    "shapeshift": "puff twins@50,52,0.72",
+    "vanish": "puff dashed@50,50,0.76",
+    "frost_giant": "snow giant@50,54,0.78"
+  },
+  "thor": {
+    "hammer": "star hammer@50,50,0.8,35",
+    "shatter": "crack hammer@50,40,0.76",
+    "flight": "fall hammer@72,26,0.5,45 flier@44,56,0.8",
+    "lightning": "glowstar bolt@50,50,0.82",
+    "thunder": "cloud bolts@50,64,0.64",
+    "bifrost": "night rainbow@50,52,0.84",
+    "bifrost_look": "rainbow eye@50,52,0.72",
+    "all_father": "nova spear@50,48,0.88,30 goldcrown@34,72,0.42"
+  },
+  "phoenix": {
+    "mind": "halo brain@50,50,0.8",
+    "mind_sense": "waves eye@50,50,0.72",
+    "flight": "fall firebird@50,50,0.86",
+    "force_field": "bubble person@50,54,0.62",
+    "telekinesis": "halo grip@50,58,0.8 rock@50,24,0.4",
+    "control": "waves brain@50,34,0.54 person@50,76,0.44",
+    "psionic_field": "dome person@50,60,0.52",
+    "burst": "nova firebird@50,50,0.7",
+    "matter": "glowstar block@36,50,0.6 gem@68,50,0.5"
+  },
+  "spider_man": {
+    "web": "web",
+    "web_burst": "redstar web@50,50,0.74",
+    "zip": "speed webline@50,50,0.9 pin@82,22,0.36",
+    "web_swing": "webline@66,34,0.7 leaper@42,60,0.72",
+    "crawl": "bricks spider@50,50,0.78",
+    "sense": "waves spider@50,50,0.6",
+    "legs": "legs",
+    "instant_kill": "redstar crosshair@50,50,0.72 spider@50,50,0.44",
+    "black_eyes": "night eye@50,50,0.86"
+  },
+  "thanos": {
+    "power": "glowstar gem_power@50,50,0.68",
+    "titan_slam": "crack punch@50,38,0.72,90",
+    "space": "portal gem_space@50,50,0.54",
+    "space_pull": "pull gem_space@40,40,0.56",
+    "reality": "halo gem_reality@50,50,0.68",
+    "reality_veil": "puff gem_reality@50,50,0.6",
+    "soul": "glowstar gem_soul@50,50,0.68",
+    "soul_sight": "eye@50,58,0.9 gem_soul@50,22,0.4",
+    "time": "clock gem_time@70,70,0.52",
+    "time_lock": "rewind gem_time@50,50,0.5"
+  },
+  "ultron": {
+    "repulsor": "beam palm@26,56,0.62,60",
+    "overcharge": "nova reactor@50,50,0.6",
+    "flight": "fall robot@50,48,0.7",
+    "gravity": "halo grip@50,58,0.8 rock@50,24,0.4",
+    "slam": "crack down@50,40,0.8",
+    "upload": "rewind robot@50,50,0.52",
+    "hack": "code robot@72,70,0.5",
+    "army": "robot@26,38,0.5 robot@74,38,0.5 robot@50,60,0.68",
+    "command": "waves robot@50,50,0.66"
+  },
+  "apocalypse": {
+    "sand": "dunes gust@50,30,0.6",
+    "entomb": "dunes tomb@50,46,0.8",
+    "flight": "fall flier",
+    "portal": "portal",
+    "shield": "halo shield@50,50,0.76",
+    "bestow": "up@74,46,0.6 person@36,54,0.8 star@36,20,0.3",
+    "sandstorm": "tornado dunes@50,72,0.56"
+  },
+  "agatha": {
+    "purple_beam": "beam palm@24,58,0.6,60",
+    "hex_mark": "hexagon crosshair@50,50,0.6",
+    "flight": "fall flier",
+    "drain": "pull person@34,46,0.6 orb@80,28,0.36",
+    "shield": "halo runeshield@50,50,0.82",
+    "runes": "runes"
+  },
+  "cyclops": {
+    "optic_blast": "eyebeams",
+    "ricochet": "ricochet eye@50,30,0.46",
+    "concussion": "nova glasses@50,50,0.76",
+    "leap": "fall leaper@50,48,0.86",
+    "rally": "crowd cap@50,26,0.5",
+    "glasses": "glasses",
+    "open_eyes": "redstar eye@50,50,0.8"
+  },
+  "professor_x": {
+    "mental_blast": "redstar brain@50,50,0.72",
+    "thoughts": "bubblespeech brain@50,36,0.42",
+    "take_over": "waves brain@50,30,0.5 person@50,74,0.48",
+    "freeze_minds": "snow brain@50,50,0.66",
+    "cerebro": "halo helmet@50,50,0.72"
+  },
+  "heimdall": {
+    "hofund": "halo sword@50,50,0.9,30",
+    "lunge": "speed sword@58,50,0.84,90",
+    "sight": "glowstar eye@50,50,0.8",
+    "far_sight": "night eye@50,56,0.76 star@80,20,0.28",
+    "bifrost": "night rainbow@50,52,0.84",
+    "bifrost_look": "rainbow eye@50,52,0.72",
+    "ward": "dome sword@50,56,0.6",
+    "gatekeepers_call": "waves cap@50,50,0.76",
+    "strike": "rainbow star@50,72,0.6 sword@50,50,0.7,180",
+    "bifrost_friend": "rainbow two@50,54,0.72"
+  },
+  "odin": {
+    "gungnir": "halo spear@50,50,0.92,30",
+    "spear_throw": "speed spear@56,50,0.88,90",
+    "odinforce": "beam goldcrown@28,50,0.48",
+    "heal": "glowstar heart@50,50,0.68",
+    "banish": "portal person@50,50,0.52",
+    "odinforce_wave": "nova goldcrown@50,50,0.52",
+    "ravens": "raven@38,36,0.7 raven@64,68,0.64",
+    "ravens_report": "raven@40,64,0.66 bubblespeech@68,28,0.5",
+    "command": "crowd goldcrown@50,20,0.36",
+    "odinsleep": "night goldcrown@50,36,0.5 heart@50,72,0.42"
+  },
+  "hela": {
+    "necroswords": "halo sword@36,50,0.86,-20 sword@64,50,0.86,20",
+    "blade_rain": "fall sword@24,42,0.66,180 sword@76,42,0.66,180 sword@50,58,0.74,180",
+    "blade_wall": "sword@18,50,0.8 sword@50,46,0.9 sword@82,50,0.8",
+    "blade_burst": "redstar sword@28,52,0.66,-50 sword@72,52,0.66,50 sword@50,40,0.7",
+    "goddess": "glowstar horns@50,50,0.86",
+    "death_dash": "speed puff@34,56,0.6 runner@62,50,0.78",
+    "army": "skull@24,40,0.48 skull@76,40,0.48 skull@50,60,0.66",
+    "fenris": "night nose@50,52,0.86",
+    "grasp": "redstar hammer@66,30,0.52,40 palm@42,60,0.72"
+  },
+  "doctor_strange": {
+    "whip": "halo rope@50,50,0.92",
+    "whip_grapple": "rope block@82,22,0.36",
+    "flight": "fall flier",
+    "shields": "runeshield",
+    "seraphim_dome": "dome runeshield@50,58,0.5",
+    "bands": "person@50,50,0.9 bands@50,56,0.8",
+    "astral": "halo ghost@50,50,0.78",
+    "portal": "portal steps@50,50,0.4",
+    "mirror": "gem@28,50,0.56 gem@72,50,0.56 star@50,50,0.4",
+    "eye": "glowstar eye@50,50,0.72 gem_time@50,50,0.3",
+    "eye_rewind": "rewind clock@50,50,0.52"
+  },
+  "hulk": {
+    "smash": "star punch@50,50,0.8",
+    "grab_smash": "crack grip@50,58,0.6 rock@50,28,0.5",
+    "clap": "waves palm@34,50,0.62,14 palm@66,50,0.62,-14 star@50,24,0.34",
+    "roar": "redstar face_roar@50,50,0.7",
+    "leap": "crack leaper@50,42,0.8",
+    "bound": "speed leaper@56,50,0.86",
+    "boulder": "speed rock@62,50,0.72",
+    "gamma_charge": "nova fist@50,50,0.6",
+    "transform": "puff giant@50,52,0.84"
+  },
+  "wolverine": {
+    "slash": "claws",
+    "spin_slash": "vortex claws@50,50,0.6",
+    "claws": "clawhand",
+    "claw_climb": "bricks clawhand@50,50,0.76",
+    "pounce": "speed clawhand@64,50,0.72,60",
+    "feral_leap": "redstar leaper@50,50,0.76",
+    "berserker": "redstar face_roar@42,50,0.6 claws@72,50,0.44",
+    "healing_burst": "glowstar heart@50,50,0.7 plus@50,46,0.3",
+    "senses": "scent nose@50,60,0.72",
+    "track": "paw@36,64,0.6 paw@68,32,0.5"
+  },
+  "deadpool": {
+    "katanas": "halo katana@36,50,0.92,-30 katana@64,50,0.92,30",
+    "parry": "star katana@40,50,0.86,40 katana@60,50,0.86,-40",
+    "pistols": "star pistol@50,54,0.74",
+    "trick_shot": "ricochet pistol@30,28,0.5",
+    "belt": "speed bag@56,52,0.76",
+    "drop_in": "fall katana@72,44,0.6,160 leaper@44,56,0.76",
+    "taunt": "bubblespeech heart@50,38,0.4",
+    "chimichanga": "glowstar taco@50,50,0.74",
+    "dogpool": "heart@72,26,0.44 paw@44,58,0.78",
+    "smoke": "puff mask@50,50,0.6"
+  },
+  "captain_america": {
+    "shield_throw": "speed capshield@62,50,0.72",
+    "ricochet": "ricochet capshield@34,32,0.5",
+    "shield_slam": "crack capshield@50,40,0.7",
+    "super_leap": "fall leaper@50,48,0.86",
+    "shield_charge": "speed runner@46,50,0.8 capshield@76,46,0.46",
+    "shield_bash": "star capshield@50,50,0.68",
+    "assemble": "crowd capshield@50,22,0.36",
+    "inspire": "glowstar cap@50,50,0.74",
+    "combo": "redstar punch@38,34,0.56 punch@58,64,0.6",
+    "flip_kick": "star kick@50,50,0.78",
+    "skull_blast": "beam gem_space@24,50,0.5",
+    "skull_luger": "redstar pistol@50,54,0.74",
+    "skull_dust": "puff skull@50,50,0.62",
+    "skull_jump": "speed gem_space@62,50,0.66"
+  },
+  "red_hulk": {
+    "smash": "star punch@50,50,0.8",
+    "grab_slam": "crack grip@50,58,0.6 rock@50,28,0.5",
+    "heat_wave": "waves flame@50,50,0.76",
+    "roar": "redstar face_roar@50,50,0.7",
+    "super_jump": "crack leaper@50,42,0.8",
+    "bound": "speed leaper@56,50,0.86",
+    "burst": "nova flame@50,48,0.66",
+    "absorb": "pull reactor@72,30,0.4 fist@38,58,0.62",
+    "transform": "puff giant@50,52,0.84"
+  },
+  "iron_man": {
+    "repulsor": "beam palm@26,56,0.62,60",
+    "energy_blades": "glowstar sword@34,50,0.84,-24 sword@66,50,0.84,24",
+    "flight": "fall helmet@50,30,0.44 armor@50,68,0.56",
+    "unibeam": "nova armor@50,50,0.7 reactor@50,46,0.26",
+    "shield": "halo shield@50,50,0.76 reactor@50,46,0.32",
+    "lightning_refocuser": "reactor bolt@50,50,0.8",
+    "missiles": "missile@50,28,0.6 missile@44,52,0.6 missile@54,76,0.6",
+    "drones": "drone"
+  },
+  "falcon": {
+    "blasters": "star pistol@50,54,0.74",
+    "wrist_rocket": "speed missile@56,50,0.8",
+    "flight": "fall wings@50,50,0.86",
+    "glide": "gust wings@50,52,0.7",
+    "dive": "fall wings@50,34,0.6 down@50,74,0.5",
+    "boost_climb": "up wings@50,56,0.7",
+    "wing_shield": "wings@50,50,0.9 shield@50,54,0.5",
+    "wing_slash": "redstar wings@50,50,0.76",
+    "redwing": "halo redwing@50,50,0.84",
+    "redwing_strike": "star redwing@50,50,0.68"
+  },
+  "love": {
+    "axe": "halo axe@50,50,0.86,20",
+    "thunder_strike": "star axe@44,52,0.7,20 bolt@76,42,0.5",
+    "flight": "fall flier",
+    "lightning": "glowstar bolt@50,50,0.82",
+    "eye_laser": "eyebeams",
+    "bifrost": "night rainbow@50,52,0.84",
+    "bifrost_look": "rainbow eye@50,52,0.72"
+  },
+  "jim_hammond": {
+    "fire_beam": "beam flame@24,46,0.6",
+    "flight": "fall flame@40,64,0.5 flier@50,48,0.86",
+    "fireball": "fireball",
+    "nova_flame": "nova flame@50,48,0.64",
+    "human_disguise": "coat flame@74,72,0.44"
+  },
+  "storm": {
+    "lightning": "glowstar bolt@50,50,0.82",
+    "sky_bolt": "cloud bolt@50,66,0.66",
+    "flight": "gust flier@52,50,0.84",
+    "superstorm": "tornado bolts@50,46,0.76",
+    "weather": "cloud rain",
+    "wind": "gust"
+  },
+  "iceman": {
+    "freeze_ray": "beam snow@26,50,0.56",
+    "ice_eruption": "spikes",
+    "flight": "slide leaper@60,34,0.58",
+    "thermal_vision": "heat eye@50,76,0.5",
+    "ice_body": "snow person@50,52,0.76",
+    "ice_giant": "spikes giant@50,48,0.8",
+    "ice_shield": "halo shield@50,50,0.8 snow@50,46,0.36",
+    "ice_dome": "dome snow@50,56,0.46",
+    "ice_weapons": "sword@32,50,0.86,-24 bow@66,52,0.7",
+    "ice_prison": "person@50,52,0.9 snow@50,56,0.8"
+  },
+  "beast": {
+    "wall_climb": "bricks paw@50,50,0.7",
+    "pounce_throw": "star leaper@50,50,0.76",
+    "scent": "scent nose@50,60,0.72",
+    "track": "paw@36,64,0.6 paw@68,32,0.5",
+    "claw_dash": "speed claws@62,50,0.7"
+  },
+  "rogue": {
+    "absorption": "pull palm@42,56,0.74",
+    "hold_two": "halo two@50,52,0.82",
+    "hold_four": "halo two@50,34,0.58 two@50,70,0.58",
+    "hold_forever": "glowstar infinity@50,50,0.74",
+    "hold_all": "nova crowd@50,48,0.64 infinity@50,82,0.34"
+  },
+  "nightcrawler": {
+    "bamf": "puff star@50,50,0.7 person@50,52,0.56",
+    "teleport_kick": "puff kick@52,50,0.8",
+    "wall_climb": "bricks leaper@50,50,0.82",
+    "tail_whip": "star tail@50,50,0.8",
+    "tail_weapon": "tail@40,56,0.84 sword@72,34,0.6,40",
+    "marked_places": "pin@28,36,0.5 pin@72,36,0.5 pin@50,66,0.6",
+    "mark_place": "halo pin@50,50,0.8",
+    "teleport_people": "puff two@50,52,0.72",
+    "carry_to": "two@36,52,0.66 pin@78,36,0.5"
+  },
+  "mister_fantastic": {
+    "stretch_punch": "star arm@50,50,0.86",
+    "ball_form": "speed ball@60,50,0.74",
+    "head_stretch": "neck",
+    "stretch_swing": "rope@64,34,0.66 leaper@42,60,0.72",
+    "stretch_grab": "arm@46,40,0.8 bag@74,72,0.44",
+    "rubber_bind": "person@50,50,0.9 vortex@50,58,0.6"
+  },
+  "invisible_woman": {
+    "invisibility": "halo dashed@50,50,0.8",
+    "invisibility_field": "bubble dashed@30,54,0.56 dashed@70,54,0.56",
+    "force_push": "nova palm@50,50,0.66",
+    "force_grab": "bubble@50,30,0.56 block@50,30,0.3 palm@50,72,0.54",
+    "force_hurl": "speed bubble@66,50,0.6 rock@66,50,0.36",
+    "force_shield": "dome person@50,60,0.52",
+    "shield_eject": "glowstar bubble@50,50,0.56 up@50,40,0.4"
+  },
+  "human_torch": {
+    "fire_blast": "beam flame@24,46,0.6",
+    "flight": "fall flame@40,64,0.5 flier@50,48,0.86",
+    "thermal_vision": "heat eye@50,76,0.5",
+    "fireball": "fireball",
+    "fire_wall": "firewall",
+    "supernova": "nova sun@50,50,0.72"
+  },
+  "thing": {
+    "brick_throw": "speed rock@62,50,0.72",
+    "ground_pound": "crack fist@34,40,0.56 fist@68,40,0.56",
+    "crushing_leap": "crack leaper@50,36,0.76"
+  },
+  "doctor_doom": {
+    "dark_orbs": "orbs",
+    "mystic_barrage": "speed orbs@58,50,0.84",
+    "flight": "fall flier",
+    "magic_blade": "glowstar sword@50,50,0.88,30",
+    "magic_throw": "halo grip@50,58,0.8 rock@50,24,0.4",
+    "multiverse_portal": "portal night@50,50,0.4",
+    "mystic_shield": "halo runeshield@50,50,0.82",
+    "giant_shield": "runeshield helmet@50,50,0.44",
+    "summon_witches": "runes ghost@28,34,0.44 ghost@72,34,0.44",
+    "dark_runes": "runes",
+    "power_absorption": "pull helmet@38,56,0.6 orb@78,26,0.34"
+  },
+  "doom_witch": {
+    "dark_orbs": "orbs",
+    "mystic_barrage": "speed orbs@58,50,0.84",
+    "flight": "fall flier",
+    "shapeshift": "puff twins@50,52,0.72",
+    "true_form": "glowstar mask@50,50,0.72"
+  },
+  "gambit": {
+    "kinetic_charge": "glowstar cards@50,50,0.86",
+    "steel_staff": "halo staff@50,50,0.9",
+    "charged_touch": "redstar palm@50,50,0.76",
+    "charged_staff": "nova staff@50,50,0.86"
+  },
+  "mystique": {
+    "shapeshift": "puff mask@50,50,0.8",
+    "copy": "halo twins@50,52,0.82",
+    "wings": "animalwings"
+  },
+  "shang_chi": {
+    "kung_fu": "star kick@50,50,0.8",
+    "ten_rings": "glowstar rings@50,50,0.74",
+    "ring_steps": "fall leaper@50,38,0.66 bigring@30,84,0.3 bigring@70,84,0.3",
+    "ring_whip": "rope bigring@22,70,0.36 bigring@50,46,0.32",
+    "ring_catch": "palm@50,58,0.76 bigring@50,28,0.52",
+    "ring_shield": "bigring shield@50,50,0.6",
+    "energy_vortex": "vortex rings@50,50,0.62"
+  },
+  "sentry": {
+    "sun_gaze": "eyebeams sun@80,50,0.4",
+    "flight": "fall flier",
+    "telekinesis": "halo grip@50,58,0.8 rock@50,24,0.4",
+    "flying_punch": "speed sun@74,46,0.6 punch@56,50,0.76"
+  },
+  "custom": {
+    "ethereal_1": "halo book@50,50,0.7",
+    "ethereal_2": "hexagon crosshair@50,50,0.6",
+    "ethereal_3": "halo crowd@50,50,0.72",
+    "ethereal_4": "runes",
+    "ethereal_5": "nova orb@50,50,0.6",
+    "eldritch_1": "halo book@50,50,0.7",
+    "eldritch_2": "glowstar bolt@50,50,0.8",
+    "eldritch_3": "runeshield",
+    "eldritch_4": "portal bigring@50,50,0.5",
+    "eldritch_5": "nova runeshield@50,50,0.62",
+    "green_1": "halo sprout@50,50,0.7",
+    "green_2": "glowstar sprout@34,56,0.56 sprout@66,56,0.56 sprout@50,44,0.6",
+    "green_3": "crack@50,54,0.9 roots@50,40,0.8",
+    "green_4": "dome sprout@50,56,0.6",
+    "green_5": "nova sprout@50,50,0.66",
+    "gift_1": "halo book@50,50,0.7",
+    "gift_2": "glowstar palm@50,50,0.72",
+    "gift_3": "glowstar gem@50,50,0.6",
+    "gift_4": "halo runeshield@50,50,0.8",
+    "gift_5": "nova goldcrown@50,50,0.56"
+  }
+}

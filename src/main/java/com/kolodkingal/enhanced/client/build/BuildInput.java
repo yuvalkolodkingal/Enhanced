@@ -142,6 +142,17 @@ public final class BuildInput {
 
     /** Y: a tap toggles build mode, a hold turns it on and opens the Spell Wheel. */
     private static void magicKey(boolean tapped) {
+        // (3.39) not bought in the upgrade menu yet
+        LocalPlayer me = Minecraft.getInstance().player;
+        boolean jean = me != null && com.kolodkingal.enhanced.power.Powers.is(me, com.kolodkingal.enhanced.power.Power.PHOENIX);
+        var locked = me == null ? null : com.kolodkingal.enhanced.upgrade.Upgrades.locked(me, jean ? 5 : com.kolodkingal.enhanced.custom.HeroKeys.Y, jean);
+        if (locked != null) {
+            if (tapped) {
+                me.displayClientMessage(com.kolodkingal.enhanced.upgrade.Upgrades.lockedLine(locked), true);
+            }
+            magicHeld = 0;
+            return;
+        }
         if (magicSwallowed) {
             magicHeld = 0;
             magicSwallowed = BuildKeys.MAGIC.isDown();
