@@ -50,7 +50,7 @@ public class XavierOverlay implements LayeredDraw.Layer {
         }
         float ease = Math.min(1.0F, deltaTracker.getRealtimeDeltaTicks() * 0.2F);
         link += ((XavierControl.inBody() ? 1.0F : 0.0F) - link) * ease;
-        control += ((XavierControl.controlled() ? 1.0F : 0.0F) - control) * ease;
+        control += ((XavierControl.steered() ? 1.0F : 0.0F) - control) * ease;
         cerebro += ((CerebroView.active() ? 1.0F : 0.0F) - cerebro) * ease;
         if (mc.options.hideGui) {
             return;
@@ -84,7 +84,7 @@ public class XavierOverlay implements LayeredDraw.Layer {
             // (3.19.3) taken by Jean Grey: her orange fire, not the violet of Professor X's grip
             boolean byJean = takenByJean(mc);
             shade(graphics, byJean ? com.kolodkingal.enhanced.ability.PhoenixAbilities.PSY_BODY : CONTROL_VIOLET, 0.45F * control);
-            if (XavierControl.controlled()) {
+            if (XavierControl.steered()) {
                 int text = byJean ? com.kolodkingal.enhanced.ability.PhoenixAbilities.PSY_MAIN : 0xD9B8FF;
                 graphics.drawCenteredString(font, Component.translatable("hud.enhanced.xavier.controlled")
                         .withStyle(s -> s.withColor(text).withBold(true)), w / 2, h / 2 + 24, 0xFFFFFF);

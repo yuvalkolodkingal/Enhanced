@@ -17,6 +17,10 @@ import java.util.List;
  * <p>Since 3.1 the mind power of the heroes in {@link #CRIT_HEROES} (Wanda and the Phoenix) hits the boss critically, on
  * his shield and on his body, and every other blow to his body counts for less. The list is kept apart from
  * {@link #MIND_POWER_HEROES}, so a hero a server adds to the shield's breakers does not get critical hits too.
+ *
+ * <p>Since 3.38.3 every hero can beat the boss: any blow of a player with a power wears his shield ({@link
+ * #HERO_SHIELD_FACTOR}) and hurts his body nearly in full ({@link #HERO_BODY_FACTOR}). Mind power is still the best, and
+ * the Apocalypse hero's own shield keeps the old rule.
  */
 public final class ApocalypseShieldConfig {
     /** The TOML section of these options. */
@@ -38,6 +42,9 @@ public final class ApocalypseShieldConfig {
     public static ConfigSpec.DoubleValue CRIT_SHIELD_FACTOR;
     public static ConfigSpec.DoubleValue CRIT_BODY_FACTOR;
     public static ConfigSpec.DoubleValue OTHERS_BODY_FACTOR;
+    // 3.38.3: every hero hurts him
+    public static ConfigSpec.DoubleValue HERO_SHIELD_FACTOR;
+    public static ConfigSpec.DoubleValue HERO_BODY_FACTOR;
 
     public static void define(ConfigSpec.Builder builder) {
         builder.push(SECTION);
@@ -77,8 +84,14 @@ public final class ApocalypseShieldConfig {
                 .defineInRange("critShieldFactor", 2.0, 1.0, 10.0);
         CRIT_BODY_FACTOR = builder.comment("Their mind power hurts the boss's body this many times as much when his shield is down.")
                 .defineInRange("critBodyFactor", 2.0, 1.0, 10.0);
-        OTHERS_BODY_FACTOR = builder.comment("Every other blow to the boss's body is multiplied by this when his shield is down.")
+        OTHERS_BODY_FACTOR = builder.comment("Every other blow to the boss's body (a player without a power, a pet, a mob) is multiplied by this when his",
+                        "shield is down.")
                 .defineInRange("othersBodyFactor", 0.4, 0.05, 1.0);
+        HERO_SHIELD_FACTOR = builder.comment("3.38.3: shield strength any other blow of a hero (a player with any power) removes from the boss's shield,",
+                        "per point of damage. 0: only mind power wears it, as before.")
+                .defineInRange("heroShieldFactor", 0.5, 0.0, 20.0);
+        HERO_BODY_FACTOR = builder.comment("3.38.3: any other blow of a hero to the boss's body is multiplied by this when his shield is down.")
+                .defineInRange("heroBodyFactor", 0.8, 0.05, 2.0);
         builder.pop();
     }
 

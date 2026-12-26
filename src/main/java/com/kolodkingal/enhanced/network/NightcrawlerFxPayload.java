@@ -34,6 +34,8 @@ public record NightcrawlerFxPayload(int kind, int entityId, Vec3 a, Vec3 b, int 
     public static final int GRAB = 5;
     /** He vanished into the dark (arg 1) or came out of it (arg 0): a wisp of smoke. */
     public static final int SHADOW = 6;
+    /** (3.38.3) V held with a spear on the tail: {@code arg} 1 it is levelled (told again each second), 0 it comes down. */
+    public static final int LANCE = 7;
 
     public static final Type<NightcrawlerFxPayload> TYPE = new Type<>(Enhanced.id("nightcrawler_fx"));
 

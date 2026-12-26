@@ -49,8 +49,8 @@ public class SlingPortalRenderer extends EntityRenderer<SlingPortalEntity> {
     @Override
     public void render(SlingPortalEntity portal, float yaw, float partialTicks, PoseStack poseStack,
                        MultiBufferSource buffers, int light) {
-        if (portal.tear()) {
-            // (3.29.5) Doctor Doom's tear: DoomFx draws it with the rest of his magic
+        if (portal.tear() || portal.cosmic()) {
+            // (3.29.5) Doctor Doom's tear: DoomFx draws it with the rest of his magic; (3.38.3) Captain Universe's: CosmicPortalFx
             super.render(portal, yaw, partialTicks, poseStack, buffers, light);
             return;
         }

@@ -49,6 +49,11 @@ public final class ModEffects {
     public static final RegEntry<MobEffect, StoneEffect> FROZEN = EFFECTS.register("frozen",
             () -> new StoneEffect(StoneEffect.Kind.FROZEN));
 
+    // ===== shang-chi (3.36) =====
+    /** Bound by the Ten Rings: it cannot move, strike or use anything until they let go. */
+    public static final RegEntry<MobEffect, com.kolodkingal.enhanced.effect.RingBoundEffect> RING_BOUND = EFFECTS.register("ring_bound",
+            com.kolodkingal.enhanced.effect.RingBoundEffect::new);
+
     // ===== ultron =====
 
     // ===== apocalypse =====

@@ -1034,6 +1034,67 @@ public final class MindTour {
         STEPS.add(new Step(10, () -> Minecraft.getInstance().setScreen(null)));
     }
 
+    /** (3.38.3) -Denhanced.mindtour.mode=fixes3383: the cosmic Spider-Man's portal, then the spear levelled on Nightcrawler's tail. */
+    private static void fixes3383() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(4000);
+            surface(p, p.getX(), p.getZ());
+            p.setYRot(0.0F);
+            p.setXRot(0.0F);
+            Powers.awaken(p, Power.SPIDER_MAN);
+        }, 60);
+        client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = true; }, 1);
+        for (int night = 0; night < 2; night++) {
+            int at = night;
+            int time = night == 0 ? 4000 : 15000;
+            server(p -> {
+                ServerLevel level = p.serverLevel();
+                level.setDayTime(time);
+                Vec3 near = new Vec3(p.getX(), p.getY(), p.getZ() + 3.0);
+                Vec3 far = new Vec3(p.getX() + 8.0, p.getY(), p.getZ() + 3.0);
+                com.kolodkingal.enhanced.strange.SlingPortals.open(p, level, near, 0.0F, level, far, 180.0F,
+                        com.kolodkingal.enhanced.ability.CosmicSpider.PORTAL_TINT);
+            }, 4);
+            ownCamera();
+            camera(CameraType.FIRST_PERSON);
+            shot("c" + at + "1_opening", 3);
+            shot("c" + at + "2_open", 25);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("c" + at + "3_behind", 10);
+            sideCamera(3.0, 0.4, 0.0, 53.0F, 4.0F);
+            shot("c" + at + "4_side", 10);
+            ownCamera();
+            server(p -> com.kolodkingal.enhanced.strange.SlingPortals.closeOwnedBy(p.server, p.getUUID()), 30);
+        }
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(4000);
+            Powers.awaken(p, Power.NIGHTCRAWLER);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TRIDENT));
+        }, 20);
+        server(p -> {
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, true);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, false, true);
+        }, 20);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("n1_tail_spear_at_rest", 10);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 22);
+        shot("n2_levelled_behind", 5);
+        sideCamera(3.0, 0.4, 0.0, 90.0F, 4.0F);
+        shot("n3_levelled_side", 5);
+        ownCamera();
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("n4_levelled_front", 5);
+        camera(CameraType.FIRST_PERSON);
+        shot("n5_levelled_first_person", 5);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, false, false), 10);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("n6_let_go", 10);
+    }
+
     /** (3.29.5) -Denhanced.mindtour.mode=tear2905: Doom's portals to another universe, his tear in space and time. */
     private static void tear2905() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
@@ -2594,6 +2655,357 @@ public final class MindTour {
         }, 10);
     }
 
+    /**
+     * (3.36) -Denhanced.mindtour.mode=shangchi: his three looks with the Ten Rings on his arms, then each of his powers from
+     * the side in slow motion and with his own eyes.
+     */
+    private static void shangChi() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        for (String look : new String[]{"mcu", "doomsday", "comics"}) {
+            shangStage(look, 0);
+            gambitCamera(2.6, -0.4, 0.9, 0.0, 1.05, 0.0);
+            shot("s0_" + look + "_front", 4);
+            gambitCamera(-2.4, -0.3, -1.2, 0.0, 1.05, 0.0);
+            shot("s0_" + look + "_back", 4);
+        }
+        shangStage("mcu", 3);
+        gambitCamera(3.2, 0.2, -5.0, 3.0, 1.1, 0.0);
+        gambitKey(1, true, 0);
+        gambitBurst("s1_shot", 24, 1);
+        shangOwnEyes("mcu", 3);
+        gambitKey(1, true, 0);
+        gambitBurst("s1_own_shot", 14, 1);
+
+        shangStage("doomsday", 2);
+        gambitCamera(-2.6, 0.6, -3.4, 3.4, 1.1, 0.0);
+        gambitKey(3, true, 0);
+        gambitBurst("s2_whip", 18, 1);
+        shangOwnEyes("doomsday", 2);
+        gambitKey(3, true, 0);
+        gambitBurst("s2_own_whip", 14, 1);
+
+        shangStage("comics", 1);
+        gambitCamera(2.0, 0.4, -4.6, 2.4, 1.1, 0.0);
+        server(p -> {
+            p.setShiftKeyDown(true);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true);
+            p.setShiftKeyDown(false);
+        }, 0);
+        gambitBurst("s3_catch", 10, 2);
+        gambitKey(3, true, 0);
+        gambitBurst("s3_hurl", 10, 1);
+
+        shangStage("mcu", 3);
+        gambitCamera(-3.0, 0.8, -3.6, 3.0, 1.0, 0.0);
+        gambitKey(4, true, 0);
+        gambitBurst("s4_shield", 14, 1);
+        gambitKey(4, false, 20);
+        shangOwnEyes("mcu", 3);
+        gambitKey(4, true, 0);
+        gambitBurst("s4_own_shield", 8, 2);
+        gambitKey(4, false, 20);
+
+        shangStage("mcu", 1);
+        gambitCamera(3.0, 0.6, -6.0, 3.6, 1.2, 0.0);
+        gambitKey(5, true, 0);
+        gambitBurst("s5_vortex_fly", 10, 1);
+        gambitBurst("s5_vortex_spin", 12, 5);
+        gambitBurst("s5_vortex_boom", 24, 1);
+        shangOwnEyes("mcu", 1);
+        gambitKey(5, true, 30);
+        gambitBurst("s5_own_vortex", 5, 3);
+
+        shangStage("comics", 1);
+        server(p -> p.teleportTo(2.4, 150, 5.5), 6);
+        gambitCamera(0.9, 0.1, -2.9, 0.9, 1.1, 0.0);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(4.0)).forEach(p::attack);
+        }, 0);
+        gambitBurst("s6_punch", 10, 1);
+
+        // walking and leaping on the Rings, over nothing
+        shangStage("mcu", 0);
+        server(p -> {
+            BlockPos.betweenClosed(-2, 149, -8, 22, 149, 13).forEach(b -> p.serverLevel().setBlock(b,
+                    net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2));
+            BlockPos.betweenClosed(-2, 148, -8, 22, 148, 13).forEach(b -> p.serverLevel().setBlock(b,
+                    net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2));
+            p.setGameMode(GameType.SURVIVAL);
+        }, 5);
+        gambitKey(2, true, 8);
+        client(() -> Minecraft.getInstance().setCameraEntity(Minecraft.getInstance().player), 1);
+        camera(CameraType.THIRD_PERSON_BACK);
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(true), 1);
+        for (int i = 0; i < 14; i++) {
+            shot(String.format(java.util.Locale.ROOT, "s7_walk_%02d", i), 3);
+        }
+        for (int i = 0; i < 10; i++) {
+            client(() -> Minecraft.getInstance().options.keyJump.setDown(true), 2);
+            client(() -> Minecraft.getInstance().options.keyJump.setDown(false), 3);
+            shot(String.format(java.util.Locale.ROOT, "s7_leap_%02d", i), 4);
+        }
+        client(() -> Minecraft.getInstance().options.keyUp.setDown(false), 10);
+        shot("s7_stand", 5);
+        camera(CameraType.FIRST_PERSON);
+        client(() -> Minecraft.getInstance().player.setXRot(50.0F), 5);
+        shot("s7_own_stand", 5);
+    }
+
+    /**
+     * (3.38) -Denhanced.mindtour.mode=worlds: Wanda's Multiverse screen, the maker's screen page by page (each page is
+     * reached by a click on its button), a universe of each style by day and at night, and the people summoned into one.
+     */
+    private static void worlds() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            p.getAbilities().mayfly = true;
+            com.kolodkingal.enhanced.power.Powers.setPower(p, com.kolodkingal.enhanced.power.Power.SCARLET_WITCH);
+        }, 20);
+        chaosScreen("a1_screen");
+        client(com.kolodkingal.enhanced.client.screen.UniverseMakerScreen::open, 10);
+        shot("a2_rules", 4);
+        press("screen.enhanced.universe_maker.style.asgard");
+        press("screen.enhanced.universe_maker.gravity.on");
+        shot("a3_rules_asgard", 4);
+        press("screen.enhanced.universe_maker.page.sky");
+        client(() -> {
+            var screen = Minecraft.getInstance().screen;
+            screen.mouseClicked(screen.width / 2.0 - 150.0, 75.0, 0);
+        }, 5);
+        shot("a4_sky", 4);
+        press("screen.enhanced.universe_maker.page.creatures");
+        client(() -> {
+            var screen = Minecraft.getInstance().screen;
+            screen.mouseClicked(screen.width / 2.0, 80.0, 0);
+        }, 10);
+        shot("a5_creatures", 4);
+        client(() -> Minecraft.getInstance().screen.mouseScrolled(100.0, 100.0, 0.0, -1.0), 10);
+        shot("a6_creatures", 4);
+        client(() -> Minecraft.getInstance().setScreen(null), 2);
+        int[][] looks = {{0, 0xE53935, 0x43A047, 0xD81B60}, {1, 0x8E24AA, 0x00ACC1, 0xFDD835}, {2, 0xFB8C00, 0xFFFFFF, 0x3FA9F5},
+                {3, 0x00ACC1, 0xE53935, 0xA5E887}};
+        String[] names = {"normal", "nether", "end", "asgard"};
+        for (int[] look : looks) {
+            int style = look[0];
+            server(p -> {
+                var made = com.kolodkingal.enhanced.multiverse.made.MadeUniverses.add(p, com.kolodkingal.enhanced.multiverse.made.UniverseRules.DEFAULT
+                        .withStyle(style).withResources(10).withGravity(style != 0).withColours(look[1], look[2], look[3]).withName("World " + names[style]));
+                var arrival = com.kolodkingal.enhanced.multiverse.UniverseTravel.arrival(p, made.universe());
+                p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack().withSuppressedOutput(), "time set 1500");
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+                p.teleportTo(arrival.level(), arrival.spot().x, arrival.spot().y + (style == 3 ? 12.0 : 5.0), arrival.spot().z, style == 3 ? 180.0F : -90.0F, -8.0F);
+            }, 200);
+            shot("b" + style + "_" + names[style] + "_day", 4);
+            server(p -> p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack().withSuppressedOutput(), "time set 13800"), 40);
+            shot("b" + style + "_" + names[style] + "_night", 4);
+            if (style == 3) {
+                server(p -> {
+                    p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack().withSuppressedOutput(), "time set 4000");
+                    BlockPos centre = com.kolodkingal.enhanced.multiverse.made.MadeUniverses.centre(
+                            com.kolodkingal.enhanced.multiverse.Multiverse.universeAt(p.level(), p.blockPosition()));
+                    p.connection.teleport(centre.getX() + 90.0, 150.0, centre.getZ() + 90.0, 135.0F, 20.0F);
+                }, 260);
+                shot("b3_asgard_city", 4);
+            }
+            if (style == 0) {
+                server(p -> {
+                    p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack().withSuppressedOutput(), "time set 4000");
+                    p.setXRot(35.0F);
+                    p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot(), 35.0F);
+                }, 20);
+                client(com.kolodkingal.enhanced.client.screen.SummonScreen::open, 20);
+                shot("c1_summon", 4);
+                client(() -> Minecraft.getInstance().screen.mouseScrolled(100.0, 100.0, 0.0, -1.0), 10);
+                shot("c2_summon", 4);
+                client(() -> Minecraft.getInstance().setScreen(null), 2);
+                server(p -> {
+                    for (int kind : new int[]{0, 1, 10, 11, 12, 13}) {
+                        com.kolodkingal.enhanced.multiverse.made.Summons.choose(p, kind, false);
+                    }
+                    for (int i = 0; i < 8; i++) {
+                        p.drop(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND), true, true);
+                    }
+                }, 40);
+                shot("c3_summoned", 4);
+                chaosScreen("c4_screen_in_own");
+                client(() -> Minecraft.getInstance().setScreen(null), 2);
+            }
+        }
+        client(() -> Minecraft.getInstance().stop(), 40);
+    }
+
+    /** Presses the button with these words on the open screen. */
+    private static void press(String key) {
+        client(() -> {
+            String words = net.minecraft.network.chat.Component.translatable(key).getString();
+            for (var child : java.util.List.copyOf(Minecraft.getInstance().screen.children())) {
+                if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget && widget.getMessage().getString().equals(words)) {
+                    double x = widget.getX() + 3.0;
+                    double y = widget.getY() + 3.0;
+                    widget.mouseClicked(x, y, 0);
+                    return;
+                }
+            }
+            com.kolodkingal.enhanced.Enhanced.LOGGER.error("Mind tour: no button {}", words);
+        }, 4);
+    }
+
+    /** (3.37) -Denhanced.mindtour.mode=sentry: the Sentry's looks and the Void's, his powers, and the meter as it fills. */
+    private static void sentry() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        for (String look : new String[]{"mcu", "comics"}) {
+            sentryStage(look, 0, 0);
+            gambitCamera(2.6, -0.4, 0.9, 0.0, 1.05, 0.0);
+            shot("b0_" + look + "_front", 4);
+            gambitCamera(-2.4, -0.3, -1.2, 0.0, 1.05, 0.0);
+            shot("b0_" + look + "_back", 4);
+        }
+        sentryStage("mcu", 1, 0);
+        gambitCamera(3.0, 0.2, -4.4, 3.0, 1.1, 0.0);
+        gambitKey(1, true, 0);
+        gambitBurst("b1_gaze", 8, 2);
+        gambitCamera(1.6, 0.1, 0.4, 0.0, 1.5, 0.0);
+        shot("b1_gaze_eyes", 4);
+        gambitKey(1, false, 50);
+        sentryOwnEyes();
+        gambitKey(1, true, 0);
+        gambitBurst("b1_own_gaze", 5, 3);
+        gambitKey(1, false, 5);
+
+        sentryStage("mcu", 1, 60);
+        gambitCamera(3.0, 0.4, -5.0, 3.0, 1.6, 0.0);
+        gambitKey(3, true, 0);
+        gambitKey(3, false, 0);
+        server(p -> p.setXRot(-20.0F), 20);
+        shot("b2_telekinesis", 4);
+        gambitKey(3, true, 0);
+        gambitKey(3, false, 20);
+
+        sentryStage("mcu", 1, 0);
+        gambitCamera(8.0, 5.0, -15.0, 8.0, 7.0, 0.0);
+        gambitKey(4, true, 0);
+        gambitKey(4, false, 0);
+        gambitBurst("b3_punch", 44, 1);
+        sentryOwnEyes();
+        server(MindTour::sentryRested, 1);
+        gambitKey(4, true, 0);
+        gambitKey(4, false, 0);
+        gambitBurst("b3_own_punch", 24, 2);
+
+        for (int level : new int[]{20, 100, 200, 290}) {
+            sentryStage("mcu", 0, level);
+            sentryOwnEyes();
+            shot("b4_meter_" + level, 12);
+        }
+
+        for (String look : new String[]{"mcu", "comics"}) {
+            sentryStage(look, 0, 0);
+            gambitCamera(3.4, 0.0, 1.6, 0.0, 1.1, 0.0);
+            server(p -> com.kolodkingal.enhanced.sentry.SentryVoid.setLevel(p, Powers.get(p), 300.0F), 0);
+            gambitBurst("b5_" + look + "_comes", 14, 3);
+        }
+        sentryStage("mcu", 3, 0);
+        gambitCamera(4.0, 1.6, -7.0, 4.0, 1.6, 0.0);
+        server(p -> com.kolodkingal.enhanced.sentry.SentryVoid.setLevel(p, Powers.get(p), 300.0F), 24);
+        gambitBurst("b6_rampage", 40, 4);
+        sentryStage("comics", 3, 0);
+        sentryOwnEyes();
+        server(p -> com.kolodkingal.enhanced.sentry.SentryVoid.setLevel(p, Powers.get(p), 300.0F), 24);
+        gambitBurst("b6_own_rampage", 16, 5);
+    }
+
+    /** Shang-Chi's stage with the Sentry on it: his look, so many husks, and his meter this full. */
+    private static void sentryStage(String look, int foes, int level) {
+        server(p -> {
+            if (Powers.power(p) != Power.SENTRY) {
+                Powers.awaken(p, Power.SENTRY);
+            }
+            com.kolodkingal.enhanced.sentry.SentryVoid.setLevel(p, Powers.get(p), 0.0F);
+        }, 1);
+        stage(Power.SENTRY, look, foes);
+        server(p -> {
+            sentryRested(p);
+            com.kolodkingal.enhanced.sentry.SentryVoid.setLevel(p, Powers.get(p), level);
+        }, 8);
+    }
+
+    private static void sentryRested(ServerPlayer p) {
+        long now = p.level().getGameTime();
+        Powers.get(p).startCooldown(com.kolodkingal.enhanced.custom.HeroAbility.SENTRY_GAZE, now, 0);
+        Powers.get(p).startCooldown(com.kolodkingal.enhanced.custom.HeroAbility.SENTRY_PUNCH, now, 0);
+    }
+
+    /** Seen with his own eyes, facing what stands before him. */
+    private static void sentryOwnEyes() {
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+        server(p -> p.teleportTo(p.serverLevel(), -1.5, 150, 5.5, -90.0F, 0.0F), 6);
+    }
+
+    private static void shangStage(String look, int foes) {
+        stage(Power.SHANG_CHI, look, foes);
+    }
+
+    /** A stone field, this hero in it in this look facing east, so many husks six blocks before him. */
+    private static void stage(Power hero, String look, int foes) {
+        client(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.setCameraEntity(mc.player);
+        }, 1);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            p.getServer().tickRateManager().setTickRate(20.0F);
+            level.setDayTime(3500);
+            level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(-60, 100, -60, 60, 200, 60),
+                    e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(net.minecraft.world.entity.Entity::discard);
+            BlockPos.betweenClosed(-22, 149, -8, 22, 149, 13).forEach(b -> level.setBlock(b,
+                    net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState(), 2));
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            if (Powers.power(p) != hero) {
+                Powers.awaken(p, hero);
+            }
+            Powers.setVariant(p, com.kolodkingal.enhanced.power.Variants.get(hero, look));
+            p.getInventory().clearContent();
+            p.teleportTo(level, -1.5, 150, 5.5, -90.0F, 0.0F);
+            for (int i = 0; i < foes; i++) {
+                net.minecraft.world.entity.monster.Husk husk = net.minecraft.world.entity.EntityType.HUSK.create(level);
+                if (husk != null) {
+                    husk.moveTo(4.5 + 0.5 * i, 150, 5.5 + (i == 0 ? 0.0 : i == 1 ? 1.6 : -1.6), 90.0F, 0.0F);
+                    husk.setYHeadRot(90.0F);
+                    husk.setYBodyRot(90.0F);
+                    husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400.0);
+                    husk.setHealth(400.0F);
+                    husk.goalSelector.removeAllGoals(goal -> true);
+                    husk.targetSelector.removeAllGoals(goal -> true);
+                    husk.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+                    level.addFreshEntity(husk);
+                }
+            }
+        }, 40);
+        server(p -> com.kolodkingal.enhanced.custom.HeroAbility.of(hero)
+                .forEach(a -> Powers.get(p).startCooldown(a, 0L, 0)), 2);
+        client(() -> {
+            var me = Minecraft.getInstance().player;
+            me.setYRot(-90.0F);
+            me.setXRot(0.0F);
+            me.setYHeadRot(-90.0F);
+            me.setYBodyRot(-90.0F);
+        }, 8);
+    }
+
+    private static void shangOwnEyes(String look, int foes) {
+        shangStage(look, foes);
+        client(() -> { }, 40);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+    }
+
     private static void gambitKey(int ability, boolean down, int wait) {
         server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, ability, down), wait);
     }
@@ -2797,6 +3209,18 @@ public final class MindTour {
             gambitPowers();
             return;
         }
+        if ("worlds".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            worlds();
+            return;
+        }
+        if ("sentry".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            sentry();
+            return;
+        }
+        if ("shangchi".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            shangChi();
+            return;
+        }
         if ("gambitquest".equals(System.getProperty("enhanced.mindtour.mode"))) {
             gambitQuest();
             return;
@@ -2925,6 +3349,10 @@ public final class MindTour {
         }
         if ("tear2905".equals(System.getProperty("enhanced.mindtour.mode"))) {
             tear2905();
+            return;
+        }
+        if ("fixes3383".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            fixes3383();
             return;
         }
         if ("reed2905".equals(System.getProperty("enhanced.mindtour.mode"))) {

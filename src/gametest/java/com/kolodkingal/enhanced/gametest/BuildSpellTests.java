@@ -88,6 +88,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.UUID;
 
 import static com.kolodkingal.enhanced.gametest.BuildTestSupport.ENDLESS;
@@ -989,17 +990,27 @@ public final class BuildSpellTests {
         wanda.getInventory().setItem(2, new ItemStack(Items.STICK));
         wanda.getInventory().setItem(3, new ItemStack(Blocks.BEDROCK));
         BoundingBox mixed = new BoundingBox(5, 2, 10, 8, 2, 13);
-        long seed = 1234L;
-        cast(wanda, recipe(Spell.FILL).box(abs(f, mixed)).at(abs(f, 5, 2, 10), Direction.UP).mix().seed(seed).build());
-        finish(wanda);
         SpellMath.Mix mix = new SpellMath.Mix(List.of(new SpellMath.Mix.Part(Blocks.STONE.defaultBlockState(), 3),
                 new SpellMath.Mix.Part(Blocks.OAK_PLANKS.defaultBlockState(), 1)));
+        // (the arena stands somewhere else every run: with one fixed seed all 16 cells are stone once in a hundred runs)
+        long tried = 1234L;
+        while (BlockPos.betweenClosedStream(abs(f, mixed)).noneMatch(planksAt(mix, tried))
+                || BlockPos.betweenClosedStream(abs(f, mixed)).allMatch(planksAt(mix, tried))) {
+            tried++;
+        }
+        long seed = tried;
+        cast(wanda, recipe(Spell.FILL).box(abs(f, mixed)).at(abs(f, 5, 2, 10), Direction.UP).mix().seed(seed).build());
+        finish(wanda);
         for (BlockPos pos : BlockPos.betweenClosed(abs(f, 5, 2, 10), abs(f, 8, 2, 13))) {
             BlockState expected = mix.pick(pos.getX(), pos.getY(), pos.getZ(), seed);
             check(level.getBlockState(pos) == expected, "the mix's block at " + pos + ": " + level.getBlockState(pos) + ", not " + expected);
         }
         check(count(f, mixed, Blocks.STONE) > 0 && count(f, mixed, Blocks.OAK_PLANKS) > 0, "both blocks of the mix");
         helper.succeed();
+    }
+
+    private static Predicate<BlockPos> planksAt(SpellMath.Mix mix, long seed) {
+        return pos -> mix.pick(pos.getX(), pos.getY(), pos.getZ(), seed).is(Blocks.OAK_PLANKS);
     }
 
     // B32
@@ -1291,6 +1302,38 @@ public final class BuildSpellTests {
         BlockPos copied = abs(f, 12, 2, 9);
         check(level.getBlockState(copied).is(Blocks.SUSPICIOUS_SAND)
                 && !level.getBlockEntity(copied).saveWithoutMetadata(level.registryAccess()).contains("LootTable"), "suspicious sand without its loot");
+        helper.succeed();
+    }
+
+    /** 3.38.3: five things are never copied, not even inside a shulker box in the chest; a Move carries them. */
+    @EnhancedTest(template = ARENA, batch = "build_magic_data")
+    public static void someThingsAreNeverCopied(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.bossFixture(helper);
+        ServerLevel level = f.level();
+        ServerPlayer wanda = builder(f, Power.SCARLET_WITCH, 0.5, 20.5, null);
+        List<net.minecraft.world.item.Item> never = List.of(ModItems.PHOENIX_EMBER.get(), ModItems.HERO_CREATOR.get(), ModItems.GUNGNIR.get(),
+                ModItems.BOOK_OF_THE_VISHANTI.get(), ModItems.DARKHOLD.get());
+        BlockPos chest = abs(f, 3, 2, 6);
+        level.setBlock(chest, Blocks.CHEST.defaultBlockState(), Block.UPDATE_CLIENTS);
+        ChestBlockEntity full = (ChestBlockEntity) level.getBlockEntity(chest);
+        for (int i = 0; i < never.size(); i++) {
+            full.setItem(i, new ItemStack(never.get(i)));
+        }
+        full.setItem(9, new ItemStack(Items.DIAMOND, 3));
+        ItemStack box = new ItemStack(Items.SHULKER_BOX);
+        box.set(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(
+                List.of(new ItemStack(ModItems.DARKHOLD.get()), new ItemStack(Items.EMERALD, 2))));
+        full.setItem(10, box);
+
+        copyAndStamp(wanda, chest, abs(f, 12, 1, 6));
+        ChestBlockEntity copy = (ChestBlockEntity) level.getBlockEntity(abs(f, 12, 2, 6));
+        for (net.minecraft.world.item.Item item : never) {
+            check(copy.countItem(item) == 0, "never copied: " + item);
+            check(full.countItem(item) == 1, "and the first is still there: " + item);
+        }
+        check(copy.countItem(Items.DIAMOND) == 3, "the diamonds are");
+        List<ItemStack> inside = copy.getItem(10).get(net.minecraft.core.component.DataComponents.CONTAINER).nonEmptyStream().toList();
+        check(inside.size() == 1 && inside.get(0).is(Items.EMERALD), "the shulker box is copied without its Darkhold: " + inside);
         helper.succeed();
     }
 

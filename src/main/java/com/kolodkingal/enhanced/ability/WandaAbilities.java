@@ -110,6 +110,7 @@ public final class WandaAbilities {
             case 3 -> {
                 if (down) {
                     // (3.27.2) Sneak + V looking straight down, nothing in her grip: her portals to the other universes
+                    // (3.38: looking straight up in a universe of her own: whom to summon there)
                     if (alt && com.kolodkingal.enhanced.multiverse.UniverseTravel.chaosKey(player)) {
                         return;
                     }

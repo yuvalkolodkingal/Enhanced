@@ -8,11 +8,12 @@ Hebrew: [עברית](Apocalypse-HE)
 
 ## The quick version
 
-* **To wake him** you need a **Capstone** (a Nether Star, five Gold Blocks and a Lapis Block), **sand under your feet, daylight and open sky**, and **a Scarlet Witch or a Phoenix within 64 blocks**: without one nobody could break his shield, so he does not wake. **Sneak + right-click** the sand with the Capstone.
-* **His shield is the whole fight.** While it is up, **everything but mind power does exactly nothing to him**: no damage, no knockback, nothing. Arrows, swords, Mjolnir, Thor's lightning, Magneto's shrapnel, the Mind Stone, tamed wolves, TNT: all turned away. Only the **Scarlet Witch's Chaos Beam and what she throws with telekinesis**, and the **Phoenix's Burst, her throws and her mind powers**, wear it down, and **their hits are critical**: twice as strong.
+* **To wake him** you need a **Capstone** (a Nether Star, five Gold Blocks and a Lapis Block), **sand under your feet, daylight and open sky**, and **any hero (a player with a power) within 64 blocks**: without one nobody could break his shield, so he does not wake. **Sneak + right-click** the sand with the Capstone.
+* **His shield is the first half of the fight.** While it is up nothing reaches his body, but since 3.38.3 **every hero's blows wear it down**: punches, weapons, arrows, beams, lightning, fire. Mind power is still the best: the **Scarlet Witch's Chaos Beam and what she throws with telekinesis**, and the **Phoenix's Burst, her throws and her mind powers**, are **critical**. Players without a power, pets and TNT still do nothing to it.
 * **When the shield breaks, it is everyone's turn.** For twelve seconds he kneels and **takes damage from everyone** (a quarter more than usual), down to a floor. Then he gets up, a new, stronger shield forms, and the next phase begins. Three shields, three phases.
-* **He never heals.** His health never comes back (his shield still knits and re-forms). **Wanda's and the Phoenix's mind power hits him critically**, on his shield and on his body; everyone else hurts him much less. See below.
-* **He is weaker in 3.2.** One master knob, `apocalypse_boss.powerFactor` (0.65 by default), cuts everything he and his Horsemen deal by a third, makes him attack more slowly and call fewer helpers, and his first shield is a third weaker (100 instead of 150). See [How strong he is](#how-strong-he-is-the-master-factor).
+* **He never heals.** His health never comes back (his shield still knits and re-forms). **Wanda's and the Phoenix's mind power hits him critically**, on his shield and on his body; other heroes hurt his body at 0.8 of their strength, everyone else at 0.4. See below.
+* **He is weaker again in 3.38.3**: 540 health instead of 900, shields of 60, 72 and 86 instead of 100, 120 and 144, less armour, and his blows hurt a quarter less. Two new knobs, `apocalypse_boss.toughnessFactor` (0.6) and `apocalypse_boss.damageFactor` (0.75); 1.0 brings the old numbers back.
+* **He was made weaker in 3.2 too.** One master knob, `apocalypse_boss.powerFactor` (0.65 by default), cuts everything he and his Horsemen deal by a third, makes him attack more slowly and call fewer helpers. See [How strong he is](#how-strong-he-is-the-master-factor).
 * **Everything he does has a warning**: a pose, a glow and a sound, and a moment after which the attack stops following you. Learn the tells, leave the ring, jump the wave.
 * **When he falls, everyone who fought earns the Essence.** Hold it for three seconds with no power to become Apocalypse.
 
@@ -63,7 +64,7 @@ If the fight fails for a reason that was not the players' doing (the server stop
 
 ## The shield: the one rule
 
-> **He takes damage from mind power. Nothing else touches him.**
+> **Heroes break it. Mind power breaks it fastest. Nothing else touches it.**
 
 Here is what counts, in one picture:
 
@@ -71,18 +72,18 @@ Here is what counts, in one picture:
 |---|---|
 | **Scarlet Witch: the Chaos Beam** (R) | **Wears the shield down, critically**: 10 a hit (5 twice over), two hits a second: **20 a second** |
 | **Scarlet Witch: telekinesis throws** (a creature, an item or a block that hits him) | **Wears it down, critically**: twice the damage of the hit (12 for a light thing, 30 for a heavy one); a block borrowed from his own arena wears it half as much as other thrown things (0.5, then ×2) |
-| **Phoenix: the Burst** (N) | **Wears it down five times over, and critically**: a Burst of 30 takes 300, **enough to break any of the three shields in one go when she fights him alone** (with two fighters shield 1 has 130) |
+| **Phoenix: the Burst** (N) | **Wears it down five times over, and critically**: a Burst of 30 takes 300, **enough to break any of the three shields in one go when she fights him alone** (with two fighters shield 1 has 78) |
 | **Phoenix: her throws** | Wears it down, critically, as the Scarlet Witch's |
 | **Phoenix: Mind Control and the Psionic Field** | A **strain** on the shield, critical too: 50 and 120 points, even if they are refused, once a cast (pressing the key again before her power has recharged strains it no more) |
-| Billy's Hex Beam (and his old Hex Bolt), Vision's Mind Stone beam | Nothing, *unless the server owner adds them* (see [Server Configuration](Server-Configuration)) |
-| Magneto, Thor, Loki, Quicksilver, Tommy, Ultron, Thanos, Spider-Man, the Darkhold's purple beam, any sword, arrow, TNT, fire, potion, tamed animal | **Exactly nothing**: no damage, no knockback, a golden ripple and a chime where it hits |
+| **Any other hero** (3.38.3): punches, weapons, arrows, Mjolnir, lightning, shrapnel, Hex Beam, Mind Stone beam, fire | **Wears it down at half the damage** (`apocalypse_shield.heroShieldFactor`, 0.5), one hit from each hero every half second |
+| A player without a power, TNT, the world's fire, a potion, a tamed animal | **Exactly nothing**: no damage, no knockback, a golden ripple and a chime where it hits |
 
-The shield has **strength** (for one fighter: **100, then 120, then 144** for the three shields; more fighters make it stronger: for two, 130, 156 and 187; for three, 160, 192 and 230). When the strength reaches zero it **shatters**, and for a moment he is helpless:
+The shield has **strength** (for one fighter: **60, then 72, then 86** for the three shields; more fighters make it stronger: for two, 78, 94 and 112; for three, 96, 115 and 138). When the strength reaches zero it **shatters**, and for a moment he is helpless:
 
-* **A window (12 seconds).** He kneels and attacks nothing for the first four seconds. For the whole twelve, **everything can hurt him**: Wanda's and the Phoenix's mind power twice as much (critical), everything else only 0.4 times as much, and then a quarter more because of the window, armour still counting; no single hit can take more than 12 percent of his health.
+* **A window (12 seconds).** He kneels and attacks nothing for the first four seconds. For the whole twelve, **everything can hurt him**: Wanda's and the Phoenix's mind power twice as much (critical), other heroes' blows 0.8 times, everything else only 0.4 times as much, and then a quarter more because of the window, armour still counting; no single hit can take more than 12 percent of his health.
 * **A floor.** In the first window his health will not fall below **two thirds**, in the second below **one third**: nobody can kill him early, however much damage they bring. Reaching the floor ends the window and starts the next part of the fight.
 * **If nobody does enough**, the shield re-forms at full strength after a short pause. **He does not heal meanwhile: his health never comes back.**
-* **The shield mends itself** slowly (2 percent a second) once ten seconds have passed without mind power touching it, so a steady beam is never wasted.
+* **The shield mends itself** slowly (2 percent a second) once ten seconds have passed without a hero touching it, so a steady beam is never wasted.
 * The **third shield has no window**: its break is the end of his armour (below).
 
 The Chaos Beam hits every tick, but the shield counts one hit from each attacker every half second, so a Scarlet Witch holding the beam wears it down by 5 every ten ticks, the same as against anything else.
@@ -95,12 +96,12 @@ The boss bar shows his health in blue (the notches are the floors) and the shiel
 
 **Critical hits.** A hit of the **Scarlet Witch's or the Phoenix's mind power** (the Chaos Beam, a telekinetic slam, the Phoenix Burst, and the strains of Mind Control and the Psionic Field) is a **critical hit** on the boss, and it is heard: a heavy glassy crack with a low gong under it (the subtitle says "Critical hit on Apocalypse"), across the whole arena, at most once per attacker every half second:
 
-| Where | A critical hit | Everyone else |
-|---|---|---|
-| **His shield** (up) | **twice** as strong | mind power of the others (if the server adds them): as before; anything else does nothing |
-| **His body**, when his shield is down (a window, the stagger of an interrupted Escape, the true form) | **twice** as strong | **0.4 times** as strong |
+| Where | A critical hit | Any other hero | Everyone else |
+|---|---|---|---|
+| **His shield** (up) | **twice** as strong | **half** the damage | nothing |
+| **His body**, when his shield is down (a window, the stagger of an interrupted Escape, the true form) | **twice** as strong | **0.8 times** as strong | **0.4 times** as strong |
 
-So, for one fighter, with the defaults: shield 1 (100) takes **10 beam hits instead of 20**; a Phoenix Burst of 30 takes 300, breaking any of the three shields (100, 120, 144) at once; Mind Control strains 50 and a Psionic Field 120. In a window, Wanda's beam of 5 takes 12.5 off his health before his armour counts (5 × 2 × 1.25 for the window), and a sword of 7 takes 3.5 (7 × 0.4 × 1.25). In the true form the same without the 1.25. The cap and the floors still hold, so no phase is skipped. A critical blow also counts **double** toward interrupting the Escape (4 percent of his health in the channel), and Thor's lightning interrupts it whatever its damage. The Phoenix's fire finish is unchanged.
+So, for one fighter, with the defaults: shield 1 (60) takes **6 beam hits**; a hero's blow of 10 takes 5 from it; a Phoenix Burst of 30 takes 300, breaking any of the three shields (60, 72, 86) at once; Mind Control strains 50 and a Psionic Field 120. In a window, Wanda's beam of 5 takes 12.5 off his health before his armour counts (5 × 2 × 1.25 for the window), a hero's sword of 7 takes 7 (7 × 0.8 × 1.25), and the same sword of a player without a power 3.5 (7 × 0.4 × 1.25). In the true form the same without the 1.25. The cap and the floors still hold, so no phase is skipped. A critical blow also counts **double** toward interrupting the Escape (4 percent of his health in the channel), and Thor's lightning interrupts it whatever its damage. The Phoenix's fire finish is unchanged.
 
 **You see and hear it:** a burst of sparks at the hit (20 critical-hit and 10 enchanted-hit particles), a heavy glassy crack, and "Critical hit! ×2" on the attacker's action bar (at most once every half second per attacker). The golden ripple of a hit that does nothing is unchanged. Only the **boss** is changed: the Apocalypse **hero's** own shield and healing are as they were.
 
@@ -114,7 +115,7 @@ So, for one fighter, with the defaults: shield 1 (100) takes **10 beam hits inst
 | **Phase 2: The Horsemen** (66% to 33%) | Shield 2. **Entomb, Mind Crush and a Tornado** join his attacks. Window 2, floor at 33%. |
 | **Transition 2: the Cairo Collapse** (8 s) | He floats up, the sky goes dark ochre, and **three rings of sand** cross the arena. Any Horsemen still alive crumble. Shield 3 forms. "Everything they've built will fall..." |
 | **Phase 3: Unmasked** (33% to 5%) | Shield 3, stronger still. **Two Tornadoes at once** (three with `powerFactor` 1.0). When it breaks there is **no window**: |
-| **The armour falls** | His plates fly off him (the collar, the pauldrons, the chest plate, the gauntlets, the crown of his cap), the shield is gone **for good**, and in his frail **true form** (smaller, faster, grey-blue, with a cracked cap glowing gold) **everything can hurt him**, with no window (Wanda's and the Phoenix's mind power critically, everyone else's at 0.4); his health stops only at 15 percent (until he has tried the Escape) and at 5 percent, where he kneels. He does not heal there either. |
+| **The armour falls** | His plates fly off him (the collar, the pauldrons, the chest plate, the gauntlets, the crown of his cap), the shield is gone **for good**, and in his frail **true form** (smaller, faster, grey-blue, with a cracked cap glowing gold) **everything can hurt him**, with no window (Wanda's and the Phoenix's mind power critically, other heroes' blows at 0.8, everyone else's at 0.4); his health stops only at 15 percent (until he has tried the Escape) and at 5 percent, where he kneels. He does not heal there either. |
 | **The Escape** (once, at 15%) | He raises a hand and **a violet portal grows over him for five seconds**: "No!" **Thor's lightning stops it** (as Storm's did in the film), and so does **taking 4 percent of his health in damage** during the channel (a critical blow counts double), or **a Hex wall**. If you stop it he is staggered for six seconds and can never try again. If you do not, he vanishes, and **returns ten seconds later healed to 40 percent with a new shield 3**: a heavy setback, never a loss. |
 | **The end** (5%) | He becomes untouchable and kneels: "All is revealed." Then he dies: **in the Phoenix's fire, layer by layer**, if a Phoenix dealt Burst or throw damage in the last 15 seconds, otherwise in a column of sand. He drops nothing: the reward is the Essence (below). |
 
@@ -122,9 +123,9 @@ The whole fight is meant to last **six to ten minutes** for two or three well-eq
 
 ## His health and the numbers
 
-* **900 health for one fighter**, and half as much again for each extra one (up to six counted): 1,350 for two, 1,800 for three, 2,250 for four. Creative and Spectator players do not count. His armour is 10 (toughness 6) in the armoured form, none in the true form.
-* **His biggest hit is 7.8** (the Backhand); most are 4 to 6.5. These are the options' numbers times `powerFactor` (see below). Every damage scales with difficulty as a mob's does.
-* He **cannot be pushed, set on fire, poisoned, withered, drowned or suffocated**, and **every status effect is refused** (except Glowing). The Hex bounces him, Mjolnir cannot pin him, Billy's Freeze and the Scepter do nothing, nobody can shapeshift into him, and the Phoenix cannot read or possess him. **While his shield is up only mind power can hold him** (the Scarlet Witch, the Phoenix); in a window anyone's telekinesis can, as a boss (3 seconds, Billy 1.5, Magneto 4.5 while he wears his armour; then not again for 12 seconds). A block of his own arena thrown at his shield wears it half as much as other thrown things.
+* **540 health for one fighter** (900 x `toughnessFactor`), and half as much again for each extra one (up to six counted): 810 for two, 1,080 for three, 1,350 for four. Creative and Spectator players do not count. His armour is 6 (toughness 3.6) in the armoured form, none in the true form.
+* **His biggest hit is about 5.9** (the Backhand); most are 3 to 5. These are the options' numbers times `powerFactor` and `damageFactor` (see below). Every damage scales with difficulty as a mob's does.
+* He **cannot be pushed, set on fire (a hero's own fire, ice and withering do hurt him since 3.38.3), poisoned, withered, drowned or suffocated**, and **every status effect is refused** (except Glowing). The Hex bounces him, Mjolnir cannot pin him, Billy's Freeze and the Scepter do nothing, nobody can shapeshift into him, and the Phoenix cannot read or possess him. **While his shield is up only mind power can hold him** (the Scarlet Witch, the Phoenix); in a window anyone's telekinesis can, as a boss (3 seconds, Billy 1.5, Magneto 4.5 while he wears his armour; then not again for 12 seconds). A block of his own arena thrown at his shield wears it half as much as other thrown things.
 
 ## How strong he is: the master factor
 
@@ -207,16 +208,18 @@ From the moment the Capstone is planted, a circle of 32 blocks round it (the are
 
 ## The other heroes against him
 
+Since 3.38.3 every hero's blow wears his shield at half its damage and hurts his body at 0.8. What a power does besides (holding him, slowing him) still waits for a window, as below.
+
 | Hero | Against the boss |
 |---|---|
-| **Scarlet Witch** | The one who breaks his shield. Her **Chaos Beam and telekinesis throws** wear it down, **critically**; in a window they hurt him twice as much as anyone's. She can **hold him even through his shield**, and throwing him wears it; she lifts the Horsemen and **a cocooned friend (the cocoon breaks: she frees him)**. The **Chaos Shield** stops every sand attack and the Horsemen's iron shards, but not the Mind Crush; his grasp skips her. Since 3.2 her shield is unlimited: it pays nothing and never breaks (`scarlet_witch.shieldUnlimited`; with it `false` the shield pays the damage, as in 3.1; `scarlet_witch.shieldUnlimitedVsBosses` `false` brings the old wear back against his blows only). Her **Hex** is a perfect arena: it bounces him, **refuses his Portal Step and his Escape**, and kills the Horsemen at the wall. |
-| **Phoenix** | The other breaker. Her **Burst breaks any shield in one go when she fights him alone** (with more fighters it takes most of it), **critically**; her throws, Mind Control and Psionic Field wear and strain it (also critically); touching him interrupts the Mind Crush. He is immune to being read or possessed. **Her fire finishes him**: if she dealt the last blows he dies in orange-gold fire, layer by layer. |
+| **Scarlet Witch** | The one who breaks his shield fastest. Her **Chaos Beam and telekinesis throws** wear it down, **critically**; in a window they hurt him twice as much as anyone's. She can **hold him even through his shield**, and throwing him wears it; she lifts the Horsemen and **a cocooned friend (the cocoon breaks: she frees him)**. The **Chaos Shield** stops every sand attack and the Horsemen's iron shards, but not the Mind Crush; his grasp skips her. Since 3.2 her shield is unlimited: it pays nothing and never breaks (`scarlet_witch.shieldUnlimited`; with it `false` the shield pays the damage, as in 3.1; `scarlet_witch.shieldUnlimitedVsBosses` `false` brings the old wear back against his blows only). Her **Hex** is a perfect arena: it bounces him, **refuses his Portal Step and his Escape**, and kills the Horsemen at the wall. |
+| **Phoenix** | The other fast breaker. Her **Burst breaks any shield in one go when she fights him alone** (with more fighters it takes most of it), **critically**; her throws, Mind Control and Psionic Field wear and strain it (also critically); touching him interrupts the Mind Crush. He is immune to being read or possessed. **Her fire finishes him**: if she dealt the last blows he dies in orange-gold fire, layer by layer. |
 | **Magneto** | His helmet turns away the Mind Crush entirely. His **Armor & Weapon Strip** on the boss in a window cuts his armour to nothing for that window and **adds five seconds** to it (once per window): "Erik and Jean dismantled it". The War Horseman is iron, so he can lift and strip it. He can hold Apocalypse in a window, until his true form (4.5 seconds), never while the shield is up; his strip and his pull tear War's and Pestilence's iron off them, and it crumbles (the Horsemen are never farmed). His shrapnel and thrown golems are *not* mind power: they hurt the body at 0.4. |
-| **Quicksilver** | Quicksilver Time slows him fully for **four seconds**, then he **adapts** and is immune to it for half a minute, and answers by **entombing the speedster's feet** (the film). Slowed Lances and Boulders hang in the air like arrows. Blitz and punches do nothing while the shield is up, and in a window a Blitz does 12. |
-| **Thor** | Mjolnir cannot pin him. Thrown weapons and fragments are **turned back to Thor, never destroyed**. The lightning beam is deflected while the shield is up, but **lightning interrupts his Escape**. An **entombed Thor** cannot use his abilities. |
-| **Billy** | The Freeze does not touch him. **Telekinesis catches his Lances and Boulders in flight and throws them back** (they hurt him only in a window). He can hold Apocalypse only in a window. His Hex Beam does not wear the shield, and his Hex Barrier stops the sand's blows from the front (it breaks fast: 20 points at his first rank). |
+| **Quicksilver** | Quicksilver Time slows him fully for **four seconds**, then he **adapts** and is immune to it for half a minute, and answers by **entombing the speedster's feet** (the film). Slowed Lances and Boulders hang in the air like arrows. Blitz and punches wear the shield, and in a window a Blitz does 12. |
+| **Thor** | Mjolnir cannot pin him. Thrown weapons strike the shield and fly back to Thor. The lightning beam wears the shield, and **lightning interrupts his Escape**. An **entombed Thor** cannot use his abilities. |
+| **Billy** | The Freeze does not touch him. **Telekinesis catches his Lances and Boulders in flight and throws them back** (they hurt him only in a window). He can hold Apocalypse only in a window. His Hex Beam wears the shield, and his Hex Barrier stops the sand's blows from the front (it breaks fast: 20 points at his first rank). |
 | **Loki** | The Scepter does not confuse him, nobody can shapeshift into him. Duplicates draw the Horsemen, though he picks only players. |
-| **Vision** | The Mind Stone beam is deflected while the shield is up (7.5 in a window). A **phased Vision cannot be entombed** and his Lances pass through. |
+| **Vision** | The Mind Stone beam wears the shield. A **phased Vision cannot be entombed** and his Lances pass through. |
 | **Tommy** | Vibrate cannot free him from a cocoon: no key works while he is entombed, so his friends must break it (or lift him out with telekinesis). The Whirlwind lifts the Horsemen. |
 | **Spider-Man, Ultron, Thanos** | Webs and the Instant Kill do nothing to him, and the Instant Kill cannot one-shot a Horseman. Nothing of theirs is mind power. |
 | **PvP off** | He is a mob: **his attacks hurt players whatever PvP says.** |
@@ -279,7 +282,7 @@ Every sound is original, synthesised for the mod; none is the film's score. The 
 All numbers are in the server config, in the sections `[apocalypse_shield]` (what counts as mind power: to count Billy's or Vision's, add `"billy"` or `"vision"` and also their damage types (`enhanced:hex_bolt`, `enhanced:hex_beam`, `enhanced:mind_stone_beam`) to the datapack tag `enhanced:mind_power`), `[apocalypse_boss]` (the fight) and `[apocalypse]` (the hero), and the numbers every boss shares (how many fights at once, the wipe and abandon clocks, the reward's minimum time, the experience, the time limit, the protection of the arena) are in `[boss]`. See [Server Configuration](Server-Configuration#apocalypse-the-boss-his-shield-and-the-hero).
 
 * The master factor is `apocalypse_boss.powerFactor` (0.65; 1.0 brings back the 3.1 strength of his blows, his counts and his pace); his shields and windows are `shieldStrength`, `shieldGrowth`, `shieldPerExtraPlayer`, `windowTicks` and `staggerTicks`, and the damage of each attack is its own `...Damage` option. They are all in [Server Configuration](Server-Configuration#apocalypse-the-boss-his-shield-and-the-hero).
-* His health never heals because `apocalypse_boss.regenPerSecond` and `apocalypse_boss.trueFormRegenPerSecond` are **0** by default (put a number back to let him heal). The critical hits are `apocalypse_shield.critHeroes` (which heroes), `critShieldFactor` and `critBodyFactor` (2.0), and `othersBodyFactor` (0.4); `apocalypse_shield.borrowedSlamFactor` is how much a borrowed block wears the shield.
+* His health never heals because `apocalypse_boss.regenPerSecond` and `apocalypse_boss.trueFormRegenPerSecond` are **0** by default (put a number back to let him heal). The critical hits are `apocalypse_shield.critHeroes` (which heroes), `critShieldFactor` and `critBodyFactor` (2.0), `heroShieldFactor` (0.5) and `heroBodyFactor` (0.8) for every other hero, and `othersBodyFactor` (0.4) for the rest; `apocalypse_shield.borrowedSlamFactor` is how much a borrowed block wears the shield.
 * `apocalypse_boss.requireBreaker` can be turned off, so the ritual works with nobody who can break his shield (the fail-safe still withdraws him).
 * `apocalypse.shieldOtherWear` set to **0** makes the hero's shield cost nothing for what it stops (the literal rule). **His own shield always uses the literal rule.**
 * Nothing he does ever changes a block, so there is nothing to restore after a fight.
@@ -287,9 +290,9 @@ All numbers are in the server config, in the sections `[apocalypse_shield]` (wha
 
 ## Questions
 
-**Why does nothing hurt him?** His shield stops everything but mind power. Bring a Scarlet Witch or a Phoenix: only they can break it. See [FAQ](FAQ#why-does-nothing-hurt-apocalypse).
+**Why does nothing hurt him?** His shield is up, and only heroes wear it down (3.38.3). Become one, any of them; a Scarlet Witch or a Phoenix does it fastest. See [FAQ](FAQ#why-does-nothing-hurt-apocalypse).
 
-**I have no Wanda.** Then you cannot wake him: the ritual refuses, and if she dies mid-fight he withdraws after a minute and gives the Capstone back. (A server can switch the check off.)
+**I have no Wanda.** Any hero will do since 3.38.3. With nobody who has a power the ritual refuses, and if the last hero is gone mid-fight he withdraws after a minute and gives the Capstone back. (A server can switch the check off, or set `heroShieldFactor` to 0 for the old rule.)
 
 **Does he break my world?** Never: he places and breaks no block, and the arena is protected from the moment the Capstone is planted.
 

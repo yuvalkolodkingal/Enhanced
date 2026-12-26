@@ -33,6 +33,12 @@ public final class ModChunkGenerators {
     public static final RegEntry<MapCodec<? extends ChunkGenerator>, MapCodec<com.kolodkingal.enhanced.latveria.world.LatveriaGenerator>> LATVERIA =
             CHUNK_GENERATORS.register("latveria", () -> com.kolodkingal.enhanced.latveria.world.LatveriaGenerator.CODEC);
 
+    /** (3.38) The universes Wanda and Billy make: the usual land, the Nether's and the End's, and Asgard's. */
+    public static final RegEntry<MapCodec<? extends ChunkGenerator>, MapCodec<com.kolodkingal.enhanced.multiverse.made.MadeChunkGenerator>> MADE =
+            CHUNK_GENERATORS.register("made", () -> com.kolodkingal.enhanced.multiverse.made.MadeChunkGenerator.CODEC);
+    public static final RegEntry<MapCodec<? extends ChunkGenerator>, MapCodec<com.kolodkingal.enhanced.multiverse.made.MadeAsgardGenerator>> MADE_ASGARD =
+            CHUNK_GENERATORS.register("made_asgard", () -> com.kolodkingal.enhanced.multiverse.made.MadeAsgardGenerator.CODEC);
+
     private ModChunkGenerators() {
     }
 }

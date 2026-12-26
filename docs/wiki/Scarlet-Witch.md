@@ -183,6 +183,10 @@ Wanda can **build with her magic**: press **Y** and click two corners to fill, e
 
 **The Instant level (3.2).** In build mode, **Ctrl + I** (or the *Instant* button in the Spell Wheel, under Redo) switches Wanda to *Instant*: a gold badge "⚡ Instant" shows, and every spell, **Ctrl + Z** and **Ctrl + Y** write **all their blocks in the same moment**, with no growing, no ripple and no waiting; a flash of light and sparks on the box show that it is done. Up to 250,000 blocks a spell (`build_magic_wanda.instantMaxBlocks`; a bigger one goes at normal speed and she is told), and never for longer than 5 seconds of the server's time (`instantMaxMillis`): a spell that takes longer finishes at normal speed. The server stands still while it writes, so a big Instant spell is a moment of stillness, not a lag. Every rule is the same as for any spell: arenas, claims, Hexes, loaded chunks, the undo history. It turns itself off when she leaves build mode or changes power; Billy is told "Instant is the Scarlet Witch's magic alone". See [Build Magic](Build-Magic#the-instant-level-ctrl--i).
 
+## Universes of your own
+
+(3.38) With an empty grip, look straight down and press **Sneak + V**: the last window of the Multiverse screen is **Create a universe**, where you write its rules, and in a universe you made **Sneak + V** looking straight up summons characters. See [The Multiverse](Multiverse.md#a-universe-by-your-own-rules).
+
 ## Chaos magic breaks the Hex Barrier
 
 ![The Hex Barrier around Wanda](images/005-scarlet-witch-hex-barrier.png)

@@ -27,6 +27,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -37,6 +38,7 @@ import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.Snowball;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -156,21 +158,61 @@ public final class ApocalypseShieldTests {
 
     @EnhancedTest(template = ARENA, batch = "apocalypse_pure")
     public static void shieldStrengthScalesWithPlayersAndPhase(GameTestHelper helper) {
-        check(Math.round(ApocalypseShield.strengthFor(1, 1)) == 100, "shield 1, one fighter: 100 (3.2: was 150)");
-        check(Math.round(ApocalypseShield.strengthFor(2, 1)) == 120, "shield 2: 120 (was 188): " + ApocalypseShield.strengthFor(2, 1));
-        check(Math.round(ApocalypseShield.strengthFor(3, 1)) == 144, "shield 3: 144 (was 234)");
-        check(Math.round(ApocalypseShield.strengthFor(1, 3)) == 160, "three fighters: 160 (was 255)");
-        check(Math.round(ApocalypseShield.strengthFor(2, 3)) == 192, "192 (was 319)");
-        check(Math.round(ApocalypseShield.strengthFor(3, 3)) == 230, "230.4, shown 230 (was 398)");
-        assertNear(ApocalypseShield.strengthFor(1, 0), 100.0, 1.0E-4, "no fighters counts as one");
-        assertNear(ApocalypseShield.strengthFor(0, 1), 100.0, 1.0E-4, "and so does phase zero");
+        check(Math.round(ApocalypseShield.strengthFor(1, 1)) == 60, "shield 1, one fighter: 60 (3.38.3: was 100)");
+        check(Math.round(ApocalypseShield.strengthFor(2, 1)) == 72, "shield 2: 72 (was 120): " + ApocalypseShield.strengthFor(2, 1));
+        check(Math.round(ApocalypseShield.strengthFor(3, 1)) == 86, "shield 3: 86 (was 144)");
+        check(Math.round(ApocalypseShield.strengthFor(1, 3)) == 96, "three fighters: 96 (was 160)");
+        check(Math.round(ApocalypseShield.strengthFor(2, 3)) == 115, "115 (was 192)");
+        check(Math.round(ApocalypseShield.strengthFor(3, 3)) == 138, "138 (was 230)");
+        assertNear(ApocalypseShield.strengthFor(1, 0), 60.0, 1.0E-4, "no fighters counts as one");
+        assertNear(ApocalypseShield.strengthFor(0, 1), 60.0, 1.0E-4, "and so does phase zero");
         check(ApocalypseShield.strengthFor(1, 6) > ApocalypseShield.strengthFor(1, 5), "every fighter adds");
         // His body is the same sentence.
-        assertNear(ApocalypseEntity.designHealthFor(1), 900.0, 1.0E-3, "900 health for one");
-        assertNear(ApocalypseEntity.designHealthFor(3), 1800.0, 1.0E-3, "1800 for three");
-        assertNear(ApocalypseEntity.designHealthFor(6), 3150.0, 1.0E-3, "3150 for six");
-        assertNear(ApocalypseEntity.designHealthFor(9), 3150.0, 1.0E-3, "and no more than six count");
+        assertNear(ApocalypseEntity.designHealthFor(1), 540.0, 1.0E-3, "540 health for one");
+        assertNear(ApocalypseEntity.designHealthFor(3), 1080.0, 1.0E-3, "1080 for three");
+        assertNear(ApocalypseEntity.designHealthFor(6), 1890.0, 1.0E-3, "1890 for six");
+        assertNear(ApocalypseEntity.designHealthFor(9), 1890.0, 1.0E-3, "and no more than six count");
         helper.succeed();
+    }
+
+    /** 3.38.3: any hero's blow wears his shield (half), hurts his body (0.8), and his fire counts; no hero, no wear. */
+    @EnhancedTest(template = ARENA, batch = "apocalypse_every_hero", timeoutTicks = 100)
+    public static void everyHeroWearsTheShieldAndHurtsHim(GameTestHelper helper) {
+        Duel d = duel(helper, 1, Power.WOLVERINE);
+        ApocalypseTestSupport.weaker(d.f());
+        ApocalypseEntity boss = d.boss();
+        ServerPlayer plain = d.f().player(3.5, FLOOR, 14.5);
+        check(MindPower.canBreak(d.hero()) && !MindPower.isBreaker(d.hero()) && !MindPower.canBreak(plain), "Wolverine can break it, a plain player can't");
+        boss.shield().raiseNow(60.0F);
+        float health = boss.getHealth();
+        DamageSource claws = d.level().damageSources().playerAttack(d.hero());
+        boss.invulnerableTime = 0;
+        boss.hurt(d.level().damageSources().playerAttack(plain), 20.0F);
+        assertNear(boss.shield().strength(), 60.0, 1.0E-4, "a plain player's blow does nothing to it");
+        boss.invulnerableTime = 0;
+        boss.hurt(claws, 20.0F);
+        assertNear(boss.shield().strength(), 50.0, 1.0E-4, "a hero's 20 takes 10");
+        check(boss.getHealth() == health, "and none of his health");
+        boss.invulnerableTime = 0;
+        boss.hurt(claws, 20.0F);
+        assertNear(boss.shield().strength(), 50.0, 1.0E-4, "one hit each half second");
+        var arrow = new net.minecraft.world.entity.projectile.Arrow(d.level(), d.hero(), new ItemStack(Items.ARROW), null);
+        check(boss.strikes(arrow), "a hero's arrow strikes the shield");
+        var his = new net.minecraft.world.entity.projectile.Arrow(d.level(), plain, new ItemStack(Items.ARROW), null);
+        check(!boss.strikes(his), "a plain player's is still turned away");
+        helper.runAfterDelay(12, () -> {
+            boss.invulnerableTime = 0;
+            boss.hurt(claws, 200.0F);
+            check(!boss.shield().isUp(), "enough of it breaks the shield: " + boss.shield().state());
+            boss.setArmourCut(true);
+            float before = boss.getHealth();
+            boss.invulnerableTime = 0;
+            boss.hurt(claws, 8.0F);
+            assertNear(before - boss.getHealth(), 8.0 * 0.8 * 1.25, 1.0E-2, "in the window a hero's 8 takes 8 x 0.8 x 1.25");
+            check(!boss.isInvulnerableTo(ModDamageTypes.source(d.level(), DamageTypes.IN_FIRE, d.hero(), d.hero())), "a hero's fire hurts him");
+            check(boss.isInvulnerableTo(ApocalypseTestSupport.fire(d.f())), "the world's does not");
+            helper.succeed();
+        });
     }
 
     @EnhancedTest(template = ARENA, batch = "apocalypse_pure")

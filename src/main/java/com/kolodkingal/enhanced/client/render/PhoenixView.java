@@ -113,19 +113,24 @@ final class PhoenixView {
     private static final RenderType PSYCHIC_EYES = RenderType.eyes(Enhanced.id("textures/entity/phoenix_eyes_psychic.png"));
     /** (3.19.2) Her eyes while she holds something with her mind: a warm orange, as in the films. */
     private static final RenderType TELEKINESIS_EYES = RenderType.eyes(Enhanced.id("textures/entity/phoenix_eyes_telekinesis.png"));
+    /** (3.38.1) The same three, one row lower: where the X-Men '97 look has its eyes. */
+    private static final RenderType FIRE_EYES_LOW = RenderType.eyes(Enhanced.id("textures/entity/phoenix_eyes_low.png"));
+    private static final RenderType PSYCHIC_EYES_LOW = RenderType.eyes(Enhanced.id("textures/entity/phoenix_eyes_psychic_low.png"));
+    private static final RenderType TELEKINESIS_EYES_LOW = RenderType.eyes(Enhanced.id("textures/entity/phoenix_eyes_telekinesis_low.png"));
 
     /** Gold fire while she charges or burns, else violet while she reads, holds, casts or senses, else none. */
     @Nullable
     static RenderType eyes(AbstractClientPlayer player, PowerData data) {
+        boolean low = "xmen_97".equals(com.kolodkingal.enhanced.power.Variants.drawn(data).id());
         if (data.is(Live.PHOENIX_CHARGING) || data.is(Live.PHOENIX_BLAZE)) {
-            return FIRE_EYES;
+            return low ? FIRE_EYES_LOW : FIRE_EYES;
         }
         if (data.heldEntityId() != -1) {
-            return TELEKINESIS_EYES;
+            return low ? TELEKINESIS_EYES_LOW : TELEKINESIS_EYES;
         }
         boolean psychic = data.toggle(Toggle.MIND_READING) || data.is(Live.CASTING) || data.is(Live.MIND_SENSING)
                 || data.is(Live.PHOENIX_PSIONIC);
-        return psychic ? PSYCHIC_EYES : null;
+        return !psychic ? null : low ? PSYCHIC_EYES_LOW : PSYCHIC_EYES;
     }
 
     // ---- the client's life ----
