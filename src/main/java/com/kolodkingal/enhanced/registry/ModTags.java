@@ -21,6 +21,8 @@ public final class ModTags {
      * and a creature holding one anywhere in its equipment is metal to his R.
      */
     public static final TagKey<Item> MAGNETIC_ITEMS = TagKey.create(Registries.ITEM, Enhanced.id("magnetic"));
+    /** (3.38.3) What Build Magic never makes a second one of: a copied chest comes out without them ({@code build.OneOfAKind}). */
+    public static final TagKey<Item> BUILD_NEVER_COPIED = TagKey.create(Registries.ITEM, Enhanced.id("build_never_copied"));
     /** Weapons: what Tommy's Disarm Blitz snatches from players. */
     public static final TagKey<Item> WEAPONS = TagKey.create(Registries.ITEM, Enhanced.id("weapons"));
     /** Items no speedster can snatch (Mjolnir is far too heavy for anyone but its owner). */

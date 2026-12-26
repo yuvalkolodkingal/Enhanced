@@ -836,18 +836,22 @@ Sections `[apocalypse_shield]`, `[apocalypse_boss]` and `[apocalypse]`. **3.2: t
 | `apocalypse_shield.critHeroes` | `["scarlet_witch", "phoenix"]` | a list of power names | Heroes whose mind power hits the boss Apocalypse critically, on his shield and on his body (only the boss, never the Apocalypse hero). Kept apart from `mindPowerHeroes`: a hero added there doesn't get critical hits too. |
 | `apocalypse_shield.critShieldFactor` | `2.0` | 1.0 to 10.0 | Their mind power (and the Phoenix's Mind Control and Psionic Field strains) wears the boss's shield this many times as much. |
 | `apocalypse_shield.critBodyFactor` | `2.0` | 1.0 to 10.0 | Their mind power hurts the boss's body this many times as much when his shield is down. |
-| `apocalypse_shield.othersBodyFactor` | `0.4` | 0.05 to 1.0 | Every other blow to the boss's body is multiplied by this when his shield is down. |
+| `apocalypse_shield.othersBodyFactor` | `0.4` | 0.05 to 1.0 | The blow of anyone without a power (a plain player, a pet, a mob) to the boss's body is multiplied by this when his shield is down. |
+| `apocalypse_shield.heroShieldFactor` | `0.5` | 0.0 to 20.0 | 3.38.3: how much a hero's blow that is not mind power wears the boss's shield, per point of damage. 0: only mind power wears it, as before. |
+| `apocalypse_shield.heroBodyFactor` | `0.8` | 0.05 to 2.0 | 3.38.3: a hero's blow that is not critical, to the boss's body, is multiplied by this. |
 
 ### `[apocalypse_boss]`: the fight
 
 | Option | Default | Allowed values | Meaning |
 |---|---|---|---|
 | `apocalypse_boss.powerFactor` | `0.65` | 0.1 to 1.0 | 3.2: how strong the boss fights, one master knob (1.0 = the 3.1 numbers). It multiplies every damage he and his Horsemen deal and the number of his lances, Horsemen and tornadoes, and it slows his attacks: the pause between two attacks and every attack's cooldown last 1/powerFactor times as long. His health, his armour and his shield are not touched by it (they have their own options). |
+| `apocalypse_boss.toughnessFactor` | `0.6` | 0.1 to 5.0 | 3.38.3: multiplies his health, armour, toughness and shields (1.0 = as before). |
+| `apocalypse_boss.damageFactor` | `0.75` | 0.0 to 5.0 | 3.38.3: multiplies every damage he and his Horsemen deal, on top of `powerFactor` (1.0 = as before). |
 | `apocalypse_boss.enabled` | `true` | `true` or `false` | If false the Capstone's ritual is refused. |
 | `apocalypse_boss.ritualDimensions` | `["minecraft:overworld"]` | a list of dimension ids | Where he can be woken. |
 | `apocalypse_boss.ritualNeedsSand` | `true` | `true` or `false` | The ritual block must be sand or sandstone (`enhanced:ritual_ground`). |
 | `apocalypse_boss.ritualDaylightOnly` | `true` | `true` or `false` | It must be day, under the open sky, at the start of the ritual. |
-| `apocalypse_boss.requireBreaker` | `true` | `true` or `false` | The ritual is refused unless a Scarlet Witch or a Phoenix (a hero in `mindPowerHeroes`) is within `breakerRange`. |
+| `apocalypse_boss.requireBreaker` | `true` | `true` or `false` | The ritual is refused unless somebody who can break his shield (since 3.38.3 any hero) is within `breakerRange`. |
 | `apocalypse_boss.breakerRange` | `64` | 8 to 256 | Blocks. |
 | `apocalypse_boss.arenaRadius` | `24` | 12 to 48 | Radius of the circle he fights in. |
 | `apocalypse_boss.arenaHeight` | `40` | 16 to 100 | How high the sand wall reaches. |

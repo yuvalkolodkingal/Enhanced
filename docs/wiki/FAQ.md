@@ -694,7 +694,7 @@ Craft a **Capstone** (a Nether Star, five Gold Blocks and a Lapis Block) and **S
 
 ### Why does nothing hurt Apocalypse?
 
-While his golden shield is up, **everything but mind power does exactly nothing to him**: arrows, swords, Mjolnir, lightning, shrapnel, the Mind Stone, tamed wolves, TNT. Only the **Scarlet Witch's Chaos Beam and what she throws with telekinesis**, and the **Phoenix's Burst, her throws and her mind powers**, wear it down. When it breaks he kneels for twelve seconds and **everyone** can hurt him, down to a floor; then a stronger shield forms. Bring one of the two, then bring everyone else for the windows. See [Apocalypse](Apocalypse#the-shield-the-one-rule).
+While his golden shield is up nothing reaches his body, and only **heroes** wear it down (3.38.3): any hero's blow counts for half its damage, the **Scarlet Witch's** and the **Phoenix's** mind power many times more. A player without a power, a pet or TNT does nothing to it. When it breaks he kneels for twelve seconds and **everyone** can hurt him, down to a floor; then a stronger shield forms. See [Apocalypse](Apocalypse#the-shield-the-one-rule).
 
 ### Why does Apocalypse take so little from my sword?
 
@@ -706,7 +706,7 @@ The action bar says why, in red, and nothing is used up. The usual reasons: it i
 
 ### I have no Scarlet Witch. Can I still fight him?
 
-Not through the ritual: it refuses, so that nobody walks into a fight that cannot be won. A server owner can turn the check off (`apocalypse_boss.requireBreaker`); he still withdraws, and gives the Capstone back, if nobody who can break his shield is left for a minute.
+Yes, since 3.38.3: **any hero** can wake him and break his shield, though she and the Phoenix do it fastest. Only with nobody who has a power does the ritual refuse (`apocalypse_boss.requireBreaker` turns the check off), and he withdraws, and gives the Capstone back, if no hero is left for a minute.
 
 ### The Capstone is gone and he left. Do I get it back?
 

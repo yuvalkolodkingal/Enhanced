@@ -131,7 +131,7 @@ public final class ApocalypseEvents {
         if (!(hit.getEntity() instanceof ApocalypseEntity boss)) {
             return;
         }
-        if (projectile.getOwner() == boss || BossFights.sameFight(boss, projectile) || boss.shield().isVulnerable()) {
+        if (projectile.getOwner() == boss || BossFights.sameFight(boss, projectile) || boss.shield().isVulnerable() || boss.strikes(projectile)) {
             return;
         }
         event.setCanceled(true);

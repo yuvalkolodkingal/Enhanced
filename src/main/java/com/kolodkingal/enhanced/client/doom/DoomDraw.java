@@ -12,8 +12,8 @@ import org.joml.Matrix4f;
  *
  * <p>The runes are his own alphabet: angular glyphs of a few strokes each ({@link #GLYPHS}), drawn flat in any plane.
  */
-final class DoomDraw {
-    static final Vec3 UP = new Vec3(0, 1, 0);
+public final class DoomDraw {
+    public static final Vec3 UP = new Vec3(0, 1, 0);
 
     /** Doom's runes: each a set of strokes {x0, y0, x1, y1} in a unit square (-0.5 to 0.5). */
     static final float[][][] GLYPHS = {
@@ -34,18 +34,18 @@ final class DoomDraw {
     private DoomDraw() {
     }
 
-    static void vertex(Matrix4f pose, VertexConsumer vc, Vec3 p, int argb) {
+    public static void vertex(Matrix4f pose, VertexConsumer vc, Vec3 p, int argb) {
         vc.addVertex(pose, (float) p.x, (float) p.y, (float) p.z).setColor(argb);
     }
 
-    static void quad(Matrix4f pose, VertexConsumer vc, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int ca, int cb, int cc, int cd) {
+    public static void quad(Matrix4f pose, VertexConsumer vc, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int ca, int cb, int cc, int cd) {
         vertex(pose, vc, a, ca);
         vertex(pose, vc, b, cb);
         vertex(pose, vc, c, cc);
         vertex(pose, vc, d, cd);
     }
 
-    static int argb(int rgb, float alpha) {
+    public static int argb(int rgb, float alpha) {
         return ((int) (Mth.clamp(alpha, 0.0F, 1.0F) * 255.0F) << 24) | (rgb & 0xFFFFFF);
     }
 
@@ -75,13 +75,13 @@ final class DoomDraw {
     }
 
     /** A soft round glow facing the camera: {@code center} colour at the middle, nothing at the rim. */
-    static void glow(Matrix4f pose, VertexConsumer vc, Vec3 center, float radius, int argb) {
+    public static void glow(Matrix4f pose, VertexConsumer vc, Vec3 center, float radius, int argb) {
         Vec3[] f = facing(center);
         disc(pose, vc, center, f[0], f[1], radius, argb, argb & 0xFFFFFF, 12);
     }
 
     /** A disc in the plane of {@code u}, {@code v}, from {@code middle} at the centre to {@code rim} at the edge. */
-    static void disc(Matrix4f pose, VertexConsumer vc, Vec3 center, Vec3 u, Vec3 v, float radius, int middle, int rim, int segments) {
+    public static void disc(Matrix4f pose, VertexConsumer vc, Vec3 center, Vec3 u, Vec3 v, float radius, int middle, int rim, int segments) {
         for (int i = 0; i < segments; i++) {
             double a0 = Math.PI * 2 * i / segments;
             double a1 = Math.PI * 2 * (i + 1) / segments;

@@ -175,9 +175,9 @@ public class ApocalypseEntity extends Monster implements BossHooks {
     // ---------------------------------------------------------------------------------------------------------
     // The body: health, form
 
-    /** The health the design asks for in this fight: {@code bodyHealth x (1 + healthPerExtraPlayer x (n - 1))}. */
+    /** The health the design asks for in this fight: {@code bodyHealth x toughnessFactor x (1 + healthPerExtraPlayer x (n - 1))}. */
     public static float designHealthFor(int fighters) {
-        return (float) (ApocalypseBossConfig.BODY_HEALTH.get() * (1.0 + ApocalypseBossConfig.HEALTH_PER_EXTRA_PLAYER.get() * (Math.max(1, Math.min(6, fighters)) - 1))
+        return (float) (ApocalypseBossConfig.tough(ApocalypseBossConfig.BODY_HEALTH.get()) * (1.0 + ApocalypseBossConfig.HEALTH_PER_EXTRA_PLAYER.get() * (Math.max(1, Math.min(6, fighters)) - 1))
                 * BossConfig.DIFFICULTY_SCALE.get());
     }
 
@@ -201,8 +201,8 @@ public class ApocalypseEntity extends Monster implements BossHooks {
     /** Sets his armour, toughness and speed for his form (and for Magneto's cut). */
     private void applyForm() {
         boolean frail = isTrueForm();
-        setBase(Attributes.ARMOR, frail || armourCut ? 0.0 : ApocalypseBossConfig.ARMOR.get());
-        setBase(Attributes.ARMOR_TOUGHNESS, frail || armourCut ? 0.0 : ApocalypseBossConfig.ARMOR_TOUGHNESS.get());
+        setBase(Attributes.ARMOR, frail || armourCut ? 0.0 : ApocalypseBossConfig.tough(ApocalypseBossConfig.ARMOR.get()));
+        setBase(Attributes.ARMOR_TOUGHNESS, frail || armourCut ? 0.0 : ApocalypseBossConfig.tough(ApocalypseBossConfig.ARMOR_TOUGHNESS.get()));
         setBase(Attributes.MOVEMENT_SPEED, frail ? TRUE_FORM_SPEED : SPEED);
     }
 
@@ -483,7 +483,7 @@ public class ApocalypseEntity extends Monster implements BossHooks {
         Vec3 center = position().add(0, getBbHeight() * 0.5, 0);
         double radius = ApocalypseShield.RADIUS;
         for (Projectile projectile : server.getEntitiesOfClass(Projectile.class, getBoundingBox().inflate(radius + 4.0),
-                p -> p.getOwner() != this && !BossFights.sameFight(this, p) && !headingHome(p))) {
+                p -> p.getOwner() != this && !BossFights.sameFight(this, p) && !headingHome(p) && !strikes(p))) {
             Vec3 velocity = projectile.getDeltaMovement();
             Vec3 toBoss = center.subtract(projectile.position());
             double reach = radius + 0.5 + velocity.length();
@@ -508,6 +508,11 @@ public class ApocalypseEntity extends Monster implements BossHooks {
         }
     }
 
+    /** (3.38.3) Whether the shield, up, lets the projectile strike it: a hero's, which wears it. (While it knits it stops them all.) */
+    public boolean strikes(Projectile projectile) {
+        return shield.isUp() && projectile.getOwner() instanceof ServerPlayer hero && MindPower.wearsAsHero(hero);
+    }
+
     /** A projectile already on its way home to its owner (a weapon of Thor's, Thanos's sword): it is let by. */
     private static boolean headingHome(Projectile projectile) {
         if (projectile instanceof ShieldCost cost && cost.oneOfAKind()) {
@@ -524,6 +529,9 @@ public class ApocalypseEntity extends Monster implements BossHooks {
     public boolean isInvulnerableTo(DamageSource source) {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return super.isInvulnerableTo(source);
+        }
+        if (MindPower.isHeroBlow(source)) {
+            return isRemoved() || isInvulnerable(); // (3.38.3) a hero's fire, ice and withering hurt him; the world's still don't
         }
         return source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_DROWNING) || source.is(DamageTypeTags.IS_FREEZING)
                 || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.WITHER) || source.is(DamageTypes.CRAMMING)
@@ -557,7 +565,13 @@ public class ApocalypseEntity extends Monster implements BossHooks {
                 if (mind > 0.0F) {
                     // A Scarlet Witch's or a Phoenix's mind power is critical: critShieldFactor times the wear.
                     double factor = MindPower.isCritical(source) ? ApocalypseShieldConfig.CRIT_SHIELD_FACTOR.get() : 1.0;
-                    return absorb(fight, source, (float) (mind * factor), factor);
+                    return absorb(fight, source, attackerId(source), (float) (mind * factor), factor);
+                }
+                float blow = MindPower.heroShieldDamage(source, amount);
+                if (blow > 0.0F) {
+                    // (3.38.3) any hero wears it. A clock of its own, so a light blow never eats the mind power that follows it.
+                    UUID id = attackerId(source);
+                    return absorb(fight, source, new UUID(~id.getMostSignificantBits(), id.getLeastSignificantBits()), blow, 1.0);
                 }
                 deflect(source);
                 return false; // exactly nothing: no damage, no knockback, no invulnerability frames
@@ -570,9 +584,10 @@ public class ApocalypseEntity extends Monster implements BossHooks {
                 if (source.is(DamageTypeTags.IS_EXPLOSION)) {
                     amount *= ApocalypseBossConfig.EXPLOSION_DAMAGE_FACTOR.get().floatValue();
                 }
-                // Their mind power is critical on his body; every other blow counts for much less (3.1, item 9).
+                // Their mind power is critical on his body; another hero's blow counts nearly in full (3.38.3), the rest much less.
                 boolean critical = MindPower.isCritical(source);
-                double factor = critical ? ApocalypseShieldConfig.CRIT_BODY_FACTOR.get() : ApocalypseShieldConfig.OTHERS_BODY_FACTOR.get();
+                double factor = critical ? ApocalypseShieldConfig.CRIT_BODY_FACTOR.get()
+                        : MindPower.isHeroBlow(source) ? ApocalypseShieldConfig.HERO_BODY_FACTOR.get() : ApocalypseShieldConfig.OTHERS_BODY_FACTOR.get();
                 // In his own points of health (a fight of many has more design points than the game's attribute holds); his armour,
                 // the window's quarter more and the cap of one hit come after: see getDamageAfterArmorAbsorb.
                 boolean hurt = super.hurt(source, (float) (amount * factor) / designPerHealth());
@@ -601,15 +616,15 @@ public class ApocalypseEntity extends Monster implements BossHooks {
     /**
      * Mind power reaches the shield: it wears the shield and not his health, and may break it. {@code factor} is the
      * critical factor already in {@code mind} (1 for a hit that is not critical); a counted hit above 1 is seen and
-     * heard.
+     * heard. {@code clock}: whose hits are spaced (the shield's own cooldown).
      */
-    private boolean absorb(ApocalypseFight fight, DamageSource source, float mind, double factor) {
+    private boolean absorb(ApocalypseFight fight, DamageSource source, UUID clock, float mind, double factor) {
         if (!(source.getEntity() instanceof ServerPlayer attacker)) {
             return false;
         }
         long now = level().getGameTime();
         float before = shield.strength();
-        ApocalypseShield.Result result = shield.absorb(attacker.getUUID(), mind, now, fight.windowTicksOfThisShield());
+        ApocalypseShield.Result result = shield.absorb(clock, mind, now, fight.windowTicksOfThisShield());
         if (result == ApocalypseShield.Result.IGNORED) {
             return false;
         }
@@ -617,6 +632,10 @@ public class ApocalypseEntity extends Monster implements BossHooks {
         fight.onShieldWorn(attacker, Math.min(before, mind), result == ApocalypseShield.Result.BROKEN, at);
         critEffects(attacker, at, factor);
         return true;
+    }
+
+    private static UUID attackerId(DamageSource source) {
+        return source.getEntity() == null ? new UUID(0L, 0L) : source.getEntity().getUUID();
     }
 
     /**

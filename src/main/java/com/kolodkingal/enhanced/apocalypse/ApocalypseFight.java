@@ -407,7 +407,7 @@ public final class ApocalypseFight extends BossFight {
         }
         boolean breaker = false;
         for (ServerPlayer player : present()) {
-            breaker |= MindPower.isBreaker(player);
+            breaker |= MindPower.canBreak(player);
         }
         noBreakerTicks = breaker ? 0 : noBreakerTicks + 1;
         if (noBreakerTicks >= ApocalypseBossConfig.NO_BREAKER_SECONDS.get() * 20) {

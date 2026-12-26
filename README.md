@@ -75,6 +75,13 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.38.3
+
+* **[Apocalypse](docs/wiki/Apocalypse.md) is weaker**: 540 health instead of 900, shields two fifths weaker, blows a quarter softer. **Every hero** can wear his shield down and hurt him now; the Scarlet Witch and the Phoenix are still the best at it.
+* **Cosmic Spider-Man and Captain Universe** open portals of their own: strands of starlight tear a window into space, no more ring of sparks.
+* **[Build Magic](docs/wiki/Build-Magic.md) never copies** the Phoenix Ember, the Power of the One Above All, the All-Father's spear, the Book of the Vishanti or the Darkhold.
+* **[Nightcrawler](docs/wiki/Nightcrawler.md)**: hold V with a spear on the tail to keep it levelled and charge, as with a spear in the hand.
+
 ## What's new in 3.38.2
 
 Eight new [looks](docs/wiki/Looks.md) (the Change Look key goes through them):

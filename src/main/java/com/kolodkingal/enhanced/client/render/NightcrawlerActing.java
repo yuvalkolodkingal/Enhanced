@@ -36,6 +36,12 @@ public final class NightcrawlerActing {
     private static final Map<Integer, long[]> KICK = new HashMap<>();
     private static final Map<Integer, Long> BAMF = new HashMap<>();
 
+    /** (3.38.3) Per player id: when the tail's spear was levelled, when that was last told, and when it came down (0: still up). */
+    private static final Map<Integer, long[]> LANCE = new HashMap<>();
+    /** The spear comes up, and down, in this many ticks; and it is down if not told of for this long. */
+    static final float LANCE_EASE = 5.0F;
+    static final int LANCE_FORGET = 30;
+
     private static final Vector3f[] SMOKE = {
             new Vector3f(0.06F, 0.07F, 0.24F), new Vector3f(0.09F, 0.12F, 0.36F), new Vector3f(0.11F, 0.05F, 0.22F),
             new Vector3f(0.04F, 0.05F, 0.12F), new Vector3f(0.16F, 0.20F, 0.50F)};
@@ -71,6 +77,20 @@ public final class NightcrawlerActing {
             case NightcrawlerFxPayload.KICK -> {
                 if (player != null) {
                     KICK.put(player.getId(), new long[]{now, payload.arg()});
+                }
+            }
+            case NightcrawlerFxPayload.LANCE -> {
+                if (player != null) {
+                    long[] l = LANCE.get(player.getId());
+                    if (payload.arg() == 0) {
+                        if (l != null && l[2] == 0) {
+                            l[2] = now;
+                        }
+                    } else if (l == null || l[2] != 0 || now - l[1] > LANCE_FORGET) {
+                        LANCE.put(player.getId(), new long[]{now, now, 0});
+                    } else {
+                        l[1] = now;
+                    }
                 }
             }
             case NightcrawlerFxPayload.MARK -> markRing(level, payload.a());
@@ -167,6 +187,19 @@ public final class NightcrawlerActing {
         return t < 0.0F || t >= 1.0F ? -1.0F : t;
     }
 
+    /** (3.38.3) How far (0-1) the tail's spear is levelled over his shoulder. */
+    static float lance(Player player, float pt) {
+        long[] l = LANCE.get(player.getId());
+        if (l == null) {
+            return 0.0F;
+        }
+        float now = player.level().getGameTime() + pt;
+        long end = l[2] != 0 ? l[2] : l[1] + LANCE_FORGET;
+        float up = Mth.clamp((now - l[0]) / LANCE_EASE, 0.0F, 1.0F);
+        float down = Mth.clamp(1.0F - (now - end) / LANCE_EASE, 0.0F, 1.0F);
+        return AnimMath.Ease.S.apply(Math.min(up, down));
+    }
+
     /** How far (0-1) into a kick he is (negative: none). */
     static float kick(Player player, float pt) {
         long[] k = KICK.get(player.getId());
@@ -190,6 +223,7 @@ public final class NightcrawlerActing {
     static void clear() {
         WHIP.clear();
         KICK.clear();
+        LANCE.clear();
         BAMF.clear();
     }
 

@@ -1477,10 +1477,11 @@ public final class SpellMath {
         return untouchable(state, level, pos);
     }
 
-    /** (3.18.1) What even the Demiurge's Build Magic never touches nor makes: a barrier, a light block, Mjolnir. */
+    /** (3.18.1) What even the Demiurge's Build Magic never touches nor makes: a barrier, a light block, Mjolnir, Gungnir's stand. */
     public static boolean anyBlockRefuses(BlockState state) {
         return state.is(net.minecraft.world.level.block.Blocks.BARRIER) || state.is(net.minecraft.world.level.block.Blocks.LIGHT)
-                || net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals("enhanced:mjolnir");
+                || net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals("enhanced:mjolnir")
+                || state.is(com.kolodkingal.enhanced.registry.ModBlocks.GUNGNIR_STAND.get()); // (3.38.3: whoever makes his stand makes his spear)
     }
 
     // ------------------------------------------------------------------------------------------------------------

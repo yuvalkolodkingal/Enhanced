@@ -163,6 +163,8 @@ public class NightcrawlerLayer extends RenderLayer<AbstractClientPlayer, PlayerM
     /** The lash over the shoulder: reared up behind the head, then down in front of him. */
     private static final Shape OVER_UP = Shape.of(140, 205, 18, 0, 4, 0.2F, 1.0F);
     private static final Shape OVER_DOWN = Shape.of(176, 292, 22, 0, 2, 0.2F, 1.45F);
+    /** (3.38.3) The spear levelled: the tail up behind him and over the shoulder like a scorpion's, the point straight ahead. */
+    private static final Shape LANCE = Shape.of(150, 272, 24, 0, 2, 0.12F, 1.3F);
     /** The lash from the side: wound round to the left, then swept round the right hip to the front. */
     private static final Shape SIDE_BACK = Shape.of(92, 104, -70, -20, 4, 0.2F, 1.05F);
     private static final Shape SIDE_SWEEP = Shape.of(96, 100, 92, 88, 2, 0.2F, 1.35F);
@@ -188,6 +190,7 @@ public class NightcrawlerLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         if (kick >= 0.0F) {
             s = s.blend(KICK, envelope(kick, 0.15F, 0.6F));
         }
+        s = s.blend(LANCE, NightcrawlerActing.lance(p, pt));
         int[] how = {0};
         float whip = NightcrawlerActing.whip(p, pt, how);
         if (whip >= 0.0F) {

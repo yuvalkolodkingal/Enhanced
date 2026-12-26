@@ -1034,6 +1034,66 @@ public final class MindTour {
         STEPS.add(new Step(10, () -> Minecraft.getInstance().setScreen(null)));
     }
 
+    /** (3.38.3) -Denhanced.mindtour.mode=fixes3383: the cosmic Spider-Man's portal, then the spear levelled on Nightcrawler's tail. */
+    private static void fixes3383() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(4000);
+            surface(p, p.getX(), p.getZ());
+            p.setYRot(0.0F);
+            p.setXRot(0.0F);
+            Powers.awaken(p, Power.SPIDER_MAN);
+        }, 60);
+        client(() -> Minecraft.getInstance().options.hideGui = true, 1);
+        for (int night = 0; night < 2; night++) {
+            int at = night;
+            server(p -> {
+                ServerLevel level = p.serverLevel();
+                level.setDayTime(at == 0 ? 4000 : 15000);
+                Vec3 near = new Vec3(p.getX(), p.getY(), p.getZ() + 3.0);
+                Vec3 far = new Vec3(p.getX() + 8.0, p.getY(), p.getZ() + 3.0);
+                com.kolodkingal.enhanced.strange.SlingPortals.open(p, level, near, 0.0F, level, far, 180.0F,
+                        com.kolodkingal.enhanced.ability.CosmicSpider.PORTAL_TINT);
+            }, 4);
+            ownCamera();
+            camera(CameraType.FIRST_PERSON);
+            shot("c" + at + "1_opening", 3);
+            shot("c" + at + "2_open", 25);
+            camera(CameraType.THIRD_PERSON_BACK);
+            shot("c" + at + "3_behind", 10);
+            sideCamera(3.0, 0.4, 0.0, 53.0F, 4.0F);
+            shot("c" + at + "4_side", 10);
+            ownCamera();
+            server(p -> com.kolodkingal.enhanced.strange.SlingPortals.closeOwnedBy(p.server, p.getUUID()), 30);
+        }
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(4000);
+            Powers.awaken(p, Power.NIGHTCRAWLER);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TRIDENT));
+        }, 20);
+        server(p -> {
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, true);
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, false, true);
+        }, 20);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("n1_tail_spear_at_rest", 10);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, true, false), 22);
+        shot("n2_levelled_behind", 5);
+        sideCamera(3.0, 0.4, 0.0, 90.0F, 4.0F);
+        shot("n3_levelled_side", 5);
+        ownCamera();
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("n4_levelled_front", 5);
+        camera(CameraType.FIRST_PERSON);
+        shot("n5_levelled_first_person", 5);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 3, false, false), 10);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("n6_let_go", 10);
+    }
+
     /** (3.29.5) -Denhanced.mindtour.mode=tear2905: Doom's portals to another universe, his tear in space and time. */
     private static void tear2905() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
@@ -3288,6 +3348,10 @@ public final class MindTour {
         }
         if ("tear2905".equals(System.getProperty("enhanced.mindtour.mode"))) {
             tear2905();
+            return;
+        }
+        if ("fixes3383".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            fixes3383();
             return;
         }
         if ("reed2905".equals(System.getProperty("enhanced.mindtour.mode"))) {

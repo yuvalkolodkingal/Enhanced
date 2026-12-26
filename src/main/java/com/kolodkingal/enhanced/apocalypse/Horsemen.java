@@ -200,7 +200,7 @@ public final class Horsemen {
     /** Twice the health, four more damage, quicker, harder: what he does to the Husks he calls. */
     private static void enhance(Husk husk) {
         modify(husk, Attributes.MAX_HEALTH, HEALTH_ID, ApocalypseBossConfig.HORSEMAN_HEALTH_FACTOR.get() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        modify(husk, Attributes.ATTACK_DAMAGE, DAMAGE_ID, ApocalypseBossConfig.HORSEMAN_DAMAGE_BONUS.get() * ApocalypseBossConfig.power(), AttributeModifier.Operation.ADD_VALUE);
+        modify(husk, Attributes.ATTACK_DAMAGE, DAMAGE_ID, (double) ApocalypseBossConfig.dealt(ApocalypseBossConfig.HORSEMAN_DAMAGE_BONUS.get()), AttributeModifier.Operation.ADD_VALUE);
         modify(husk, Attributes.MOVEMENT_SPEED, SPEED_ID, 0.04, AttributeModifier.Operation.ADD_VALUE);
         modify(husk, Attributes.ARMOR, ARMOR_ID, 4.0, AttributeModifier.Operation.ADD_VALUE);
         husk.setHealth(husk.getMaxHealth());

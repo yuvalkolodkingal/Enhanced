@@ -1305,6 +1305,38 @@ public final class BuildSpellTests {
         helper.succeed();
     }
 
+    /** 3.38.3: five things are never copied, not even inside a shulker box in the chest; a Move carries them. */
+    @EnhancedTest(template = ARENA, batch = "build_magic_data")
+    public static void someThingsAreNeverCopied(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.bossFixture(helper);
+        ServerLevel level = f.level();
+        ServerPlayer wanda = builder(f, Power.SCARLET_WITCH, 0.5, 20.5, null);
+        List<net.minecraft.world.item.Item> never = List.of(ModItems.PHOENIX_EMBER.get(), ModItems.HERO_CREATOR.get(), ModItems.GUNGNIR.get(),
+                ModItems.BOOK_OF_THE_VISHANTI.get(), ModItems.DARKHOLD.get());
+        BlockPos chest = abs(f, 3, 2, 6);
+        level.setBlock(chest, Blocks.CHEST.defaultBlockState(), Block.UPDATE_CLIENTS);
+        ChestBlockEntity full = (ChestBlockEntity) level.getBlockEntity(chest);
+        for (int i = 0; i < never.size(); i++) {
+            full.setItem(i, new ItemStack(never.get(i)));
+        }
+        full.setItem(9, new ItemStack(Items.DIAMOND, 3));
+        ItemStack box = new ItemStack(Items.SHULKER_BOX);
+        box.set(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(
+                List.of(new ItemStack(ModItems.DARKHOLD.get()), new ItemStack(Items.EMERALD, 2))));
+        full.setItem(10, box);
+
+        copyAndStamp(wanda, chest, abs(f, 12, 1, 6));
+        ChestBlockEntity copy = (ChestBlockEntity) level.getBlockEntity(abs(f, 12, 2, 6));
+        for (net.minecraft.world.item.Item item : never) {
+            check(copy.countItem(item) == 0, "never copied: " + item);
+            check(full.countItem(item) == 1, "and the first is still there: " + item);
+        }
+        check(copy.countItem(Items.DIAMOND) == 3, "the diamonds are");
+        List<ItemStack> inside = copy.getItem(10).get(net.minecraft.core.component.DataComponents.CONTAINER).nonEmptyStream().toList();
+        check(inside.size() == 1 && inside.get(0).is(Items.EMERALD), "the shulker box is copied without its Darkhold: " + inside);
+        helper.succeed();
+    }
+
     /**
      * Copies the cell {@code from} and stamps it on the looked floor cell {@code onto} (it lands on the cell above).
      */
