@@ -19,7 +19,7 @@ with six suits; and in the End, **Eternity** grants one wish, which can make you
 and the **Stone Locator** points the way to them. In the woods, **Agatha**, her son **Nicky** and **Rio, the Green Witch**,
 live happily together, and when you die, Rio lets you choose where to start again. In Creative mode the **Hero Creator**
 turns you into any hero, or into a hero of your own.
-From the X-Men come **Storm**, **Iceman**, **Beast**, **Rogue**, **Nightcrawler**, **Gambit** and **Mystique**; in **Earth-828** a rocket makes you one of the
+**Shang-Chi** fights with the **Ten Rings**, five on each arm, and the **Sentry** has the strength of a million suns and the **Void** inside him. From the X-Men come **Storm**, **Iceman**, **Beast**, **Rogue**, **Nightcrawler**, **Gambit** and **Mystique**; in **Earth-828** a rocket makes you one of the
 **Fantastic Four** (**Mister Fantastic**, the **Invisible Woman**, the **Human Torch**, **the Thing**); and in **Latveria** you can beat
 **Doctor Doom** to become him, or take his deal and become one of his witches.
 Three villains are bosses, and their powers are won only by beating them: **Thanos**, the Mad Titan,
@@ -74,6 +74,58 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Minecraft** 1.21.1, 1.21.4, 1.21.11 or 26.3 (the same jar)
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
+
+## What's new in 3.38.2
+
+Eight new [looks](docs/wiki/Looks.md) (the Change Look key goes through them):
+
+* **Scarlet Witch**, with her crown on: Captain America: Civil War, Classic comics, Modern comics and House of M.
+* **Phoenix**: X-Men '97.
+* **Quicksilver**, with his goggles on: X-Men: Apocalypse and Comics. He can change his look now.
+* **Doctor Doom**: Comics.
+
+## What's new in 3.38.0
+
+The server and every player need 3.38.0 (network protocol 65).
+
+**[Make your own universe](docs/wiki/Multiverse.md#a-universe-by-your-own-rules)**, as the Scarlet Witch or Billy. Sneak + V at your feet opens the Multiverse screen, and its last window is new: **Create a universe**.
+
+* **You write its rules:** monsters or none, gravity or none (what you throw floats, you jump sky high and sink slowly), how rich it is from 1 to 10 (ores, food, plants, forests), and whether its Infinity Stones are in it.
+* **Its land:** the normal world, the Nether, the End or Asgard with its city.
+* **Its animals:** look at every one of them, live, and cross out whoever should not be there.
+* **Its sky:** choose the colour of the sky, of the sun and of the moon.
+* **Create World** makes it and opens a portal to it. You can go back to it from the Multiverse screen at any time.
+* **It is yours:** there you hit twice as hard, take half the damage, and your Build Magic has no limits.
+* **Summon characters** into it: Professor X, Heimdall, Odin and the people of Asgard, of Hydra's world, of the zombies' and more, thirty in all.
+
+## What's new in 3.37.0
+
+The server and every player need 3.37.0 (network protocol 64).
+
+**New hero: [Sentry](docs/wiki/Sentry.md)** (Choose a Hero in the Hero Creator), from Thunderbolts\* and from the comics, and the **Void** inside him.
+
+* **Sun Gaze** (hold R): no beam. He just looks, and the enemy burns.
+* **Flight** (G), the fastest of all the heroes, and **Telekinesis** (V) without lightning: the thing simply rises.
+* **Flying Punch** (B): one blow sends the enemy into the sky, he flies behind it, and another smashes it into the ground.
+* Immense strength, a skin like netherite, and guns, bombs and explosions do nothing to him. Weapons that hit him wear out seven times as fast, and he can hit even a phased Vision.
+* **The Void**: every power fills a meter at the side of the screen, from 0 to 300 and from yellow to black. A little drains away soon, a lot stays very long. When it is full the Void takes him for ten minutes: the player controls nothing, and it attacks everything round him with powers as dark as shadows.
+* Powers of the mind hurt him three times as much.
+* All of his abilities are in the Hero Creator too.
+
+## What's new in 3.36.0
+
+The server and every player need 3.36.0 (network protocol 63).
+
+**New hero: [Shang-Chi](docs/wiki/Shang-Chi.md)**, the master of the Ten Rings (Choose a Hero in the Hero Creator). He is fast and strong, wears five rings on each arm, and has three looks: the Marvel films, Avengers: Doomsday and the comics.
+
+* **Ring Shot** (R): two rings fly out, burst the air, throw the enemy far and come back.
+* **Ring Steps** (G): rings lie down in the air under his feet wherever he walks or jumps.
+* **Ring Whip** (V): five rings on lines of golden energy. Sneak + V captures a creature and tears the weapon from its hand.
+* **Ring Shield** (hold B): all the rings spin before him, stop everything from that side and blow the enemies away.
+* **Energy Vortex** (N): the rings surround an enemy, spin faster and faster, then close and explode.
+* **Ringed Fist**: his punches are stronger for every ring on that arm.
+* **Only ten rings**: every power takes some until they fly back. A counter beside the hotbar shows how many he has.
+* All of his abilities are in the Hero Creator too.
 
 ## What's new in 3.35.1
 
@@ -599,7 +651,7 @@ Every hero was put through every ability key (alone and with Sneak) and every lo
 | **Falcon** | Take the **Falcon Exo-Wings** from the tower's observation deck (its highest room), then use the serum with the wings in your bag and choose **Falcon** (locked without them). Wear the wings on your chest: **Wrist Blasters** (Sneak: Wrist Rocket), flight (Sneak: Glide), the **Dive** (Sneak: Boost Climb), the **Wing Shield** (Sneak: Wing Slash), **Redwing** (Sneak: Redwing Strike). |
 | **Iron Man** | On Tony's desk in the tower's Iron Man workshop, take an **Arc Reactor** and **hold right-click for 2 seconds** (or wear the **Nano Arc Reactor**): any hero is replaced. Take the suits from the workshop's displays (one of each per player) and press **H** to suit up: each suit has its own moves on **R G V B N**. |
 | **Love** | In the End, find the **Shrine of the Cosmic Entities**, right-click **Eternity's altar** holding a key of the Bifrost (Stormbreaker, your Mjolnir, Hofund or your Gungnir), and in Eternity's realm wish to **become Love**: any hero is replaced, and you get a Stormbreaker. The **Axe Throw** (Sneak: Thunder Strike), flight with the axe, **Lightning**, the **Eye Laser**, the **Bifrost**. |
-| **Storm**, **Iceman**, **Rogue**, **Nightcrawler**, **Mystique** | **Choose a Hero** in the **Hero Creator** (Creative or operator). |
+| **Storm**, **Iceman**, **Rogue**, **Nightcrawler**, **Mystique**, **Shang-Chi**, **Sentry** | **Choose a Hero** in the **Hero Creator** (Creative or operator). |
 | **Gambit** | In the X-Men's universe, find the thieves' temple, break into the vaults of both guilds, craft the **Amulet of Union** and hold it. |
 | **Beast** | In the study of the **Mutant School** (the X-Men's universe), talk to the old **Professor X** and bring him 10 different potions, each at its highest level. |
 | **Mister Fantastic**, the **Invisible Woman**, the **Human Torch**, **the Thing** | In **Earth-828**, board the **rocket** by the Baxter Building and choose when the cosmic rays strike. |

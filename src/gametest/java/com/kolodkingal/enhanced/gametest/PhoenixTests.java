@@ -402,13 +402,13 @@ public final class PhoenixTests {
     }
 
     @EnhancedTest(template = ARENA, batch = QUICK)
-    public static void phoenixLooksAreTheTwoFilmsAndYourOwn(GameTestHelper helper) {
+    public static void phoenixLooksAreTheTwoFilmsTheSeriesAndYourOwn(GameTestHelper helper) {
         List<Variant> looks = Variants.of(Power.PHOENIX);
-        check(looks.stream().map(Variant::id).toList().equals(List.of("apocalypse", "brand_new_day", "own")), "the looks: " + looks);
-        for (Variant look : looks.subList(0, 2)) {
+        check(looks.stream().map(Variant::id).toList().equals(List.of("apocalypse", "brand_new_day", "xmen_97", "own")), "the looks: " + looks);
+        for (Variant look : looks.subList(0, 3)) {
             check(look.slim() && look.skin() != null && look.cape() == null, look.id() + " is a slim suit with no cape");
         }
-        check(looks.get(2).ownSkin(), "the last look is the player's own skin");
+        check(looks.get(3).ownSkin(), "the last look is the player's own skin");
         check(looks.get(0).color() == 0xFF8A1F && looks.get(0).glow() == 0xFFD65A, "the Apocalypse look burns gold and orange");
         check(looks.get(1).color() == 0xF2B632 && looks.get(1).glow() == 0xC4E88A, "the Brand New Day look is gold and pale green");
         check(HeroServers.of(Power.PHOENIX) instanceof PhoenixServer, "the Phoenix's server side is her own plug-in");

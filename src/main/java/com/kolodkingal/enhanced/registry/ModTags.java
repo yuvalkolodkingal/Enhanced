@@ -102,6 +102,8 @@ public final class ModTags {
      * Stones' and the game's magic damage).
      */
     public static final TagKey<DamageType> MAGIC_DAMAGE = TagKey.create(Registries.DAMAGE_TYPE, Enhanced.id("magic_damage"));
+    /** 3.37: shots of guns, which do nothing to the Sentry (data packs may add other mods' guns). */
+    public static final TagKey<DamageType> BULLETS = TagKey.create(Registries.DAMAGE_TYPE, Enhanced.id("bullets"));
     /** Damage that is the power of a mind: Wanda's beam and slam, the Phoenix Burst. Breaks Apocalypse's shield. */
     public static final TagKey<DamageType> MIND_POWER = TagKey.create(Registries.DAMAGE_TYPE, Enhanced.id("mind_power"));
     /**

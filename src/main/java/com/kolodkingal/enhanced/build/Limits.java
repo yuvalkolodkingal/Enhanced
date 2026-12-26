@@ -82,6 +82,18 @@ public final class Limits implements RecipeLimits {
      * Billy's Build Magic has Billy's rules (the meter, his rank, no Instant).
      */
     public static @Nullable Limits of(Player player) {
+        Limits usual = usual(player);
+        if (usual != null && com.kolodkingal.enhanced.multiverse.made.MadeUniverses.inOwn(player)) {
+            // (3.38) in a universe of his own making there is no limit on what he does with its matter
+            Limits free = new Limits(usual.hero, usual.rank, false, usual.world);
+            free.anyBlock = true;
+            return free;
+        }
+        return usual;
+    }
+
+    /** His numbers anywhere but in a universe he made. */
+    private static @Nullable Limits usual(Player player) {
         Power power = Powers.power(player);
         BoundingBox world = world(player.level());
         if (power == Power.SCARLET_WITCH || power == Power.CUSTOM
@@ -139,10 +151,14 @@ public final class Limits implements RecipeLimits {
         return SpellMath.world(level);
     }
 
-    /** (3.18.1) Whether this player's Build Magic touches any block (bedrock too): Billy the Demiurge's. */
+    /**
+     * (3.18.1) Whether this player's Build Magic touches any block (bedrock too): Billy the Demiurge's (3.38: and that of
+     * whoever stands in a universe he made).
+     */
     public static boolean anyBlock(@Nullable Player player) {
-        return player != null && Powers.power(player) == Power.BILLY
-                && com.kolodkingal.enhanced.ability.Demiurge.is(Powers.get(player));
+        return player != null && (Powers.power(player) == Power.BILLY
+                && com.kolodkingal.enhanced.ability.Demiurge.is(Powers.get(player))
+                || com.kolodkingal.enhanced.multiverse.made.MadeUniverses.inOwn(player));
     }
 
     /** (3.18.1) These numbers' {@link #anyBlock(Player)}, kept from when they were read. */

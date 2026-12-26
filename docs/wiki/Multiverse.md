@@ -27,6 +27,7 @@ Every way opens the **Multiverse screen**: eight windows, Earth-616, Earth-10005
 * **The Darkhold's Dream Walking**: hold the Darkhold (as one who may read it), look straight down at your feet, and **Sneak + use**. You fall asleep and wake in the other universe.
 * **The Sling Ring of a cosmic hero**: as **Billy the Demiurge** or **Cosmic Spider-Man** (the Ultimate versions), hold the Sling Ring, look straight down at your feet, and **Sneak + use**: a pair of portals opens, here and in the other universe, for anyone to cross while it lasts.
 * **Chaos magic** (3.28.3): as the **Scarlet Witch**, Ultimate Wanda (in her witch's menu), **Billy** or Billy the Demiurge, with nothing in your telekinetic grip, look straight down at your feet and press **Sneak + V**. A pair of portals opens in your colour, with no Sling Ring.
+  Their screen has one more window, **Create a universe** ([below](#a-universe-by-your-own-rules)).
 * **Doctor Doom** (3.29): **Sneak + V**. His portals are his own green tear in space and time.
 * **Reed Richards' Multiverse Bridge** (below).
 * Operators: `/enhanced multiverse go <universe>`.
@@ -51,6 +52,27 @@ The name is the seed of everything in its universe:
 Its title on the screen says what it is best known for: "What If... the World Were Made of Clay?".
 
 (The random universes share four dimensions, one per shape of land (`enhanced:what_if`, `what_if_amplified`, `what_if_islands`, `what_if_caves`), each cut into squares 100,000 blocks wide: each square is a universe. `/enhanced multiverse` says which one you are in.)
+
+## A universe by your own rules
+
+(3.38) The **Scarlet Witch** and **Billy** (any form of them, and a custom hero with their Chaos Portal) can make a universe of their own. Look straight down with an empty grip, press **Sneak + V**, and choose the last window, **Create a universe**. The rules open, on three pages, beside a picture of the universe as it will be:
+
+| Rule | What it does |
+|---|---|
+| **Name** | Its name on the Multiverse screen. Without one it gets yours and a number. |
+| **Style** | The normal world, the **Nether** (its land under an open sky), the **End** (islands and chorus trees, no dragon) or **Asgard** (the island and its city, with nobody in it until you summon them). |
+| **Monsters** | Off: no monster of the game appears there. |
+| **Gravity** | Off: what you throw floats, arrows fly straight, you jump to a giant height and sink slowly, and a fall does not hurt. |
+| **Resources** | 1 to 10; 5 is the game's own world. Higher: more ores, more wild food and flowers, more forests and jungles, plants that grow up to six times as fast, and herds that fill up again. Lower: fewer ores, more deserts. |
+| **Infinity Stones** | Whether its chests can hold the universe's stones. |
+| **Sky** | The colours of the sky, the sun and the moon: ready colours, or any hue and brightness. |
+| **Animals** | Every animal of the game (and its monsters, while there are any) as a live model. Click one to leave it out. |
+
+**Create World** makes it and opens a pair of portals: one before you, one there. Anyone can cross. Your six newest universes stand on your Multiverse screen; an older one, or a friend's, opens when you type its name. One player can make 50.
+
+**In a universe you made** you hit twice as hard and take half the damage, and there is no limit on your power over matter: Build Magic has no block limit, no waiting and no forbidden blocks (Billy has them elsewhere), and their telekinesis tears out any block that can be broken at all, obsidian too, from 64 blocks away.
+
+**Summoning:** in your own universe, look straight **up** with an empty grip and press **Sneak + V** (or press *Summon characters* on the Multiverse screen). Choose whom to call, one or four at a time, and they come where you look: Professor X, Heimdall, Odin, Frigga, Sif, Valkyrie, the Warriors Three, Einherjar, the people of Asgard, of Hydra's world, of the zombies', the Gamma Bomb's and Ultron's, the Fantastic Four, Agatha, Latverians, villagers and more. Up to 60 can be near you. *Send everyone away* makes all of them leave.
 
 ## What If... the Gamma Bomb Went Off?
 

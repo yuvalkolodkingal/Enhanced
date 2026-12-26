@@ -36,6 +36,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.UnaryOperator;
 
 /**
  * The land of the other universes (3.19): the game's own noise generator (the Overworld's biomes and land), with the
@@ -98,19 +99,29 @@ public class UniverseChunkGenerator extends NoiseBasedChunkGenerator {
         return UniverseRecipe.of(Multiverse.numberOfCell(Multiverse.cellOf((double) x), Multiverse.cellOf((double) z)));
     }
 
+    /** What the chunk's biomes turn into, or null to leave them. */
+    @Nullable
+    protected UnaryOperator<Holder<Biome>> biomes(ChunkAccess chunk) {
+        UniverseRecipe recipe = recipe(chunk);
+        if (recipe == null || !recipe.swapsBiomes()) {
+            return null;
+        }
+        Set<Holder<Biome>> possible = getBiomeSource().possibleBiomes();
+        return biome -> recipe.biome(biome, possible);
+    }
+
     @Override
     public CompletableFuture<ChunkAccess> createBiomes(RandomState randomState, Blender blender, StructureManager structureManager,
                                                        ChunkAccess chunk) {
-        UniverseRecipe recipe = recipe(chunk);
+        UnaryOperator<Holder<Biome>> swap = biomes(chunk);
         CompletableFuture<ChunkAccess> made = super.createBiomes(randomState, blender, structureManager, chunk);
-        if (recipe == null || !recipe.swapsBiomes()) {
+        if (swap == null) {
             return made;
         }
-        Set<Holder<Biome>> possible = getBiomeSource().possibleBiomes();
         return made.thenApply(done -> {
             // (The chunk's own getNoiseBiome refuses before its status says it has biomes: read the sections.)
-            done.fillBiomesFromNoise((qx, qy, qz, sampler) -> recipe.biome(done.getSection(done.getSectionIndex(qy << 2))
-                    .getNoiseBiome(qx & 3, qy & 3, qz & 3), possible), randomState.sampler());
+            done.fillBiomesFromNoise((qx, qy, qz, sampler) -> swap.apply(done.getSection(done.getSectionIndex(qy << 2))
+                    .getNoiseBiome(qx & 3, qy & 3, qz & 3)), randomState.sampler());
             return done;
         });
     }
@@ -137,6 +148,11 @@ public class UniverseChunkGenerator extends NoiseBasedChunkGenerator {
             Blocks.DEEPSLATE_REDSTONE_ORE, Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE, Blocks.LAPIS_ORE,
             Blocks.DEEPSLATE_LAPIS_ORE, Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.NETHER_GOLD_ORE,
             Blocks.NETHER_QUARTZ_ORE);
+
+    /** Whether the block is one of the game's ores. */
+    public static boolean isOre(BlockState state) {
+        return ORES.contains(state.getBlock());
+    }
 
     /** Whether the block is what the land is made of (the stone of each shape: stone, deepslate, netherrack, end stone). */
     static boolean isStone(BlockState state) {

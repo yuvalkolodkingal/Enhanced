@@ -978,7 +978,46 @@ public enum HeroAbility implements CatalogEntry {
     IRON_NANO_CANNON(Power.IRON_MAN, 5, "nano_cannon", hold().extra().cost(3).group(Group.ENERGY).icon("minecraft:dispenser")),
     HULKBUSTER_PUNCH(Power.IRON_MAN, 1, "hulkbuster_punch", press().extra().cost(3).group(Group.BODY).icon("minecraft:piston")),
     HULKBUSTER_GRAB(Power.IRON_MAN, 4, "hulkbuster_grab", press().extra().cost(3).group(Group.BODY).icon("minecraft:sticky_piston")),
-    HULKBUSTER_ARM(Power.IRON_MAN, 5, "veronica_arm", press().extra().cost(2).group(Group.BODY).icon("minecraft:smithing_table"));
+    HULKBUSTER_ARM(Power.IRON_MAN, 5, "veronica_arm", press().extra().cost(2).group(Group.BODY).icon("minecraft:smithing_table")),
+
+    // ===== shang-chi (3.36) =====
+    // (Every power of the Ten Rings takes some of the ten off his arms until they are back: shangchi/RingPool.)
+    /** R: two rings fly out, throw the enemy far and come back. */
+    SHANG_CHI_SHOT(Power.SHANG_CHI, 1, "ring_shot", press().cost(2).group(Group.ENERGY).icon("minecraft:wind_charge")),
+    /** G: two rings lie down in the air under his feet wherever he jumps. */
+    SHANG_CHI_STEPS(Power.SHANG_CHI, 2, "ring_steps", toggle().cost(2).group(Group.MOVE).icon("minecraft:golden_boots").fixed()),
+    /** V: five rings lash as a whip; Sneak + V: {@link #SHANG_CHI_CATCH}. */
+    SHANG_CHI_WHIP(Power.SHANG_CHI, 3, "ring_whip", press().alt(Act.PRESS).cost(2).group(Group.ENERGY).icon("minecraft:lead")),
+    /** B, held: all ten spin before him, a shield on that side, and throw back who stands there. */
+    SHANG_CHI_SHIELD(Power.SHANG_CHI, 4, "ring_shield", hold().cost(2).group(Group.ENERGY).icon("minecraft:shield")),
+    /** N: all ten round a creature, faster and faster, and then into it at once. */
+    SHANG_CHI_VORTEX(Power.SHANG_CHI, 5, "energy_vortex", press().cost(3).group(Group.ENERGY).icon("minecraft:nether_star")),
+    /** A bare fist with rings on its arm: harder, and it throws far. */
+    SHANG_CHI_PUNCH(Power.SHANG_CHI, 0, "ring_punch", body().cost(2).group(Group.BODY).icon("minecraft:gold_ingot")),
+    /** Faster, much stronger, four more hearts. */
+    SHANG_CHI_BODY(Power.SHANG_CHI, 0, "body", body().cost(2).group(Group.BODY).icon("minecraft:golden_chestplate")),
+    /** Sneak + V: the whip wraps round a creature, holds it and tears its weapon away; V again hurls it. */
+    SHANG_CHI_CATCH(SHANG_CHI_WHIP, "ring_catch", variant(SHANG_CHI_WHIP).icon("minecraft:chain")),
+
+    // ===== the sentry (3.37) =====
+    // (G is his flight, the Flight module's. Every use of a power fills the Void's meter, for who has SENTRY_VOID: sentry/SentryVoid.)
+    /** R, held: whatever he looks at burns; there is no beam. */
+    SENTRY_GAZE(Power.SENTRY, 1, "sun_gaze", hold().cost(3).group(Group.ENERGY).icon("minecraft:sunflower")),
+    /** V: things simply rise where he looks, and fly where he throws them. */
+    SENTRY_TELEKINESIS(Power.SENTRY, 3, "telekinesis", press().cost(2).group(Group.MIND).icon("minecraft:end_rod")
+            .res(Resource.GRIP).family(Family.TELEKINESIS)),
+    /** B: a blow into the sky, he flies behind the enemy, and smashes it down into the ground. */
+    SENTRY_PUNCH(Power.SENTRY, 4, "flying_punch", press().cost(3).group(Group.BODY).icon("minecraft:mace")),
+    /** Immense strength, and skin as hard as a full suit of netherite. */
+    SENTRY_BODY(Power.SENTRY, 0, "body", body().cost(3).group(Group.BODY).icon("minecraft:netherite_chestplate")),
+    /** Guns and bombs do nothing to him. */
+    SENTRY_BULLETPROOF(Power.SENTRY, 0, "bulletproof", body().cost(2).group(Group.BODY).icon("minecraft:tnt")),
+    /** A weapon that strikes him wears out seven times as fast. */
+    SENTRY_BREAKER(Power.SENTRY, 0, "weapon_breaker", body().cost(1).group(Group.BODY).icon("minecraft:anvil")),
+    /** His blows land even on who has phased out of reach (Vision). */
+    SENTRY_REACH(Power.SENTRY, 0, "phase_breaker", body().cost(1).group(Group.BODY).icon("minecraft:tinted_glass")),
+    /** The Void's meter: every power fills it; full, the Void takes him for ten minutes. And his mind is an open door. */
+    SENTRY_VOID(Power.SENTRY, 0, "the_void", body().cost(1).group(Group.BODY).icon("minecraft:wither_rose"));
 
     /** The table's short names of how a Sneak variant acts (the generic modules' kinds). */
     private static final class Act {

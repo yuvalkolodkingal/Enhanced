@@ -167,6 +167,7 @@ public final class ClientEvents {
         BarrierRenderer.clear();
         MagnetStreams.clear();
         HeroClients.clear();
+        com.kolodkingal.enhanced.multiverse.made.MadeUniverses.told(true, java.util.List.of()); // (3.38)
     }
 
     /**

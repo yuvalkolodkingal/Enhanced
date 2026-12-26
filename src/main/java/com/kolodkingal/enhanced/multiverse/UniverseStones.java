@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.multiverse;
 
+import com.kolodkingal.enhanced.multiverse.made.MadeUniverses;
 import com.kolodkingal.enhanced.registry.ModItems;
 import com.kolodkingal.enhanced.thanos.StoneKind;
 import net.minecraft.ChatFormatting;
@@ -107,6 +108,11 @@ public final class UniverseStones {
 
     // ---- the chests ----
 
+    /** (3.38) Whether there are stones in the universe: in one that Wanda or Billy made, only if its rules say so. */
+    private static boolean mayHold(int universe) {
+        return !MadeUniverses.isNumber(universe) || MadeUniverses.rules(universe, false).stones();
+    }
+
     /**
      * A player opens a container in another universe: if it still waits for its loot, the loot is rolled now and,
      * perhaps, a stone of the universe added; then any copy of a stone already found fades from it.
@@ -119,7 +125,7 @@ public final class UniverseStones {
         int universe = Multiverse.universeAt(level, entity.getBlockPos());
         if (entity instanceof RandomizableContainer loot && loot.getLootTable() != null) {
             loot.unpackLootTable(player);
-            if (universe != Multiverse.MAIN && level.random.nextFloat() < CHANCE) {
+            if (universe != Multiverse.MAIN && mayHold(universe) && level.random.nextFloat() < CHANCE) {
                 StoneKind kind = unfound(level.getServer(), universe, level);
                 if (kind != null) {
                     List<Integer> empty = new ArrayList<>();

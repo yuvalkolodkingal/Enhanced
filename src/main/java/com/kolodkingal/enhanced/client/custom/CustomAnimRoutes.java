@@ -281,6 +281,7 @@ public final class CustomAnimRoutes {
             case "love" -> Power.LOVE;
             case "doctor_doom" -> Power.DOCTOR_DOOM;
             case "mystique" -> Power.MYSTIQUE;
+            case "sentry" -> Power.SENTRY;
             default -> Power.NONE;
         };
     }
