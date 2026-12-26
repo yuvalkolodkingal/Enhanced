@@ -177,6 +177,8 @@ public final class WorldEffectsRenderer {
         FantasticFx.render(mc, level, buffers, pose, camera, partialTick, time);
         // (3.29) Doctor Doom: his bolts, runes, dome, shield, blade slashes, portals and the rot.
         com.kolodkingal.enhanced.client.doom.DoomFx.render(mc, level, buffers, pose, camera, partialTick, time);
+        // (3.38.3) Captain Universe's portals: webs of light open on the stars.
+        CosmicPortalFx.render(level, buffers, pose, camera, partialTick);
         // (3.36) Shang-Chi: the Ten Rings away from his arms, the whip, the shield, the vortex and the bursts of air.
         ShangChiFx.render(mc, level, buffers, pose, camera, partialTick, time);
         // (3.37) the Sentry: the heat of his gaze, his flying punch, and the shadows of the Void.

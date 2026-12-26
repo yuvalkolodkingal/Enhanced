@@ -34,6 +34,9 @@ public record StrangeFxPayload(int kind, int entityId, List<Vec3> points, int ar
     public static final int ASTRAL_IN = 7;
     public static final int MIRROR_ON = 8;
     public static final int MIRROR_OFF = 9;
+    /** (3.38.3) Captain Universe's portals: spun open, and drawn shut. */
+    public static final int COSMIC_OPEN = 10;
+    public static final int COSMIC_CLOSE = 11;
 
     public static final Type<StrangeFxPayload> TYPE = new Type<>(Enhanced.id("strange_fx"));
 

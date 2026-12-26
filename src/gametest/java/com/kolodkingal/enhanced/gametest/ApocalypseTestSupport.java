@@ -57,7 +57,27 @@ final class ApocalypseTestSupport {
         // 3.2: the master factor is 1.0 here, so that the tests of the boss's mechanics keep the 3.1 damage, counts and
         // pace; the tests of the factor itself (AbwApocalypseTests) use a fixture of their own.
         f.config(ApocalypseBossConfig.POWER_FACTOR, 1.0);
+        before3383(f);
         return f;
+    }
+
+    /**
+     * His strength before 3.38.3, when only mind power wore his shield: for the tests of the mechanics, whose numbers are
+     * those. The new rules have tests of their own (ApocalypseShieldTests, {@link #weaker}).
+     */
+    static void before3383(TestKit.Fixture f) {
+        f.config(ApocalypseBossConfig.TOUGHNESS_FACTOR, 1.0);
+        f.config(ApocalypseBossConfig.DAMAGE_FACTOR, 1.0);
+        f.config(ApocalypseShieldConfig.HERO_SHIELD_FACTOR, 0.0);
+        f.config(ApocalypseShieldConfig.HERO_BODY_FACTOR, 0.4);
+    }
+
+    /** The defaults of 3.38.3. */
+    static void weaker(TestKit.Fixture f) {
+        f.config(ApocalypseBossConfig.TOUGHNESS_FACTOR, ApocalypseBossConfig.TOUGHNESS_FACTOR.getDefault());
+        f.config(ApocalypseBossConfig.DAMAGE_FACTOR, ApocalypseBossConfig.DAMAGE_FACTOR.getDefault());
+        f.config(ApocalypseShieldConfig.HERO_SHIELD_FACTOR, ApocalypseShieldConfig.HERO_SHIELD_FACTOR.getDefault());
+        f.config(ApocalypseShieldConfig.HERO_BODY_FACTOR, ApocalypseShieldConfig.HERO_BODY_FACTOR.getDefault());
     }
 
     /**
@@ -70,6 +90,7 @@ final class ApocalypseTestSupport {
         f.config(ApocalypseShieldConfig.CRIT_SHIELD_FACTOR, 1.0);
         f.config(ApocalypseShieldConfig.CRIT_BODY_FACTOR, 1.0);
         f.config(ApocalypseShieldConfig.OTHERS_BODY_FACTOR, 1.0);
+        f.config(ApocalypseShieldConfig.HERO_BODY_FACTOR, 1.0);
     }
 
     /** Starts the fight by an operator's command: it is centred at the starter's feet, and no Capstone is used. */

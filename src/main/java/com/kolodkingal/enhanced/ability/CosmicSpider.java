@@ -74,8 +74,8 @@ public final class CosmicSpider {
     /** The aura's white-blue and the cosmic white. */
     public static final int AURA = 0x9FD8FF;
     public static final int WHITE = 0xF4FAFF;
-    /** The tint of his portals (the Sling Ring's orange recoloured). */
-    public static final int PORTAL_TINT = 0x8FD0FF;
+    /** The tint of his portals: their light, and the flag that makes them his own web of stars (3.38.3), not a Sling Ring. */
+    public static final int PORTAL_TINT = 0x8FD0FF | com.kolodkingal.enhanced.strange.SlingPortalEntity.COSMIC;
 
     /** The Cosmic Blast from his hand: a white-hot core in a white-blue body. */
     public static final BeamStyle BLAST = BeamStyles.register(new BeamStyle("cosmic_blast", "beam.enhanced.cosmic_blast",
@@ -607,7 +607,7 @@ public final class CosmicSpider {
         return true;
     }
 
-    /** Opens a pair of his white-blue portals (the Sling Ring's, recoloured). */
+    /** Opens a pair of his portals: a web of cosmic light torn open on the stars. */
     public static void open(ServerPlayer player, ServerLevel here, Vec3 near, ServerLevel there, Vec3 far) {
         SlingPortals.open(player, here, near, player.getYRot(), there, far, player.getYRot(), PORTAL_TINT);
     }

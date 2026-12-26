@@ -344,6 +344,9 @@ public final class Pocket implements SpellPlanner.Source {
                 continue; // (an absent cell has no data)
             }
             CompoundTag value = cell.getCompound("d");
+            if (tag.getInt("id") > 0) {
+                OneOfAKind.strip(value); // (3.38.3: a copy kept from before the rule; a Move's own pocket has no number)
+            }
             data.put(index, value);
             hashes.put(index, UndoStep.hash(value));
         }
@@ -748,7 +751,7 @@ public final class Pocket implements SpellPlanner.Source {
             if (contents == Contents.COPIES_EMPTY && BuiltInRegistries.BLOCK_ENTITY_TYPE.wrapAsHolder(entity.getType()).is(ModTags.BUILD_HOLDS_ITEMS)) {
                 return null; // Billy's chests come out empty
             }
-            return all;
+            return OneOfAKind.strip(all);
         }
 
         private void finish() {

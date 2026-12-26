@@ -276,6 +276,9 @@ public final class CosmicSpiderTests {
         double before = CosmicSpider.energy(data(player));
         SlingRingActions.handle(player, SlingRingActionPayload.TRAVEL, 0, "home");
         check(SlingPortals.of(player.getUUID()) != null, "a portal pair opens to it");
+        var gates = player.serverLevel().getEntitiesOfClass(com.kolodkingal.enhanced.strange.SlingPortalEntity.class, player.getBoundingBox().inflate(12));
+        check(!gates.isEmpty() && gates.stream().allMatch(com.kolodkingal.enhanced.strange.SlingPortalEntity::cosmic),
+                "his own kind of portal, not a sorcerer's ring of sparks: " + gates.size());
         assertNear(before - CosmicSpider.energy(data(player)), CosmicSpiderConfig.PORTAL_ENERGY.get(), 0.05, "for its cosmic cost");
         check(CosmicSpider.portalWait(player) > 0, "and he waits for the next one");
         SlingPortals.closeOwnedBy(player.server, player.getUUID());

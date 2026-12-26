@@ -175,6 +175,20 @@ public final class StrangeSpellFx {
                     sparks(level, at, who, HeroAbility.STRANGE_PORTAL, StrangeAbilities.GOLD, 12, 0.12);
                 }
             }
+            case StrangeFxPayload.COSMIC_OPEN -> {
+                // (3.38.3) Captain Universe throws both arms open and the web spins itself: no circle drawn in the air
+                if (who != null) {
+                    play(who, GestureId.SPIDER_BURST);
+                }
+                for (Vec3 at : pts) {
+                    CosmicPortalFx.burst(level, at, 26, 0.16);
+                }
+            }
+            case StrangeFxPayload.COSMIC_CLOSE -> {
+                for (Vec3 at : pts) {
+                    CosmicPortalFx.burst(level, at, 14, 0.07);
+                }
+            }
             case StrangeFxPayload.ASTRAL_OUT, StrangeFxPayload.ASTRAL_IN ->
                     // (3.16) a custom hero's colour
                     sparks(level, first.add(0, 1.0, 0), who, HeroAbility.STRANGE_ASTRAL, StrangeAbilities.ASTRAL_BLUE,

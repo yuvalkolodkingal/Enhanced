@@ -158,7 +158,7 @@ The first right click **copies** the box (or the selected thing) into your **poc
 
 The pocket is kept on the server (and, in your folder on its disk, with your undo history): it survives dying, logging out, a change of dimension (copy a house in the Overworld, stamp it in the Nether) and a restart. Billy's pocket is at most his longest side on every axis; a copy of more than `pocketMaxMb` (64 MiB compressed at the start) is too big for anyone's pocket. Copies never copy creatures, so nobody makes a herd of villagers.
 
-**What is inside chests.** Billy's copies of chests always come out empty. Wanda's keep what is inside, but **only where she may break the block**: in a claim, a protected place or a vault that is not hers, the copy is the bare, empty chest, so a Copy or a Repeat is never a way to read what a claim keeps closed.
+**What is inside chests.** Billy's copies of chests always come out empty. Wanda's keep what is inside, but **only where she may break the block**: in a claim, a protected place or a vault that is not hers, the copy is the bare, empty chest, so a Copy or a Repeat is never a way to read what a claim keeps closed. Since 3.38.3 **five things are never copied**, not even inside a shulker box in the chest: the Phoenix Ember, the Power of the One Above All, the All-Father's spear (Gungnir, on its stand too), the Book of the Vishanti and the Darkhold. The copy comes out without them; a Move still carries them. (Item tag `enhanced:build_never_copied`.)
 
 ### Move
 
