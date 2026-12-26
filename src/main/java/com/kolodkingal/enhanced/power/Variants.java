@@ -7,7 +7,7 @@ import java.util.Map;
 /**
  * Every hero's looks, in the order the Change Look key cycles through them. The first one is the default. Heroes
  * without a list (Quicksilver) keep their single suit, which they put on with his goggles (3.27: Magneto chooses his, worn with his helmet). The
- * Scarlet Witch puts hers on with her crown too, and chooses which: her own suit or the Sorceress Supreme's.
+ * Scarlet Witch puts hers on with her crown too, and chooses which: her own suit, the Sorceress Supreme's or one of the four of 3.38.1.
  */
 public final class Variants {
     private static final Map<Power, List<Variant>> BY_POWER = new EnumMap<>(Power.class);
@@ -38,7 +38,12 @@ public final class Variants {
         add(Power.SCARLET_WITCH,
                 new Variant("suit", Power.SCARLET_WITCH, Variant.suit("scarlet_witch"), Variant.suit("scarlet_witch_cape"), true, Power.SCARLET_WITCH.color, Power.SCARLET_WITCH.glow),
                 new Variant("sorcerer_supreme", Power.SCARLET_WITCH, Variant.suit("scarlet_witch_sorcerer_supreme"), null, true, Power.SCARLET_WITCH.color, Power.SCARLET_WITCH.glow),
-                new Variant("sorcerer_supreme_dark", Power.SCARLET_WITCH, Variant.suit("scarlet_witch_sorcerer_supreme_dark"), null, true, Power.SCARLET_WITCH.color, Power.SCARLET_WITCH.glow));
+                new Variant("sorcerer_supreme_dark", Power.SCARLET_WITCH, Variant.suit("scarlet_witch_sorcerer_supreme_dark"), null, true, Power.SCARLET_WITCH.color, Power.SCARLET_WITCH.glow),
+                // (3.38.1) The skins Yuval gave; their capes are painted on the skins
+                new Variant("civil_war", Power.SCARLET_WITCH, Variant.suit("scarlet_witch_civil_war"), null, true, Power.SCARLET_WITCH.color, Power.SCARLET_WITCH.glow),
+                new Variant("classic", Power.SCARLET_WITCH, Variant.suit("scarlet_witch_classic"), null, true, Power.SCARLET_WITCH.color, Power.SCARLET_WITCH.glow),
+                new Variant("modern", Power.SCARLET_WITCH, Variant.suit("scarlet_witch_modern"), null, false, Power.SCARLET_WITCH.color, Power.SCARLET_WITCH.glow),
+                new Variant("house_of_m", Power.SCARLET_WITCH, Variant.suit("scarlet_witch_house_of_m"), null, true, Power.SCARLET_WITCH.color, Power.SCARLET_WITCH.glow));
 
         add(Power.BILLY,
                 new Variant("wiccan", Power.BILLY, Variant.suit("billy_wiccan"), Variant.suit("billy_wiccan_cape"), false, Power.BILLY.color, Power.BILLY.glow),
@@ -74,6 +79,8 @@ public final class Variants {
         add(Power.PHOENIX,
                 new Variant("apocalypse", Power.PHOENIX, Variant.suit("phoenix_apocalypse"), null, true, 0xFF8A1F, 0xFFD65A),
                 new Variant("brand_new_day", Power.PHOENIX, Variant.suit("phoenix_brand_new_day"), null, true, 0xF2B632, 0xC4E88A),
+                // (3.38.1) The skin Yuval gave
+                new Variant("xmen_97", Power.PHOENIX, Variant.suit("phoenix_xmen_97"), null, true, 0xFF8A1F, 0xFFD65A),
                 own(Power.PHOENIX));
 
         add(Power.SPIDER_MAN,

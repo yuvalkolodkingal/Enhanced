@@ -32,8 +32,12 @@ Every look list of the newer heroes ends with **Your own skin**: the hero's powe
 | **Scarlet Witch** (default) | `suit` | Her own suit, with its crown and red cape. |
 | **Sorceress Supreme** | `sorcerer_supreme` | The costume of *Sorcerer Supreme* (2025): a periwinkle top over the shoulders with red at the throat, a black and plum bodysuit, the Eye of Agamotto on her chest between two moons of light, dark sleeves that turn red at the hands, red blades on the hips and plum boots with gold heels. Her tiara is red chaos energy, not metal, and glows in the dark; a rune of the same energy lights on the back of each hand while she uses her magic. The Cloak of Levitation is folded at her waist: a scarlet train with a wide gold border that floats behind her, and the collar's two points at her hips. Her face and ginger hair are those of her own suit, with green eyes. |
 | **Sorceress Supreme (dark hair)** | `sorcerer_supreme_dark` | The same, with the comic's dark auburn hair. |
+| **Captain America: Civil War** | `civil_war` | Long brown hair, a dark red coat and black trousers. |
+| **Classic comics** | `classic` | A bright red costume and cape over pink tights. |
+| **Modern comics** | `modern` | Ginger hair, bare shoulders, a dark red corset and coat over black. |
+| **House of M** | `house_of_m` | Dark hair and a crimson robe with gold. |
 
-All three are worn only while her crown is on (without it she is herself, in her own skin). As the Sorceress Supreme her cloak moves by itself: at rest it hangs round her hips and trails behind her; while she flies or uses a power it grows a third longer and fans out, its edges lifting like wings, with a burst of chaos magic as it spreads, and rings of red energy turn at her hands.
+All of them are worn only while her crown is on (without it she is herself, in her own skin). As the Sorceress Supreme her cloak moves by itself: at rest it hangs round her hips and trails behind her; while she flies or uses a power it grows a third longer and fans out, its edges lifting like wings, with a burst of chaos magic as it spreads, and rings of red energy turn at her hands.
 
 ### Vision ([page](Vision))
 
@@ -92,6 +96,7 @@ Frost Giant is ability 5 (**N**) in every look of Loki.
 |---|---|---|
 | **X-Men: Apocalypse** (default) | `apocalypse` | The blue uniform of the last scene of *X-Men: Apocalypse* (a brighter blue with grey side panels and two yellow stripes, a yellow collar, a black belt and black gloves and boots) and red hair in big waves. Her power is the gold and orange of the Phoenix fire. |
 | **Spider-Man: Brand New Day** | `brand_new_day` | The hooded telepath of the film: an olive hood with a mustard lining over a ginger fringe, a mustard hoodie, a dark worn leather jacket with an orange topstitch and a brass zipper, freckles and silver rings. The generic sparks of this look (the awakening, the look change) are gold with a pale green. |
+| **X-Men '97** | `xmen_97` | The blue and yellow uniform of the series, with long orange hair. |
 | **Your own skin** | `own` | The Phoenix's powers and colours in your own skin. |
 
 Her eyes glow **violet** while she reads minds, senses them, takes one over or freezes the field, and **burn gold** while she charges the Phoenix Burst, in every look. The fire of the Burst stays gold and orange in the Brand New Day look too.

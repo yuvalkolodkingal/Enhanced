@@ -123,6 +123,36 @@ public final class PhoenixAssetTests {
     }
 
     @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void theSkinsOf3381AreWholeAndLeaveTheGlowingEyesFree(GameTestHelper helper) throws IOException {
+        List<Variant> looks = List.of(Variants.get(Power.PHOENIX, "xmen_97"), Variants.get(Power.SCARLET_WITCH, "civil_war"),
+                Variants.get(Power.SCARLET_WITCH, "classic"), Variants.get(Power.SCARLET_WITCH, "modern"),
+                Variants.get(Power.SCARLET_WITCH, "house_of_m"));
+        for (Variant look : looks) {
+            BufferedImage skin = image(look.skin().getPath());
+            check(skin.getWidth() == 64 && skin.getHeight() == 64, look.id() + " is 64 by 64");
+            // the fourth column of the right arm's front is drawn on wide arms only
+            check((alpha(skin, 54, 25) == 0) == look.slim(), look.id() + ": the arms are as wide as the skin draws them");
+            for (int y = 8; y < 16; y++) {
+                for (int x = 0; x < 32; x++) {
+                    check(alpha(skin, x, y) == 255, look.id() + ": the head is opaque at " + x + "," + y);
+                }
+            }
+        }
+        for (String mask : List.of("", "_psychic", "_telekinesis")) {
+            BufferedImage high = image("textures/entity/phoenix_eyes" + mask + ".png");
+            BufferedImage low = image("textures/entity/phoenix_eyes" + mask + "_low.png");
+            BufferedImage skin = image(looks.get(0).skin().getPath());
+            for (int y = 8; y < 15; y++) {
+                for (int x = 8; x < 16; x++) {
+                    check(alpha(high, x, y) == alpha(low, x, y + 1), "the low eyes are the eyes one row lower");
+                    check(alpha(low, x, y + 1) == 0 || alpha(skin, x + 32, y + 1) == 0, "nothing covers the glowing eyes");
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH)
     public static void theHeroLooksAreRedAndOliveWhereTheFilmsAreRedAndOlive(GameTestHelper helper) throws IOException {
         // A cheap guard against a swapped or redrawn-by-mistake skin: the Apocalypse look is red hair and a blue body,
         // the Brand New Day look (3.19.3, Yuval's option A) an olive hood, a darker green field jacket (3.19.4), open over

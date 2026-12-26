@@ -297,6 +297,10 @@ public final class CustomHeroDataTests {
                 "the Scarlet Witch's suit first");
         check(HeroLooks.byRef("scarlet_witch/sorcerer_supreme") != null && HeroLooks.byRef("scarlet_witch/sorcerer_supreme_dark") != null,
                 "and the Sorceress Supreme's looks");
+        // (3.38.1: then the four skins Yuval gave)
+        for (String id : List.of("civil_war", "classic", "modern", "house_of_m")) {
+            check(HeroLooks.byRef("scarlet_witch/" + id) != null, "and " + id);
+        }
         helper.succeed();
     }
 
