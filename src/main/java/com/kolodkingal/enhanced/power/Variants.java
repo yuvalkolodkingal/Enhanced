@@ -88,6 +88,8 @@ public final class Variants {
                 new Variant("brand_new_day", Power.PHOENIX, Variant.suit("phoenix_brand_new_day"), null, true, 0xF2B632, 0xC4E88A),
                 // (3.38.1) The skin Yuval gave
                 new Variant("xmen_97", Power.PHOENIX, Variant.suit("phoenix_xmen_97"), null, true, 0xFF8A1F, 0xFFD65A),
+                // (3.40.1) The green Phoenix suit, the skin Yuval gave
+                new Variant("green", Power.PHOENIX, Variant.suit("phoenix_green"), null, false, 0xFF8A1F, 0xFFD65A),
                 own(Power.PHOENIX));
 
         add(Power.SPIDER_MAN,

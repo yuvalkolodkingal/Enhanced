@@ -129,7 +129,9 @@ public final class PhoenixAssetTests {
                 Variants.get(Power.SCARLET_WITCH, "house_of_m"),
                 // (3.38.2)
                 Variants.get(Power.QUICKSILVER, "apocalypse"), Variants.get(Power.QUICKSILVER, "comics"),
-                Variants.get(Power.DOCTOR_DOOM, "comics"));
+                Variants.get(Power.DOCTOR_DOOM, "comics"),
+                // (3.40.1)
+                Variants.get(Power.PHOENIX, "green"));
         for (Variant look : looks) {
             BufferedImage skin = image(look.skin().getPath());
             check(skin.getWidth() == 64 && skin.getHeight() == 64, look.id() + " is 64 by 64");
