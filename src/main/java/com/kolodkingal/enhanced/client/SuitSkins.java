@@ -66,9 +66,9 @@ public final class SuitSkins {
 
     /** (3.37) The Void of each of the Sentry's looks. */
     private static final PlayerSkin VOID_MCU = new PlayerSkin(
-            Enhanced.id("textures/entity/suit/sentry_mcu_void.png"), null, null, null, PlayerSkin.Model.WIDE, true);
+            Enhanced.id("textures/entity/suit/sentry_mcu_void.png"), null, Enhanced.id("textures/entity/suit/sentry_mcu_void_cape.png"), null, PlayerSkin.Model.WIDE, true);
     private static final PlayerSkin VOID_COMICS = new PlayerSkin(
-            Enhanced.id("textures/entity/suit/sentry_comics_void.png"), null, null, null, PlayerSkin.Model.SLIM, true);
+            Enhanced.id("textures/entity/suit/sentry_comics_void.png"), null, Enhanced.id("textures/entity/suit/sentry_comics_void_cape.png"), null, PlayerSkin.Model.SLIM, true);
 
     private static final PlayerSkin JIM_HUMAN = new PlayerSkin(
             Enhanced.id("textures/entity/suit/jim_human.png"), null, null, null, PlayerSkin.Model.WIDE, true);

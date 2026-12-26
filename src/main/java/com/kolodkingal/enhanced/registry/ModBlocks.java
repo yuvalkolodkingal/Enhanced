@@ -76,6 +76,19 @@ public final class ModBlocks {
                     .pushReaction(PushReaction.DESTROY)
                     .noLootTable());
 
+    // ===== the sentry (3.40) =====
+    // The shadows the Void turns the world to. They are never in the world, only in what the players are told of it
+    // (sentry/SentryShadows): no item, no drop.
+    public static final BlockEntry<Block> SHADOW = BLOCKS.registerSimpleBlock("shadow", shadow());
+    public static final BlockEntry<StairBlock> SHADOW_STAIRS = BLOCKS.registerBlock("shadow_stairs",
+            p -> new StairBlock(SHADOW.get().defaultBlockState(), p), shadow());
+    public static final BlockEntry<SlabBlock> SHADOW_SLAB = BLOCKS.registerBlock("shadow_slab", SlabBlock::new, shadow());
+    public static final BlockEntry<Block> SHADOW_PLANT = BLOCKS.registerSimpleBlock("shadow_plant", shadow().noCollission().noOcclusion().instabreak());
+
+    private static BlockBehaviour.Properties shadow() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5F).sound(SoundType.SCULK).noLootTable();
+    }
+
     // ===== asgard (3.5) =====
     // (The skeleton registers the three blocks whose behaviour is another lane's; lane L1 adds the realm's blocks here.)
     /** Hela's Seal behind the throne: unbreakable, no item; its click calls Hela (lane L4). */

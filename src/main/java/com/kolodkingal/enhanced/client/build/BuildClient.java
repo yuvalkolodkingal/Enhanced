@@ -217,6 +217,9 @@ public final class BuildClient {
         if (data.power() == Power.SPIDER_MAN && com.kolodkingal.enhanced.ability.CosmicSpider.isCosmic(data)) {
             return Power.BILLY; // (3.18: Cosmic Spider-Man's Matter Restructuring is Billy's Build Magic, weaker)
         }
+        if (com.kolodkingal.enhanced.sentry.SentryMatter.builds(data)) {
+            return Power.BILLY; // (3.40: the Sentry's Matter Manipulation is Billy's Build Magic at half strength, in gold)
+        }
         if (com.kolodkingal.enhanced.ability.PhoenixMatter.builds(data)) {
             return Power.SCARLET_WITCH; // (3.19.3: Jean Grey's Matter Manipulation is the Scarlet Witch's Build Magic, in orange)
         }
@@ -224,6 +227,23 @@ public final class BuildClient {
             return Power.SCARLET_WITCH; // (3.5: the Scarlet Witch's Build Magic, her looks and her Instant)
         }
         return data.power() == Power.CUSTOM && data.has(HeroAbility.BILLY_BUILD_MAGIC) ? Power.BILLY : data.power();
+    }
+
+    /** (3.40) Whether this player's Build Magic is Matter Manipulation, which has a name and a colour of its own. */
+    static boolean matter(@Nullable Player player) {
+        return player != null && com.kolodkingal.enhanced.sentry.SentryMatter.builds(Powers.get(player));
+    }
+
+    /** The colour the local player's screens and HUD of it have: the hero's, or the gold of Matter Manipulation. */
+    static int color(Power hero) {
+        Player me = Minecraft.getInstance().player;
+        return matter(me) ? com.kolodkingal.enhanced.custom.AbilityColors.color(me, HeroAbility.BILLY_BUILD_MAGIC, hero.color) : hero.color;
+    }
+
+    /** The highlight that goes with {@link #color}. */
+    static int glow(Power hero) {
+        Player me = Minecraft.getInstance().player;
+        return matter(me) ? com.kolodkingal.enhanced.custom.AbilityColors.glow(me, HeroAbility.BILLY_BUILD_MAGIC, hero.glow) : hero.glow;
     }
 
     /**
@@ -260,7 +280,7 @@ public final class BuildClient {
     }
 
     /** Build mode on or off, here at once and asked of the server ({@code MODE}). Off lets go of the box. */
-    static void setMode(boolean on) {
+    public static void setMode(boolean on) {
         if (on == mode) {
             return;
         }

@@ -1136,7 +1136,7 @@ public final class BuildMathTests {
         BuildData resting = BillyMagic.pauseAfter(fresh, 4000L, 10);
         check(BillyMagic.paused(resting, 4009L) && !BillyMagic.paused(resting, 4010L), "the pause: 10 ticks after his spell");
         check(BillyMagic.saysMomAgain(0L, 1200L) && !BillyMagic.saysMomAgain(100L, 1200L), "Mom is near: once a minute");
-        check(said(BillyMagic.rankUp(2), "message.enhanced.build.rank_up", 2) && ((TranslatableContents) BillyMagic.rankUp(2).getContents()).getArgs()[2]
+        check(said(BillyMagic.rankUp(fresh.withRank(2)), "message.enhanced.build.rank_up", 2) && ((TranslatableContents) BillyMagic.rankUp(fresh.withRank(2)).getContents()).getArgs()[2]
                 .equals(1024), "you learned more magic! Rank 2, Spellcaster, 1024");
         check(said(BillyMagic.waitForSpell(), "message.enhanced.build.wait") && said(BillyMagic.tooDangerous(), "message.enhanced.build.volatile")
                 && said(BillyMagic.forgotten(), "message.enhanced.build.forgotten") && said(BillyMagic.momNear(), "message.enhanced.build.mom")

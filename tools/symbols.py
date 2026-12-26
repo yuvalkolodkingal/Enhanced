@@ -1178,6 +1178,14 @@ def m_sentry_punch(p):
         p.line([(x - 6, top + 6), (x, top), (x + 6, top + 6)], 4, p.accent)
 
 
+def m_sentry_spin(p):
+    p.arc(50, 34, 30, 200, 340, 5, p.accent)
+    p.arc(50, 34, 30, 20, 160, 5, p.accent)
+    p.disc(78, 32, 8)
+    p.line([(50, 78), (52, 50), (74, 34)], 6)
+    p.disc(50, 78, 8)
+
+
 MOTIFS = {name[2:]: fn for name, fn in list(globals().items()) if name.startswith("m_") and callable(fn)}
 
 

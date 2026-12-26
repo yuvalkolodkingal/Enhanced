@@ -31,12 +31,9 @@ public final class SentryFx {
     private static final int BLACK = 0x050308;
     private static final double MAX_DISTANCE = 128.0;
     private static final Vec3 UP = new Vec3(0.0, 1.0, 0.0);
-    /** The Void's shadows: how many arms of it, and how many pieces each is drawn in. */
-    private static final int ARMS = 11;
-    private static final int PIECES = 7;
 
     /** A moment in the world: a blow, the crash, the Void's coming or going. */
-    private record Moment(int kind, Vec3 at, boolean dark, long born, int ticks) {
+    private record Moment(int kind, Vec3 from, Vec3 at, boolean dark, long born, int ticks) {
     }
 
     private static final List<Moment> MOMENTS = new ArrayList<>();
@@ -53,9 +50,10 @@ public final class SentryFx {
             case SentryFxPayload.VOID_COMES -> 40;
             case SentryFxPayload.VOID_GOES -> 24;
             case SentryFxPayload.CRASH -> 14;
+            case SentryFxPayload.BEAM -> 6;
             default -> 9;
         };
-        MOMENTS.add(new Moment(p.kind(), p.at(), dark, level.getGameTime(), ticks));
+        MOMENTS.add(new Moment(p.kind(), p.kind() == SentryFxPayload.BEAM ? hands(level, p) : p.at(), p.at(), dark, level.getGameTime(), ticks));
         int n = EnhancedClientConfig.reducedMotion() ? 8 : 30;
         RandomSource r = level.random;
         ParticleOptions what = dark ? ParticleTypes.LARGE_SMOKE : ParticleTypes.CLOUD;
@@ -93,9 +91,25 @@ public final class SentryFx {
                     level.addParticle(ParticleTypes.END_ROD, p.at().x, p.at().y + 1.0, p.at().z, v.x, v.y, v.z);
                 }
             }
+            case SentryFxPayload.BEAM -> {
+                for (int i = 0; i < n / 4; i++) {
+                    level.addParticle(ParticleTypes.END_ROD, p.at().x, p.at().y, p.at().z, r.nextGaussian() * 0.12, r.nextGaussian() * 0.12,
+                            r.nextGaussian() * 0.12);
+                }
+            }
             default -> {
             }
         }
+    }
+
+    /** Where a ray of the Sun Beam leaves him: from one palm, then from the other. */
+    private static Vec3 hands(ClientLevel level, SentryFxPayload p) {
+        if (!(level.getEntity(p.entityId()) instanceof AbstractClientPlayer player)) {
+            return p.at();
+        }
+        Vec3 look = player.getLookAngle();
+        Vec3 side = look.cross(UP).normalize().scale(level.getGameTime() / 2 % 2 == 0 ? 0.28 : -0.28);
+        return player.getEyePosition().add(look.scale(0.7)).add(side).subtract(0.0, 0.3, 0.0);
     }
 
     static void tick(ClientLevel level) {
@@ -134,7 +148,7 @@ public final class SentryFx {
                     shroud(held, pose, veil, camera, partialTick, time);
                 }
                 if (!player.isSpectator() && !(player == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson())) {
-                    theVoid(player, pose, veil, camera, partialTick, time);
+                    pool(player, pose, veil, camera, partialTick, time);
                 }
             }
         }
@@ -157,34 +171,15 @@ public final class SentryFx {
         EnergyGeometry.veil(pose, veil, middle(held, pt).subtract(camera), size * (1.0F + 0.05F * Mth.sin(time * 0.4F)), 16, 10, BLACK, 0.3F, 0.8F);
     }
 
-    /** The Void itself: arms of shadow that wave off his back and shoulders, and the dark pool of it on the ground under him. */
-    private static void theVoid(AbstractClientPlayer player, Matrix4f pose, VertexConsumer veil, Vec3 camera, float pt, float time) {
-        Vec3 feet = player.getPosition(pt).subtract(camera);
-        float yaw = Mth.rotLerp(pt, player.yBodyRotO, player.yBodyRot) * Mth.DEG_TO_RAD;
-        Vec3 back = new Vec3(Mth.sin(yaw), 0.0, -Mth.cos(yaw));
-        Vec3 side = new Vec3(Mth.cos(yaw), 0.0, Mth.sin(yaw));
-        for (int i = 0; i < ARMS; i++) {
-            float spread = (i - (ARMS - 1) * 0.5F) / ((ARMS - 1) * 0.5F);
-            float own = i * 1.7F;
-            float length = 0.95F + 0.55F * Mth.sin(own * 2.3F) * Mth.sin(own * 2.3F);
-            Vec3 at = feet.add(0.0, 0.35 + 1.05 * ((i * 5 % ARMS) / (double) ARMS), 0.0).add(back.scale(0.16)).add(side.scale(spread * 0.26));
-            Vec3 way = back.scale(0.85).add(side.scale(spread * 0.95)).add(0.0, 0.45 + 0.35 * Mth.sin(own), 0.0).normalize();
-            Vec3 before = at;
-            for (int p = 1; p <= PIECES; p++) {
-                float k = (float) p / PIECES;
-                float wave = 0.24F * k * Mth.sin(time * 0.16F + own + k * 4.0F);
-                Vec3 next = at.add(way.scale(length * k)).add(side.scale(wave)).add(0.0, 0.2 * k * Mth.sin(time * 0.12F + own * 1.3F + k * 3.0F), 0.0);
-                float from = (float) (p - 1) / PIECES;
-                EnergyGeometry.ribbon(pose, veil, before, next, 0.34F * (1.0F - from) + 0.03F, 0.34F * (1.0F - k) + 0.03F,
-                        EnergyGeometry.argb(BLACK, 0.85F * (1.0F - from * from)), EnergyGeometry.argb(BLACK, 0.85F * (1.0F - k * k)));
-                before = next;
-            }
+    /** The dark pool of the Void on the ground it stands on. (3.40: no shadows wave off its back, they trailed it like a tail.) */
+    private static void pool(AbstractClientPlayer player, Matrix4f pose, VertexConsumer veil, Vec3 camera, float pt, float time) {
+        if (!player.onGround()) {
+            return;
         }
-        if (player.onGround()) {
-            for (int i = 0; i < 4; i++) {
-                float r = 0.35F + 0.34F * i + 0.06F * Mth.sin(time * 0.1F + i);
-                EnergyGeometry.ring(pose, veil, feet.add(0.0, 0.02 + 0.004 * i, 0.0), UP, r, 0.36F, 28, EnergyGeometry.argb(BLACK, 0.7F - 0.16F * i));
-            }
+        Vec3 feet = player.getPosition(pt).subtract(camera);
+        for (int i = 0; i < 4; i++) {
+            float r = 0.35F + 0.34F * i + 0.06F * Mth.sin(time * 0.1F + i);
+            EnergyGeometry.ring(pose, veil, feet.add(0.0, 0.02 + 0.004 * i, 0.0), UP, r, 0.36F, 28, EnergyGeometry.argb(BLACK, 0.7F - 0.16F * i));
         }
     }
 
@@ -208,6 +203,16 @@ public final class SentryFx {
                     EnergyGeometry.ring(pose, veil, c.add(0.0, 0.12 + 0.1 * i, 0.0), UP, 0.4F + 4.4F * far, 0.25F + 0.5F * far, 40,
                             EnergyGeometry.argb(i == 1 ? m.dark ? 0x241433 : 0xFFF6D8 : color, 0.85F * fade));
                 }
+            }
+            case SentryFxPayload.BEAM -> {
+                // a bolt of light that has crossed the air at once, and burns out: a wide golden glow round a white heart
+                Vec3 from = m.from.subtract(camera);
+                EnergyGeometry.ribbon(pose, veil, from, c, 0.16F + 0.1F * fade, 0.34F * fade + 0.08F, EnergyGeometry.argb(SUN, 0.55F * fade),
+                        EnergyGeometry.argb(SUN, 0.7F * fade));
+                EnergyGeometry.ribbon(pose, veil, from, c, 0.09F * fade + 0.02F, 0.15F * fade + 0.02F, EnergyGeometry.argb(0xFFFBEA, 0.95F * fade),
+                        EnergyGeometry.argb(0xFFFBEA, 0.95F * fade));
+                EnergyGeometry.veil(pose, veil, c, 0.35F + 0.9F * out, 14, 8, 0xFFF1B8, 0.5F * fade, 0.85F * fade);
+                EnergyGeometry.veil(pose, veil, from, 0.12F + 0.14F * fade, 10, 6, 0xFFFBEA, 0.8F * fade, 0.9F * fade);
             }
             case SentryFxPayload.VOID_BLOW -> EnergyGeometry.veil(pose, veil, c, 0.3F + 0.8F * out, 14, 8, BLACK, 0.4F * fade, 0.8F * fade);
             case SentryFxPayload.VOID_COMES -> {

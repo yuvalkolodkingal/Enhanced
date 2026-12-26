@@ -121,6 +121,12 @@ public final class Limits implements RecipeLimits {
             cosmic.factor = loaded() ? com.kolodkingal.enhanced.config.CosmicSpiderConfig.MATTER_FACTOR.get() : 0.667;
             return cosmic;
         }
+        if (com.kolodkingal.enhanced.sentry.SentryMatter.builds(Powers.get(player))) {
+            // (3.40) the Sentry's Matter Manipulation: Billy's Build Magic at half of its strength
+            Limits matter = billy(BillyRanks.rank(ModAttachments.BUILD_DATA.get(player)), world);
+            matter.factor = com.kolodkingal.enhanced.sentry.SentryMatter.STRENGTH;
+            return matter;
+        }
         if (power == Power.BILLY || power == Power.CUSTOM && Powers.get(player).has(HeroAbility.BILLY_BUILD_MAGIC)) {
             int rank = BillyRanks.rank(ModAttachments.BUILD_DATA.get(player));
             // (3.18.1) Billy the Demiurge: his Build Magic has no limit, as in Creative (no meter, no caps)
@@ -168,7 +174,7 @@ public final class Limits implements RecipeLimits {
         return anyBlock;
     }
 
-    /** (3.18) A number of Billy's at this caster's share of it (1 for everyone but Cosmic Spider-Man). */
+    /** (3.18) A number of Billy's at this caster's share of it (1 for everyone but Cosmic Spider-Man and the Sentry). */
     private int scaled(int value) {
         return factor >= 1.0 ? value : Math.max(1, (int) Math.round(value * factor));
     }

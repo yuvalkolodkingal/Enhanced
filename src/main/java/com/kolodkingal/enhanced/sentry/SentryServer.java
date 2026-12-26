@@ -1,6 +1,8 @@
 package com.kolodkingal.enhanced.sentry;
 
 import com.kolodkingal.enhanced.ability.HeroServer;
+import com.kolodkingal.enhanced.build.BuildMagic;
+import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.power.Power;
 import com.kolodkingal.enhanced.power.PowerData;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,8 +43,13 @@ public final class SentryServer implements HeroServer {
     @Override
     public void endAll(ServerPlayer player, PowerData data) {
         SentryAbilities.endGaze(player);
+        SentryAbilities.endSpin(player);
         SentryAbilities.forget(player.getUUID());
         SentryVoid.forget(player.getUUID());
+        if (data.power() == Power.CUSTOM && data.has(HeroAbility.SENTRY_MATTER)) {
+            // (a custom hero's Matter Manipulation ends with it; the Sentry's own when his power changes)
+            BuildMagic.onPowerChanged(player, Power.SENTRY, Power.CUSTOM);
+        }
     }
 
     @Override
@@ -67,5 +74,6 @@ public final class SentryServer implements HeroServer {
     public void onServerStopped() {
         SentryAbilities.clear();
         SentryVoid.clear();
+        SentryShadows.clear();
     }
 }

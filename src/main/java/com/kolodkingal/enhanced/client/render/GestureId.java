@@ -645,6 +645,10 @@ public enum GestureId {
     SENTRY_SMASH(Group.CAST, 12, 1, 4, true),
     /** The Void comes out: he doubles over, and his arms are flung wide. */
     SENTRY_VOID(Group.CAST, 40, 2, 8, true),
+    /** (3.40) The Spin Grab: his arm goes round and round over his head, faster and faster. */
+    SENTRY_SPIN(Group.CAST, 46, 2, 3, true),
+    /** (3.40) The Sun Beam: both hands thrown forward while the light pours out of them. */
+    SENTRY_BEAM(Group.CAST, 24, 2, 5, true),
     // (3.8: each lane appends its gestures in its region, with their keys in Gestures in the same commit:
     // AnimationMathTests wants keys for every gesture.)
     ;

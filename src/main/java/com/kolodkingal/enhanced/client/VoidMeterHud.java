@@ -13,23 +13,19 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 /**
- * The Void's meter (3.37), at the side of the screen: how full of the Void the Sentry is, of 300, yellow when it is almost
- * empty and turning black as it fills. While the Void has him the meter is black, the time it still has him runs under it, and
- * the edges of his sight are dark.
+ * The Void's time (3.37), at the side of the screen: while the Void has the Sentry a black bar runs down with the time it still
+ * has him, and the edges of his sight are dark. (3.40: there is no meter that fills any more; the Void comes when he is almost
+ * dead.)
  */
 public class VoidMeterHud implements LayeredDraw.Layer {
     private static final int WIDTH = 10;
     private static final int HEIGHT = 110;
     private static final int FROM_EDGE = 14;
-    private static final int YELLOW = 0xFFD21F;
-    private static final int BLACK = 0x08060A;
+    private static final int BLACK = 0xFF08060A;
     private static final int FRAME = 0xFFD8D4C8;
     /** Behind the fill: light enough for its black to stand out. */
     private static final int EMPTY = 0xFF6A6A70;
     private static final int TICKS_A_SECOND = 20;
-
-    /** The level drawn: it follows the real one smoothly. */
-    private float shown;
 
     @Override
     public void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
@@ -39,43 +35,20 @@ public class VoidMeterHud implements LayeredDraw.Layer {
             return;
         }
         PowerData data = Powers.get(player);
-        if (!SentryVoid.carries(data)) {
-            shown = 0.0F;
+        if (!data.isVoid()) {
             return;
         }
-        boolean dark = data.isVoid();
-        if (dark) {
-            darkness(graphics);
-        }
-        float level = dark ? SentryVoid.FULL : data.voidLevel();
-        shown = Mth.lerp(Math.min(1.0F, 0.25F * deltaTracker.getGameTimeDeltaPartialTick(true) + 0.05F), shown, level);
-        if (Math.abs(shown - level) < 0.5F) {
-            shown = level;
-        }
+        darkness(graphics);
+        float left = data.voidEnds() - player.level().getGameTime();
+        float full = Mth.clamp(left / SentryVoid.TICKS, 0.0F, 1.0F);
         Font font = mc.font;
         int x = graphics.guiWidth() - FROM_EDGE - WIDTH;
         int y = (graphics.guiHeight() - HEIGHT) / 2;
         graphics.fill(x - 1, y - 1, x + WIDTH + 1, y + HEIGHT + 1, FRAME);
         graphics.fill(x, y, x + WIDTH, y + HEIGHT, EMPTY);
-        int filled = Math.round(HEIGHT * shown / SentryVoid.FULL);
-        graphics.fill(x, y + HEIGHT - filled, x + WIDTH, y + HEIGHT, 0xFF000000 | color(shown / SentryVoid.FULL));
-        for (int mark = 1; mark < 3; mark++) {
-            int at = y + HEIGHT - HEIGHT * mark / 3;
-            graphics.fill(x, at, x + 3, at + 1, FRAME);
-        }
-        Component name = Component.translatable("hud.enhanced.sentry.void");
-        right(graphics, font, name.getString(), y - 12, dark ? 0xFFB0A8B8 : 0xFFFFE27A);
-        right(graphics, font, dark ? time(data.voidEnds() - player.level().getGameTime()) : (int) level + "/" + SentryVoid.FULL, y + HEIGHT + 4,
-                dark ? 0xFFFF5A4A : 0xFFFFFFFF);
-    }
-
-    /** The meter's colour when it is this full (0-1): from yellow to black. */
-    public static int color(float full) {
-        float k = Mth.clamp(full, 0.0F, 1.0F);
-        int r = Math.round(Mth.lerp(k, YELLOW >> 16 & 255, BLACK >> 16 & 255));
-        int g = Math.round(Mth.lerp(k, YELLOW >> 8 & 255, BLACK >> 8 & 255));
-        int b = Math.round(Mth.lerp(k, YELLOW & 255, BLACK & 255));
-        return r << 16 | g << 8 | b;
+        graphics.fill(x, y + HEIGHT - Math.round(HEIGHT * full), x + WIDTH, y + HEIGHT, BLACK);
+        right(graphics, font, Component.translatable("hud.enhanced.sentry.void").getString(), y - 12, 0xFFB0A8B8);
+        right(graphics, font, time((long) left), y + HEIGHT + 4, 0xFFFF5A4A);
     }
 
     /** Minutes and seconds. */

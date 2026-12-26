@@ -1,5 +1,11 @@
 package com.kolodkingal.enhanced.gametest;
 
+import com.kolodkingal.enhanced.registry.ModAttachments;
+import com.kolodkingal.enhanced.build.Limits;
+import com.kolodkingal.enhanced.build.BuildMagic;
+import com.kolodkingal.enhanced.build.BuildData;
+import com.kolodkingal.enhanced.build.BillyRanks;
+import com.kolodkingal.enhanced.build.BillyMagic;
 import com.kolodkingal.enhanced.ability.AbilityHandler;
 import com.kolodkingal.enhanced.ability.HeroLifecycle;
 import com.kolodkingal.enhanced.ability.PowerTicker;
@@ -12,9 +18,11 @@ import com.kolodkingal.enhanced.power.Powers;
 import com.kolodkingal.enhanced.power.Variant;
 import com.kolodkingal.enhanced.power.Variants;
 import com.kolodkingal.enhanced.registry.ModDamageTypes;
+import com.kolodkingal.enhanced.registry.ModEffects;
 import com.kolodkingal.enhanced.sentry.SentryAbilities;
 import com.kolodkingal.enhanced.sentry.SentryAbilities.Punch;
 import com.kolodkingal.enhanced.sentry.SentryEvents;
+import com.kolodkingal.enhanced.sentry.SentryShadows;
 import com.kolodkingal.enhanced.sentry.SentryVoid;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -30,6 +38,7 @@ import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -40,7 +49,8 @@ import static com.kolodkingal.enhanced.gametest.TestKit.check;
 
 /**
  * The Sentry (3.37): his body, what does nothing to him and what does three times as much, the Sun Gaze, the telekinesis, the
- * Flying Punch, and the Void: the meter that fills and drains, and the ten minutes in which he is not himself. Server-safe.
+ * Flying Punch, the Sun Beam, the Spin Grab, and the Void: when it comes, what it does to
+ * live, what ends it, and the shadows round it. Server-safe.
  */
 public final class SentryTests {
     private static final String BATCH = "sentry";
@@ -78,7 +88,7 @@ public final class SentryTests {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer bob = sentry(f, 5.5, 5.5);
         check(Variants.of(Power.SENTRY).stream().map(Variant::id).toList().equals(List.of("mcu", "comics", "own")), "his looks");
-        check(HeroAbility.of(Power.SENTRY).size() == 8 && Power.SENTRY.canFly(), "three keys, the body, four more, and the flight");
+        check(HeroAbility.of(Power.SENTRY).size() == 12 && Power.SENTRY.canFly(), "five keys, a Sneak half, the body, five more, and the flight");
         check(bob.getAttributeValue(Attributes.ARMOR) == 20.0 && bob.getAttributeValue(Attributes.ARMOR_TOUGHNESS) == 12.0, "armour like netherite");
         check(bob.getAttributeValue(Attributes.ATTACK_DAMAGE) >= 13.0, "immense strength");
         check(bob.mayFly() && Power.SENTRY.flightSpeed() > Power.THOR.flightSpeed(), "a fast flier");
@@ -115,9 +125,15 @@ public final class SentryTests {
         AbilityHandler.onKey(bob, 1, true);
         check(SentryAbilities.gazing(bob), "he looks");
         WolverineTests.step(helper, 25, () -> {
-            check(lost(husk) >= 8.0F && husk.isOnFire(), "it burns: " + lost(husk));
-            check(Powers.get(bob).voidLevel() > 5.0F, "and the meter rises: " + Powers.get(bob).voidLevel());
+            check(lost(husk) >= 14.0F && husk.isOnFire(), "it burns: " + lost(husk));
+            check(!Powers.get(bob).isVoid(), "no power calls the Void any more");
+            int magma = 0;
+            for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(husk.blockPosition().offset(-2, -2, -2), husk.blockPosition().offset(2, 0, 2))) {
+                magma += bob.level().getBlockState(p).is(Blocks.MAGMA_BLOCK) ? 1 : 0;
+            }
+            check(magma >= 5, "the floor turned to magma: " + magma);
             AbilityHandler.onKey(bob, 1, false);
+            check(SentryAbilities.GAZE_REST == 140, "seven seconds");
             check(!SentryAbilities.gazing(bob) && !Powers.get(bob).isReady(HeroAbility.SENTRY_GAZE, bob.level().getGameTime()), "his eyes rest");
             helper.succeed();
         }, bob);
@@ -132,7 +148,6 @@ public final class SentryTests {
         TestKit.lookAt(bob, pig);
         WolverineTests.press(bob, 3, false);
         check(Telekinesis.holds(bob, pig), "he holds it");
-        check(Powers.get(bob).voidLevel() >= 8.0F, "it costs him");
         TestKit.look(bob, TestKit.EAST, -30.0F);
         WolverineTests.step(helper, 20, () -> {
             check(pig.getY() > y + 1.0, "it rises: " + (pig.getY() - y));
@@ -159,7 +174,6 @@ public final class SentryTests {
             check(top[0] > y + 5.0, "it flew into the sky: " + (top[0] - y));
             check(pig.getY() < y + 1.0, "and is on the ground again: " + (pig.getY() - y));
             check(lost(pig) >= 30.0F, "three blows: " + lost(pig));
-            check(Powers.get(bob).voidLevel() > 15.0F, "it costs him");
             helper.succeed();
         }, bob);
     }
@@ -171,54 +185,246 @@ public final class SentryTests {
         TestKit.look(bob, TestKit.EAST, -80.0F);
         TestKit.sentPackets(bob);
         WolverineTests.press(bob, 4, false);
-        check(SentryAbilities.punch(bob) == Punch.NONE && Powers.get(bob).voidLevel() == 0.0F, "nothing is spent");
+        check(SentryAbilities.punch(bob) == Punch.NONE && Powers.get(bob).isReady(HeroAbility.SENTRY_PUNCH, bob.level().getGameTime()), "nothing is spent");
         check(WolverineTests.told(bob, "message.enhanced.sentry.no_target"), "and he is told");
         helper.succeed();
     }
 
-    // ---- the Void ----
-
     @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 240)
-    public static void aLittleDrainsAndMuchStays(GameTestHelper helper) {
-        check(SentryVoid.drain(50, 50) == 0.0F && SentryVoid.drain(50, 200) > 0.0F, "a little drains soon");
-        check(SentryVoid.drain(150, 200) == 0.0F && SentryVoid.drain(150, 1000) > 0.0F, "more waits longer");
-        check(SentryVoid.drain(250, 1000) == 0.0F && SentryVoid.drain(250, 3000) > 0.0F, "much stays very long");
-        check(SentryVoid.drain(250, 3000) < SentryVoid.drain(150, 3000) && SentryVoid.drain(150, 3000) < SentryVoid.drain(50, 3000), "and goes slower");
-        check(SentryVoid.FULL == 300 && SentryVoid.TICKS == 12000, "300, and ten minutes");
+    public static void theSpinGrab(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer bob = sentry(f, 5.5, 5.5);
+        Pig pig = pig(helper, 8.0, 5.5);
+        double y = pig.getY();
+        TestKit.lookAt(bob, pig);
+        WolverineTests.press(bob, 5, false);
+        check(SentryAbilities.spinning(bob), "he has hold of it");
+        double[] top = {y};
+        boolean[] sides = new boolean[2];
+        WolverineTests.until(helper, 140, () -> {
+            top[0] = Math.max(top[0], pig.getY());
+            sides[pig.getX() > bob.getX() ? 1 : 0] = true;
+            return !SentryAbilities.spinning(bob);
+        }, () -> {
+            check(top[0] > y + 1.8 && sides[0] && sides[1], "round over his head: " + (top[0] - y));
+            check(pig.getY() < y + 1.0 && lost(pig) >= SentryAbilities.SLAM_DAMAGE - 1.0F, "and into the ground: " + lost(pig));
+            helper.succeed();
+        }, bob);
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void theSunBeamBlinds(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer bob = sentry(f, 2.5, 5.5);
+        Husk husk = WolverineTests.husk(helper, 9.5, 5.5);
+        husk.setTarget(bob);
+        TestKit.lookAt(bob, husk);
+        AbilityHandler.onKey(bob, 1, true, true);
+        check(!SentryAbilities.gazing(bob), "it is not the gaze");
+        WolverineTests.step(helper, 24, () -> {
+            check(lost(husk) > 0.0F && lost(husk) < 12.0F, "a little hurt: " + lost(husk));
+            check(husk.hasEffect(ModEffects.SUN_BLIND) && husk.getEffect(ModEffects.SUN_BLIND).getDuration() > 40, "blind for three seconds more");
+            husk.setTarget(bob);
+            check(husk.getTarget() == null, "it sees nobody");
+            helper.succeed();
+        }, bob);
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void hisWoundsCloseFast(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer bob = sentry(f, 5.5, 5.5);
+        bob.getFoodData().setFoodLevel(10); // (nobody else heals so hungry)
+        bob.setHealth(10.0F);
+        WolverineTests.step(helper, 62, () -> {
+            check(bob.getHealth() >= 13.0F, "three in three seconds: " + bob.getHealth());
+            helper.succeed();
+        }, bob);
+    }
+
+    // ---- the Void ----
+
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 300)
+    public static void almostDeadTheVoidTakesHim(GameTestHelper helper) {
+        check(SentryVoid.TICKS == 3000 && SentryVoid.LOW == 3.0F, "two and a half minutes, at a heart and a half");
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer bob = sentry(f, 3.5, 5.5);
         PowerData data = Powers.get(bob);
-        SentryVoid.setLevel(bob, data, 20.0F);
-        WolverineTests.step(helper, 60, () -> {
-            check(data.voidLevel() == 20.0F, "not yet: " + data.voidLevel());
-            WolverineTests.step(helper, 80, () -> {
-                check(data.voidLevel() < 20.0F && data.voidLevel() > 10.0F, "it drains: " + data.voidLevel());
+        bob.setHealth(12.0F);
+        WolverineTests.step(helper, 2, () -> {
+            check(!data.isVoid(), "not at six hearts");
+            Husk husk = WolverineTests.husk(helper, 8.5, 5.5);
+            bob.invulnerableTime = 0;
+            bob.hurt(bob.damageSources().magic(), 500.0F);
+            check(bob.isAlive() && bob.getHealth() == SentryVoid.LOW, "a blow that kills leaves him a heart and a half: " + bob.getHealth());
+            WolverineTests.step(helper, 2, () -> {
+                check(data.isVoid() && data.voidTicks() > SentryVoid.TICKS - 5 && SentryVoid.has(bob), "and the Void has him");
+                TestKit.sentPackets(bob);
+                WolverineTests.press(bob, 1, false);
+                check(!SentryAbilities.gazing(bob) && WolverineTests.told(bob, "message.enhanced.sentry.no_control"), "his keys do nothing");
+                bob.invulnerableTime = 0;
+                check(!bob.hurt(bob.damageSources().magic(), 5.0F), "nothing hurts him while it comes");
+                WolverineTests.until(helper, 200, () -> lost(husk) >= 20.0F, () -> {
+                    check(bob.getHealth() >= 9.0F, "it has risen with half of his health: " + bob.getHealth());
+                    data.setVoid(1, bob.level().getGameTime());
+                    bob.setHealth(2.0F);
+                    WolverineTests.step(helper, 3, () -> {
+                        check(!data.isVoid(), "then he is himself, and it does not come again at once");
+                        bob.invulnerableTime = 0;
+                        bob.hurt(bob.damageSources().magic(), 500.0F);
+                        check(!bob.isAlive(), "and now he can die");
+                        helper.succeed();
+                    }, bob);
+                }, bob);
+            }, bob);
+        }, bob);
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 200)
+    public static void theVoidEatsWhatHeCarries(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer bob = sentry(f, 5.5, 5.5);
+        bob.getInventory().setItem(9, new ItemStack(Items.ROTTEN_FLESH, 3));
+        bob.getInventory().setItem(20, new ItemStack(Items.COOKED_BEEF, 3));
+        SentryVoid.take(bob, Powers.get(bob));
+        WolverineTests.step(helper, 40, () -> {
+            bob.setHealth(5.0F);
+            WolverineTests.step(helper, 60, () -> {
+                check(bob.getInventory().getItem(20).getCount() < 3, "it eats the beef");
+                check(bob.getInventory().getItem(9).getCount() == 3, "and not what is rotten");
+                check(bob.getHealth() >= 12.0F, "and is healed: " + bob.getHealth());
+                helper.succeed();
+            }, bob);
+        }, bob);
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 200)
+    public static void theVoidSlipsAsideFromAShot(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer bob = sentry(f, 5.5, 5.5);
+        SentryVoid.take(bob, Powers.get(bob));
+        WolverineTests.step(helper, 40, () -> {
+            bob.setHealth(20.0F);
+            Vec3 at = bob.getBoundingBox().getCenter();
+            net.minecraft.world.entity.projectile.Snowball ball = new net.minecraft.world.entity.projectile.Snowball(bob.level(), at.x - 4.0, at.y, at.z);
+            ball.setNoGravity(true);
+            ball.setDeltaMovement(0.35, 0.0, 0.0);
+            bob.serverLevel().addFreshEntity(ball);
+            f.onClose(ball::discard);
+            WolverineTests.step(helper, 3, () -> {
+                Vec3 v = bob.getDeltaMovement();
+                Vec3 now = bob.getBoundingBox().getCenter();
+                check(Math.abs(v.z) > 0.5 || v.y > 0.5 || Math.abs(now.z - at.z) > 0.8 || now.y - at.y > 0.8, "he slips out of its way: " + v + " " + now.subtract(at));
+                helper.succeed();
+            }, bob);
+        }, bob);
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 300)
+    public static void theWorldRoundTheVoidIsShadowUntilItGoes(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer bob = sentry(f, 5.5, 5.5);
+        net.minecraft.core.BlockPos floor = bob.blockPosition().below();
+        var level = bob.serverLevel();
+        var real = level.getBlockState(floor);
+        check(SentryShadows.shadow(level, floor, real).is(com.kolodkingal.enhanced.registry.ModBlocks.SHADOW.get()), "a full block is a block of shadow");
+        check(SentryShadows.shadow(level, floor, Blocks.OAK_STAIRS.defaultBlockState()).is(com.kolodkingal.enhanced.registry.ModBlocks.SHADOW_STAIRS.get())
+                && SentryShadows.shadow(level, floor, Blocks.CHEST.defaultBlockState()) == null
+                && SentryShadows.shadow(level, floor, Blocks.WATER.defaultBlockState()) == null, "stairs stay stairs, a chest and water stay");
+        SentryVoid.take(bob, Powers.get(bob));
+        WolverineTests.step(helper, 30, () -> {
+            check(SentryShadows.isDark(level, floor), "the floor under him is a shadow for whoever sees it");
+            check(level.getBlockState(floor) == real, "and nothing in the world has changed");
+            SentryVoid.release(bob, Powers.get(bob));
+            WolverineTests.step(helper, 30, () -> {
+                check(!SentryShadows.isDark(level, floor) && level.getBlockState(floor) == real, "it lifts with him");
                 helper.succeed();
             }, bob);
         }, bob);
     }
 
     @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 240)
-    public static void whenItIsFullTheVoidTakesHim(GameTestHelper helper) {
+    public static void aTelepathBringsHimBackEvenWithoutPvp(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
-        ServerPlayer bob = sentry(f, 3.5, 5.5);
+        ServerPlayer bob = sentry(f, 7.5, 5.5);
+        ServerPlayer charles = f.player(2.5, FLOOR, 5.5, Power.PROFESSOR_X);
+        ServerPlayer thor = f.player(2.5, FLOOR, 8.5, Power.THOR);
         PowerData data = Powers.get(bob);
-        SentryVoid.setLevel(bob, data, 299.0F);
-        check(!data.isVoid(), "not at 299");
-        Husk husk = WolverineTests.husk(helper, 8.5, 5.5);
-        SentryVoid.use(bob, data, 2.0F);
-        check(data.isVoid() && data.voidTicks() == SentryVoid.TICKS && SentryVoid.has(bob), "the Void has him for ten minutes");
-        TestKit.sentPackets(bob);
-        WolverineTests.press(bob, 1, false);
-        check(!SentryAbilities.gazing(bob) && WolverineTests.told(bob, "message.enhanced.sentry.no_control"), "his keys do nothing");
-        WolverineTests.until(helper, 180, () -> lost(husk) >= 20.0F, () -> {
-            check(data.isVoid() && data.voidTicks() < SentryVoid.TICKS, "and it attacks what is near, by itself");
-            data.setVoid(SentryVoid.FULL, 1, bob.level().getGameTime());
-            WolverineTests.step(helper, 2, () -> {
-                check(!data.isVoid() && data.voidLevel() < 1.0F, "then he is himself, and the meter is empty: " + data.voidLevel());
-                helper.succeed();
-            }, bob);
-        }, bob);
+        SentryVoid.take(bob, data);
+        check(!SentryVoid.calm(thor, bob) && data.isVoid(), "Thor is no telepath");
+        TestKit.lookAt(charles, bob);
+        for (int key : new int[]{1, 3, 4}) {
+            SentryVoid.take(bob, data);
+            check(data.isVoid(), "the Void has him");
+            AbilityHandler.onKey(charles, key, true);
+            check(!data.isVoid(), "key " + key + " of Professor X brings him back");
+        }
+        check(!bob.hasEffect(ModEffects.SPELLBOUND) && bob.getHealth() == bob.getMaxHealth(), "and he is neither held nor hurt");
+        helper.succeed();
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 300)
+    public static void theVoidFindsItsWayRoundAWall(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer bob = sentry(f, 2.5, 5.5);
+        Husk husk = WolverineTests.husk(helper, 9.5, 5.5);
+        // a room round the husk, open at the far side only
+        for (int y = (int) FLOOR; y <= FLOOR + 3; y++) {
+            for (int i = 3; i <= 7; i++) {
+                helper.setBlock(7, y, i, Blocks.OBSIDIAN);
+            }
+            helper.setBlock(8, y, 3, Blocks.OBSIDIAN);
+            helper.setBlock(8, y, 7, Blocks.OBSIDIAN);
+        }
+        SentryVoid.take(bob, Powers.get(bob));
+        WolverineTests.until(helper, 260, () -> lost(husk) >= 15.0F, () -> helper.succeed(), bob);
+    }
+
+    // ---- Matter Manipulation ----
+
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void matterManipulationIsHalfOfBillysAndLearnedSooner(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer bob = sentry(f, 4.5, 5.5);
+        ServerPlayer billy = f.player(6.5, FLOOR, 5.5, Power.BILLY);
+        Limits half = Limits.of(bob);
+        Limits whole = Limits.of(billy);
+        check(half != null && half.limited(), "he builds, by Billy's rules");
+        check(half.side() * 2 == whole.side() && half.reach() * 2 == whole.reach() && half.repeatCopies() * 2 == whole.repeatCopies()
+                && half.magicSelect() * 2 == whole.magicSelect(), "half the side, the reach, the copies and the selection: " + half.side());
+        BuildData his = ModAttachments.BUILD_DATA.get(bob);
+        BuildData billys = ModAttachments.BUILD_DATA.get(billy);
+        check(his.matter() && !billys.matter(), "his meter goes by his own rules");
+        check(BillyMagic.top(his) * 2 == BillyMagic.top(billys) && BillyMagic.refill(his) * 2 == BillyMagic.refill(billys),
+                "half the meter, and it fills half as fast: " + BillyMagic.top(his));
+        for (int rank = 2; rank <= BillyRanks.MAX_RANK; rank++) {
+            check(BillyRanks.practiceFor(rank, true) * 4 == BillyRanks.practiceFor(rank), "rank " + rank + " needs a quarter of Billy's practice");
+        }
+        long enough = BillyRanks.practiceFor(2, true);
+        check(BillyMagic.practise(his, 0, enough).data().rank() == 2 && BillyMagic.practise(billys, 0, enough).data().rank() == 1,
+                "what teaches him a rank does not teach Billy one");
+        ModAttachments.BUILD_DATA.set(bob, BillyMagic.practise(his, 0, enough).data());
+        Powers.setPower(bob, Power.BILLY);
+        BuildData after = ModAttachments.BUILD_DATA.get(bob);
+        check(!after.matter() && after.rank() == 1 && after.practice() == enough, "as Billy he has the practice, and Billy's rank for it");
+        helper.succeed();
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void theVoidBuildsNothing(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer bob = sentry(f, 4.5, 5.5);
+        BuildMagic.setMode(bob, true);
+        check(ModAttachments.BUILD_VIEW.get(bob).active(), "Y turns it on");
+        SentryVoid.take(bob, Powers.get(bob));
+        check(!ModAttachments.BUILD_VIEW.get(bob).active(), "the Void turns it off");
+        BuildMagic.setMode(bob, true);
+        check(!ModAttachments.BUILD_VIEW.get(bob).active(), "and it stays off");
+        SentryVoid.release(bob, Powers.get(bob));
+        BuildMagic.setMode(bob, true);
+        check(ModAttachments.BUILD_VIEW.get(bob).active(), "until he is himself again");
+        BuildMagic.leaveMode(bob, false);
+        helper.succeed();
     }
 
     // ---- against players ----

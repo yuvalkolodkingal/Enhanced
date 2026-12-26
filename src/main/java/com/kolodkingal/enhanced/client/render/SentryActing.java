@@ -7,6 +7,7 @@ import com.kolodkingal.enhanced.network.SentryFxPayload;
 import com.kolodkingal.enhanced.power.Power;
 import com.kolodkingal.enhanced.power.PowerData;
 import com.kolodkingal.enhanced.power.Powers;
+import com.kolodkingal.enhanced.sentry.SentryAbilities;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -20,6 +21,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -34,6 +37,8 @@ import java.util.Map;
 public final class SentryActing {
     /** The server says every few ticks that he still looks; without that his look is over (ticks). */
     private static final int GAZE_FRESH = 16;
+    /** The rays of one Sun Beam follow each other faster than this (ticks). */
+    private static final int BEAM_FRESH = 8;
     /** How far the Void turns the player's own view in a tick (degrees). */
     private static final float TURN = 24.0F;
 
@@ -48,6 +53,7 @@ public final class SentryActing {
         /** Whom his Flying Punch is for, and when it began. */
         int punchAt = -1;
         long punchSaid = Long.MIN_VALUE / 2;
+        long beamSaid = Long.MIN_VALUE / 2;
     }
 
     private static final Map<Integer, View> VIEWS = new HashMap<>();
@@ -74,9 +80,20 @@ public final class SentryActing {
                 v.punchAt = p.targetId();
                 v.punchSaid = level.getGameTime();
             }
+            case SentryFxPayload.SPIN -> {
+            }
             default -> SentryFx.add(level, p);
         }
         GestureId gesture = SentryGestures.gestureOf(p.kind());
+        if (p.kind() == SentryFxPayload.BEAM) {
+            boolean goesOn = level.getGameTime() - v.beamSaid < BEAM_FRESH;
+            v.beamSaid = level.getGameTime();
+            if (goesOn) {
+                return; // (one gesture for the whole barrage)
+            }
+        } else if (p.kind() == SentryFxPayload.SPIN && p.targetId() < 0) {
+            return;
+        }
         if (gesture != null && level.getEntity(p.entityId()) instanceof AbstractClientPlayer player) {
             HeroAnimState s = HeroAnimator.peek(player);
             if (s != null) {
@@ -110,7 +127,7 @@ public final class SentryActing {
             PowerData data = Powers.get(player);
             boolean dark = data.isVoid();
             if (gazing(player)) {
-                smoulder(level, gazedAt(player), dark);
+                smoulder(level, player, gazedAt(player), dark);
             }
             if (dark) {
                 shadows(level, player, player == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson());
@@ -124,22 +141,48 @@ public final class SentryActing {
         }
     }
 
-    /** What burns under his look: sunlight and flames, or the Void's black smoke. */
-    private static void smoulder(ClientLevel level, @Nullable Entity target, boolean dark) {
-        if (target == null) {
+    /** What burns under his look: great flames on whom he looks at and on the ground round it, or the Void's black smoke. */
+    private static void smoulder(ClientLevel level, AbstractClientPlayer player, @Nullable Entity target, boolean dark) {
+        RandomSource r = level.random;
+        boolean less = EnhancedClientConfig.reducedMotion();
+        if (target != null) {
+            for (int i = 0; i < (less ? 1 : dark ? 3 : 6); i++) {
+                ParticleOptions what = dark ? i == 0 ? ParticleTypes.SQUID_INK : ParticleTypes.LARGE_SMOKE
+                        : i == 0 ? ParticleTypes.LAVA : i == 1 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.FLAME;
+                level.addParticle(what, target.getRandomX(0.6), target.getRandomY(), target.getRandomZ(0.6),
+                        r.nextGaussian() * 0.02, 0.03 + 0.04 * r.nextDouble(), r.nextGaussian() * 0.02);
+            }
+        }
+        if (dark) {
             return;
         }
-        RandomSource r = level.random;
-        int n = EnhancedClientConfig.reducedMotion() ? 1 : 3;
-        for (int i = 0; i < n; i++) {
-            ParticleOptions what = dark ? i == 0 ? ParticleTypes.SQUID_INK : ParticleTypes.LARGE_SMOKE : i == 0 ? ParticleTypes.LAVA : ParticleTypes.FLAME;
-            level.addParticle(what, target.getRandomX(0.6), target.getRandomY(), target.getRandomZ(0.6),
-                    r.nextGaussian() * 0.02, 0.03 + 0.04 * r.nextDouble(), r.nextGaussian() * 0.02);
+        Vec3 at;
+        if (target != null) {
+            at = target.position();
+        } else {
+            Vec3 eyes = player.getEyePosition();
+            HitResult hit = level.clip(new ClipContext(eyes, eyes.add(player.getLookAngle().scale(SentryAbilities.GAZE_RANGE)),
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
+            if (hit.getType() != HitResult.Type.BLOCK) {
+                return;
+            }
+            at = hit.getLocation();
+        }
+        // (a fire as high as a man, all over the ground that melts)
+        for (int i = 0; i < (less ? 4 : 16); i++) {
+            float a = r.nextFloat() * Mth.TWO_PI;
+            double out = 3.2 * Math.sqrt(r.nextDouble());
+            level.addParticle(i % 8 == 0 ? ParticleTypes.LAVA : i % 8 == 1 ? ParticleTypes.CAMPFIRE_COSY_SMOKE : ParticleTypes.FLAME,
+                    at.x + Mth.cos(a) * out, at.y + 0.1 + 0.4 * r.nextDouble(), at.z + Mth.sin(a) * out,
+                    -Mth.cos(a) * 0.02, 0.06 + 0.16 * r.nextDouble() * (1.0 - out / 4.5), -Mth.sin(a) * 0.02);
         }
     }
 
-    /** The shadows that pour off the Void, round him and behind him: his own black figure stays clear. */
+    /** The shadows that pour off the Void where it stands (3.40: none as it flies or runs, they hung behind it like a black tail). */
     private static void shadows(ClientLevel level, AbstractClientPlayer player, boolean ownEyes) {
+        if (player.getPosition(1.0F).distanceToSqr(player.xo, player.yo, player.zo) > 0.003) {
+            return;
+        }
         RandomSource r = level.random;
         if (ownEyes || EnhancedClientConfig.reducedMotion() ? player.tickCount % 3 != 0 : player.tickCount % 3 == 2) {
             return;
@@ -215,6 +258,17 @@ public final class SentryActing {
                     float dy = 0.5F * (1.0F - down) - 0.04F * down;
                     m.add(g, -0.24F, dy, 0.24F * down, -70 + 62 * down, 14, 0);
                     o.add(g, -0.24F, dy, 0.24F * down, -70 + 62 * down, 14, 0);
+                }
+                case SENTRY_SPIN -> {
+                    float up = step(1.0F, 6.0F, slot.t) * (1.0F - step(42.0F, 45.0F, slot.t));
+                    float a = slot.t * (0.45F + slot.t * 0.012F);
+                    m.add(g, -0.2F * up + 0.14F * up * Mth.cos(a), 0.34F * up, 0.16F * up * Mth.sin(a), -78 * up, 14 * up * Mth.sin(a), 0);
+                }
+                case SENTRY_BEAM -> {
+                    float in = step(0.0F, 3.0F, slot.t);
+                    float kick = in * 0.03F * Mth.sin(slot.t * 3.1F);
+                    m.add(g, -0.2F * in, 0.12F * in + kick, -0.16F * in, 4 * in, 12 * in, 0);
+                    o.add(g, -0.2F * in, 0.12F * in - kick, -0.16F * in, 4 * in, 12 * in, 0);
                 }
                 case SENTRY_VOID -> {
                     float in = step(0.0F, 5.0F, slot.t) * (1.0F - step(16.0F, 20.0F, slot.t));

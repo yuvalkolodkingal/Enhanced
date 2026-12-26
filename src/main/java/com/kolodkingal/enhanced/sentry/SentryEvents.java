@@ -4,12 +4,15 @@ import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.platform.event.ExplosionKnockbackEvent;
 import com.kolodkingal.enhanced.platform.event.LivingDamageEvent;
 import com.kolodkingal.enhanced.platform.event.LivingIncomingDamageEvent;
+import com.kolodkingal.enhanced.platform.event.MobEffectEvent;
 import com.kolodkingal.enhanced.platform.event.Priority;
+import com.kolodkingal.enhanced.platform.event.ServerTickEvent;
 import com.kolodkingal.enhanced.platform.event.Subscribe;
 import com.kolodkingal.enhanced.platform.event.Subscriber;
 import com.kolodkingal.enhanced.power.PowerData;
 import com.kolodkingal.enhanced.power.Powers;
 import com.kolodkingal.enhanced.registry.ModDamageTypes;
+import com.kolodkingal.enhanced.registry.ModEffects;
 import com.kolodkingal.enhanced.registry.ModTags;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,6 +27,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * The Sentry's body in a fight (3.37): guns and bombs do nothing to him, a weapon that strikes him wears out seven times as
  * fast, his own blows land even on who has phased out of reach, and the powers of a mind hurt him three times as much.
@@ -34,6 +40,8 @@ public final class SentryEvents {
     public static final int MIND_WEAKNESS = 3;
     /** How many times faster a weapon wears out on him. */
     public static final int WEAPON_WEAR = 7;
+    /** Those a telepath's hold has just brought back from the Void: let go at the end of the tick. */
+    private static final List<ServerPlayer> CALMED = new ArrayList<>();
 
     @Subscribe(priority = Priority.HIGH)
     public static void onIncoming(LivingIncomingDamageEvent event) {
@@ -45,6 +53,14 @@ public final class SentryEvents {
             return;
         }
         PowerData data = Powers.get(player);
+        if (source.is(ModDamageTypes.MIND_BLAST) && SentryVoid.calm(source.getEntity(), player)) {
+            event.setCanceled(true); // (3.40: a telepath's blast finds him in there, and wakes him)
+            return;
+        }
+        if (data.isVoid() && SentryVoid.coming(data)) {
+            event.setCanceled(true); // (3.40: while it comes over him nothing hurts him)
+            return;
+        }
         if (ofTheMind(source)) {
             if (data.has(HeroAbility.SENTRY_VOID)) {
                 event.setAmount(event.getAmount() * MIND_WEAKNESS);
@@ -56,9 +72,40 @@ public final class SentryEvents {
             bounced(player);
             return;
         }
-        if (source.is(DamageTypeTags.IS_FALL) && SentryAbilities.landsSoftly(player)) {
+        if (source.is(DamageTypeTags.IS_FALL) && SentryAbilities.landsSoftly(player) || SentryAbilities.swings(player, source.getEntity())
+                || data.isVoid() && SentryVoid.slips(player, source)) {
             event.setCanceled(true);
         }
+    }
+
+    /** (3.40) A blow that would leave him with less than a heart and a half leaves him that, and the Void takes him. */
+    @Subscribe(priority = Priority.LOW)
+    public static void onHarm(LivingDamageEvent.Pre event) {
+        if (event.getEntity() instanceof ServerPlayer player && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            float shield = player.getAbsorptionAmount();
+            float loss = event.getNewDamage() - shield;
+            float spared = loss <= 0.0F ? loss : SentryVoid.spared(player, Powers.get(player), loss);
+            if (spared != loss) {
+                event.setNewDamage(shield + spared);
+            }
+        }
+    }
+
+    /** (3.40) A telepath who holds the Void still reaches the Sentry in it. */
+    @Subscribe
+    public static void onHeld(MobEffectEvent.Added event) {
+        if (event.getEffectInstance().is(ModEffects.SPELLBOUND) && event.getEffectSource() != null
+                && SentryVoid.calm(event.getEffectSource(), event.getEntity())) {
+            CALMED.add((ServerPlayer) event.getEntity());
+        }
+    }
+
+    /** (3.40) The shadows round the Void spread, and lift; and who was brought back is held no longer. */
+    @Subscribe
+    public static void onServerTick(ServerTickEvent.Post event) {
+        SentryShadows.tick(event.getServer());
+        CALMED.forEach(p -> p.removeEffect(ModEffects.SPELLBOUND));
+        CALMED.clear();
     }
 
     /** A bomb does not throw him either. */

@@ -255,7 +255,7 @@ public final class BuildCommands {
 
     /** Billy's rank and practice; with {@code rank} (1 to 4) sets it: the practice that rank's threshold, the meter full at its new top. */
     private static int rank(CommandSourceStack source, ServerPlayer target, int rank) {
-        if (!Powers.get(target).has(HeroAbility.BILLY_BUILD_MAGIC)) { // (Billy, or 3.4 a custom hero with his Build Magic)
+        if (!Powers.get(target).has(HeroAbility.BILLY_BUILD_MAGIC) && !com.kolodkingal.enhanced.sentry.SentryMatter.builds(Powers.get(target))) { // (Billy, or 3.4 a custom hero with his Build Magic)
             source.sendFailure(Component.translatable("commands.enhanced.build.not_billy", target.getDisplayName()));
             return 0;
         }
@@ -268,12 +268,12 @@ public final class BuildCommands {
         }
         BuildData now = data;
         source.sendSuccess(() -> Component.translatable("commands.enhanced.build.rank", target.getDisplayName(),
-                Component.translatable(BillyRanks.nameKey(BillyRanks.rank(now))), BillyRanks.rank(now), BillyMagic.meter(now, time)), false);
+                Component.translatable(BillyRanks.nameKey(BillyRanks.rank(now), now.matter())), BillyRanks.rank(now), BillyMagic.meter(now, time)), false);
         return BillyRanks.rank(data);
     }
 
     private static int meter(CommandSourceStack source, ServerPlayer target, int value) {
-        if (!Powers.get(target).has(HeroAbility.BILLY_BUILD_MAGIC)) { // (Billy, or 3.4 a custom hero with his Build Magic)
+        if (!Powers.get(target).has(HeroAbility.BILLY_BUILD_MAGIC) && !com.kolodkingal.enhanced.sentry.SentryMatter.builds(Powers.get(target))) { // (Billy, or 3.4 a custom hero with his Build Magic)
             source.sendFailure(Component.translatable("commands.enhanced.build.not_billy", target.getDisplayName()));
             return 0;
         }

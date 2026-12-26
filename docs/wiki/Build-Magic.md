@@ -16,7 +16,7 @@ The two heroes have the same **eleven spells** and the same keys. What differs i
 * **Tap Y** (let go at once): build mode on, or off. When it is on, your crown glows (Billy) or your eyes glow (Wanda), sparks gather at your fingers, and a strip of little mouse pictures appears at the bottom right.
 * **Hold Y** (a third of a second): the **Spell Wheel**, a ring of eleven big pictures (see [below](#the-spell-wheel)). Out of build mode, holding Y turns it on first.
 
-Only the Scarlet Witch and Billy have it. For every other hero Y does nothing.
+The [Sentry](Sentry#matter-manipulation) has it too, as **Matter Manipulation**: gold, at half of Billy's strength, with ranks that come sooner (3.40). Beside them only the Scarlet Witch and Billy have it. For every other hero Y does nothing.
 
 Build mode turns off by itself when you die or respawn, change your power, go to Spectator or Adventure mode, or log out. A change of dimension keeps it on (but you let go of your box). Everything else you can do (flying with **G**, fighting with **R** and **B**) works in build mode too.
 

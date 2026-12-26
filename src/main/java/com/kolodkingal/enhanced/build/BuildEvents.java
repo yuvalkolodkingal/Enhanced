@@ -95,6 +95,7 @@ public final class BuildEvents {
                 history.left(-1);
                 history.told(); // (the lines above said what the session knew; those read from the disk say theirs when they come)
             }
+            BuildMagic.keepMatter(player); // (3.40: a Sentry saved before he had Matter Manipulation)
             BuildMagic.settleOwed(player);
             BuildMagic.sync(player.server, player.getUUID());
         }

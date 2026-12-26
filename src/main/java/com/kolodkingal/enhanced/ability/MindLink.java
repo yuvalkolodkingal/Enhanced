@@ -250,6 +250,9 @@ public final class MindLink {
         if (isLinked(xavier)) {
             return false;
         }
+        if (com.kolodkingal.enhanced.sentry.SentryVoid.calm(xavier, target)) { // (3.40: he does not steer the Void, he ends it)
+            return false;
+        }
         String refusal = refusal(xavier, target);
         if (refusal != null) {
             xavier.displayClientMessage(Component.translatable(refusal), true);

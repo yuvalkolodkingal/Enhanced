@@ -2,6 +2,8 @@ package com.kolodkingal.enhanced.sentry;
 
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.ability.AreaTargets;
+import com.kolodkingal.enhanced.ability.BeamFire;
+import com.kolodkingal.enhanced.ability.BlockRights;
 import com.kolodkingal.enhanced.ability.FireStops;
 import com.kolodkingal.enhanced.ability.MjolnirPin;
 import com.kolodkingal.enhanced.ability.PowerTicker;
@@ -15,10 +17,12 @@ import com.kolodkingal.enhanced.platform.net.Net;
 import com.kolodkingal.enhanced.power.PowerData;
 import com.kolodkingal.enhanced.protect.Shelters;
 import com.kolodkingal.enhanced.registry.ModDamageTypes;
+import com.kolodkingal.enhanced.registry.ModEffects;
 import com.kolodkingal.enhanced.registry.ModTags;
 import com.kolodkingal.enhanced.spellbook.WitchLevels;
 import com.kolodkingal.enhanced.thanos.StonePowers;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -28,6 +32,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -35,8 +40,14 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,15 +58,18 @@ import java.util.UUID;
 /**
  * The Sentry (3.37), server side:
  * <ul>
- * <li>R, held, the Sun Gaze: there is no beam; whatever he looks at is hurt and burns;</li>
+ * <li>R, held, the Sun Gaze: there is no beam; whatever he looks at is hurt and burns, and the ground there turns to magma
+ * and great flames (3.40);</li>
+ * <li>Sneak + R (3.40), the Sun Beam: a barrage of light that hurts a little and blinds for three seconds;</li>
  * <li>G, his flight, the fastest there is;</li>
  * <li>V, telekinesis: the thing simply rises ({@link Telekinesis.Mode#SENTRY});</li>
  * <li>B, the Flying Punch: he flies at the enemy, one blow sends it up into the sky, he is behind it there, and another
  * smashes it into the ground;</li>
- * <li>N is empty.</li>
+ * <li>N (3.40), the Spin Grab: he takes hold of the enemy, swings it round over his head like a lasso, and throws it into the
+ * ground.</li>
  * </ul>
- * Immense strength and a skin as hard as netherite ({@link #applyBody}); what does nothing to him, what breaks on him and what
- * his blows reach is {@link SentryEvents}'. Every use of a power fills the Void's meter ({@link SentryVoid}). Numbers are
+ * Immense strength and a skin as hard as netherite ({@link #applyBody}), and wounds that close fast ({@link #mend}); what does nothing to him, what breaks on him and what
+ * his blows reach is {@link SentryEvents}'. What takes him when he is almost dead is {@link SentryVoid}. Numbers are
  * constants (no config section).
  */
 public final class SentryAbilities {
@@ -77,10 +91,43 @@ public final class SentryAbilities {
     public static final double GAZE_RANGE = 40.0;
     /** The look must rest on the enemy; it hurts it once in this many ticks. */
     public static final int GAZE_EVERY = 10;
-    public static final float GAZE_DAMAGE = 4.0F;
-    public static final int GAZE_FIRE = 6;
+    public static final float GAZE_DAMAGE = 7.0F;
+    public static final int GAZE_FIRE = 10;
     public static final int GAZE_LONGEST = 200;
-    public static final int GAZE_REST = 40;
+    /** Seven seconds. */
+    public static final int GAZE_REST = 140;
+    /** How far round where he looks the ground turns to magma, and how far it burns. */
+    private static final int MAGMA_RADIUS = 2;
+    private static final int FIRE_RADIUS = 4;
+    /** The hardest ground that melts (obsidian does not). */
+    private static final float MELTS = 8.0F;
+
+    // ---- Sneak + R: the beam ----
+    public static final double BEAM_RANGE = 40.0;
+    public static final int BEAM_TICKS = 20;
+    /** A ray in this many ticks; each hurts so much. */
+    public static final int BEAM_EVERY = 2;
+    public static final float BEAM_DAMAGE = 0.8F;
+    /** Three seconds. */
+    public static final int BLIND_TICKS = 60;
+    public static final int BEAM_REST = 160;
+
+    // ---- N: the spin ----
+    public static final double SPIN_RANGE = 6.0;
+    public static final int SPIN_REST = 200;
+    /** Lifting it over his head, and swinging it round there. */
+    public static final int LIFT_TICKS = 8;
+    public static final int SPIN_TICKS = 44;
+    private static final double SPIN_SLOW = 0.3;
+    private static final double SPIN_FAST = 0.95;
+    public static final float SLAM_DAMAGE = 30.0F;
+    public static final float SLAM_NEAR = 12.0F;
+    public static final double SLAM_RADIUS = 6.0;
+
+    // ---- the body heals ----
+    /** A health point in so many ticks, beside what everybody heals; and while the Void has him. */
+    public static final int MEND_EVERY = 20;
+    public static final int VOID_MEND_EVERY = 10;
     /** The ticks between the words to the clients that he still looks. */
     static final int GAZE_KEEP = 5;
 
@@ -105,14 +152,11 @@ public final class SentryAbilities {
     /** No fall hurts him so long after a punch. */
     private static final int SOFT_LANDING = 100;
 
-    // ---- what a use costs him on the Void's meter ----
-    static final float GAZE_COST = 0.25F; // (a tick)
-    static final float HOLD_COST = 8.0F;
-    static final float PUNCH_COST = 20.0F;
-    static final float FLIGHT_COST = 2.0F;
-
     /** The parts of the Flying Punch. */
     public enum Punch { NONE, DASH, RISE, FALL }
+
+    /** The parts of the Spin Grab. */
+    public enum Spin { NONE, SPIN, THROWN }
 
     private static final class State {
         /** The game time his gaze began, or -1. */
@@ -130,6 +174,16 @@ public final class SentryAbilities {
         /** The way he struck it, level. */
         Vec3 way = Vec3.ZERO;
         long softUntil = Long.MIN_VALUE;
+
+        /** The game time the Sun Beam began, or -1. */
+        long beaming = -1L;
+
+        Spin spin = Spin.NONE;
+        int spinTicks;
+        double angle;
+        @Nullable
+        LivingEntity swung;
+        Vec3 thrown = Vec3.ZERO;
     }
 
     private static final Map<UUID, State> STATES = new HashMap<>();
@@ -151,35 +205,33 @@ public final class SentryAbilities {
             return;
         }
         switch (ability) {
-            case 1 -> startGaze(player, data);
-            case 2 -> {
-                PowerTicker.toggleFlight(player);
-                if (player.getAbilities().flying) {
-                    SentryVoid.use(player, data, FLIGHT_COST);
+            case 1 -> {
+                if (alt && data.has(HeroAbility.SENTRY_BEAM)) {
+                    startBeam(player, data);
+                } else {
+                    startGaze(player, data);
                 }
             }
+            case 2 -> PowerTicker.toggleFlight(player);
             case 3 -> hold(player, data, alt);
             case 4 -> punch(player, data);
+            case 5 -> spin(player, data);
             default -> {
             }
         }
     }
 
-    /** V: his telekinesis; what it takes hold of costs him. */
+    /** V: his telekinesis. */
     private static void hold(ServerPlayer player, PowerData data, boolean alt) {
-        if (!data.has(HeroAbility.SENTRY_TELEKINESIS)) {
-            return;
-        }
-        boolean held = Telekinesis.isHolding(player);
-        Telekinesis.press(player, Telekinesis.Mode.SENTRY, alt);
-        if (!held && Telekinesis.isHolding(player)) {
-            SentryVoid.use(player, data, HOLD_COST);
+        if (data.has(HeroAbility.SENTRY_TELEKINESIS)) {
+            Telekinesis.press(player, Telekinesis.Mode.SENTRY, alt);
         }
     }
 
     // ---- every tick ----
 
     static void tick(ServerPlayer player, PowerData data) {
+        mend(player, data);
         State state = STATES.get(player.getUUID());
         if (state == null) {
             return;
@@ -189,6 +241,20 @@ public final class SentryAbilities {
         }
         if (state.punch != Punch.NONE) {
             punching(player, data, state);
+        }
+        if (state.beaming >= 0L) {
+            beam(player, data, state);
+        }
+        if (state.spin != Spin.NONE) {
+            spinning(player, data, state);
+        }
+    }
+
+    /** His wounds close faster than anybody's, and faster still while the Void has him. */
+    private static void mend(ServerPlayer player, PowerData data) {
+        if (data.has(HeroAbility.SENTRY_HEAL) && player.isAlive() && player.getHealth() < player.getMaxHealth()
+                && player.tickCount % (data.isVoid() ? VOID_MEND_EVERY : MEND_EVERY) == 0) {
+            player.heal(1.0F);
         }
     }
 
@@ -252,13 +318,62 @@ public final class SentryAbilities {
         LivingEntity target = hit != null && hit.getEntity() instanceof LivingEntity living ? living : null;
         long since = now - state.gazing;
         look(player, state, target, now);
-        if (target != null && since % GAZE_EVERY == 0) {
-            burn(player, target);
+        if (since % GAZE_EVERY == 0) {
+            if (target != null) {
+                burn(player, target);
+            }
+            melt(player, target);
         }
         if (since % 20 == 0) {
             sound(player, SoundEvents.FIRE_AMBIENT, 0.8F, 0.6F);
         }
-        SentryVoid.use(player, data, GAZE_COST);
+    }
+
+    /** The ground he looks at, or the ground under whom he looks at, turns to magma, and burns all round. */
+    private static void melt(ServerPlayer player, @Nullable LivingEntity target) {
+        ServerLevel level = player.serverLevel();
+        BlockPos ground = null;
+        if (target != null) {
+            for (int down = 1; down <= 3 && ground == null; down++) {
+                BlockPos under = target.blockPosition().below(down);
+                ground = level.getBlockState(under).isCollisionShapeFullBlock(level, under) ? under : null;
+            }
+        } else {
+            Vec3 eyes = player.getEyePosition();
+            BlockHitResult hit = level.clip(new ClipContext(eyes, eyes.add(player.getLookAngle().scale(GAZE_RANGE)),
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
+            ground = hit.getType() == HitResult.Type.BLOCK && level.getFluidState(hit.getBlockPos()).isEmpty() ? hit.getBlockPos() : null;
+        }
+        if (ground == null || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                || Shelters.keepsOut(level, player, player.getEyePosition(), ground)) {
+            return;
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(ground.offset(-MAGMA_RADIUS, -1, -MAGMA_RADIUS), ground.offset(MAGMA_RADIUS, 1, MAGMA_RADIUS))) {
+            double far = Math.hypot(pos.getX() - ground.getX(), pos.getZ() - ground.getZ());
+            if (far > MAGMA_RADIUS + 0.3 || level.getBlockState(pos.above()).isCollisionShapeFullBlock(level, pos.above())) {
+                continue; // (only what is open to his look)
+            }
+            BlockState state = level.getBlockState(pos);
+            float hard = state.getDestroySpeed(level, pos);
+            if (!state.is(Blocks.MAGMA_BLOCK) && hard >= 0.0F && hard <= MELTS && !state.hasBlockEntity() && state.getFluidState().isEmpty()
+                    && state.isCollisionShapeFullBlock(level, pos) && BlockRights.mayBlast(player, level, pos)) {
+                level.setBlockAndUpdate(pos.immutable(), Blocks.MAGMA_BLOCK.defaultBlockState());
+            }
+        }
+        for (int i = 0; i < 14; i++) {
+            int dx = level.random.nextInt(FIRE_RADIUS * 2 + 1) - FIRE_RADIUS;
+            int dz = level.random.nextInt(FIRE_RADIUS * 2 + 1) - FIRE_RADIUS;
+            if (dx * dx + dz * dz > FIRE_RADIUS * FIRE_RADIUS + 1) {
+                continue;
+            }
+            for (int dy = 2; dy >= -1; dy--) {
+                BlockPos at = ground.offset(dx, dy, dz);
+                if (level.isEmptyBlock(at) && !level.isEmptyBlock(at.below())) {
+                    BeamFire.place(player, level, at);
+                    break;
+                }
+            }
+        }
     }
 
     /** Tells everyone near whom he looks at, when that changes and every few ticks. */
@@ -316,11 +431,161 @@ public final class SentryAbilities {
         return state != null && state.gazing >= 0L;
     }
 
+    // ---- Sneak + R: the Sun Beam ----
+
+    private static void startBeam(ServerPlayer player, PowerData data) {
+        State state = state(player);
+        long now = player.level().getGameTime();
+        if (state.beaming >= 0L || !data.isReady(HeroAbility.SENTRY_BEAM, now)) {
+            return;
+        }
+        stopGaze(player, data, false);
+        data.startCooldown(HeroAbility.SENTRY_BEAM, now, BEAM_REST);
+        state.beaming = now;
+        sound(player, SoundEvents.BEACON_POWER_SELECT, 1.0F, 1.6F);
+    }
+
+    /** One tick of the barrage: ray after ray of light where he looks; whom one strikes sees nothing for three seconds after. */
+    private static void beam(ServerPlayer player, PowerData data, State state) {
+        long since = player.level().getGameTime() - state.beaming;
+        if (since >= BEAM_TICKS || !player.isAlive() || player.isSpectator() || !data.has(HeroAbility.SENTRY_BEAM)) {
+            state.beaming = -1L;
+            return;
+        }
+        if (since % BEAM_EVERY != 0) {
+            return;
+        }
+        ServerLevel level = player.serverLevel();
+        Vec3 eyes = player.getEyePosition();
+        EntityHitResult hit = Raycasts.entity(player, BEAM_RANGE, 0.5, e -> victim(player, e), 1.0F);
+        LivingEntity target = hit != null && hit.getEntity() instanceof LivingEntity living ? living : null;
+        Vec3 end = target != null ? Shelters.middle(target) : level.clip(new ClipContext(eyes, eyes.add(player.getLookAngle().scale(BEAM_RANGE)),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
+        WandaAbilities.ShieldStop wall = WandaAbilities.shieldAcross(level, player, eyes, end, 1.0F);
+        if (wall != null) {
+            WandaAbilities.pay(wall, player, BEAM_DAMAGE);
+            end = wall.point();
+            target = null;
+        }
+        fx(player, SentryFxPayload.BEAM, target == null ? -1 : target.getId(), end);
+        sound(player, SoundEvents.AMETHYST_BLOCK_CHIME, 0.9F, 1.5F + 0.4F * level.random.nextFloat());
+        if (target != null && !FireStops.heldUp(target, eyes) && !Shelters.stops(player, eyes, target, BEAM_DAMAGE)
+                && StonePowers.hurt(level, player, target, ModDamageTypes.SUN_GAZE, BEAM_DAMAGE, null)) {
+            target.addEffect(new MobEffectInstance(ModEffects.SUN_BLIND, BLIND_TICKS, 0, false, false, true), player);
+        }
+    }
+
+    // ---- N: the Spin Grab ----
+
+    private static void spin(ServerPlayer player, PowerData data) {
+        long now = player.level().getGameTime();
+        State state = state(player);
+        if (!data.has(HeroAbility.SENTRY_SPIN) || !data.isReady(HeroAbility.SENTRY_SPIN, now) || state.spin != Spin.NONE || state.punch != Punch.NONE) {
+            return;
+        }
+        EntityHitResult hit = Raycasts.entity(player, SPIN_RANGE, 0.6, e -> victim(player, e), 1.0F);
+        if (hit == null || !(hit.getEntity() instanceof LivingEntity target)) {
+            player.displayClientMessage(Component.translatable("message.enhanced.sentry.no_grab").withStyle(ChatFormatting.GOLD), true);
+            return;
+        }
+        if (!flies(target)) {
+            player.displayClientMessage(Component.translatable("message.enhanced.sentry.too_heavy").withStyle(ChatFormatting.GOLD), true);
+            return;
+        }
+        data.startCooldown(HeroAbility.SENTRY_SPIN, now, SPIN_REST);
+        if (!Shelters.stops(player, target, 0.0F)) {
+            startSpin(player, target);
+        }
+    }
+
+    /** He takes hold of {@code target}. */
+    static void startSpin(ServerPlayer player, LivingEntity target) {
+        State state = state(player);
+        endGaze(player);
+        if (target.isPassenger()) {
+            target.stopRiding();
+        }
+        Vec3 to = target.position().subtract(player.position());
+        state.spin = Spin.SPIN;
+        state.spinTicks = 0;
+        state.swung = target;
+        state.angle = Math.atan2(to.z, to.x);
+        fx(player, SentryFxPayload.SPIN, target.getId(), player.position());
+        sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2F, 0.6F);
+    }
+
+    /** Whether he swings somebody round his head now (or has just thrown it, and it has not struck the ground). */
+    public static boolean spinning(ServerPlayer player) {
+        State state = STATES.get(player.getUUID());
+        return state != null && state.spin != Spin.NONE;
+    }
+
+    /** Whether {@code e} is in his hand now: it cannot strike him from there. */
+    static boolean swings(ServerPlayer player, @Nullable Entity e) {
+        State state = STATES.get(player.getUUID());
+        return state != null && e != null && state.spin == Spin.SPIN && state.swung == e;
+    }
+
+    static void endSpin(ServerPlayer player) {
+        State state = STATES.get(player.getUUID());
+        if (state != null && state.spin != Spin.NONE) {
+            if (state.spin == Spin.SPIN) {
+                fx(player, SentryFxPayload.SPIN, -1, player.position());
+            }
+            state.spin = Spin.NONE;
+            state.swung = null;
+        }
+    }
+
+    private static void spinning(ServerPlayer player, PowerData data, State state) {
+        LivingEntity target = state.swung;
+        if (target == null || !target.isAlive() || target.level() != player.level() || !player.isAlive() || !data.has(HeroAbility.SENTRY_SPIN)
+                || !victim(player, target) || target.distanceTo(player) > 24.0F) {
+            endSpin(player);
+            return;
+        }
+        state.spinTicks++;
+        if (state.spin == Spin.THROWN) {
+            boolean down = state.spinTicks > 1 && (target.onGround() || target.verticalCollision || target.isInWater());
+            if (!down && state.spinTicks < FALL_TICKS) {
+                throwAt(target, state.thrown);
+                return;
+            }
+            crash(player, target, SLAM_DAMAGE, SLAM_NEAR, SLAM_RADIUS);
+            endSpin(player);
+            return;
+        }
+        if (state.spinTicks >= SPIN_TICKS) {
+            // down before him, with everything he has
+            Vec3 look = player.getLookAngle().multiply(1.0, 0.0, 1.0);
+            look = look.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : look.normalize();
+            Vec3 there = player.position().add(look.scale(3.5)).subtract(0.0, 1.5, 0.0);
+            Vec3 way = there.subtract(target.position()).normalize();
+            state.thrown = new Vec3(way.x * 1.4, -2.8, way.z * 1.4);
+            state.spin = Spin.THROWN;
+            state.spinTicks = 0;
+            throwAt(target, state.thrown);
+            fx(player, SentryFxPayload.SMASH, target.getId(), Shelters.middle(target));
+            sound(player, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.6F, 0.6F);
+            return;
+        }
+        double in = Math.min(1.0, (double) state.spinTicks / LIFT_TICKS);
+        double k = (double) state.spinTicks / SPIN_TICKS;
+        state.angle += SPIN_SLOW + (SPIN_FAST - SPIN_SLOW) * k;
+        double out = 1.5 + target.getBbWidth() * 0.5 + 0.5 * k;
+        Vec3 place = player.position().add(Math.cos(state.angle) * out, player.getBbHeight() * in + 0.45 * in, Math.sin(state.angle) * out);
+        Vec3 way = place.subtract(target.position());
+        throwAt(target, way.length() > 3.5 ? way.normalize().scale(3.5) : way);
+        if (state.spinTicks % 5 == 0) {
+            sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 0.6F + 0.6F * (float) k);
+        }
+    }
+
     // ---- B: the Flying Punch ----
 
     private static void punch(ServerPlayer player, PowerData data) {
         long now = player.level().getGameTime();
-        if (!data.has(HeroAbility.SENTRY_PUNCH) || !data.isReady(HeroAbility.SENTRY_PUNCH, now) || state(player).punch != Punch.NONE) {
+        if (!data.has(HeroAbility.SENTRY_PUNCH) || !data.isReady(HeroAbility.SENTRY_PUNCH, now) || state(player).punch != Punch.NONE || spinning(player)) {
             return;
         }
         EntityHitResult hit = Raycasts.entity(player, PUNCH_RANGE, 0.6, e -> victim(player, e), 1.0F);
@@ -330,7 +595,6 @@ public final class SentryAbilities {
         }
         data.startCooldown(HeroAbility.SENTRY_PUNCH, now, PUNCH_REST);
         startPunch(player, target);
-        SentryVoid.use(player, data, PUNCH_COST);
     }
 
     /** He goes for {@code target}. */
@@ -490,18 +754,24 @@ public final class SentryAbilities {
             throwAt(target, falling(state));
             return;
         }
+        crash(player, target, GROUND_DAMAGE, CRASH_DAMAGE, CRASH_RADIUS);
+        endPunch(player, state);
+    }
+
+    /** It strikes the ground: so much for it, and so much for whoever stands near. */
+    private static void crash(ServerPlayer player, LivingEntity target, float damage, float around, double radius) {
         ServerLevel level = player.serverLevel();
         Vec3 at = target.position();
         fx(player, SentryFxPayload.CRASH, target.getId(), at);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.2F, 0.8F);
-        blow(player, target, GROUND_DAMAGE);
-        for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(CRASH_RADIUS),
-                e -> e != target && victim(player, e) && e.position().distanceTo(at) <= CRASH_RADIUS)) {
-            if (blow(player, near, CRASH_DAMAGE)) {
+        target.resetFallDistance(); // (the crash is the blow's, not the fall's)
+        blow(player, target, damage);
+        for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(radius),
+                e -> e != target && victim(player, e) && e.position().distanceTo(at) <= radius)) {
+            if (blow(player, near, around)) {
                 StonePowers.shove(near, at, 1.0, 0.45, player);
             }
         }
-        endPunch(player, state);
     }
 
     /** A blow of his fists, unless a shield stops it. */

@@ -1000,9 +1000,9 @@ public enum HeroAbility implements CatalogEntry {
     SHANG_CHI_CATCH(SHANG_CHI_WHIP, "ring_catch", variant(SHANG_CHI_WHIP).icon("minecraft:chain")),
 
     // ===== the sentry (3.37) =====
-    // (G is his flight, the Flight module's. Every use of a power fills the Void's meter, for who has SENTRY_VOID: sentry/SentryVoid.)
+    // (G is his flight, the Flight module's. When he is almost dead the Void takes who has SENTRY_VOID: sentry/SentryVoid.)
     /** R, held: whatever he looks at burns; there is no beam. */
-    SENTRY_GAZE(Power.SENTRY, 1, "sun_gaze", hold().cost(3).group(Group.ENERGY).icon("minecraft:sunflower")),
+    SENTRY_GAZE(Power.SENTRY, 1, "sun_gaze", hold().alt(Act.PRESS).cost(3).group(Group.ENERGY).icon("minecraft:sunflower")),
     /** V: things simply rise where he looks, and fly where he throws them. */
     SENTRY_TELEKINESIS(Power.SENTRY, 3, "telekinesis", press().cost(2).group(Group.MIND).icon("minecraft:end_rod")
             .res(Resource.GRIP).family(Family.TELEKINESIS)),
@@ -1016,8 +1016,17 @@ public enum HeroAbility implements CatalogEntry {
     SENTRY_BREAKER(Power.SENTRY, 0, "weapon_breaker", body().cost(1).group(Group.BODY).icon("minecraft:anvil")),
     /** His blows land even on who has phased out of reach (Vision). */
     SENTRY_REACH(Power.SENTRY, 0, "phase_breaker", body().cost(1).group(Group.BODY).icon("minecraft:tinted_glass")),
-    /** The Void's meter: every power fills it; full, the Void takes him for ten minutes. And his mind is an open door. */
-    SENTRY_VOID(Power.SENTRY, 0, "the_void", body().cost(1).group(Group.BODY).icon("minecraft:wither_rose"));
+    /** At a heart and a half the Void takes him, for two and a half minutes. And his mind is an open door. */
+    SENTRY_VOID(Power.SENTRY, 0, "the_void", body().cost(1).group(Group.BODY).icon("minecraft:wither_rose")),
+    /** (3.40) N: he swings the enemy round over his head like a lasso, and throws it into the ground. */
+    SENTRY_SPIN(Power.SENTRY, 5, "spin_grab", press().cost(3).group(Group.BODY).icon("minecraft:lead")),
+    /** (3.40) Sneak + R: a barrage of light that blinds. */
+    SENTRY_BEAM(SENTRY_GAZE, "sun_beam", variant(SENTRY_GAZE).icon("minecraft:glowstone_dust")),
+    /** Matter Manipulation: the sixth key (Y), Billy's Build Magic at half of its strength (sentry/SentryMatter). */
+    SENTRY_MATTER(Power.SENTRY, 6, "matter_manipulation", press().cost(2).group(Group.ELEMENT).icon("minecraft:gold_block")
+            .blocks().res(Resource.BUILD)),
+    /** (3.40) His wounds close faster than anybody's. */
+    SENTRY_HEAL(Power.SENTRY, 0, "fast_healing", body().cost(2).group(Group.BODY).icon("minecraft:glistering_melon_slice"));
 
     /** The table's short names of how a Sneak variant acts (the generic modules' kinds). */
     private static final class Act {

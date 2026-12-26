@@ -51,21 +51,19 @@ public final class PowerData {
     private String form = "";
     /** (3.23) Rogue: the powers she has absorbed and the one on her keys ({@code rogue.RogueState}); saved and synced. */
     private String rogue = "";
-    /** (3.37) The Sentry: how full of the Void he is, and how long it still has him ({@code sentry.SentryVoid}); saved and synced. */
+    /** (3.37) The Sentry: how long the Void still has him ({@code sentry.SentryVoid}); saved and synced. */
     private VoidMeter voidMeter = VoidMeter.EMPTY;
     /** (3.37) The game time the Void lets him go at, as the clients count it down (0: it has not got him). */
     private long voidEnds;
 
     /**
-     * (3.37) The Sentry's meter.
+     * (3.37) The Sentry's Void (3.40: it comes when he is almost dead; the meter that filled is gone).
      *
-     * @param level 0 to {@code SentryVoid.FULL}
      * @param ticks how long the Void still has him (0: he is himself)
      */
-    public record VoidMeter(float level, int ticks) {
-        public static final VoidMeter EMPTY = new VoidMeter(0.0F, 0);
+    public record VoidMeter(int ticks) {
+        public static final VoidMeter EMPTY = new VoidMeter(0);
         static final Codec<VoidMeter> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.FLOAT.optionalFieldOf("level", 0.0F).forGetter(VoidMeter::level),
                 Codec.INT.optionalFieldOf("ticks", 0).forGetter(VoidMeter::ticks)).apply(i, VoidMeter::new));
     }
 
@@ -161,7 +159,6 @@ public final class PowerData {
         ByteBufCodecs.VAR_LONG.encode(buf, liveHigh);
         ByteBufCodecs.stringUtf8(256).encode(buf, form);
         ByteBufCodecs.stringUtf8(4096).encode(buf, rogue);
-        ByteBufCodecs.VAR_INT.encode(buf, (int) Math.floor(voidMeter.level));
         ByteBufCodecs.VAR_LONG.encode(buf, voidEnds);
         for (int i = 1; i <= ABILITIES; i++) {
             ByteBufCodecs.VAR_LONG.encode(buf, cooldownUntil[i]);
@@ -201,7 +198,6 @@ public final class PowerData {
         d.liveHigh = ByteBufCodecs.VAR_LONG.decode(buf);
         d.form = ByteBufCodecs.stringUtf8(256).decode(buf);
         d.rogue = ByteBufCodecs.stringUtf8(4096).decode(buf);
-        d.voidMeter = new VoidMeter(ByteBufCodecs.VAR_INT.decode(buf), 0);
         d.voidEnds = ByteBufCodecs.VAR_LONG.decode(buf);
         for (int i = 1; i <= ABILITIES; i++) {
             d.cooldownUntil[i] = ByteBufCodecs.VAR_LONG.decode(buf);
@@ -592,11 +588,6 @@ public final class PowerData {
         }
     }
 
-    /** (3.37) How full of the Void the Sentry is (the clients know it in whole points). */
-    public float voidLevel() {
-        return voidMeter.level;
-    }
-
     /** (3.37) How long the Void still has him, in ticks (the server's; the clients count to {@link #voidEnds}). */
     public int voidTicks() {
         return voidMeter.ticks;
@@ -612,13 +603,13 @@ public final class PowerData {
         return voidEnds != 0L || voidMeter.ticks > 0;
     }
 
-    /** (3.37) Sets the meter; the clients hear of it when a whole point or the end of the Void changes. */
-    public void setVoid(float level, int ticks, long now) {
+    /** (3.37) Gives him to the Void for so long (0: he is himself); the clients hear of it when its end changes. */
+    public void setVoid(int ticks, long now) {
         long ends = ticks > 0 ? now + ticks : 0L;
-        if ((int) Math.floor(level) != (int) Math.floor(voidMeter.level) || ends != voidEnds) {
+        if (ends != voidEnds) {
             dirty = true;
         }
-        voidMeter = new VoidMeter(level, ticks);
+        voidMeter = new VoidMeter(ticks);
         voidEnds = ends;
     }
 

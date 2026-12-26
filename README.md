@@ -75,6 +75,18 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.40.0
+
+The server and every player need 3.40.0 (network protocol 67).
+
+**[Sentry](docs/wiki/Sentry.md) and the Void, second round:**
+
+* **The Void comes when he is almost dead**, at a heart and a half, and stays two and a half minutes. The meter is gone. It dodges, breathes, eats, heals and finds its way, and the world round it turns to black shadow until he is himself again. **Telepaths can bring him back.**
+* **Sun Gaze** is much stronger, melts the ground to magma under a great fire, and rests for 7 seconds.
+* **New: Spin Grab** (N), round over his head like a lasso and into the ground; **Sun Beam** (Sneak + R), a barrage of light that blinds for 3 seconds; and **fast healing**.
+* **New: Matter Manipulation** (Y): Billy's Build Magic at half its strength, with ranks that come twice as fast.
+* **Capes** for both of his looks and for the Void, which no longer drags a black tail behind it.
+
 ## What's new in 3.39.0
 
 The server and every player need 3.39.0 (network protocol 66).
@@ -130,7 +142,7 @@ The server and every player need 3.37.0 (network protocol 64).
 * **Flight** (G), the fastest of all the heroes, and **Telekinesis** (V) without lightning: the thing simply rises.
 * **Flying Punch** (B): one blow sends the enemy into the sky, he flies behind it, and another smashes it into the ground.
 * Immense strength, a skin like netherite, and guns, bombs and explosions do nothing to him. Weapons that hit him wear out seven times as fast, and he can hit even a phased Vision.
-* **The Void**: every power fills a meter at the side of the screen, from 0 to 300 and from yellow to black. A little drains away soon, a lot stays very long. When it is full the Void takes him for ten minutes: the player controls nothing, and it attacks everything round him with powers as dark as shadows.
+* **The Void** (until 3.40): every power fills a meter at the side of the screen, from 0 to 300 and from yellow to black. A little drains away soon, a lot stays very long. When it is full the Void takes him for ten minutes: the player controls nothing, and it attacks everything round him with powers as dark as shadows.
 * Powers of the mind hurt him three times as much.
 * All of his abilities are in the Hero Creator too.
 

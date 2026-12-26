@@ -5,6 +5,7 @@ import com.kolodkingal.enhanced.config.BuildConfig;
 import com.kolodkingal.enhanced.network.BuildVerdictPayload;
 import com.kolodkingal.enhanced.power.Power;
 import com.kolodkingal.enhanced.power.Powers;
+import com.kolodkingal.enhanced.sentry.SentryMatter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -49,7 +50,7 @@ public final class BillyMagic {
 
     /** His meter's top at the rank that applies to him (512 at rank 1). */
     public static int top(BuildData data) {
-        return BillyRanks.meter(BillyRanks.rank(data));
+        return BillyRanks.meter(data);
     }
 
     /** His meter now, in whole blocks of magic (what the badge shows). */
@@ -110,7 +111,7 @@ public final class BillyMagic {
 
     /** The blocks of magic he gets back each second at the rank that applies to him. */
     public static double refill(BuildData data) {
-        return BillyRanks.refill(BillyRanks.rank(data));
+        return BillyRanks.refill(data);
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -133,7 +134,7 @@ public final class BillyMagic {
     public static Practiced practise(BuildData data, long gameTime, long blocks) {
         long practice = data.practice() + Math.max(0L, blocks);
         BuildData now = data.withPractice(practice < 0 ? Long.MAX_VALUE : practice);
-        int rank = BillyRanks.rankFor(now.practice());
+        int rank = BillyRanks.rankFor(now.practice(), now.matter());
         if (rank <= data.rank()) {
             return new Practiced(now, false);
         }
@@ -151,7 +152,7 @@ public final class BillyMagic {
      */
     public static BuildData setRank(BuildData data, long gameTime, int rank) {
         int to = Mth.clamp(rank, BillyRanks.MIN_RANK, BillyRanks.MAX_RANK);
-        long threshold = BillyRanks.practiceFor(to);
+        long threshold = BillyRanks.practiceFor(to, data.matter());
         long practice = to < data.rank() ? threshold : Math.max(data.practice(), threshold);
         return data.withRank(to).withPractice(practice).withMeter(BuildData.FULL, gameTime);
     }
@@ -175,7 +176,7 @@ public final class BillyMagic {
      */
     public static @Nullable Player mom(Player billy) {
         int range = momRange();
-        if (range <= 0) {
+        if (range <= 0 || SentryMatter.builds(Powers.get(billy))) { // (3.40: she has no part in the Sentry's power over matter)
             return null;
         }
         Player nearest = null;
@@ -232,9 +233,10 @@ public final class BillyMagic {
     }
 
     /** "You learned more magic! Rank 2: Spellcaster. Your magic now holds 1024 blocks". */
-    public static Component rankUp(int rank) {
-        return Component.translatable("message.enhanced.build.rank_up", rank, Component.translatable(BillyRanks.nameKey(rank)),
-                BillyRanks.meter(rank));
+    public static Component rankUp(BuildData data) {
+        int rank = BillyRanks.rank(data);
+        return Component.translatable("message.enhanced.build.rank_up", rank, Component.translatable(BillyRanks.nameKey(rank, data.matter())),
+                BillyRanks.meter(data));
     }
 
     /**

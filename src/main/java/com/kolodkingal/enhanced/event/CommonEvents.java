@@ -518,7 +518,8 @@ public final class CommonEvents {
     @Subscribe
     public static void onChangeTarget(LivingChangeTargetEvent event) {
         LivingEntity target = event.getNewAboutToBeSetTarget();
-        if (target != null && (event.getEntity().hasEffect(ModEffects.SPELLBOUND) || event.getEntity().hasEffect(ModEffects.CONFUSED))) {
+        if (target != null && (event.getEntity().hasEffect(ModEffects.SPELLBOUND) || event.getEntity().hasEffect(ModEffects.CONFUSED)
+                || event.getEntity().hasEffect(ModEffects.SUN_BLIND))) {
             event.setCanceled(true);
         } else if (target instanceof Player player && (LokiAbilities.passesAs(player, event.getEntity().getType())
                 || com.kolodkingal.enhanced.mystique.Unnoticed.by(event.getEntity(), player))) {

@@ -54,6 +54,11 @@ public final class ModEffects {
     public static final RegEntry<MobEffect, com.kolodkingal.enhanced.effect.RingBoundEffect> RING_BOUND = EFFECTS.register("ring_bound",
             com.kolodkingal.enhanced.effect.RingBoundEffect::new);
 
+    // ===== the sentry (3.40) =====
+    /** Blinded by the Sun Beam: it sees nothing for three seconds. */
+    public static final RegEntry<MobEffect, com.kolodkingal.enhanced.effect.SunBlindEffect> SUN_BLIND = EFFECTS.register("sun_blind",
+            com.kolodkingal.enhanced.effect.SunBlindEffect::new);
+
     // ===== ultron =====
 
     // ===== apocalypse =====

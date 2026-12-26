@@ -43,7 +43,8 @@ public final class SentryClient implements HeroClient {
     @Override
     public boolean startedElsewhere(GestureId id) {
         // (the payloads of his powers, which name him)
-        return id == GestureId.SENTRY_STRIKE || id == GestureId.SENTRY_SMASH || id == GestureId.SENTRY_VOID;
+        return id == GestureId.SENTRY_STRIKE || id == GestureId.SENTRY_SMASH || id == GestureId.SENTRY_VOID
+                || id == GestureId.SENTRY_SPIN || id == GestureId.SENTRY_BEAM;
     }
 
     @Override

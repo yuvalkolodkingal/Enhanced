@@ -35,6 +35,10 @@ public record SentryFxPayload(int kind, int entityId, int targetId, Vec3 at) imp
     public static final int VOID_LOOKS = 8;
     /** A blow of the Void's fist. */
     public static final int VOID_BLOW = 9;
+    /** (3.40) A ray of the Sun Beam, that ends there. */
+    public static final int BEAM = 10;
+    /** (3.40) He swings it round over his head (-1: he has let go). */
+    public static final int SPIN = 11;
 
     public static final Type<SentryFxPayload> TYPE = new Type<>(Enhanced.id("sentry_fx"));
     public static final StreamCodec<ByteBuf, SentryFxPayload> STREAM_CODEC = StreamCodec.of(SentryFxPayload::write, SentryFxPayload::read);

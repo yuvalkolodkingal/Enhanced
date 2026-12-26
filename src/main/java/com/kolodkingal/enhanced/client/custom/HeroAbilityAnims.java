@@ -177,6 +177,10 @@ public final class HeroAbilityAnims {
         row(HeroAbility.SENTRY_BREAKER);
         row(HeroAbility.SENTRY_REACH);
         row(HeroAbility.SENTRY_VOID);
+        row(HeroAbility.SENTRY_SPIN);
+        row(HeroAbility.SENTRY_BEAM);
+        row(HeroAbility.SENTRY_MATTER);
+        row(HeroAbility.SENTRY_HEAL);
         // ===== billy =====
         // (The Hex Beam begins with the bolt's cast, and with billy.beam off R is the single bolt, told by its cooldown.)
         row(HeroAbility.BILLY_HEX_BEAM).mainCd(GestureId.BILLY_BOLT).stances(Stance.BEAM_HAND);

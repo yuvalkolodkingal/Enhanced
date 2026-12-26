@@ -39,6 +39,11 @@ public final class AbilityColors {
             return -1;
         }
         PowerData data = Powers.get(player);
+        if (row == HeroAbility.BILLY_BUILD_MAGIC && com.kolodkingal.enhanced.sentry.SentryMatter.builds(data)) {
+            // (3.40) the Sentry's Matter Manipulation is gold, or what a custom hero chose for it
+            int own = data.power() == Power.CUSTOM ? chosen(CustomHeroes.hero(player), HeroAbility.SENTRY_MATTER) : -1;
+            return own < 0 ? Power.SENTRY.color : own;
+        }
         if (data.power() != Power.CUSTOM) {
             // (3.18.1) Billy the Demiurge: every effect of his magic, and of the magic type he took on, in his brighter blue
             // (the client lays small stars in it: DemiurgeStars)

@@ -230,7 +230,7 @@ public final class BlockPaletteScreen extends Screen {
         Font font = mc.font;
         super.render(g, mx, my, partialTick);
         Power hero = BuildClient.hero(player);
-        int rgb = hero.color;
+        int rgb = BuildClient.color(hero);
         List<Block> blocks = shown();
         scroll = Mth.clamp(scroll, 0, maxScroll(blocks.size()));
         @Nullable ItemStack tooltip = null;

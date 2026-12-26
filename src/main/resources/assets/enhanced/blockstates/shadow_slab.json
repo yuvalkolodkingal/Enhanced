@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "enhanced:block/shadow_slab"
+    },
+    "type=top": {
+      "model": "enhanced:block/shadow_slab_top"
+    },
+    "type=double": {
+      "model": "enhanced:block/shadow"
+    }
+  }
+}

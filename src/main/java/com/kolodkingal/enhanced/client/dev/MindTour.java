@@ -2925,13 +2925,13 @@ public final class MindTour {
     private static void sentry() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
         for (String look : new String[]{"mcu", "comics"}) {
-            sentryStage(look, 0, 0);
+            sentryStage(look, 0);
             gambitCamera(2.6, -0.4, 0.9, 0.0, 1.05, 0.0);
             shot("b0_" + look + "_front", 4);
             gambitCamera(-2.4, -0.3, -1.2, 0.0, 1.05, 0.0);
             shot("b0_" + look + "_back", 4);
         }
-        sentryStage("mcu", 1, 0);
+        sentryStage("mcu", 1);
         gambitCamera(3.0, 0.2, -4.4, 3.0, 1.1, 0.0);
         gambitKey(1, true, 0);
         gambitBurst("b1_gaze", 8, 2);
@@ -2943,7 +2943,7 @@ public final class MindTour {
         gambitBurst("b1_own_gaze", 5, 3);
         gambitKey(1, false, 5);
 
-        sentryStage("mcu", 1, 60);
+        sentryStage("mcu", 1);
         gambitCamera(3.0, 0.4, -5.0, 3.0, 1.6, 0.0);
         gambitKey(3, true, 0);
         gambitKey(3, false, 0);
@@ -2952,7 +2952,7 @@ public final class MindTour {
         gambitKey(3, true, 0);
         gambitKey(3, false, 20);
 
-        sentryStage("mcu", 1, 0);
+        sentryStage("mcu", 1);
         gambitCamera(8.0, 5.0, -15.0, 8.0, 7.0, 0.0);
         gambitKey(4, true, 0);
         gambitKey(4, false, 0);
@@ -2963,47 +2963,72 @@ public final class MindTour {
         gambitKey(4, false, 0);
         gambitBurst("b3_own_punch", 24, 2);
 
-        for (int level : new int[]{20, 100, 200, 290}) {
-            sentryStage("mcu", 0, level);
-            sentryOwnEyes();
-            shot("b4_meter_" + level, 12);
-        }
+        sentryStage("mcu", 1);
+        gambitCamera(3.0, 0.6, -6.0, 3.0, 1.4, 0.0);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, true), 1);
+        gambitBurst("c1_beam", 10, 1);
+        sentryStage("mcu", 1);
+        gambitCamera(1.5, 1.2, -7.0, 0.5, 2.0, 0.0);
+        server(p -> p.getServer().getLevel(p.level().dimension()).getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class,
+                p.getBoundingBox().inflate(20)).forEach(h -> h.teleportTo(p.getX() + 3.5, p.getY(), p.getZ())), 4);
+        gambitKey(5, true, 0);
+        gambitKey(5, false, 0);
+        gambitBurst("c2_spin", 30, 2);
 
         for (String look : new String[]{"mcu", "comics"}) {
-            sentryStage(look, 0, 0);
+            sentryStage(look, 0);
             gambitCamera(3.4, 0.0, 1.6, 0.0, 1.1, 0.0);
-            server(p -> com.kolodkingal.enhanced.sentry.SentryVoid.setLevel(p, Powers.get(p), 300.0F), 0);
+            server(p -> com.kolodkingal.enhanced.sentry.SentryVoid.take(p, Powers.get(p)), 0);
             gambitBurst("b5_" + look + "_comes", 14, 3);
+            sentryStage(look, 0);
+            gambitCamera(-2.4, -0.3, -1.2, 0.0, 1.05, 0.0);
+            server(p -> com.kolodkingal.enhanced.sentry.SentryVoid.take(p, Powers.get(p)), 24);
+            shot("b8_" + look + "_void_back", 2);
         }
-        sentryStage("mcu", 3, 0);
-        gambitCamera(4.0, 1.6, -7.0, 4.0, 1.6, 0.0);
-        server(p -> com.kolodkingal.enhanced.sentry.SentryVoid.setLevel(p, Powers.get(p), 300.0F), 24);
+        sentryStage("mcu", 3);
+        gambitCamera(4.0, 3.6, -11.0, 4.0, 1.6, 0.0);
+        server(p -> com.kolodkingal.enhanced.sentry.SentryVoid.take(p, Powers.get(p)), 24);
         gambitBurst("b6_rampage", 40, 4);
-        sentryStage("comics", 3, 0);
+        server(p -> com.kolodkingal.enhanced.sentry.SentryVoid.release(p, Powers.get(p)), 20);
+        shot("b7_light_again", 4);
+        sentryStage("comics", 3);
         sentryOwnEyes();
-        server(p -> com.kolodkingal.enhanced.sentry.SentryVoid.setLevel(p, Powers.get(p), 300.0F), 24);
+        server(p -> com.kolodkingal.enhanced.sentry.SentryVoid.take(p, Powers.get(p)), 24);
         gambitBurst("b6_own_rampage", 16, 5);
+        sentryStage("mcu", 0);
+        sentryOwnEyes();
+        server(p -> p.addEffect(new net.minecraft.world.effect.MobEffectInstance(com.kolodkingal.enhanced.registry.ModEffects.SUN_BLIND, 60)), 30);
+        shot("c3_blinded", 4);
+        // Matter Manipulation: its HUD, its wheel, and him as he builds
+        server(p -> p.removeAllEffects(), 10);
+        client(() -> com.kolodkingal.enhanced.client.build.BuildClient.setMode(true), 20);
+        shot("d1_matter_hud", 6);
+        client(com.kolodkingal.enhanced.client.build.SpellWheelScreen::open, 12);
+        shot("d1_matter_wheel", 6);
+        client(() -> Minecraft.getInstance().setScreen(null), 4);
+        gambitCamera(3.0, 0.3, 2.0, 0.0, 1.1, 0.0);
+        gambitBurst("d2_matter", 3, 4);
+        client(() -> com.kolodkingal.enhanced.client.build.BuildClient.setMode(false), 4);
     }
 
-    /** Shang-Chi's stage with the Sentry on it: his look, so many husks, and his meter this full. */
-    private static void sentryStage(String look, int foes, int level) {
+    /** Shang-Chi's stage with the Sentry on it: his look, so many husks. */
+    private static void sentryStage(String look, int foes) {
         server(p -> {
             if (Powers.power(p) != Power.SENTRY) {
                 Powers.awaken(p, Power.SENTRY);
             }
-            com.kolodkingal.enhanced.sentry.SentryVoid.setLevel(p, Powers.get(p), 0.0F);
+            com.kolodkingal.enhanced.upgrade.Upgrades.unlockAll(p);
+            com.kolodkingal.enhanced.sentry.SentryVoid.release(p, Powers.get(p));
         }, 1);
         stage(Power.SENTRY, look, foes);
-        server(p -> {
-            sentryRested(p);
-            com.kolodkingal.enhanced.sentry.SentryVoid.setLevel(p, Powers.get(p), level);
-        }, 8);
+        server(MindTour::sentryRested, 8);
     }
 
     private static void sentryRested(ServerPlayer p) {
         long now = p.level().getGameTime();
         Powers.get(p).startCooldown(com.kolodkingal.enhanced.custom.HeroAbility.SENTRY_GAZE, now, 0);
         Powers.get(p).startCooldown(com.kolodkingal.enhanced.custom.HeroAbility.SENTRY_PUNCH, now, 0);
+        Powers.get(p).startCooldown(com.kolodkingal.enhanced.custom.HeroAbility.SENTRY_SPIN, now, 0);
     }
 
     /** Seen with his own eyes, facing what stands before him. */

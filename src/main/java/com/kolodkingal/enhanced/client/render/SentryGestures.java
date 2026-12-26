@@ -38,6 +38,26 @@ public final class SentryGestures {
                 .key(20, I).m(-20, 0, 86).o(-20, 0, -86).lean(-18).drop(0).head(-30, 0, 0)
                 .key(32, S).m(-14, 0, 78).o(-14, 0, -78).lean(-12).drop(0).head(-20, 0, 0)
                 .key(40, S).m(REST).o(REST).lean(0).drop(0).head(0, 0, 0);
+        spin();
+        // The Sun Beam: both palms at whom he looks at, and he leans into it.
+        define(GestureId.SENTRY_BEAM)
+                .key(0, S).m(-40, 20, 0).o(-40, -20, 0).lean(-6)
+                .key(3, O).m(-94, -10, 0).o(-94, 10, 0).lean(8)
+                .key(19, S).m(-90, -8, 0).o(-90, 8, 0).lean(6)
+                .key(24, S).m(REST).o(REST).lean(0);
+    }
+
+    /** The arm that swings: up over his head, and round there, faster and faster (the server's own speed: SentryAbilities). */
+    private static void spin() {
+        Gestures.Builder keys = define(GestureId.SENTRY_SPIN)
+                .key(0, O).m(-70, 0, 10).o(REST).lean(10).twist(0)
+                .key(4, S).m(-150, 0, 0).o(-20, 0, -24).lean(-4).twist(0);
+        for (int t = 6, i = 0; t <= 42; t += 2, i++) {
+            double a = i * (0.9 + i * 0.03);
+            keys.key(t, S).m(-172 + 14 * (float) Math.cos(a), 0, 16 * (float) Math.sin(a)).o(-24, 0, -30)
+                    .lean(5 * (float) Math.cos(a)).twist(12 * (float) Math.sin(a));
+        }
+        keys.key(46, S).m(REST).o(REST).lean(0).twist(0);
     }
 
     /** The gesture a moment of his powers starts, or null. */
@@ -47,6 +67,8 @@ public final class SentryGestures {
             case SentryFxPayload.STRIKE -> GestureId.SENTRY_STRIKE;
             case SentryFxPayload.SMASH -> GestureId.SENTRY_SMASH;
             case SentryFxPayload.VOID_COMES -> GestureId.SENTRY_VOID;
+            case SentryFxPayload.SPIN -> GestureId.SENTRY_SPIN;
+            case SentryFxPayload.BEAM -> GestureId.SENTRY_BEAM;
             default -> null;
         };
     }

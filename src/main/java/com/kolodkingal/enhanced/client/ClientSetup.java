@@ -663,6 +663,7 @@ public final class ClientSetup {
         registrar.guiLayer(Enhanced.id("apocalypse"), HudAnchor.ABOVE, VanillaHud.CAMERA_OVERLAYS,
                 new ApocalypseOverlay());
         // ===== professor_x (3.3) =====
+        registrar.guiLayer(Enhanced.id("sun_blind"), HudAnchor.ABOVE, VanillaHud.CAMERA_OVERLAYS, new SunBlindOverlay()); // (3.40)
         registrar.guiLayer(Enhanced.id("xavier"), HudAnchor.ABOVE, VanillaHud.CAMERA_OVERLAYS, new XavierOverlay());
         // 3.1: Build Magic's badge, rings, hint strip and tips.
         registrar.guiLayer(Enhanced.id("build_magic"), HudAnchor.BELOW, VanillaHud.DEBUG_OVERLAY, new BuildHud());
