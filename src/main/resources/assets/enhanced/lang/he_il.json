@@ -5445,7 +5445,7 @@
   "message.enhanced.nightcrawler.no_target": "אין אויב בטווח ראייה לבעוט בו",
   "message.enhanced.nightcrawler.dizzy": "לקחת איתך %s: הראש שלך מסתחרר",
   "message.enhanced.nightcrawler.tail.armed": "הזנב שלך מחזיק %s: ההצלפה עושה %s נזק",
-  "message.enhanced.nightcrawler.tail.spear": "לחיצה ארוכה מכוונת אותה קדימה, ואז להסתער: כמה שמהר יותר, חזק יותר.",
+  "message.enhanced.nightcrawler.tail.spear": "לחיצה ארוכה, ולהסתער!",
   "message.enhanced.nightcrawler.tail.mace": "הצלף תוך כדי נפילה: כמה שמגובה יותר, חזק יותר.",
   "message.enhanced.nightcrawler.tail.back": "לקחת בחזרה את %s מהזנב",
   "message.enhanced.nightcrawler.tail.no_weapon": "החזק נשק ביד כדי לתת אותו לזנב",

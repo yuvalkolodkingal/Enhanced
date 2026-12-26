@@ -5445,7 +5445,7 @@
   "message.enhanced.nightcrawler.no_target": "No enemy in sight to kick",
   "message.enhanced.nightcrawler.dizzy": "You took %s along: your head spins",
   "message.enhanced.nightcrawler.tail.armed": "Your tail holds %s: the lash does %s damage",
-  "message.enhanced.nightcrawler.tail.spear": "Hold the key to keep it levelled and charge: the faster, the harder.",
+  "message.enhanced.nightcrawler.tail.spear": "Hold the key and charge!",
   "message.enhanced.nightcrawler.tail.mace": "Lash as you fall: the further, the harder.",
   "message.enhanced.nightcrawler.tail.back": "You took %s back from your tail",
   "message.enhanced.nightcrawler.tail.no_weapon": "Hold a weapon in your hand to give it to your tail",
