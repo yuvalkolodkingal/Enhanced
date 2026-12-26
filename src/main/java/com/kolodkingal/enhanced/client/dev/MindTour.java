@@ -1046,12 +1046,13 @@ public final class MindTour {
             p.setXRot(0.0F);
             Powers.awaken(p, Power.SPIDER_MAN);
         }, 60);
-        client(() -> Minecraft.getInstance().options.hideGui = true, 1);
+        client(() -> { Minecraft mc = Minecraft.getInstance(); mc.options.hideGui = true; }, 1);
         for (int night = 0; night < 2; night++) {
             int at = night;
+            int time = night == 0 ? 4000 : 15000;
             server(p -> {
                 ServerLevel level = p.serverLevel();
-                level.setDayTime(at == 0 ? 4000 : 15000);
+                level.setDayTime(time);
                 Vec3 near = new Vec3(p.getX(), p.getY(), p.getZ() + 3.0);
                 Vec3 far = new Vec3(p.getX() + 8.0, p.getY(), p.getZ() + 3.0);
                 com.kolodkingal.enhanced.strange.SlingPortals.open(p, level, near, 0.0F, level, far, 180.0F,
