@@ -2,6 +2,7 @@ package com.kolodkingal.enhanced.gametest;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.kolodkingal.enhanced.compat.SignLines;
 import com.kolodkingal.enhanced.mind.MindBuilder;
 import com.kolodkingal.enhanced.mind.MindNpcEntity;
 import com.kolodkingal.enhanced.mind.MindPalace;
@@ -27,7 +28,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -264,6 +267,40 @@ public final class MindTests {
         check(level.getBlockState(o.offset(0, 0, -9)).is(Blocks.IRON_DOOR), "the front door");
         BoundingBox box = piece.getBoundingBox();
         check(box.isInside(o.offset(8, 0, 0)), "inside its box");
+        helper.succeed();
+    }
+
+    /**
+     * (3.35.2, issues 46 and 47) While a chunk is generated its block entities have no level yet: writing the manor's
+     * signs then crashed the server.
+     */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void theHortonManorsSignsAreWrittenWhileItsChunkIsGenerated(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos o = helper.absolutePos(new BlockPos(16, 40, 16));
+        Map<BlockPos, SignBlockEntity> signs = new java.util.HashMap<>();
+        // the level as world generation sees it: its signs know no level
+        WorldGenLevel generating = (WorldGenLevel) java.lang.reflect.Proxy.newProxyInstance(MindTests.class.getClassLoader(),
+                new Class<?>[] {WorldGenLevel.class}, (proxy, method, args) -> {
+                    if (method.getName().equals("getBlockEntity") && args.length == 1) {
+                        BlockPos pos = ((BlockPos) args[0]).immutable();
+                        return signs.computeIfAbsent(pos, p -> new SignBlockEntity(p, level.getBlockState(p)));
+                    }
+                    try {
+                        return method.invoke(level, args);
+                    } catch (java.lang.reflect.InvocationTargetException e) {
+                        throw e.getCause();
+                    }
+                });
+        HortonManorPiece piece = new HortonManorPiece(o);
+        piece.postProcess(generating, level.structureManager(), level.getChunkSource().getGenerator(), level.random,
+                piece.getBoundingBox(), new ChunkPos(o), o);
+        check(signs.size() == 2, "the manor's two signs: " + signs.size());
+        for (SignBlockEntity sign : signs.values()) {
+            check(!sign.hasLevel(), "no level yet");
+            check(!SignLines.read(sign, true)[0].getString().isEmpty(), "it has its words");
+            check(sign.isWaxed(), "and is waxed");
+        }
         helper.succeed();
     }
 
