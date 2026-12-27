@@ -134,6 +134,13 @@ The server and every player need 3.36.0 (network protocol 63).
 * **Only ten rings**: every power takes some until they fly back. A counter beside the hotbar shows how many he has.
 * All of his abilities are in the Hero Creator too.
 
+## What's new in 3.35.2
+
+Works with 3.35.1 servers and players (network protocol 62, unchanged).
+
+* **The server no longer crashes near a Horton Manor.** Generating the manor in new land crashed the game while it wrote the manor's signs. A world caught in this crash opens again with 3.35.2.
+* **Odin's vault can be reached.** A wall closed the bottom of the [stair to the vault](docs/wiki/Asgard.md) in Asgard. It is gone, and an Asgard built before opens by itself when a player comes near.
+
 ## What's new in 3.35.1
 
 The server and every player need 3.35.1 (network protocol 62).

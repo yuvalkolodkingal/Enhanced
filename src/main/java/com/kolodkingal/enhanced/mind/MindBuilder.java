@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.mind;
 
+import com.kolodkingal.enhanced.compat.Signs;
 import com.kolodkingal.enhanced.registry.ModBlocks;
 import com.kolodkingal.enhanced.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -11,7 +12,6 @@ import net.minecraft.server.network.Filterable;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -29,7 +29,6 @@ import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -263,8 +262,7 @@ public final class MindBuilder {
             for (int i = 0; i < 4; i++) {
                 lines[i] = i < keys.length ? Component.translatable(keys[i]) : Component.empty();
             }
-            sign.setText(new SignText(lines, lines, DyeColor.BLACK, false), true);
-            sign.setWaxed(true);
+            Signs.write(sign, lines);
         }
     }
 
