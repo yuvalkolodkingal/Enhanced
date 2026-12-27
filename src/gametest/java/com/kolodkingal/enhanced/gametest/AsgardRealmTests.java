@@ -17,6 +17,7 @@ import com.kolodkingal.enhanced.asgard.npc.AsgardianEntity;
 import com.kolodkingal.enhanced.asgard.npc.Role;
 import com.kolodkingal.enhanced.asgard.RuneStones;
 import com.kolodkingal.enhanced.asgard.SeatEntity;
+import com.kolodkingal.enhanced.asgard.VaultStair;
 import com.kolodkingal.enhanced.block.asgard.AsgardMuralBlock;
 import com.kolodkingal.enhanced.block.asgard.BifrostMechanismBlockEntity;
 import com.kolodkingal.enhanced.platform.Platform;
@@ -365,6 +366,68 @@ public final class AsgardRealmTests {
         player.stopRiding();
         check(!player.isPassenger() && !helper.getLevel().getBlockState(BlockPos.containing(player.position())).is(ModBlocks.ODIN_THRONE.get()),
                 "and gets up beside it, not inside it");
+        helper.succeed();
+    }
+
+    // ---- the stair to the vault (3.35.2) ----
+
+    /** Asgard with the chunks of the vault's stair generated and loaded. */
+    private static ServerLevel vaultStair(MinecraftServer server) {
+        ServerLevel asgard = AsgardTestSupport.ensureAsgard(server);
+        BoundingBox b = CityPlan.pieces().stream().filter(p -> p.template().equals("vault_stair")).findFirst().orElseThrow().box();
+        for (int cx = (b.minX() >> 4) - 1; cx <= (b.maxX() >> 4) + 1; cx++) {
+            for (int cz = (b.minZ() >> 4) - 1; cz <= (b.maxZ() >> 4) + 1; cz++) {
+                asgard.getChunk(cx, cz);
+            }
+        }
+        return asgard;
+    }
+
+    /** Whether a player can walk from the head of the stair to the vault's door, a block up or down at a step. */
+    private static boolean vaultIsReached(ServerLevel asgard) {
+        BlockPos head = new BlockPos(12, 80, -54);
+        BlockPos door = new BlockPos(0, 71, CityPlan.VAULT_DOOR.minZ() + 1);
+        check(stands(asgard, head), "the head of the stair is open: " + asgard.getBlockState(head));
+        Set<BlockPos> seen = new HashSet<>(Set.of(head));
+        java.util.ArrayDeque<BlockPos> next = new java.util.ArrayDeque<>(seen);
+        while (!next.isEmpty()) {
+            BlockPos at = next.poll();
+            if (at.equals(door)) {
+                return true;
+            }
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos to = at.relative(side).above(dy);
+                    // only down the stair and along the corridor: not over the palace and round
+                    if (to.getY() <= head.getY() && to.getX() >= -1 && to.getX() <= head.getX() && stands(asgard, to) && seen.add(to)) {
+                        next.add(to);
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean stands(ServerLevel level, BlockPos feet) {
+        return top(level, feet) == 0.0 && top(level, feet.above()) == 0.0 && top(level, feet.below()) > 0.0;
+    }
+
+    /** (3.35.2, issue 48) The stair leads to the vault, and in a city built before, the wall across it is opened. */
+    @EnhancedTest(template = ARENA, batch = REALM, timeoutTicks = 400)
+    public static void theStairLeadsToOdinsVault(GameTestHelper helper) {
+        ServerLevel asgard = vaultStair(helper.getLevel().getServer());
+        check(vaultIsReached(asgard), "a new city's stair leads to the vault's door");
+        check(!VaultStair.open(asgard), "nothing to open there");
+        BoundingBox m = VaultStair.MOUTH;
+        List<BlockPos> mouth = BlockPos.betweenClosedStream(m).map(BlockPos::immutable).toList();
+        check(mouth.size() == 9, "nine blocks");
+        mouth.forEach(pos -> asgard.setBlockAndUpdate(pos, Blocks.DEEPSLATE_BRICKS.defaultBlockState()));
+        check(!vaultIsReached(asgard), "the wall of 3.35.1 closes it");
+        // a player's own block there: left alone
+        asgard.setBlockAndUpdate(mouth.get(0), Blocks.GOLD_BLOCK.defaultBlockState());
+        check(!VaultStair.open(asgard) && asgard.getBlockState(mouth.get(1)).is(Blocks.DEEPSLATE_BRICKS), "a changed wall stays");
+        asgard.setBlockAndUpdate(mouth.get(0), Blocks.DEEPSLATE_BRICKS.defaultBlockState());
+        check(VaultStair.open(asgard) && vaultIsReached(asgard), "the old wall is opened");
         helper.succeed();
     }
 
