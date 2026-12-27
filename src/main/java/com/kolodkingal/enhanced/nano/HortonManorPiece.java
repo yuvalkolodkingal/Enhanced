@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.nano;
 
+import com.kolodkingal.enhanced.compat.Signs;
 import com.kolodkingal.enhanced.registry.ModBlocks;
 import com.kolodkingal.enhanced.registry.ModStructures;
 import net.minecraft.core.BlockPos;
@@ -7,7 +8,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -17,7 +17,6 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -514,8 +513,7 @@ public class HortonManorPiece extends StructurePiece {
             for (int i = 0; i < 4; i++) {
                 lines[i] = i < keys.length ? Component.translatable(keys[i]) : Component.empty();
             }
-            sign.setText(new SignText(lines, lines, DyeColor.BLACK, false), true);
-            sign.setWaxed(true);
+            Signs.write(sign, lines);
         }
     }
 }
