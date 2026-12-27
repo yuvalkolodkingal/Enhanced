@@ -75,6 +75,13 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.35.2
+
+Works with 3.35.1 servers and players (network protocol 62, unchanged).
+
+* **The server no longer crashes near a Horton Manor.** Generating the manor in new land crashed the game while it wrote the manor's signs. A world caught in this crash opens again with 3.35.2.
+* **Odin's vault can be reached.** A wall closed the bottom of the [stair to the vault](docs/wiki/Asgard.md) in Asgard. It is gone, and an Asgard built before opens by itself when a player comes near.
+
 ## What's new in 3.35.1
 
 The server and every player need 3.35.1 (network protocol 62).
