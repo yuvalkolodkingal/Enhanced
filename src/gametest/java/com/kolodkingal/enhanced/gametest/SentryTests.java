@@ -230,15 +230,23 @@ public final class SentryTests {
         }, bob);
     }
 
-    @EnhancedTest(template = ARENA, batch = BATCH)
-    public static void hisWoundsCloseFast(GameTestHelper helper) {
+    /** (3.42, Yuval) A health point every two seconds, and no faster while the Void has him. */
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 300)
+    public static void hisWoundsCloseAsFastInTheVoid(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer bob = sentry(f, 5.5, 5.5);
         bob.getFoodData().setFoodLevel(10); // (nobody else heals so hungry)
         bob.setHealth(10.0F);
-        WolverineTests.step(helper, 62, () -> {
-            check(bob.getHealth() >= 13.0F, "three in three seconds: " + bob.getHealth());
-            helper.succeed();
+        WolverineTests.step(helper, 82, () -> {
+            check(bob.getHealth() >= 12.0F && bob.getHealth() <= 13.0F, "two in four seconds: " + bob.getHealth());
+            SentryVoid.take(bob, Powers.get(bob));
+            WolverineTests.step(helper, 40, () -> {
+                bob.setHealth(10.0F);
+                WolverineTests.step(helper, 82, () -> {
+                    check(Powers.get(bob).isVoid() && bob.getHealth() >= 12.0F && bob.getHealth() <= 13.0F, "the Void the same: " + bob.getHealth());
+                    helper.succeed();
+                }, bob);
+            }, bob);
         }, bob);
     }
 

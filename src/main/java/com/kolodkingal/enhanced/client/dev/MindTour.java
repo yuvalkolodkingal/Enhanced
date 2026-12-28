@@ -2866,6 +2866,12 @@ public final class MindTour {
         upgradePage(Power.SCARLET_WITCH, 4, 0, 6, "wanda_some");
         upgradePage(Power.SCARLET_WITCH, 4, 1, 0, "wanda_missions");
         upgradePage(Power.SCARLET_WITCH, 4, 2, 0, "wanda_looks");
+        // (3.42: the items are handed in)
+        server(p -> p.getInventory().add(new net.minecraft.world.item.ItemStack(com.kolodkingal.enhanced.registry.ModItems.DARKHOLD.get())), 10);
+        shot("u_wanda_missions_ready", 10);
+        server(p -> com.kolodkingal.enhanced.upgrade.Upgrades.handIn(p, "get/enhanced:darkhold"), 10);
+        shot("u_wanda_missions_handed_in", 10);
+        upgradePage(Power.DOCTOR_STRANGE, 3, 1, 0, "strange_missions");
         upgradePage(Power.IRON_MAN, 3, 1, 0, "iron_man_missions");
         upgradePage(Power.THOR, 5, 0, 7, "thor");
         upgradePage(Power.SPIDER_MAN, 2, 0, 1, "spider_man");
