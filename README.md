@@ -75,6 +75,17 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.42.0
+
+The server and every player need 3.42.0 (network protocol 68).
+
+* **[Missions](docs/wiki/Hero-Upgrades.md) take their items.** When you have everything a mission asks for, press **O**, open **Missions** and click **Hand in**: the items are gone and the mission is done. The missions of the spellbooks' witches work the same way.
+* **Scarlet Witch**: defeat 10 witches on the way, and three missions before her Ultimate Form: hand in the **Eye of Agamotto**, hand in the **Darkhold**, and unlock all of her other abilities.
+* **Doctor Strange** gets the **Darkhold** and the **Book of the Vishanti**, and keeps both. **Captain America** keeps his shield.
+* **Gambit** defeats 10 thieves of the Thieves' Guild. A newly generated guild house has ten.
+* **Love** hands in 64 amethyst shards instead of defeating Hela.
+* **[Sentry](docs/wiki/Sentry.md)** heals half as fast, and the Void only as fast as he does: what it eats fills him, and heals nothing at once.
+
 ## What's new in 3.41.1
 
 * The fixes of 3.35.2: Horton Manor no longer crashes the server, and the stair to Odin's vault is open.

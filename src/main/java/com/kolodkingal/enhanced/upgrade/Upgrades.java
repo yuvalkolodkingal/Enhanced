@@ -33,9 +33,12 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * The hero upgrades (3.39, Yuval): a player who becomes a hero starts with one basic ability and one look. The other abilities
@@ -49,6 +52,8 @@ import java.util.Map;
 public final class Upgrades {
     /** How often the inventory is looked through for what the missions ask. */
     private static final int LOOK_TICKS = 20;
+    /** The missions a player has been told he has everything for, so that he is told once. */
+    private static final Map<ServerPlayer, Set<String>> TOLD = new WeakHashMap<>();
 
     private Upgrades() {
     }
@@ -202,7 +207,7 @@ public final class Upgrades {
                 }
             }
         }
-        if (!node.missions().stream().allMatch(m -> progress.missions().contains(m.id()))) {
+        if (!node.missions().stream().allMatch(m -> m.done(player, progress))) {
             return Need.MISSION;
         }
         return player.experienceLevel < price(player, node) ? Need.LEVELS : Need.NOTHING;
@@ -503,7 +508,7 @@ public final class Upgrades {
 
     // ---- the missions (server) ----
 
-    /** Every tick of a player: now and then, whether he has what his hero's missions ask for. */
+    /** Every tick of a player: now and then, whether he has what his hero's missions ask for. What is to be handed in waits for his click. */
     public static void tick(ServerPlayer player) {
         if (player.tickCount % LOOK_TICKS != 0 || player.isSpectator()) {
             return;
@@ -518,10 +523,41 @@ public final class Upgrades {
             return;
         }
         for (Mission mission : missions(player)) {
-            if (!progress.missions().contains(mission.id()) && mission.progress(player, progress) >= mission.count()) {
-                done(player, mission);
+            if (mission.kind() == Mission.Kind.ABILITIES || progress.missions().contains(mission.id())) {
+                continue;
+            }
+            boolean all = mission.progress(player, progress) >= mission.count();
+            if (!mission.takes()) {
+                if (all) {
+                    done(player, mission);
+                }
+                continue;
+            }
+            Set<String> told = TOLD.computeIfAbsent(player, p -> new HashSet<>());
+            if (!all) {
+                told.remove(mission.id());
+            } else if (told.add(mission.id())) {
+                player.sendSystemMessage(Component.translatable("message.enhanced.upgrade.mission.ready", mission.title(),
+                        Component.keybind("key.enhanced.upgrades")).withStyle(ChatFormatting.YELLOW));
             }
         }
+    }
+
+    /** (3.42) He hands in what a mission asks for: it is taken, and the mission is done. Returns whether it was. */
+    public static boolean handIn(ServerPlayer player, String id) {
+        HeroProgress progress = progress(player);
+        if (progress == null || !player.isAlive() || player.isSpectator()) {
+            return false;
+        }
+        for (Mission mission : missions(player)) {
+            if (mission.id().equals(id) && mission.takes() && !progress.missions().contains(id)
+                    && mission.progress(player, progress) >= mission.count()) {
+                mission.take(player);
+                done(player, mission);
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Something died: one more for the hero who defeated it, if a mission of his asks for it. */

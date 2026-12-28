@@ -17,6 +17,7 @@ import com.kolodkingal.enhanced.power.Powers;
 import com.kolodkingal.enhanced.power.Variant;
 import com.kolodkingal.enhanced.power.Variants;
 import com.kolodkingal.enhanced.registry.ModAttachments;
+import com.kolodkingal.enhanced.registry.ModEntities;
 import com.kolodkingal.enhanced.shangchi.ShangChiAbilities;
 import com.kolodkingal.enhanced.spellbook.Spellbook;
 import com.kolodkingal.enhanced.spellbook.Spellbooks;
@@ -84,6 +85,21 @@ public final class UpgradeTests {
         Upgrades.tick(player);
     }
 
+    private static ItemStack item(String id) {
+        return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)));
+    }
+
+    /** Hands in the items of every mission he has them for. Returns how many missions that was. */
+    private static int handIn(ServerPlayer player) {
+        return (int) Upgrades.missions(player).stream().filter(m -> Upgrades.handIn(player, m.id())).count();
+    }
+
+    private static void defeat(GameTestHelper helper, ServerPlayer player, EntityType<? extends net.minecraft.world.entity.Mob> kind, int count) {
+        for (int i = 0; i < count; i++) {
+            Upgrades.onDeath(TestKit.spawn(helper, kind, new Vec3(7.5, FLOOR, 5.5)), player);
+        }
+    }
+
     /** Buys everything that can be bought until nothing more can. */
     private static void buyAll(ServerPlayer player) {
         boolean more = true;
@@ -144,11 +160,12 @@ public final class UpgradeTests {
             }
             for (Mission mission : Missions.of(hero)) {
                 boolean real = switch (mission.kind()) {
-                    case GET -> BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(mission.target()));
+                    case GET, HAVE -> BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(mission.target()));
                     case BREW -> BuiltInRegistries.POTION.containsKey(ResourceLocation.parse(mission.target()));
                     case DEFEAT -> mission.target().equals(Mission.ANY_MONSTER)
                             || BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(mission.target()));
                     case BOSS -> langs.get(0).has("entity.enhanced." + mission.target());
+                    case ABILITIES -> mission.target().equals(hero.getSerializedName()) && mission.count() == nodes.size() - 1;
                 };
                 if (!real || !BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(mission.icon()))) {
                     wrong.add(hero + " is asked for what is not there: " + mission);
@@ -188,7 +205,7 @@ public final class UpgradeTests {
         helper.succeed();
     }
 
-    /** Yuval's order of her looks, and Thanos before her strongest form. */
+    /** Yuval's order of her looks, and (3.42) the three missions before her strongest form. */
     @EnhancedTest(template = ARENA, batch = BATCH)
     public static void theScarletWitchClimbsToHerUltimateForm(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
@@ -196,15 +213,23 @@ public final class UpgradeTests {
         check(UpgradeTree.looks(Power.SCARLET_WITCH).stream().map(Variant::id).limit(5).toList()
                 .equals(List.of("civil_war", "classic", "house_of_m", "suit", "modern")), "the looks in order");
         buyAll(bob);
-        check(!progress(bob).nodes().contains(UpgradeTree.WANDA_ULTIMATE) && !UltimateWanda.allowed(bob), "not before Thanos falls");
-        bob.getInventory().add(new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("enhanced:darkhold"))));
+        check(!progress(bob).nodes().contains(UpgradeTree.WANDA_ULTIMATE) && !UltimateWanda.allowed(bob), "not before her missions");
+        List<Mission> last = Missions.of(Power.SCARLET_WITCH).stream().filter(Mission::last).toList();
+        check(last.size() == 3 && last.get(2).kind() == Mission.Kind.ABILITIES && !last.get(2).done(bob, progress(bob)), "three before the last one");
+        defeat(helper, bob, EntityType.WITCH, 10);
+        buyAll(bob);
+        check(last.get(2).done(bob, progress(bob)), "every other ability is hers: " + progress(bob).nodes());
+        bob.getInventory().add(item("enhanced:darkhold"));
         look(bob);
+        check(need(bob, UpgradeTree.WANDA_ULTIMATE) == Upgrades.Need.MISSION && bob.getInventory().contains(item("enhanced:darkhold")),
+                "to have it is not enough");
+        check(handIn(bob) == 1 && !bob.getInventory().contains(item("enhanced:darkhold")), "the Darkhold is taken");
         buyAll(bob);
-        check(need(bob, UpgradeTree.WANDA_ULTIMATE) == Upgrades.Need.MISSION, "everything but the last one: "
-                + need(bob, UpgradeTree.WANDA_ULTIMATE));
-        Upgrades.bossBeaten(bob, BossKind.THANOS);
+        check(need(bob, UpgradeTree.WANDA_ULTIMATE) == Upgrades.Need.MISSION, "the Eye is still missing");
+        bob.getInventory().add(item("enhanced:eye_of_agamotto"));
+        check(handIn(bob) == 1 && !bob.getInventory().contains(item("enhanced:eye_of_agamotto")), "and so is the Eye");
         buyAll(bob);
-        check(need(bob, UpgradeTree.WANDA_ULTIMATE) == Upgrades.Need.OWNED && UltimateWanda.allowed(bob), "Thanos fell: it is hers");
+        check(need(bob, UpgradeTree.WANDA_ULTIMATE) == Upgrades.Need.OWNED && UltimateWanda.allowed(bob), "it is hers");
         List<Variant> looks = UpgradeTree.looks(Power.SCARLET_WITCH);
         check(looks.stream().allMatch(l -> Upgrades.lookOpen(bob, l)), "with every look");
         helper.succeed();
@@ -215,22 +240,22 @@ public final class UpgradeTests {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer vision = hero(f, Power.VISION);
         vision.getInventory().add(new ItemStack(Items.REDSTONE_BLOCK, 16));
-        look(vision);
+        handIn(vision);
         buyAll(vision);
         check(need(vision, UpgradeTree.VISION_SOURCE) == Upgrades.Need.MISSION, "Vision looks for his Source Code");
         vision.getInventory().add(new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("enhanced:source_code"))));
-        look(vision);
+        handIn(vision);
         buyAll(vision);
         check(Powers.variant(vision).id().equals("source_code"), "and is restored from it");
 
         ServerPlayer thor = hero(f, Power.THOR);
         thor.getInventory().add(new ItemStack(Items.LIGHTNING_ROD, 8));
-        look(thor);
+        handIn(thor);
         Upgrades.bossBeaten(thor, BossKind.HELA);
         buyAll(thor);
         check(need(thor, UpgradeTree.THOR_ALLFATHER) == Upgrades.Need.MISSION, "Thor fought Hela, and needs Gungnir");
         thor.getInventory().add(new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("enhanced:gungnir"))));
-        look(thor);
+        handIn(thor);
         buyAll(thor);
         check(need(thor, UpgradeTree.THOR_ALLFATHER) == Upgrades.Need.OWNED, "the All-Father");
         helper.succeed();
@@ -243,18 +268,20 @@ public final class UpgradeTests {
         Mission webs = Missions.of(Power.SPIDER_MAN).get(0);
         spider.getInventory().add(new ItemStack(Items.COBWEB, 49));
         look(spider);
-        check(!progress(spider).missions().contains(webs.id()) && webs.progress(spider, progress(spider)) == 49, "49 cobwebs");
+        check(!Upgrades.handIn(spider, webs.id()) && !progress(spider).missions().contains(webs.id()) && webs.progress(spider, progress(spider)) == 49, "49 cobwebs");
         spider.getInventory().add(new ItemStack(Items.COBWEB));
         look(spider);
-        check(progress(spider).missions().contains(webs.id()) && spider.getInventory().countItem(Items.COBWEB) == 50, "50, and he keeps them");
+        check(!progress(spider).missions().contains(webs.id()), "50, but they wait for his click");
+        spider.getInventory().add(new ItemStack(Items.COBWEB, 5));
+        check(Upgrades.handIn(spider, webs.id()) && progress(spider).missions().contains(webs.id())
+                && spider.getInventory().countItem(Items.COBWEB) == 5, "50 are taken, and no more");
+        check(!Upgrades.handIn(spider, webs.id()) && spider.getInventory().countItem(Items.COBWEB) == 5, "once");
 
         ServerPlayer beast = hero(f, Power.BEAST);
         beast.getInventory().add(PotionContents.createItemStack(Items.POTION, Potions.SWIFTNESS));
-        look(beast);
-        check(progress(beast).missions().isEmpty(), "not any potion");
+        check(handIn(beast) == 0, "not any potion");
         beast.getInventory().add(PotionContents.createItemStack(Items.POTION, Potions.STRONG_LEAPING));
-        look(beast);
-        check(progress(beast).missions().size() == 1, "Beast's potion, strong too");
+        check(handIn(beast) == 1 && beast.getInventory().countItem(Items.POTION) == 1, "Beast's potion, strong too; the other stays");
 
         ServerPlayer rogue = hero(f, Power.ROGUE);
         Husk husk = TestKit.spawn(helper, EntityType.HUSK, new Vec3(7.5, FLOOR, 5.5));
@@ -263,6 +290,33 @@ public final class UpgradeTests {
         check(Upgrades.roguePowers(rogue) == 1, "she holds one power at first");
         buyAll(rogue);
         check(Upgrades.roguePowers(rogue) == 4, "then four");
+        helper.succeed();
+    }
+
+    /** (3.42, Yuval) Doctor Strange keeps his two books; Love's crystals are taken; Gambit defeats thieves. */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void theBooksStayAndTheCrystalsGo(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer strange = hero(f, Power.DOCTOR_STRANGE);
+        for (String book : List.of("enhanced:darkhold", "enhanced:book_of_the_vishanti")) {
+            strange.getInventory().add(item(book));
+        }
+        look(strange);
+        check(Missions.of(Power.DOCTOR_STRANGE).stream().allMatch(m -> m.done(strange, progress(strange))) && handIn(strange) == 0,
+                "both are done by having them");
+        check(strange.getInventory().contains(item("enhanced:darkhold")) && strange.getInventory().contains(item("enhanced:book_of_the_vishanti")),
+                "and he keeps them");
+
+        ServerPlayer love = hero(f, Power.LOVE);
+        love.getInventory().add(new ItemStack(Items.AMETHYST_SHARD, 64));
+        check(handIn(love) == 1 && love.getInventory().countItem(Items.AMETHYST_SHARD) == 0, "Love's crystals are gone");
+
+        ServerPlayer gambit = hero(f, Power.GAMBIT);
+        Mission thieves = Missions.of(Power.GAMBIT).get(0);
+        defeat(helper, gambit, ModEntities.THIEVES_GUILD_GUARD.get(), 9);
+        check(!thieves.done(gambit, progress(gambit)), "nine thieves");
+        defeat(helper, gambit, ModEntities.THIEVES_GUILD_GUARD.get(), 1);
+        check(thieves.done(gambit, progress(gambit)), "ten");
         helper.succeed();
     }
 
@@ -413,8 +467,7 @@ public final class UpgradeTests {
         check(Upgrades.buy(bob, "ethereal_2") && WitchLevels.level(bob) == 2 && bob.experienceLevel == 95, "the second level");
         check(Upgrades.buy(bob, "ethereal_3") && !Upgrades.buy(bob, "ethereal_4"), "a mission before the fourth");
         bob.getInventory().add(new ItemStack(Items.AMETHYST_SHARD, 32));
-        look(bob);
-        check(Upgrades.buy(bob, "ethereal_4") && !Upgrades.buy(bob, "ethereal_5"), "and one before the last");
+        check(handIn(bob) == 1 && Upgrades.buy(bob, "ethereal_4") && !Upgrades.buy(bob, "ethereal_5"), "and one before the last");
         for (int i = 0; i < 10; i++) {
             Upgrades.onDeath(TestKit.spawn(helper, EntityType.WITCH, new Vec3(7.5, FLOOR, 5.5)), bob);
         }

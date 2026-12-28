@@ -32,12 +32,12 @@ Every few abilities unlock the next look, and it is put on at once. After that t
 
 ## Missions
 
-The items are not taken: it is enough to have them all on you at one time. A boss counts for everyone who took part in the fight.
+When you have all the items a mission asks for, click **Hand in** on the Missions page: they are taken, and the mission is done (3.42). Only Doctor Strange's two books and Captain America's shield stay with you: it is enough to have them. A boss counts for everyone who took part in the fight.
 
 | Hero | Missions |
 |---|---|
 | Magneto | Get 200 Iron Ingot; defeat Apocalypse |
-| Scarlet Witch | Get the Darkhold; defeat Thanos |
+| Scarlet Witch | Defeat 10 × Witch; before her Ultimate Form: get the Eye of Agamotto, get the Darkhold, unlock all of her other abilities |
 | Quicksilver | Get 64 Sugar; defeat Apocalypse |
 | Vision | Get 16 Redstone Block; get The Source Code |
 | Billy (Wiccan) | Get 64 Lapis Lazuli; defeat Doctor Doom |
@@ -55,15 +55,15 @@ The items are not taken: it is enough to have them all on you at one time. A bos
 | Heimdall | Get 16 Ender Pearl; defeat Hela |
 | Odin | Get 16 Gold Block; defeat Hela |
 | Hela | Get 128 Bone; defeat the Wither |
-| Doctor Strange | Get 32 Book; defeat Thanos |
+| Doctor Strange | Have the Darkhold; have the Book of the Vishanti (he keeps both) |
 | The Hulk | Get 32 Slime Ball; defeat the Warden |
 | Wolverine | Get 9 Iron Block; defeat 20 × Hydra Soldier |
 | Deadpool | Get 10 Chimichanga; defeat 25 × Pillager |
-| Captain America | Get the Vibranium Shield; defeat 5 × Hydra Officer |
+| Captain America | Have the Vibranium Shield; defeat 5 × Hydra Officer |
 | Red Hulk | Get 64 Magma Block; defeat the Wither |
 | Iron Man | Get a Beacon; get 64 Iron Ingot; get 32 Gold Ingot; defeat Ultron |
 | Falcon | Get 64 Feather; defeat 10 × Phantom |
-| Love | Get 32 Poppy; defeat Hela |
+| Love | Get 32 Poppy; get 64 Amethyst Shard |
 | Jim Hammond | Get 16 Fire Charge; defeat 20 × Hydra Soldier |
 | Storm | Get 8 Lightning Rod; defeat Apocalypse |
 | Iceman | Get 16 Blue Ice; defeat 20 × Blaze |
@@ -76,7 +76,7 @@ The items are not taken: it is enough to have them all on you at one time. A bos
 | The Thing | Get 128 Bricks; defeat Doctor Doom |
 | Doctor Doom | Get 8 Emerald Block; defeat Thanos |
 | Latveria Witch | Get 8 Fermented Spider Eye; defeat 3 × Evoker |
-| Gambit | Get 52 Playing Card; defeat 10 × Vindicator |
+| Gambit | Defeat 10 × Thief of the Guild (in the Thieves' Guild houses of Earth-10005); defeat 10 × Vindicator |
 | Mystique | Get 3 Name Tag; defeat Apocalypse |
 | Shang-Chi | Get 100 Gold Ingot; defeat the Ender Dragon |
 | Sentry | Get 32 Sunflower; defeat the Warden |

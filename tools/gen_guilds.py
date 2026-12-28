@@ -637,8 +637,8 @@ def thieves_guild():
     vault(b, 12, 2, 21, "thieves")
     for x, y, z in ((9, 1, 21), (15, 1, 21), (15, 2, 21), (8, 1, 21)):
         b.set(x, y, z, "gold_block" if y == 1 else "raw_gold_block")
-    # its people
-    for x, y, z in ((12, f1, 1), (5, f1, 1), (10, f1, 11), (16, f1, 14), (8, f2, 9), (17, f2, 17), (12, 1, 13), (10, 1, 18), (14, 1, 18)):
+    # its people (ten: Gambit's mission asks for as many)
+    for x, y, z in ((12, f1, 1), (5, f1, 1), (10, f1, 11), (16, f1, 14), (8, f2, 9), (17, f2, 17), (12, 1, 13), (10, 1, 18), (14, 1, 18), (13, f1, 16)):
         b.guard(x, y, z, "thieves")
     b.save("thieves_guild")
     return b

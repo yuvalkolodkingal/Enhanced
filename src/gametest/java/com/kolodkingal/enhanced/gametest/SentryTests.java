@@ -286,13 +286,15 @@ public final class SentryTests {
         ServerPlayer bob = sentry(f, 5.5, 5.5);
         bob.getInventory().setItem(9, new ItemStack(Items.ROTTEN_FLESH, 3));
         bob.getInventory().setItem(20, new ItemStack(Items.COOKED_BEEF, 3));
+        bob.getFoodData().setFoodLevel(6);
         SentryVoid.take(bob, Powers.get(bob));
         WolverineTests.step(helper, 40, () -> {
             bob.setHealth(5.0F);
             WolverineTests.step(helper, 60, () -> {
                 check(bob.getInventory().getItem(20).getCount() < 3, "it eats the beef");
                 check(bob.getInventory().getItem(9).getCount() == 3, "and not what is rotten");
-                check(bob.getHealth() >= 12.0F, "and is healed: " + bob.getHealth());
+                check(bob.getFoodData().getFoodLevel() > 6, "it fills him");
+                check(bob.getHealth() < 10.0F, "but heals nothing at once: " + bob.getHealth());
                 helper.succeed();
             }, bob);
         }, bob);

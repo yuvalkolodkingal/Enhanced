@@ -16,7 +16,7 @@ Pick him under **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative o
 - **Bulletproof and bombproof**: guns, bombs and explosions do nothing to him and do not throw him. (Arrows and tridents still hit; his armour takes most of it.)
 - **Weapon breaker**: a weapon that hits him wears out seven times as fast.
 - **Nothing is out of reach**: his blows and powers hurt even [Vision](Vision) while he is phased.
-- **Fast healing** (3.40): a health point every second, two while the Void has him.
+- **Fast healing** (3.40): a health point every two seconds, also while the Void has him (3.42; it was twice as fast, and the Void four times).
 - **Weakness**: powers of the mind (telepathy, telekinesis, chaos magic, the Phoenix) hurt him three times as much, and Gambit's telepathic hold lasts three times as long on him.
 
 ## Keys
@@ -54,7 +54,7 @@ Press **Y** to build, copy, move and erase with the mind; hold it for the wheel.
 When his health falls to **a heart and a half**, even by a blow that would have killed him, the Void takes him for **two and a half minutes**. It lifts him to half of his health and nothing hurts him while it comes over him. It cannot come again before he has been above a heart and a half.
 
 - **He controls nothing.** The Void flies his body at the nearest creature and attacks everything round it, with his own powers, dark as shadows. A bar shows the time left.
-- **It wants to live.** It dodges shots and blows, keeps away when it is weak, goes up for air in the water, eats the food in his inventory, and finds its way round walls. It can still be killed, and then he dies.
+- **It wants to live.** It dodges shots and blows, keeps away when it is weak, goes up for air in the water, eats the food in his inventory when he is hungry (it fills him as any meal does, and heals nothing at once), and finds its way round walls. It can still be killed, and then he dies.
 - **The world turns to shadow**: every block within 13 blocks of it is black until he is himself again. It is only seen; the blocks themselves do not change.
 - **Telepaths bring him back.** Professor X's blast, freeze or take-over, Jean Grey's mind control, or any telepath who takes hold of his mind ends the Void at once, also with PvP off.
 

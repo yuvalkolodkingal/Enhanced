@@ -125,9 +125,8 @@ public final class SentryAbilities {
     public static final double SLAM_RADIUS = 6.0;
 
     // ---- the body heals ----
-    /** A health point in so many ticks, beside what everybody heals; and while the Void has him. */
-    public static final int MEND_EVERY = 20;
-    public static final int VOID_MEND_EVERY = 10;
+    /** A health point in so many ticks, beside what everybody heals; the same while the Void has him (3.42). */
+    public static final int MEND_EVERY = 40;
     /** The ticks between the words to the clients that he still looks. */
     static final int GAZE_KEEP = 5;
 
@@ -250,10 +249,10 @@ public final class SentryAbilities {
         }
     }
 
-    /** His wounds close faster than anybody's, and faster still while the Void has him. */
+    /** His wounds close by themselves, also while the Void has him. */
     private static void mend(ServerPlayer player, PowerData data) {
         if (data.has(HeroAbility.SENTRY_HEAL) && player.isAlive() && player.getHealth() < player.getMaxHealth()
-                && player.tickCount % (data.isVoid() ? VOID_MEND_EVERY : MEND_EVERY) == 0) {
+                && player.tickCount % MEND_EVERY == 0) {
             player.heal(1.0F);
         }
     }

@@ -37,7 +37,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -471,7 +470,7 @@ public final class SentryVoid {
         return true;
     }
 
-    /** Hurt, and with food on him: it eats, and what it eats heals at once. */
+    /** Hurt, hungry and with food on him: it eats, as he would himself (3.42: the food heals nothing at once). */
     private static void eat(ServerPlayer player, State state, float health, long now) {
         Inventory bag = player.getInventory();
         if (state.eatSlot >= 0) {
@@ -487,9 +486,7 @@ public final class SentryVoid {
                         5, 0.1, 0.1, 0.1, 0.03);
             }
             if (now >= state.eatUntil) {
-                FoodProperties meal = food.get(DataComponents.FOOD);
                 bag.setItem(state.eatSlot, food.finishUsingItem(player.level(), player));
-                player.heal(Math.max(2.0F, meal.nutrition() * 0.75F));
                 state.eatSlot = -1;
                 state.nextEat = now + EAT_EVERY;
             }
@@ -501,7 +498,7 @@ public final class SentryVoid {
         int best = -1;
         for (int i = 0; i < bag.getContainerSize(); i++) {
             ItemStack stack = bag.getItem(i);
-            if (isFood(stack) && (best < 0 || worth(stack) > worth(bag.getItem(best)))) {
+            if (isFood(stack) && player.canEat(stack.get(DataComponents.FOOD).canAlwaysEat()) && (best < 0 || worth(stack) > worth(bag.getItem(best)))) {
                 best = i;
             }
         }

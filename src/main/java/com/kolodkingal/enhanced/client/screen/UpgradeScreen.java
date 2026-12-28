@@ -235,6 +235,13 @@ public class UpgradeScreen extends Screen {
         return new Cell(pageLeft(), TOP + 14 + index * (h + 5), right() - pageLeft(), h);
     }
 
+    /** The button of a mission that hands its items in. */
+    private Cell handInButton(int index) {
+        Cell c = missionCell(index);
+        int w = Mth.clamp(c.w / 4, 44, 74);
+        return new Cell(c.x + c.w - w - 7, c.y + (c.h - 20) / 2, w, 20);
+    }
+
     private Cell lookCell(int index) {
         int count = UpgradeTree.looks(hero).size();
         int w = right() - pageLeft();
@@ -399,6 +406,21 @@ public class UpgradeScreen extends Screen {
                     }
                 }
             }
+            case MISSIONS -> {
+                List<Mission> missions = Upgrades.missions(me());
+                for (int i = 0; i < missions.size() && progress != null; i++) {
+                    Mission mission = missions.get(i);
+                    if (mission.takes() && !mission.done(me(), progress) && handInButton(i).has(mouseX, mouseY)) {
+                        if (mission.progress(me(), progress) >= mission.count()) {
+                            Net.sendToServer(new UpgradePayload(UpgradePayload.HAND_IN, mission.id()));
+                            click();
+                        } else {
+                            sound(SoundEvents.VILLAGER_NO, 1.2F, 0.5F);
+                        }
+                        return true;
+                    }
+                }
+            }
             case LOOKS -> {
                 List<Variant> looks = UpgradeTree.looks(hero);
                 for (int i = 0; i < looks.size(); i++) {
@@ -408,8 +430,6 @@ public class UpgradeScreen extends Screen {
                         return true;
                     }
                 }
-            }
-            default -> {
             }
         }
         return false;
@@ -544,7 +564,7 @@ public class UpgradeScreen extends Screen {
         }
         switch (page) {
             case ABILITIES -> abilities(g, progress, mouseX, mouseY, partialTick);
-            case MISSIONS -> missions(g, progress, partialTick);
+            case MISSIONS -> missions(g, progress, mouseX, mouseY, partialTick);
             case LOOKS -> looks(g, progress, mouseX, mouseY, partialTick);
         }
     }
@@ -733,7 +753,7 @@ public class UpgradeScreen extends Screen {
                 yield Component.translatable("screen.enhanced.upgrades.need.parent", parent == null ? Component.empty() : Upgrades.shown(me(), parent).name());
             }
             case OTHERS -> Component.translatable("screen.enhanced.upgrades.need.others");
-            case MISSION -> node.missions().stream().filter(m -> !progress.missions().contains(m.id())).findFirst()
+            case MISSION -> node.missions().stream().filter(m -> !m.done(me(), progress)).findFirst()
                     .map(m -> Component.translatable("screen.enhanced.upgrades.need.mission", m.title())).orElse(Component.empty());
             case LEVELS -> Component.translatable("screen.enhanced.upgrades.need.levels", Upgrades.price(me(), node) - me().experienceLevel);
         };
@@ -773,7 +793,7 @@ public class UpgradeScreen extends Screen {
         return y + Mth.ceil(lines.size() * 9 * scale) + 1;
     }
 
-    private void missions(GuiGraphics g, @Nullable HeroProgress progress, float partialTick) {
+    private void missions(GuiGraphics g, @Nullable HeroProgress progress, int mouseX, int mouseY, float partialTick) {
         List<Mission> missions = Upgrades.missions(me());
         words(g, Component.translatable("screen.enhanced.upgrades.missions.hint"), pageLeft() + (right() - pageLeft()) / 2.0F, TOP + 1,
                 right() - pageLeft() - 4, 1.0F, 0xFFFFFFFF, true);
@@ -784,7 +804,8 @@ public class UpgradeScreen extends Screen {
             if (pop <= 0.01F) {
                 continue;
             }
-            boolean done = progress == null || progress.missions().contains(mission.id());
+            boolean done = progress == null || mission.done(me(), progress);
+            boolean give = !done && mission.takes();
             int have = progress == null ? mission.count() : mission.progress(me(), progress);
             land(g, c, pop, i % 2 == 0 ? -0.4F : 0.4F, 1.0F);
             panel(g, c.x, c.y, c.w, c.h, mission.last() ? 0xFFFFD0C0 : 0xFFFFF3C8, mission.last() ? 0xFFF08A78 : 0xFFF2D488,
@@ -801,13 +822,14 @@ public class UpgradeScreen extends Screen {
             g.renderFakeItem(mission.iconStack(), 0, 0);
             g.pose().popPose();
             int tx = bx + box + 7;
-            int stamp = done ? 46 : 0;
+            int stamp = done ? 46 : give ? handInButton(i).w + 4 : 0;
             int room = c.x + c.w - 8 - stamp - tx;
             Component title = mission.title().copy().withStyle(ChatFormatting.BOLD);
             int ty = c.y + (c.h - 32) / 2 + 1;
             line(g, title, tx, ty, room, 0xFF14121C);
             nodes().stream().filter(n -> n.missions().contains(mission)).findFirst().ifPresent(n ->
-                    line(g, Component.translatable("screen.enhanced.upgrades.missions.opens", Upgrades.shown(me(), n).name()), tx, ty + 11, room, 0xFF8A1B22));
+                    line(g, Component.translatable(mission.kind() == Mission.Kind.HAVE ? "screen.enhanced.upgrades.missions.opens.keep"
+                            : "screen.enhanced.upgrades.missions.opens", Upgrades.shown(me(), n).name()), tx, ty + 11, room, 0xFF8A1B22));
             // How far along it is.
             int barW = Math.min(room, 170);
             int barX = font.isBidirectional() ? tx + room - barW : tx;
@@ -816,6 +838,14 @@ public class UpgradeScreen extends Screen {
             g.fillGradient(barX + 2, ty + 24, barX + 2 + (barW - 4) * have / mission.count(), ty + 30, done ? 0xFF8BE05A : 0xFFFFC53A,
                     done ? 0xFF3F9A2A : 0xFFFF7A1A);
             words(g, Component.literal(have + "/" + mission.count()), barX + barW / 2.0F, ty + 23.5F, barW - 4, 0.9F, INK, false);
+            if (give) {
+                Cell b = handInButton(i);
+                boolean ready = have >= mission.count();
+                g.fill(b.x, b.y, b.x + b.w, b.y + b.h, INK);
+                g.fill(b.x + 1, b.y + 1, b.x + b.w - 1, b.y + b.h - 1, !ready ? 0xFF9A958A : b.has(mouseX, mouseY) ? 0xFFFF6A4A : 0xFFE8362C);
+                words(g, Component.translatable("screen.enhanced.upgrades.missions.hand_in").withStyle(ChatFormatting.BOLD), b.x + b.w / 2.0F,
+                        b.y + 6, b.w - 6, 1.0F, 0xFFFFFFFF, true);
+            }
             if (done) {
                 g.pose().pushPose();
                 g.pose().translate(c.x + c.w - 30, c.y + c.h / 2.0F, 0.0F);
