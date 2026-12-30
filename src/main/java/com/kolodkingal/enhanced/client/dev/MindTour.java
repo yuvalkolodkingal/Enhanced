@@ -2871,6 +2871,18 @@ public final class MindTour {
         server(p -> com.kolodkingal.enhanced.upgrade.Upgrades.handIn(p, "get/enhanced:darkhold"), 10);
         shot("u_wanda_missions_handed_in", 10);
         upgradePage(Power.SCARLET_WITCH, 4, 2, 0, "wanda_looks");
+        // (3.43: no great bosses; Love as in the film)
+        upgradePage(Power.LOVE, 1, 1, 0, "love_missions");
+        upgradePage(Power.LOVE, 1, 2, 0, "love_looks");
+        client(() -> Minecraft.getInstance().setScreen(null), 4);
+        camera(CameraType.THIRD_PERSON_FRONT);
+        shot("u_love_front", 20);
+        camera(CameraType.THIRD_PERSON_BACK);
+        shot("u_love_back", 20);
+        camera(CameraType.FIRST_PERSON);
+        upgradePage(Power.THING, 1, 1, 0, "thing_missions");
+        upgradePage(Power.DOCTOR_DOOM, 5, 1, 0, "doctor_doom_missions");
+        upgradePage(Power.MAGNETO, 1, 1, 0, "magneto_missions");
         upgradePage(Power.DOCTOR_STRANGE, 3, 1, 0, "strange_missions");
         upgradePage(Power.IRON_MAN, 3, 1, 0, "iron_man_missions");
         upgradePage(Power.THOR, 5, 0, 7, "thor");

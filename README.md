@@ -82,6 +82,18 @@ The server and every player need 3.43.0 (network protocol 69).
 * **Easier [missions](docs/wiki/Hero-Upgrades.md).** No mission asks for Doctor Doom, Thanos, Apocalypse, Ultron, Hela, the Wither or the Warden any more. Each of those heroes defeats a few ordinary enemies instead, such as 5 iron golems for Magneto or 20 blazes for the Human Torch.
 * **[Love](docs/wiki/Love.md) as in *Thor: Love and Thunder***: a new look with the green hoodie, the torn purple vest and the striped shirt. A new Love starts in it.
 
+**Everything new since 3.35.1:**
+
+* **New heroes:** **[Shang-Chi](docs/wiki/Shang-Chi.md)** with the Ten Rings, and **[Sentry](docs/wiki/Sentry.md)** with the **Void** inside him. When Sentry is almost dead the Void takes over and fights by itself.
+* **[Hero upgrades](docs/wiki/Hero-Upgrades.md)** (press **O**): a new hero starts with one ability and one look, buys the others with XP levels, and does missions before the strongest ones. Missions that ask for items take them when you click **Hand in**. Heroes you already are keep everything. A server setting says what happens to your upgrades when you change heroes.
+* **[Make your own universe](docs/wiki/Multiverse.md#a-universe-by-your-own-rules)** as the Scarlet Witch or Billy: its rules, land, animals and sky, and characters to summon into it.
+* **The Scarlet Witch's Ultimate Form** can be earned: the Eye of Agamotto, the Darkhold and all of her other abilities.
+* **New [looks](docs/wiki/Looks.md)** for the Scarlet Witch, the Phoenix, Quicksilver, Doctor Doom and Love.
+* **[Apocalypse](docs/wiki/Apocalypse.md) is weaker**, and every hero can hurt him now.
+* **Cosmic Spider-Man and Captain Universe** open starlight portals of their own, and Nightcrawler can charge with a spear on his tail.
+* **[Build Magic](docs/wiki/Build-Magic.md)** never copies the Phoenix Ember, the Power of the One Above All, the All-Father's spear, the Book of the Vishanti or the Darkhold.
+* **Fixed:** the server crash near a Horton Manor, and the blocked stair to Odin's vault.
+
 ## What's new in 3.42.0
 
 The server and every player need 3.42.0 (network protocol 68).
