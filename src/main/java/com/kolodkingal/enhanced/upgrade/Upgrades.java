@@ -5,7 +5,6 @@ import com.kolodkingal.enhanced.ability.CosmicSpider;
 import com.kolodkingal.enhanced.ability.Demiurge;
 import com.kolodkingal.enhanced.ability.ThorAllFather;
 import com.kolodkingal.enhanced.ability.UltimateWanda;
-import com.kolodkingal.enhanced.boss.BossKind;
 import com.kolodkingal.enhanced.captain.RedSkull;
 import com.kolodkingal.enhanced.config.UpgradeConfig;
 import com.kolodkingal.enhanced.config.UpgradeConfig.KeepProgress;
@@ -168,11 +167,11 @@ public final class Upgrades {
         return progress != null && !progress.full() && progress.nodes().contains(UpgradeTree.WANDA_ULTIMATE);
     }
 
-    /** Whether the player may wear the look: always, for one that is not unlocked by upgrades. */
+    /** Whether the player may wear the look: always, for a hero's first one and for one that is not unlocked by upgrades. */
     public static boolean lookOpen(Player player, Variant look) {
         HeroProgress progress = active(player, look.power());
         return progress == null || progress.looks().contains(look.id())
-                || UpgradeTree.looks(look.power()).stream().noneMatch(l -> l.id().equals(look.id()));
+                || UpgradeTree.looks(look.power()).stream().skip(1).noneMatch(l -> l.id().equals(look.id()));
     }
 
     /** How many powers Rogue can hold at once. */
@@ -571,19 +570,6 @@ public final class Upgrades {
         for (Mission mission : missions(player)) {
             if (mission.kind() == Mission.Kind.DEFEAT
                     && (mission.target().equals(kind) || mission.target().equals(Mission.ANY_MONSTER) && dead instanceof Enemy)) {
-                count(player, mission);
-            }
-        }
-    }
-
-    /** He took part in the fall of one of the great bosses. */
-    public static void bossBeaten(ServerPlayer player, BossKind boss) {
-        bossBeaten(player, boss.id());
-    }
-
-    public static void bossBeaten(ServerPlayer player, String boss) {
-        for (Mission mission : missions(player)) {
-            if (mission.kind() == Mission.Kind.BOSS && mission.target().equals(boss)) {
                 count(player, mission);
             }
         }

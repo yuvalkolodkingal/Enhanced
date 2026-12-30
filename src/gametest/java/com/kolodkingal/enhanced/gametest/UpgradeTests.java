@@ -7,7 +7,6 @@ import com.kolodkingal.enhanced.ability.AbilityHandler;
 import com.kolodkingal.enhanced.ability.HeroLifecycle;
 import com.kolodkingal.enhanced.ability.PowerTicker;
 import com.kolodkingal.enhanced.ability.UltimateWanda;
-import com.kolodkingal.enhanced.boss.BossKind;
 import com.kolodkingal.enhanced.config.UpgradeConfig;
 import com.kolodkingal.enhanced.platform.Platform;
 import com.kolodkingal.enhanced.platform.test.EnhancedTest;
@@ -121,6 +120,10 @@ public final class UpgradeTests {
         }
     }
 
+    /** (3.43, Yuval) Too hard for a mission. */
+    private static final Set<String> GREAT_BOSSES = Set.of("enhanced:doctor_doom_boss", "enhanced:thanos", "enhanced:apocalypse", "enhanced:ultron",
+            "enhanced:hela", "minecraft:wither", "minecraft:warden");
+
     @EnhancedTest(template = ARENA, batch = BATCH)
     public static void everyHeroCanBeUpgradedToTheEnd(GameTestHelper helper) {
         List<String> wrong = new ArrayList<>();
@@ -159,12 +162,14 @@ public final class UpgradeTests {
                 wrong.add(hero + " has missions that open nothing");
             }
             for (Mission mission : Missions.of(hero)) {
+                if (GREAT_BOSSES.contains(mission.target())) {
+                    wrong.add(hero + " is asked for a great boss: " + mission);
+                }
                 boolean real = switch (mission.kind()) {
                     case GET, HAVE -> BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(mission.target()));
                     case BREW -> BuiltInRegistries.POTION.containsKey(ResourceLocation.parse(mission.target()));
                     case DEFEAT -> mission.target().equals(Mission.ANY_MONSTER)
                             || BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(mission.target()));
-                    case BOSS -> langs.get(0).has("entity.enhanced." + mission.target());
                     case ABILITIES -> mission.target().equals(hero.getSerializedName()) && mission.count() == nodes.size() - 1;
                 };
                 if (!real || !BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(mission.icon()))) {
@@ -251,9 +256,8 @@ public final class UpgradeTests {
         ServerPlayer thor = hero(f, Power.THOR);
         thor.getInventory().add(new ItemStack(Items.LIGHTNING_ROD, 8));
         handIn(thor);
-        Upgrades.bossBeaten(thor, BossKind.HELA);
         buyAll(thor);
-        check(need(thor, UpgradeTree.THOR_ALLFATHER) == Upgrades.Need.MISSION, "Thor fought Hela, and needs Gungnir");
+        check(need(thor, UpgradeTree.THOR_ALLFATHER) == Upgrades.Need.MISSION, "Thor needs Gungnir");
         thor.getInventory().add(new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("enhanced:gungnir"))));
         handIn(thor);
         buyAll(thor);
@@ -310,6 +314,9 @@ public final class UpgradeTests {
         ServerPlayer love = hero(f, Power.LOVE);
         love.getInventory().add(new ItemStack(Items.AMETHYST_SHARD, 64));
         check(handIn(love) == 1 && love.getInventory().countItem(Items.AMETHYST_SHARD) == 0, "Love's crystals are gone");
+        check(Powers.variant(love).id().equals("film") && !Upgrades.lookOpen(love, Variants.get(Power.LOVE, "love")), "(3.43) she starts as in the film");
+        ModAttachments.UPGRADES.set(love, ModAttachments.UPGRADES.get(love).with(Power.LOVE, HeroProgress.NEW.withNode("axe").withLook("love")));
+        check(Upgrades.lookOpen(love, Variants.get(Power.LOVE, "film")), "and one from before 3.43 may wear it too");
 
         ServerPlayer gambit = hero(f, Power.GAMBIT);
         Mission thieves = Missions.of(Power.GAMBIT).get(0);

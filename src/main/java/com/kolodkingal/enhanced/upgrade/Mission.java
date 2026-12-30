@@ -20,7 +20,7 @@ import java.util.stream.Stream;
  * A mission of a hero (3.39), done once: items or a potion to hand in (3.42, Yuval: with a click, and they are gone), items
  * only to have, enemies to defeat as that hero, or all of his other abilities to unlock.
  *
- * @param target the item, the potion or the kind of creature by its id ({@link #ANY_MONSTER}: any), the boss's id, or the
+ * @param target the item, the potion or the kind of creature by its id ({@link #ANY_MONSTER}: any), or the
  *               hero's own name ({@link Kind#ABILITIES})
  * @param icon   the item the menu shows it with
  * @param last   whether it stands before the hero's strongest ability (else before the one that comes before it)
@@ -35,8 +35,6 @@ public record Mission(Kind kind, String target, int count, String icon, boolean 
         BREW,
         /** Defeat {@link #count} of a kind of creature. */
         DEFEAT,
-        /** Take part in defeating one of the mod's great bosses ({@code boss.BossKind}). */
-        BOSS,
         /** Unlock every ability of the hero but the last. It is counted from what he has now, never saved. */
         ABILITIES
     }
@@ -77,7 +75,6 @@ public record Mission(Kind kind, String target, int count, String icon, boolean 
             case BREW -> Component.translatable("upgrade.enhanced.mission.brew", targetName());
             case DEFEAT -> count == 1 ? Component.translatable("upgrade.enhanced.mission.boss", targetName())
                     : Component.translatable("upgrade.enhanced.mission.defeat", count, targetName());
-            case BOSS -> Component.translatable("upgrade.enhanced.mission.boss", targetName());
             case ABILITIES -> Component.translatable("upgrade.enhanced.mission.abilities");
         };
     }
@@ -86,7 +83,6 @@ public record Mission(Kind kind, String target, int count, String icon, boolean 
         return switch (kind) {
             case GET, HAVE -> new ItemStack(item(target)).getHoverName();
             case BREW -> iconStack().getHoverName();
-            case BOSS -> Component.translatable("entity.enhanced." + target);
             case DEFEAT -> target.equals(ANY_MONSTER) ? Component.translatable("upgrade.enhanced.mission.monsters")
                     : Component.translatable("entity." + target.replace(':', '.'));
             case ABILITIES -> Component.empty();
@@ -112,7 +108,7 @@ public record Mission(Kind kind, String target, int count, String icon, boolean 
         }
         return Math.min(count(), switch (kind) {
             case GET, HAVE, BREW -> held(player);
-            case DEFEAT, BOSS -> progress.kills().getOrDefault(id(), 0);
+            case DEFEAT -> progress.kills().getOrDefault(id(), 0);
             case ABILITIES -> (int) others().filter(node -> progress.nodes().contains(node.id())).count();
         });
     }

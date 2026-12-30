@@ -75,6 +75,13 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.43.0
+
+The server and every player need 3.43.0 (network protocol 69).
+
+* **Easier [missions](docs/wiki/Hero-Upgrades.md).** No mission asks for Doctor Doom, Thanos, Apocalypse, Ultron, Hela, the Wither or the Warden any more. Each of those heroes defeats a few ordinary enemies instead, such as 5 iron golems for Magneto or 20 blazes for the Human Torch.
+* **[Love](docs/wiki/Love.md) as in *Thor: Love and Thunder***: a new look with the green hoodie, the torn purple vest and the striped shirt. A new Love starts in it.
+
 ## What's new in 3.42.0
 
 The server and every player need 3.42.0 (network protocol 68).

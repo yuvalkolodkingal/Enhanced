@@ -239,6 +239,7 @@ public final class UpgradeTree {
             case ULTRON -> List.of("sentry", "prime", "human");
             case APOCALYPSE -> List.of("en_sabah_nur", "apocalypse");
             case HELA -> List.of("arrival", "goddess");
+            case LOVE -> List.of("film", "love");
             case DOCTOR_STRANGE -> List.of("sorcerer_supreme", "defender", "multiverse");
             case FALCON -> List.of("winter_soldier", "endgame");
             case SHANG_CHI -> List.of("mcu", "comics", "doomsday");

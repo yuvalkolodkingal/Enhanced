@@ -256,6 +256,8 @@ public final class Variants {
         add(Power.LOVE,
                 new Variant("love", Power.LOVE, Variant.suit("love"), Variant.suit("love_cape"), true, 0xB57BFF,
                         0xFFE59A),
+                // (3.43, Yuval) as in Thor: Love and Thunder: our drawing after his pictures (tools/gen_love_film.py)
+                new Variant("film", Power.LOVE, Variant.suit("love_film"), null, true, 0xB57BFF, 0xFFE59A),
                 own(Power.LOVE));
         jim();
         storm();

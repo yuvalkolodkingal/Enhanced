@@ -32,54 +32,54 @@ Every few abilities unlock the next look, and it is put on at once. After that t
 
 ## Missions
 
-When you have all the items a mission asks for, click **Hand in** on the Missions page: they are taken, and the mission is done (3.42). Only Doctor Strange's two books and Captain America's shield stay with you: it is enough to have them. A boss counts for everyone who took part in the fight.
+When you have all the items a mission asks for, click **Hand in** on the Missions page: they are taken, and the mission is done (3.42). Only Doctor Strange's two books and Captain America's shield stay with you: it is enough to have them. None of them asks for a great boss, except the Ender Dragon for two heroes (3.43).
 
 | Hero | Missions |
 |---|---|
-| Magneto | Get 200 Iron Ingot; defeat Apocalypse |
+| Magneto | Get 200 Iron Ingot; defeat 5 × Iron Golem |
 | Scarlet Witch | Defeat 10 × Witch; before her Ultimate Form: get the Eye of Agamotto, get the Darkhold, unlock all of her other abilities |
-| Quicksilver | Get 64 Sugar; defeat Apocalypse |
+| Quicksilver | Get 64 Sugar; defeat 20 × Hydra Soldier |
 | Vision | Get 16 Redstone Block; get The Source Code |
-| Billy (Wiccan) | Get 64 Lapis Lazuli; defeat Doctor Doom |
-| Tommy (Speed) | Get 2 Rabbit Foot; defeat Ultron |
-| Loki | Get 64 Gold Ingot; defeat Thanos |
-| Thor | Get 8 Lightning Rod; defeat Hela; get Gungnir |
-| Jean Grey (Phoenix) | Get 32 Blaze Powder; defeat Apocalypse |
-| Spider-Man | Get 50 Cobweb; defeat Thanos |
-| Thanos | Defeat 100 × any monster; defeat Ultron |
+| Billy (Wiccan) | Get 64 Lapis Lazuli; defeat 3 × Evoker |
+| Tommy (Speed) | Get 2 Rabbit Foot; defeat 5 × Breeze |
+| Loki | Get 64 Gold Ingot; defeat 10 × Vindicator |
+| Thor | Get 8 Lightning Rod; get Gungnir |
+| Jean Grey (Phoenix) | Get 32 Blaze Powder; defeat 20 × Blaze |
+| Spider-Man | Get 50 Cobweb; defeat 20 × Pillager |
+| Thanos | Defeat 100 × any monster; defeat 15 × Wither Skeleton |
 | Ultron | Get 16 Iron Block; defeat 5 × Iron Golem |
 | Apocalypse | Get 16 Gold Block; defeat the Ender Dragon |
 | Agatha Harkness | Get 64 Amethyst Shard; defeat 10 × Witch |
-| Cyclops | Get 128 Redstone; defeat Apocalypse |
-| Professor X | Get 16 Ender Eye; defeat Apocalypse |
-| Heimdall | Get 16 Ender Pearl; defeat Hela |
-| Odin | Get 16 Gold Block; defeat Hela |
-| Hela | Get 128 Bone; defeat the Wither |
+| Cyclops | Get 128 Redstone; defeat 20 × Hydra Soldier |
+| Professor X | Get 16 Ender Eye; defeat 15 × Enderman |
+| Heimdall | Get 16 Ender Pearl; defeat 25 × Skeleton |
+| Odin | Get 16 Gold Block; defeat 15 × Wither Skeleton |
+| Hela | Get 128 Bone; defeat 15 × Wither Skeleton |
 | Doctor Strange | Have the Darkhold; have the Book of the Vishanti (he keeps both) |
-| The Hulk | Get 32 Slime Ball; defeat the Warden |
+| The Hulk | Get 32 Slime Ball; defeat 10 × Iron Golem |
 | Wolverine | Get 9 Iron Block; defeat 20 × Hydra Soldier |
 | Deadpool | Get 10 Chimichanga; defeat 25 × Pillager |
 | Captain America | Have the Vibranium Shield; defeat 5 × Hydra Officer |
-| Red Hulk | Get 64 Magma Block; defeat the Wither |
-| Iron Man | Get a Beacon; get 64 Iron Ingot; get 32 Gold Ingot; defeat Ultron |
+| Red Hulk | Get 64 Magma Block; defeat 20 × Blaze |
+| Iron Man | Get a Beacon; get 64 Iron Ingot; get 32 Gold Ingot; defeat 20 × Hydra Soldier |
 | Falcon | Get 64 Feather; defeat 10 × Phantom |
 | Love | Get 32 Poppy; get 64 Amethyst Shard |
 | Jim Hammond | Get 16 Fire Charge; defeat 20 × Hydra Soldier |
-| Storm | Get 8 Lightning Rod; defeat Apocalypse |
+| Storm | Get 8 Lightning Rod; defeat 10 × Phantom |
 | Iceman | Get 16 Blue Ice; defeat 20 × Blaze |
-| Beast | Brew a Potion of Leaping; defeat Apocalypse |
-| Rogue | Defeat 40 × any monster; defeat Apocalypse |
+| Beast | Brew a Potion of Leaping; defeat 20 × Hydra Soldier |
+| Rogue | Defeat 40 × any monster; defeat 10 × Vindicator |
 | Nightcrawler | Get 32 Chorus Fruit; defeat 20 × Enderman |
-| Mister Fantastic | Get 64 Slime Ball; defeat Doctor Doom |
-| Invisible Woman | Get 128 Glass; defeat Doctor Doom |
-| Human Torch | Get 16 Blaze Rod; defeat Doctor Doom |
-| The Thing | Get 128 Bricks; defeat Doctor Doom |
-| Doctor Doom | Get 8 Emerald Block; defeat Thanos |
+| Mister Fantastic | Get 64 Slime Ball; defeat 10 × Witch |
+| Invisible Woman | Get 128 Glass; defeat 15 × Enderman |
+| Human Torch | Get 16 Blaze Rod; defeat 20 × Blaze |
+| The Thing | Get 128 Bricks; defeat 5 × Iron Golem |
+| Doctor Doom | Get 8 Emerald Block; defeat 3 × Evoker |
 | Latveria Witch | Get 8 Fermented Spider Eye; defeat 3 × Evoker |
 | Gambit | Defeat 10 × Thief of the Guild (in the Thieves' Guild houses of Earth-10005); defeat 10 × Vindicator |
-| Mystique | Get 3 Name Tag; defeat Apocalypse |
+| Mystique | Get 3 Name Tag; defeat 20 × Pillager |
 | Shang-Chi | Get 100 Gold Ingot; defeat the Ender Dragon |
-| Sentry | Get 32 Sunflower; defeat the Warden |
+| Sentry | Get 32 Sunflower; defeat 50 × any monster |
 
 ## Changing heroes (3.41)
 
