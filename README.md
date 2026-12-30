@@ -75,6 +75,14 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.44.0
+
+The server and every player need 3.44.0 (network protocol 70).
+
+* **[Sentry's full potential](docs/wiki/Sentry.md#full-potential).** A telepath sneaks and right-clicks him with an empty hand, and takes the limits off his mind. He glows like a sun, is twice as strong, faster and harder to hurt, and no fire harms him. His punches burn, his Sun Beam is a giant beam of the sun, his gaze turns the land to magma, lava and fire, and he lifts a whole hill and hurls it. If anybody hurts the telepath, he turns into the Void at once.
+* **Spin Grab:** Sentry really holds the enemy in his hand as he swings it round.
+* **[Love](docs/wiki/Love.md)** in her film look has a new, softer face.
+
 ## What's new in 3.43.0
 
 The server and every player need 3.43.0 (network protocol 69).

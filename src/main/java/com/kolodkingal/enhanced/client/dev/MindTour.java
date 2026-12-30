@@ -3035,6 +3035,72 @@ public final class MindTour {
         client(() -> com.kolodkingal.enhanced.client.build.BuildClient.setMode(false), 4);
     }
 
+    /** (3.44) -Denhanced.mindtour.mode=sentry_free: his full potential, and what he swings in his hand. */
+    private static void sentryFree() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        for (String look : Boolean.getBoolean("enhanced.mindtour.short") ? new String[]{"mcu"} : new String[]{"mcu", "comics"}) {
+            freeStage(look, 0, false);
+            gambitCamera(4.6, 0.3, 2.4, 0.0, 1.05, 0.0);
+            server(p -> com.kolodkingal.enhanced.sentry.SentryPotential.free(p, p), 2);
+            gambitBurst("a1_" + look + "_freed", 8, 5);
+            shot("a2_" + look + "_glow", 10);
+            gambitCamera(26.0, 9.0, -4.0, 0.0, 1.0, 0.0);
+            shot("a3_" + look + "_far", 6);
+        }
+        freeStage("mcu", 1, true);
+        gambitCamera(5.0, 2.4, -11.0, 5.0, 1.2, 0.0);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 1, true, true), 1);
+        gambitBurst("b1_giant_beam", 10, 2);
+        if (!Boolean.getBoolean("enhanced.mindtour.short")) {
+            freeStage("mcu", 1, true);
+            gambitCamera(-4.0, 6.0, -13.0, 5.0, 0.5, 0.0);
+            gambitKey(1, true, 0);
+            gambitBurst("b2_lava", 10, 12);
+            gambitKey(1, false, 5);
+            freeStage("mcu", 0, true);
+            gambitCamera(-9.0, 6.0, -13.0, 3.0, 3.0, 0.0);
+            server(p -> p.setXRot(24.0F), 4);
+            gambitKey(3, true, 0);
+            gambitKey(3, false, 0);
+            gambitBurst("b3_hill", 8, 4);
+            server(p -> p.setXRot(6.0F), 2);
+            gambitKey(3, true, 0);
+            gambitKey(3, false, 0);
+            gambitBurst("b4_hill_thrown", 10, 1);
+        }
+        for (int i = 0; i < 2; i++) {
+            sentryStage("mcu", 1);
+            server(p -> p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class,
+                    p.getBoundingBox().inflate(20)).forEach(h -> h.teleportTo(p.getX() + 3.0, p.getY(), p.getZ())), 4);
+            if (i == 0) {
+                gambitCamera(4.2, 0.6, 3.4, 0.0, 1.9, 0.0);
+            } else {
+                sentryOwnEyes();
+            }
+            server(p -> Powers.get(p).setFreedBy(""), 6);
+            gambitKey(5, true, 0);
+            gambitKey(5, false, 0);
+            if (i == 1) {
+                server(p -> p.setXRot(0.0F), 1);
+            }
+            gambitBurst(i == 0 ? "c1_spin" : "c2_own_spin", 46, 1);
+        }
+    }
+
+    /** The Sentry's stage as a field with grass, and he in his full potential on it if {@code free}. */
+    private static void freeStage(String look, int foes, boolean free) {
+        sentryStage(look, foes);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            com.kolodkingal.enhanced.sentry.SentryVoid.release(p, Powers.get(p));
+            BlockPos.betweenClosed(-22, 145, -14, 34, 149, 24).forEach(b -> level.setBlock(b, (b.getY() == 149
+                    ? net.minecraft.world.level.block.Blocks.GRASS_BLOCK : b.getY() > 146 ? net.minecraft.world.level.block.Blocks.DIRT
+                    : net.minecraft.world.level.block.Blocks.STONE).defaultBlockState(), 2));
+            BlockPos.betweenClosed(-22, 150, -14, 34, 152, 24).forEach(b -> level.setBlock(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2));
+            Powers.get(p).setFreedBy(free ? p.getStringUUID() : "");
+        }, 30);
+    }
+
     /** Shang-Chi's stage with the Sentry on it: his look, so many husks. */
     private static void sentryStage(String look, int foes) {
         server(p -> {
@@ -3332,6 +3398,10 @@ public final class MindTour {
         }
         if ("upgrades".equals(System.getProperty("enhanced.mindtour.mode"))) {
             upgrades();
+            return;
+        }
+        if ("sentry_free".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            sentryFree();
             return;
         }
         if ("sentry".equals(System.getProperty("enhanced.mindtour.mode"))) {

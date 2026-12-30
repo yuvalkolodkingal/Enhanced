@@ -308,7 +308,7 @@ His real looks are his six **suits**, put on with **H**. The Arc Reactor in Tony
 | Look | Id | What it is |
 |---|---|---|
 | **Love** (default) | `love` | A girl of about ten with dark curly hair and a gold circlet, a golden-amber Asgardian tunic with lilac trim and a short lilac cape. |
-| **Thor: Love and Thunder** | `film` | (3.43) Love as in the film: dark hair parted in the middle and tied back, war paint through her eyes, a torn purple denim vest over a green zipped hoodie, a striped shirt with a green pendant, dark dotted leggings and brown boots with fur. A new Love starts in this look. |
+| **Thor: Love and Thunder** | `film` | (3.43) Love as in the film: dark hair parted in the middle and tied back, warm brown eyes with a little paint under them (a softer face without a mouth since 3.44), a torn purple denim vest over a green zipped hoodie, a striped shirt with a green pendant, dark dotted leggings and brown boots with fur. A new Love starts in this look. |
 | **Your own skin** | `own` | Her powers in your own skin. |
 
 ### Magneto, the Scarlet Witch and Quicksilver

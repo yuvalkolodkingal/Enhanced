@@ -131,6 +131,7 @@ public final class HeroPoses {
 
         // ---- 4. gestures ----
         applyGestures(c);
+        SentryActing.grip(c); // (3.44: the arm that swings somebody round reaches up to its feet)
 
         // ---- 5. the head ----
         head(c);

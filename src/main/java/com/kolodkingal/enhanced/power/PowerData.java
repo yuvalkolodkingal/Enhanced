@@ -55,16 +55,20 @@ public final class PowerData {
     private VoidMeter voidMeter = VoidMeter.EMPTY;
     /** (3.37) The game time the Void lets him go at, as the clients count it down (0: it has not got him). */
     private long voidEnds;
+    /** (3.44) The Sentry's full potential, as the clients are told of it. */
+    private boolean fullPotential;
 
     /**
      * (3.37) The Sentry's Void (3.40: it comes when he is almost dead; the meter that filled is gone).
      *
      * @param ticks how long the Void still has him (0: he is himself)
+     * @param freed (3.44) the telepath (his UUID) who set his mind free, or "": he is not ({@code sentry.SentryPotential})
      */
-    public record VoidMeter(int ticks) {
-        public static final VoidMeter EMPTY = new VoidMeter(0);
+    public record VoidMeter(int ticks, String freed) {
+        public static final VoidMeter EMPTY = new VoidMeter(0, "");
         static final Codec<VoidMeter> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.INT.optionalFieldOf("ticks", 0).forGetter(VoidMeter::ticks)).apply(i, VoidMeter::new));
+                Codec.INT.optionalFieldOf("ticks", 0).forGetter(VoidMeter::ticks),
+                Codec.STRING.optionalFieldOf("freed", "").forGetter(VoidMeter::freed)).apply(i, VoidMeter::new));
     }
 
     // ---- runtime (synced, not saved) ----
@@ -132,6 +136,7 @@ public final class PowerData {
         d.ownSkin = ownSkin;
         d.rogue = rogue;
         d.voidMeter = voidMeter;
+        d.fullPotential = !voidMeter.freed.isEmpty();
         return d;
     }));
 
@@ -143,7 +148,7 @@ public final class PowerData {
         int flags = (magneticShield ? 1 : 0) | (beamActive ? 2 : 0)
                 | (chaosShieldActive ? 4 : 0) | (shrapnelActive ? 8 : 0) | (flying ? 16 : 0)
                 | (quicksilverTime ? 32 : 0) | (wallRun ? 64 : 0) | (walkman ? 128 : 0) | (slowMo ? 256 : 0)
-                | (visionPhased ? 512 : 0) | (disguise ? 2048 : 0) | (superSpeed ? 4096 : 0) | (ownSkin ? 8192 : 0);
+                | (visionPhased ? 512 : 0) | (disguise ? 2048 : 0) | (superSpeed ? 4096 : 0) | (ownSkin ? 8192 : 0) | (fullPotential ? 16384 : 0);
         ByteBufCodecs.VAR_INT.encode(buf, flags);
         if (chaosShieldActive) {
             ByteBufCodecs.VAR_LONG.encode(buf, shieldStart);
@@ -184,6 +189,7 @@ public final class PowerData {
         d.disguise = (flags & 2048) != 0;
         d.superSpeed = (flags & 4096) != 0;
         d.ownSkin = (flags & 8192) != 0;
+        d.fullPotential = (flags & 16384) != 0;
         if (d.chaosShieldActive) {
             d.shieldStart = ByteBufCodecs.VAR_LONG.decode(buf);
             d.shieldFormedAt = ByteBufCodecs.VAR_LONG.decode(buf);
@@ -231,6 +237,7 @@ public final class PowerData {
         this.rogue = "";
         this.voidMeter = VoidMeter.EMPTY;
         this.voidEnds = 0L;
+        this.fullPotential = false;
         this.hammerEntityId = -1;
         this.beamActive = false;
         this.chaosShieldActive = false;
@@ -609,8 +616,27 @@ public final class PowerData {
         if (ends != voidEnds) {
             dirty = true;
         }
-        voidMeter = new VoidMeter(ticks);
+        voidMeter = new VoidMeter(ticks, voidMeter.freed);
         voidEnds = ends;
+    }
+
+    /** (3.44) Whether a telepath has set the Sentry's mind free, and he has his full potential (both sides). */
+    public boolean fullPotential() {
+        return fullPotential;
+    }
+
+    /** (3.44) The telepath who set him free (a UUID), or "" (the server's). */
+    public String freedBy() {
+        return voidMeter.freed;
+    }
+
+    /** (3.44) His full potential, set free by this telepath; "" takes it from him. */
+    public void setFreedBy(String telepath) {
+        voidMeter = new VoidMeter(voidMeter.ticks, telepath);
+        if (fullPotential == telepath.isEmpty()) {
+            fullPotential = !telepath.isEmpty();
+            dirty = true;
+        }
     }
 
     public void setForm(String v) {

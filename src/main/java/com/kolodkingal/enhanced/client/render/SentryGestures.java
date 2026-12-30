@@ -51,11 +51,11 @@ public final class SentryGestures {
     private static void spin() {
         Gestures.Builder keys = define(GestureId.SENTRY_SPIN)
                 .key(0, O).m(-70, 0, 10).o(REST).lean(10).twist(0)
-                .key(4, S).m(-150, 0, 0).o(-20, 0, -24).lean(-4).twist(0);
+                .key(4, S).m(-150, 0, 0).o(-20, 0, -24).lean(0).twist(0);
         for (int t = 6, i = 0; t <= 42; t += 2, i++) {
             double a = i * (0.9 + i * 0.03);
-            keys.key(t, S).m(-172 + 14 * (float) Math.cos(a), 0, 16 * (float) Math.sin(a)).o(-24, 0, -30)
-                    .lean(5 * (float) Math.cos(a)).twist(12 * (float) Math.sin(a));
+            // (3.44: where that arm points is SentryActing.grip's: at the feet of the enemy in its hand)
+            keys.key(t, S).m(-172, 0, 0).o(-24 + 6 * (float) Math.sin(a), 0, -34).lean(2 * (float) Math.cos(a)).twist(0);
         }
         keys.key(46, S).m(REST).o(REST).lean(0).twist(0);
     }
@@ -68,7 +68,8 @@ public final class SentryGestures {
             case SentryFxPayload.SMASH -> GestureId.SENTRY_SMASH;
             case SentryFxPayload.VOID_COMES -> GestureId.SENTRY_VOID;
             case SentryFxPayload.SPIN -> GestureId.SENTRY_SPIN;
-            case SentryFxPayload.BEAM -> GestureId.SENTRY_BEAM;
+            case SentryFxPayload.BEAM, SentryFxPayload.GIANT_BEAM -> GestureId.SENTRY_BEAM;
+            case SentryFxPayload.FREED -> GestureId.SENTRY_VOID; // (the light breaks out of him as the dark does)
             default -> null;
         };
     }

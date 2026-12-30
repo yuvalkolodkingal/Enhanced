@@ -244,6 +244,7 @@ public final class SentryVoid {
 
     private static void begin(ServerPlayer player, PowerData data) {
         long now = player.level().getGameTime();
+        SentryPotential.lose(player, data); // (3.44: the Void and his full potential are never there together)
         SentryAbilities.endGaze(player);
         BuildMagic.leaveMode(player, false);
         Telekinesis.release(player, false);

@@ -28,7 +28,7 @@ Pick him under **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative o
 | G | **Flight**, the fastest of all the heroes. |
 | V | **Telekinesis**: the thing simply rises, with no lightning. Press again to throw it; Sneak + V to let it down. |
 | B | **Flying Punch**: he flies at the enemy (16 blocks), one blow sends it backward into the sky, he is behind it up there, and another smashes it into the ground. The crash hurts whoever stands near. |
-| N | **Spin Grab** (3.40): he grabs the enemy, swings it round over his head like a lasso, faster and faster, and throws it into the ground with tremendous force. The crash hurts whoever stands near. |
+| N | **Spin Grab** (3.40): he grabs the enemy, swings it round over his head like a lasso, held by its feet in his raised hand (3.44), faster and faster, and throws it into the ground with tremendous force. The crash hurts whoever stands near. |
 | Y | **Matter Manipulation** (3.40), see below. |
 
 A boss is hit by the whole Flying Punch at once, but is not thrown.
@@ -38,6 +38,25 @@ A boss is hit by the whole Flying Punch at once, but is not thrown.
 ![Spin Grab](images/132-sentry-spin.png)
 
 The magma stays. With the game rule `mobGriefing` off the ground does not melt and does not catch fire.
+
+## Full Potential
+
+![Full potential](images/140-sentry-full-potential.png)
+
+His mind holds him back (3.44). Only a **telepath** can take the limits off, and then he has his **full potential**, with no time limit.
+
+**How:** Professor X, Jean Grey, the Scarlet Witch, Billy or a custom hero with telepathy stands next to him with an **empty hand**, sneaks and **right-clicks** him. Both stay close to each other for 3 seconds. It works with PvP off. Playing alone? Sneak and right-click the old **Professor X** in the mansion's study with an empty hand, and he does it for you.
+
+- **He glows** like a golden-orange sun, seen from far away, and lights up everything around him.
+- **Twice the strength**, for his fists and for every power of his fists. **Every punch burns.**
+- **Faster**: 60% faster on foot and in the air.
+- **Harder to hurt**: everything does half the damage to him, on top of his armour (only the powers of the mind hurt him as before). **Fire and lava do nothing.**
+- **Giant sun beam** (Sneak + R): a beam 3 blocks wide and 64 long. It goes through everybody in its way, does about 50 damage, burns them and blinds them.
+- **The ground becomes fire, magma and lava** (R): the Sun Gaze melts the land 7 blocks around where he looks, and it burns 10 blocks around.
+- **A whole hill** (V at the ground): he tears a hill out of the ground. It hangs over him; V again hurls it at what he looks at (48 damage, 24 further away), Sneak + V drops it. V at a creature still lifts the creature, and Sneak + V still lifts a block. The hole is only dug in natural ground, and only with `mobGriefing` on.
+- All of his abilities are open while it lasts, also the ones he has not bought yet.
+
+**If anybody hurts the telepath** who freed him, he turns into the Void at once, and he stays without his full potential until a telepath frees him again. It also ends when he dies, when the Void takes him, or when the same telepath sneaks and right-clicks him again.
 
 ## Matter Manipulation
 
