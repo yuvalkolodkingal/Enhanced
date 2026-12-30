@@ -139,8 +139,13 @@ public class AsgardChunkGenerator extends ChunkGenerator {
 
     /** Fills the chunk with the land of Asgard (no city), straight into its sections. */
     public static void fillLand(ChunkAccess chunk) {
-        int x0 = chunk.getPos().getMinBlockX();
-        int z0 = chunk.getPos().getMinBlockZ();
+        fillLand(chunk, 0, 0);
+    }
+
+    /** (3.38) The same land moved by whole chunks: {@code shiftX}, {@code shiftZ} blocks from Asgard's own place. */
+    public static void fillLand(ChunkAccess chunk, int shiftX, int shiftZ) {
+        int x0 = chunk.getPos().getMinBlockX() - shiftX;
+        int z0 = chunk.getPos().getMinBlockZ() - shiftZ;
         AsgardTerrain.Column[] cols = new AsgardTerrain.Column[18 * 18];
         for (int i = 0; i < 18; i++) {
             for (int k = 0; k < 18; k++) {
@@ -172,10 +177,20 @@ public class AsgardChunkGenerator extends ChunkGenerator {
         Heightmap.primeHeightmaps(chunk, HEIGHTMAPS);
     }
 
+    /** The chunk's land (3.38: a universe of Asgard's style moves it). */
+    protected void land(ChunkAccess chunk) {
+        fillLand(chunk);
+    }
+
+    /** The chunk's part of the city, on its land. */
+    protected void city(WorldGenLevel level, ChunkAccess chunk, @Nullable StructureTemplateManager templates) {
+        CityBuild.place(chunk, templates);
+    }
+
     @Override
     public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState, StructureManager structureManager, ChunkAccess chunk) {
         long start = System.nanoTime();
-        fillLand(chunk);
+        land(chunk);
         LAND_NANOS.addAndGet(System.nanoTime() - start);
         return CompletableFuture.completedFuture(chunk);
     }
@@ -194,7 +209,7 @@ public class AsgardChunkGenerator extends ChunkGenerator {
     public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structureManager) {
         long start = System.nanoTime();
         StructureTemplateManager templates = level.getServer() == null ? null : level.getServer().getStructureManager();
-        CityBuild.place(chunk, templates);
+        city(level, chunk, templates);
         long spent = System.nanoTime() - start;
         CITY_NANOS.addAndGet(spent);
         CHUNKS.incrementAndGet();

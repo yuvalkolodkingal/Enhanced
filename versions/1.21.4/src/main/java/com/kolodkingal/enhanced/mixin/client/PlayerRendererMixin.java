@@ -2,6 +2,7 @@ package com.kolodkingal.enhanced.mixin.client;
 
 import com.kolodkingal.enhanced.client.render.BodyLean;
 import com.kolodkingal.enhanced.client.render.GauntletLayer;
+import com.kolodkingal.enhanced.client.render.ShangChiRingsLayer;
 import com.kolodkingal.enhanced.compat.RenderBridge;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -33,6 +34,7 @@ public abstract class PlayerRendererMixin {
         AbstractClientPlayer player = Minecraft.getInstance().player;
         if (player != null) {
             GauntletLayer.renderFirstPerson(poseStack, buffer, light, player, arm, (PlayerRenderer) (Object) this);
+            ShangChiRingsLayer.renderFirstPerson(poseStack, buffer, light, player, arm, (PlayerRenderer) (Object) this);
         }
     }
 }

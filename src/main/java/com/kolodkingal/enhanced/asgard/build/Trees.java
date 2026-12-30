@@ -139,7 +139,7 @@ public final class Trees implements CityBuilder {
 
     @Override
     public void place(CityCanvas canvas) {
-        for (Tree t : BY_CHUNK.getOrDefault(canvas.chunk().getPos().toLong(), List.of())) {
+        for (Tree t : BY_CHUNK.getOrDefault(canvas.planChunk(), List.of())) {
             BoundingBox b = t.box();
             for (int x = Math.max(b.minX(), canvas.minX()); x <= Math.min(b.maxX(), canvas.minX() + 15); x++) {
                 for (int z = Math.max(b.minZ(), canvas.minZ()); z <= Math.min(b.maxZ(), canvas.minZ() + 15); z++) {

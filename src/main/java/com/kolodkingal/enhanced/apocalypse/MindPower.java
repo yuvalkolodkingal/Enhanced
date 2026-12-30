@@ -72,6 +72,26 @@ public final class MindPower {
         return isBreaker(Powers.power(player));
     }
 
+    /** (3.38.3) Whether the player is a hero whose every blow wears the boss's shield ({@code heroShieldFactor}). */
+    public static boolean wearsAsHero(Player player) {
+        return ApocalypseShieldConfig.HERO_SHIELD_FACTOR.get() > 0.0 && Powers.power(player) != Power.NONE;
+    }
+
+    /** (3.38.3) Whether the player can break the boss's shield at all: by mind power, or as any hero can. */
+    public static boolean canBreak(Player player) {
+        return isBreaker(player) || wearsAsHero(player);
+    }
+
+    /** (3.38.3) Whether the damage is a blow of a player with a power, of any kind. */
+    public static boolean isHeroBlow(DamageSource source) {
+        return source.getEntity() instanceof Player player && Powers.power(player) != Power.NONE;
+    }
+
+    /** (3.38.3) How much of the boss's shield a hero's blow that is not mind power removes; 0 for anyone else's. */
+    public static float heroShieldDamage(DamageSource source, float amount) {
+        return amount > 0.0F && isHeroBlow(source) ? amount * ApocalypseShieldConfig.HERO_SHIELD_FACTOR.get().floatValue() : 0.0F;
+    }
+
     /** Whether the damage is mind power: of a type in the tag, caused by a player who is a breaker. */
     public static boolean isMindPower(DamageSource source) {
         return source.is(ModTags.MIND_POWER) && source.getEntity() instanceof Player player && isBreaker(player);

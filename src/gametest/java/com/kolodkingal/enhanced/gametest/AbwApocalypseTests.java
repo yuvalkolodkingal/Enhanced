@@ -56,8 +56,12 @@ public final class AbwApocalypseTests {
     @EnhancedTest(template = ARENA, batch = "abw_apocalypse_helpers")
     public static void helpersApplyTheFactor(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.bossFixture(helper);
+        ApocalypseTestSupport.before3383(f);
         f.config(ApocalypseBossConfig.POWER_FACTOR, 0.65);
         assertNear(ApocalypseBossConfig.dealt(10.0), 6.5, 1.0E-4, "10 damage becomes 6.5");
+        f.config(ApocalypseBossConfig.DAMAGE_FACTOR, 0.75);
+        assertNear(ApocalypseBossConfig.dealt(10.0), 4.875, 1.0E-4, "and 4.875 with 3.38.3's damage factor");
+        f.config(ApocalypseBossConfig.DAMAGE_FACTOR, 1.0);
         check(ApocalypseBossConfig.count(5) == 4 && ApocalypseBossConfig.count(3) == 2 && ApocalypseBossConfig.count(4) == 3
                 && ApocalypseBossConfig.count(1) == 1 && ApocalypseBossConfig.count(0) == 0, "5 lances become 4, 3 tornadoes 2, 4 Horsemen 3, 1 stays 1");
         check(ApocalypseBossConfig.slower(30) == 46 && ApocalypseBossConfig.slower(20) == 31, "a gap of 30 ticks lasts 46, 20 lasts 31");
@@ -132,6 +136,7 @@ public final class AbwApocalypseTests {
     @EnhancedTest(template = ARENA, batch = "abw_apocalypse_horsemen")
     public static void fewerHorsemen(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.bossFixture(helper);
+        ApocalypseTestSupport.before3383(f);
         f.config(ApocalypseBossConfig.POWER_FACTOR, 1.0);
         check(Horsemen.countFor(1) == 2 && Horsemen.countFor(3) == 4 && Horsemen.countFor(6) == 4, "3.1: 2, 4, 4");
         f.config(ApocalypseBossConfig.POWER_FACTOR, 0.65);

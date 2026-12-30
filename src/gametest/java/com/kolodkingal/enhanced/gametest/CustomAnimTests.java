@@ -199,7 +199,7 @@ public final class CustomAnimTests {
             check(HeroAbilityAnims.ownerOf(live, empty) == null, live + " belongs to nobody in a kit of Flight");
         }
         for (Toggle toggle : Toggle.values()) {
-            check(!HeroAbilityAnims.owners(toggle).isEmpty(), "the toggle " + toggle + " has an owner");
+            check(!HeroAbilityAnims.owners(toggle).isEmpty() || GestureRoutes.reason(toggle) != null, "the toggle " + toggle + " has an owner");
             for (HeroAbility a : HeroAbilityAnims.owners(toggle)) {
                 check(HeroAbilityAnims.ownerOf(toggle, kit(a.id())) == a, toggle + " belongs to " + a.id());
                 check(GestureRoutes.toggle(a.hero, toggle, true) != null || GestureRoutes.toggle(a.hero, toggle, false) != null,

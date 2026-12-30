@@ -46,7 +46,9 @@ public final class MultiverseCommand {
 
     private static int go(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
-        int universe = Multiverse.named(StringArgumentType.getString(ctx, "universe"));
+        String words = StringArgumentType.getString(ctx, "universe");
+        com.kolodkingal.enhanced.multiverse.made.MadeUniverses.Made made = com.kolodkingal.enhanced.multiverse.made.MadeUniverses.named(words, player.getUUID());
+        int universe = made != null ? made.universe() : Multiverse.named(words);
         if (Multiverse.levelOf(player.server, universe) == null) {
             ctx.getSource().sendFailure(Component.translatable("message.enhanced.multiverse.no_world"));
             return 0;

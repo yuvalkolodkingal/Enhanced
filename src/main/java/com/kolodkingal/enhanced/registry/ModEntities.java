@@ -290,6 +290,17 @@ public final class ModEntities {
                     .noSave()
                     .noSummon()
                     .build("ice_slide"));
+    // ===== shang-chi (3.36) =====
+    /** One of the Ten Rings in flight, or lying in the air as a step. */
+    public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.shangchi.RingEntity>> TEN_RING = ENTITIES.register("ten_ring",
+            () -> EntityType.Builder.<com.kolodkingal.enhanced.shangchi.RingEntity>of(com.kolodkingal.enhanced.shangchi.RingEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("ten_ring"));
     // ===== the fantastic four (3.26) =====
     public static final RegEntry<EntityType<?>, EntityType<com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity>> FLYING_CAR = ENTITIES.register("flying_car",
             () -> EntityType.Builder.<com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity>of(com.kolodkingal.enhanced.fantastic.world.FlyingCarEntity::new, MobCategory.MISC)

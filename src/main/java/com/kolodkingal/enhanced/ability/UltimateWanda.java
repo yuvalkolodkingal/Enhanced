@@ -145,12 +145,13 @@ public final class UltimateWanda {
 
     /** Whether this player may be the Ultimate now (she has Ultimate). */
     public static boolean allowed(Player player) {
-        return Ultimate.allowed(player);
+        // (3.39: or she has bought it, the last of her upgrades)
+        return Ultimate.allowed(player) || com.kolodkingal.enhanced.upgrade.Upgrades.ultimateWanda(player);
     }
 
     /** The same for a holder known only as an object (a client class). */
     public static boolean allowedHolder(Object holder) {
-        return Ultimate.allowedHolder(holder);
+        return Ultimate.allowedHolder(holder) || com.kolodkingal.enhanced.upgrade.Upgrades.ultimateWanda(holder);
     }
 
     /** Whether she is Ultimate Wanda right now (both sides). */

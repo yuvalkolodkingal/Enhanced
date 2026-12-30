@@ -128,6 +128,10 @@ public final class HeroDamage {
         first(ModDamageTypes.REDWING_LASER, HeroAbility.FALCON_REDWING);
         first(ModDamageTypes.LOVE_EYE_LASER, HeroAbility.LOVE_EYE_LASER);
         first(ModDamageTypes.LOVE_LIGHTNING, HeroAbility.LOVE_THUNDER_STRIKE);
+        first(ModDamageTypes.TEN_RINGS, HeroAbility.SHANG_CHI_VORTEX, HeroAbility.SHANG_CHI_SHOT, HeroAbility.SHANG_CHI_WHIP,
+                HeroAbility.SHANG_CHI_CATCH); // (3.36)
+        first(ModDamageTypes.SUN_GAZE, HeroAbility.SENTRY_GAZE); // (3.37)
+        first(ModDamageTypes.SENTRY_PUNCH, HeroAbility.SENTRY_PUNCH);
         first(ModDamageTypes.GAMBIT_BLAST, HeroAbility.GAMBIT_CHARGE, HeroAbility.GAMBIT_TOUCH); // (3.31)
         // 3.34.5: the other forms' attacks
         first(ModDamageTypes.CHAOS_ERUPTION, HeroAbility.WANDA_ERUPTION);

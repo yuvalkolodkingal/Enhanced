@@ -244,7 +244,7 @@ public final class BuildRenderer {
             edges(pose, beams, frame, EDGE * 0.4F, EnergyGeometry.argb(look.glow(), 0.8F * pulse));
             if (!calm) {
                 if (look.billy()) {
-                    arc(pose, beams, frame, time);
+                    arc(pose, beams, frame, look, time);
                 } else {
                     waves(pose, beams, frame, look.glow(), time);
                 }
@@ -453,7 +453,8 @@ public final class BuildRenderer {
     }
 
     /** Billy's edges: every half second a short jagged arc crackles somewhere along one of them. */
-    private static void arc(Matrix4f pose, VertexConsumer vc, Frame frame, float time) {
+    private static void arc(Matrix4f pose, VertexConsumer vc, Frame frame, Look look, float time) {
+        boolean blue = look.core() == Power.BILLY.color; // (3.40: the Sentry's is gold)
         long slot = Mth.floor(time / 10.0F);
         RandomSource random = RandomSource.create(slot * 341_873_128_712L + 132_897_987_541L);
         int[] edge = EDGES[random.nextInt(EDGES.length)];
@@ -470,9 +471,9 @@ public final class BuildRenderer {
         float fade = Mth.sin(Mth.frac(time / 10.0F) * Mth.PI);
         float scale = grow(from, 16.0);
         // (3.3) It writhes from one shape to the next instead of jumping every other tick.
-        EnergyGeometry.bolt(pose, vc, from, to, 0.05F * scale, 0.14F * scale, EnergyGeometry.argb(BillyAbilities.MAIN,
+        EnergyGeometry.bolt(pose, vc, from, to, 0.05F * scale, 0.14F * scale, EnergyGeometry.argb(blue ? BillyAbilities.MAIN : look.core(),
                 0.6F * fade), slot, time / 2.0F);
-        EnergyGeometry.bolt(pose, vc, from, to, 0.022F * scale, 0.14F * scale, EnergyGeometry.argb(BillyAbilities.CORE,
+        EnergyGeometry.bolt(pose, vc, from, to, 0.022F * scale, 0.14F * scale, EnergyGeometry.argb(blue ? BillyAbilities.CORE : look.glow(),
                 0.9F * fade), slot,
                 time / 2.0F);
     }
@@ -729,7 +730,7 @@ public final class BuildRenderer {
             BuildView.Box box = view.box().get();
             BoundingBox bounds = new BoundingBox(box.min().getX(), box.min().getY(), box.min().getZ(), box.max().getX(), box.max().getY(),
                     box.max().getZ());
-            edges(pose, vc, Frame.of(bounds, camera, INFLATE), OTHERS_EDGE, EnergyGeometry.argb(power.color, 0.8F));
+            edges(pose, vc, Frame.of(bounds, camera, INFLATE), OTHERS_EDGE, EnergyGeometry.argb(BuildClient.matter(other) ? Look.of(other).core() : power.color, 0.8F));
         }
     }
 

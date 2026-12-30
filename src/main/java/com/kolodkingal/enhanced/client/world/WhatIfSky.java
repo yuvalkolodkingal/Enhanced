@@ -2,6 +2,7 @@ package com.kolodkingal.enhanced.client.world;
 
 import com.kolodkingal.enhanced.client.EnhancedClientConfig;
 import com.kolodkingal.enhanced.multiverse.Multiverse;
+import com.kolodkingal.enhanced.multiverse.made.MadeUniverses;
 import com.kolodkingal.enhanced.multiverse.UniverseRecipe;
 import com.kolodkingal.enhanced.platform.event.Side;
 import com.kolodkingal.enhanced.platform.event.Subscribe;
@@ -49,6 +50,9 @@ public final class WhatIfSky {
         if (dimension == Multiverse.ULTRON_KEY) {
             return ULTRON;
         }
+        if (MadeUniverses.isDimension(dimension)) {
+            return MadeUniverses.rules(Multiverse.universeAt(dimension, at.x, at.z), true).sky();
+        }
         if (Multiverse.isRandomDimension(dimension)) {
             return UniverseRecipe.of(Multiverse.universeAt(dimension, at.x, at.z)).fog();
         }
@@ -66,6 +70,16 @@ public final class WhatIfSky {
             return;
         }
         float k = 0.75F;
+        if (MadeUniverses.isDimension(mc.level.dimension())) {
+            // (3.38) a universe someone made: its air is its sky, and dark at night as its sky is
+            Level level = mc.level;
+            float partialTick = 1.0F;
+            colour = MadeSky.horizon(colour, MadeSky.day(level.getTimeOfDay(partialTick)));
+            k = 1.0F;
+            if (event.getCamera().getFluidInCamera() != FogType.NONE) {
+                return;
+            }
+        }
         event.setRed(Mth.lerp(k, event.getRed(), ((colour >> 16) & 0xFF) / 255.0F));
         event.setGreen(Mth.lerp(k, event.getGreen(), ((colour >> 8) & 0xFF) / 255.0F));
         event.setBlue(Mth.lerp(k, event.getBlue(), (colour & 0xFF) / 255.0F));

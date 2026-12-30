@@ -10,8 +10,8 @@ import java.util.UUID;
 
 /**
  * The boss's golden shield as a state machine, not a wall (the heart of the fight, spec 3.5). It has <em>strength</em>;
- * only mind power wears it down (everything else does exactly nothing to it, which {@link ApocalypseEntity#hurt}
- * decides before it gets here); at zero it breaks and leaves him vulnerable for a window; it re-forms stronger.
+ * mind power wears it down and, since 3.38.3, any blow of a hero does a little (the rest does exactly nothing to it,
+ * which {@link ApocalypseEntity#hurt} decides before it gets here); at zero it breaks and leaves him vulnerable for a window; it re-forms stronger.
  *
  * <pre>
  * FORMING (40 ticks, invulnerable) -&gt; UP -&gt; [strength 0] -&gt; BROKEN (a window) -&gt; REFORMING (40 ticks) -&gt; UP (again)
@@ -258,11 +258,10 @@ public final class ApocalypseShield {
 
     /**
      * The strength of shield {@code phase} (1 to 3) for {@code fighters} fighters: {@code shieldStrength x shieldGrowth
-     * ^ (phase - 1) x (1 + shieldPerExtraPlayer x (n - 1))}: 150, 188 and 234 for one fighter, 255, 319 and 398 for
-     * three.
+     * ^ (phase - 1) x (1 + shieldPerExtraPlayer x (n - 1)) x toughnessFactor}: 60, 72 and 86 for one fighter.
      */
     public static float strengthFor(int phase, int fighters) {
-        double base = ApocalypseBossConfig.SHIELD_STRENGTH.get() * Math.pow(ApocalypseBossConfig.SHIELD_GROWTH.get(), Math.max(0, phase - 1));
+        double base = ApocalypseBossConfig.tough(ApocalypseBossConfig.SHIELD_STRENGTH.get()) * Math.pow(ApocalypseBossConfig.SHIELD_GROWTH.get(), Math.max(0, phase - 1));
         return (float) (base * (1.0 + ApocalypseBossConfig.SHIELD_PER_EXTRA_PLAYER.get() * (Math.max(1, fighters) - 1)));
     }
 }

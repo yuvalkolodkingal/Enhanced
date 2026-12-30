@@ -102,7 +102,7 @@ public final class BuildSounds {
     }
 
     private static boolean isBilly(ServerPlayer player) {
-        return Powers.get(player).has(HeroAbility.BILLY_BUILD_MAGIC); // (3.4: a custom hero with his Build Magic sounds as he does)
+        return Powers.get(player).has(HeroAbility.BILLY_BUILD_MAGIC) || com.kolodkingal.enhanced.sentry.SentryMatter.builds(Powers.get(player)); // (3.4: a custom hero with his Build Magic sounds as he does)
     }
 
     private static void play(Level level, Vec3 at, Voice sound) {

@@ -1,0 +1,11 @@
+{
+  "type": "enhanced:made",
+  "generator": {
+    "type": "enhanced:made",
+    "style": 2,
+    "biome_source": {
+      "type": "minecraft:the_end"
+    },
+    "settings": "minecraft:end"
+  }
+}

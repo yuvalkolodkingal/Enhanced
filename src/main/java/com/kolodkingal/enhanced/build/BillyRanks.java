@@ -2,6 +2,7 @@ package com.kolodkingal.enhanced.build;
 
 import com.kolodkingal.enhanced.EnhancedConfig;
 import com.kolodkingal.enhanced.config.BuildConfig;
+import com.kolodkingal.enhanced.sentry.SentryMatter;
 import net.minecraft.util.Mth;
 
 /**
@@ -42,9 +43,14 @@ public final class BillyRanks {
 
     /** The highest rank {@code practice} blocks of magic reach (each threshold in turn), capped by {@code maxRank}. */
     public static int rankFor(long practice) {
+        return rankFor(practice, false);
+    }
+
+    /** (3.40) The same, by the thresholds of Matter Manipulation ({@link SentryMatter}) or Billy's. */
+    public static int rankFor(long practice, boolean matter) {
         int rank = MIN_RANK;
         int cap = maxRank();
-        while (rank < cap && practice >= practiceFor(rank + 1)) {
+        while (rank < cap && practice >= practiceFor(rank + 1, matter)) {
             rank++;
         }
         return rank;
@@ -57,6 +63,11 @@ public final class BillyRanks {
             return 0L;
         }
         return loaded() ? BuildConfig.BILLY_PRACTICE[at - MIN_RANK].get() : DEFAULT_PRACTICE[at - MIN_RANK];
+    }
+
+    /** (3.40) The practice a rank needs: Billy's, or the smaller one of Matter Manipulation. */
+    public static long practiceFor(int rank, boolean matter) {
+        return matter ? Math.round(practiceFor(rank) * SentryMatter.PRACTICE) : practiceFor(rank);
     }
 
     /** The highest rank he can reach ({@code build_magic_billy.maxRank}). */
@@ -72,6 +83,17 @@ public final class BillyRanks {
     /** How many blocks of magic he gets back each second. */
     public static double refill(int rank) {
         return (loaded() ? BuildConfig.BILLY_REFILL.get() : 16.0) * REFILL_FACTORS[steps(rank)];
+    }
+
+    /** (3.40) How many blocks of magic this builder's meter holds: Billy's at his rank, half of it for Matter Manipulation. */
+    public static int meter(BuildData data) {
+        int whole = meter(rank(data));
+        return data.matter() ? (int) Math.round(whole * SentryMatter.STRENGTH) : whole;
+    }
+
+    /** (3.40) How many blocks of magic this builder gets back each second. */
+    public static double refill(BuildData data) {
+        return refill(rank(data)) * (data.matter() ? SentryMatter.STRENGTH : 1.0);
     }
 
     /** The longest side of anything he builds, copies or selects. */
@@ -106,13 +128,17 @@ public final class BillyRanks {
 
     /** His meter now (game time {@code gameTime}), refilling at his rank's rate up to its top. */
     public static double meterNow(BuildData data, long gameTime) {
-        int rank = rank(data);
-        return data.meterNow(gameTime, meter(rank), refill(rank));
+        return data.meterNow(gameTime, meter(data), refill(data));
     }
 
     /** The lang key of a rank's name (Apprentice, Spellcaster, Sorcerer, Wiccan, Enchanter, Mystic, Wizard, Archmage, Reality Weaver, Chaos Master). */
     public static String nameKey(int rank) {
         return "hud.enhanced.build.rank." + Mth.clamp(rank, MIN_RANK, MAX_RANK);
+    }
+
+    /** (3.40) The name of this builder's rank {@code rank}: Matter Manipulation has names of its own. */
+    public static String nameKey(int rank, boolean matter) {
+        return matter ? "hud.enhanced.matter.rank." + Mth.clamp(rank, MIN_RANK, MAX_RANK) : nameKey(rank);
     }
 
     /** How many ranks above an Apprentice. */

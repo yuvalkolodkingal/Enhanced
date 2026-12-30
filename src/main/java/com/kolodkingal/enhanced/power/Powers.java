@@ -64,6 +64,7 @@ public final class Powers {
         if (old == power) {
             return;
         }
+        com.kolodkingal.enhanced.upgrade.Upgrades.leaving(player, old); // (3.39: a hero from before the upgrades keeps all he had)
         Telekinesis.release(player, false);
         PowerTicker.endPower(player, data);
         if (data.has(com.kolodkingal.enhanced.custom.HeroAbility.WANDA_HEX)) { // (3.4: or a custom hero with her Hex)
@@ -96,9 +97,19 @@ public final class Powers {
      * the hero ("… has become Iron Man!"), not the story of his item ("… put an Arc Reactor in their chest …").
      */
     public static void awaken(ServerPlayer player, Power power, String variant, boolean ownWay) {
+        boolean another = power(player) != power;
         setPower(player, power);
+        // (3.39) a new hero starts with one ability and one look, and upgrades from there
+        if (another) {
+            com.kolodkingal.enhanced.upgrade.Upgrades.begin(player, power);
+        }
         Variant chosen = Variants.get(power, variant);
-        setVariant(player, EarnedLooks.has(player, chosen) ? chosen : Variants.get(power, ""));
+        // (the first look is what the Hero Creator's list sends when none was chosen: it is no choice)
+        if (!variant.isEmpty() && (ownWay || !chosen.equals(Variants.get(power, "")))) {
+            com.kolodkingal.enhanced.upgrade.Upgrades.grantLook(player, chosen);
+        }
+        setVariant(player, !variant.isEmpty() && EarnedLooks.has(player, chosen) ? chosen
+                : com.kolodkingal.enhanced.upgrade.Upgrades.look(player, power));
         ServerLevel level = player.serverLevel();
 
         Component title = power.awakeningTitle().copy().withStyle(s -> s.withColor(power.titleColor()).withBold(true));

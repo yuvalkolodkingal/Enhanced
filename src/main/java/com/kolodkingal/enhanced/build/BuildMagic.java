@@ -13,7 +13,9 @@ import com.kolodkingal.enhanced.network.BuildPocketPayload;
 import com.kolodkingal.enhanced.network.BuildVerdictPayload;
 import com.kolodkingal.enhanced.platform.net.Net;
 import com.kolodkingal.enhanced.power.Power;
+import com.kolodkingal.enhanced.power.Powers;
 import com.kolodkingal.enhanced.registry.ModAttachments;
+import com.kolodkingal.enhanced.sentry.SentryMatter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -555,6 +557,14 @@ public final class BuildMagic {
             leaveMode(player, true);
             return;
         }
+        // (3.39) Billy and the Scarlet Witch buy it in the upgrade menu, Jean Grey as her Matter Manipulation
+        boolean jean = com.kolodkingal.enhanced.power.Powers.is(player, com.kolodkingal.enhanced.power.Power.PHOENIX);
+        if (com.kolodkingal.enhanced.upgrade.Upgrades.refuse(player, jean ? 5 : com.kolodkingal.enhanced.custom.HeroKeys.Y, jean)) {
+            return;
+        }
+        if (Powers.get(player).isVoid()) {
+            return; // (3.40: the Void has the Sentry, and builds nothing)
+        }
         int code = BuildRules.switches(player, limits);
         if (code == BuildRules.OK && !player.mayBuild()) {
             code = BuildVerdictPayload.ADVENTURE;
@@ -574,7 +584,8 @@ public final class BuildMagic {
         session.setMode(true);
         ModAttachments.BUILD_VIEW.set(player, ModAttachments.BUILD_VIEW.get(player).withActive(true));
         BuildSounds.buildModeOn(player);
-        player.displayClientMessage(Component.translatable("message.enhanced.build.on", Component.keybind("key.enhanced.build_magic")), true);
+        player.displayClientMessage(Component.translatable(SentryMatter.builds(Powers.get(player))
+                ? "message.enhanced.matter.on" : "message.enhanced.build.on", Component.keybind("key.enhanced.build_magic")), true);
     }
 
     /**
@@ -627,7 +638,8 @@ public final class BuildMagic {
             ModAttachments.BUILD_DATA.set(player, data.withMomNear(false).withInstant(false));
         }
         if (was && say) {
-            player.displayClientMessage(Component.translatable("message.enhanced.build.off"), true);
+            player.displayClientMessage(Component.translatable(SentryMatter.builds(Powers.get(player))
+                    ? "message.enhanced.matter.off" : "message.enhanced.build.off"), true);
         }
     }
 
@@ -946,7 +958,7 @@ public final class BuildMagic {
      * {@code cells} is the new rank, its box and origin the block he stands in).
      */
     static void rankedUp(ServerPlayer billy, int rank) {
-        billy.displayClientMessage(BillyMagic.rankUp(rank), false);
+        billy.displayClientMessage(BillyMagic.rankUp(ModAttachments.BUILD_DATA.get(billy)), false);
         BuildSounds.rankUp(billy);
         BlockPos at = billy.blockPosition();
         Net.sendToPlayersNear(billy.serverLevel(), null, billy.getX(), billy.getY(), billy.getZ(), RANK_UP_RANGE,
@@ -992,7 +1004,9 @@ public final class BuildMagic {
      * at work finishes and the waiting ones are dropped; the history, the pocket and the meter are kept (D-B 11.9).
      */
     public static void onPowerChanged(ServerPlayer player, Power from, Power to) {
-        if (from != Power.SCARLET_WITCH && from != Power.BILLY && from != Power.PHOENIX) { // (3.19.3: and Jean Grey's Matter Manipulation)
+        keepMatter(player);
+        // (3.19.3: and Jean Grey's Matter Manipulation; 3.40: and the Sentry's)
+        if (from != Power.SCARLET_WITCH && from != Power.BILLY && from != Power.PHOENIX && from != Power.SENTRY) {
             return;
         }
         leaveMode(player, false);
@@ -1005,6 +1019,18 @@ public final class BuildMagic {
             }
         }
         sync(player.server, player.getUUID());
+    }
+
+    /**
+     * (3.40) His meter and his ranks go by the rules of who he is now: half of Billy's and sooner for the Sentry's Matter
+     * Manipulation ({@code BuildData.matter}), Billy's for everyone else.
+     */
+    public static void keepMatter(ServerPlayer player) {
+        boolean matter = SentryMatter.builds(Powers.get(player));
+        BuildData data = ModAttachments.BUILD_DATA.getExisting(player).orElse(BuildData.EMPTY);
+        if (data.matter() != matter) {
+            ModAttachments.BUILD_DATA.set(player, data.withMatter(matter));
+        }
     }
 
     /**

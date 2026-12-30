@@ -16,7 +16,7 @@ The two heroes have the same **eleven spells** and the same keys. What differs i
 * **Tap Y** (let go at once): build mode on, or off. When it is on, your crown glows (Billy) or your eyes glow (Wanda), sparks gather at your fingers, and a strip of little mouse pictures appears at the bottom right.
 * **Hold Y** (a third of a second): the **Spell Wheel**, a ring of eleven big pictures (see [below](#the-spell-wheel)). Out of build mode, holding Y turns it on first.
 
-Only the Scarlet Witch and Billy have it. For every other hero Y does nothing.
+The [Sentry](Sentry#matter-manipulation) has it too, as **Matter Manipulation**: gold, at half of Billy's strength, with ranks that come sooner (3.40). Beside them only the Scarlet Witch and Billy have it. For every other hero Y does nothing.
 
 Build mode turns off by itself when you die or respawn, change your power, go to Spectator or Adventure mode, or log out. A change of dimension keeps it on (but you let go of your box). Everything else you can do (flying with **G**, fighting with **R** and **B**) works in build mode too.
 
@@ -158,7 +158,7 @@ The first right click **copies** the box (or the selected thing) into your **poc
 
 The pocket is kept on the server (and, in your folder on its disk, with your undo history): it survives dying, logging out, a change of dimension (copy a house in the Overworld, stamp it in the Nether) and a restart. Billy's pocket is at most his longest side on every axis; a copy of more than `pocketMaxMb` (64 MiB compressed at the start) is too big for anyone's pocket. Copies never copy creatures, so nobody makes a herd of villagers.
 
-**What is inside chests.** Billy's copies of chests always come out empty. Wanda's keep what is inside, but **only where she may break the block**: in a claim, a protected place or a vault that is not hers, the copy is the bare, empty chest, so a Copy or a Repeat is never a way to read what a claim keeps closed.
+**What is inside chests.** Billy's copies of chests always come out empty. Wanda's keep what is inside, but **only where she may break the block**: in a claim, a protected place or a vault that is not hers, the copy is the bare, empty chest, so a Copy or a Repeat is never a way to read what a claim keeps closed. Since 3.38.3 **five things are never copied**, not even inside a shulker box in the chest: the Phoenix Ember, the Power of the One Above All, the All-Father's spear (Gungnir, on its stand too), the Book of the Vishanti and the Darkhold. The copy comes out without them; a Move still carries them. (Item tag `enhanced:build_never_copied`.)
 
 ### Move
 

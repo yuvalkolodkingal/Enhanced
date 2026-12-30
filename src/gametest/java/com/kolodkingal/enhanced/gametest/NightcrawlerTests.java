@@ -204,6 +204,44 @@ public final class NightcrawlerTests {
         }, kurt);
     }
 
+    /** 3.38.3: V held with a trident on the tail: it stays levelled, and runs through whoever he charges into; not at a stand. */
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 160)
+    public static void theTailSpearStaysLevelledWhileVIsHeld(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer kurt = kurt(f, 3.5, 10.5);
+        Husk prey = husk(helper, 12.5, 10.5);
+        prey.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0);
+        TestKit.lookAt(kurt, prey);
+        kurt.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TRIDENT));
+        WolverineTests.press(kurt, 3, true);
+        WolverineTests.press(kurt, 3, false);
+        WolverineTests.step(helper, NightcrawlerAbilities.LANCE_DELAY + 4, () -> {
+            check(!NightcrawlerAbilities.lancing(kurt), "a tap is only the lash");
+            com.kolodkingal.enhanced.ability.AbilityHandler.onKey(kurt, 3, true);
+            WolverineTests.step(helper, NightcrawlerAbilities.LANCE_DELAY + 6, () -> {
+                check(NightcrawlerAbilities.lancing(kurt), "held, the spear is levelled");
+                check(NightcrawlerAbilities.lancesLanded(kurt) == 0 && prey.getHealth() == 200.0F, "far away it hurts nobody");
+                int[] t = {0};
+                WolverineTests.until(helper, 40, () -> {
+                    if (++t[0] <= 12) {
+                        kurt.setPos(kurt.getX() + 0.5, kurt.getY(), kurt.getZ());
+                    }
+                    return NightcrawlerAbilities.lancesLanded(kurt) > 0;
+                }, () -> {
+                    check(200.0F - prey.getHealth() > NightcrawlerAbilities.whipDamage(kurt) + 5.0F, "it ran him through: " + (200.0F - prey.getHealth()));
+                    int landed = NightcrawlerAbilities.lancesLanded(kurt);
+                    WolverineTests.step(helper, 25, () -> {
+                        check(NightcrawlerAbilities.lancing(kurt), "still levelled");
+                        check(NightcrawlerAbilities.lancesLanded(kurt) <= landed + 1, "standing by the foe it does nothing more");
+                        com.kolodkingal.enhanced.ability.AbilityHandler.onKey(kurt, 3, false);
+                        check(!NightcrawlerAbilities.lancing(kurt), "let go, it comes down");
+                        helper.succeed();
+                    }, kurt);
+                }, kurt);
+            }, kurt);
+        }, kurt);
+    }
+
     @EnhancedTest(template = ARENA, batch = BATCH)
     public static void marksTakeHimBackWithin3000Blocks(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);

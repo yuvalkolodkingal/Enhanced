@@ -256,6 +256,12 @@ public final class XavierAbilities {
             return;
         }
         LivingEntity target = (LivingEntity) hit.getEntity();
+        if (com.kolodkingal.enhanced.sentry.SentryVoid.calm(player, target)) { // (3.40: he brings the Sentry back)
+            data.startCooldown(HeroAbility.XAVIER_MENTAL_BLAST, now, XavierConfig.BLAST_COOLDOWN.get());
+            focus(player, data);
+            ripple(level, player, target);
+            return;
+        }
         String refusal = closed(player, target);
         if (refusal == null && target instanceof Player other && !mayReach(player, other)) {
             refusal = "message.enhanced.xavier.no_pvp";
@@ -343,6 +349,10 @@ public final class XavierAbilities {
         int held = 0;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius),
                 e -> aimable(player, e) && e.distanceToSqr(player) <= radius * radius)) {
+            if (com.kolodkingal.enhanced.sentry.SentryVoid.calm(player, e)) { // (3.40)
+                held++;
+                continue;
+            }
             if (!freezes(player, e)) {
                 continue;
             }

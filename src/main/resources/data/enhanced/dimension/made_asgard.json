@@ -1,0 +1,10 @@
+{
+  "type": "enhanced:made",
+  "generator": {
+    "type": "enhanced:made_asgard",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "enhanced:asgard"
+    }
+  }
+}

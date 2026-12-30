@@ -1,6 +1,7 @@
 package com.kolodkingal.enhanced.multiverse;
 
 import com.kolodkingal.enhanced.block.MultiverseBridgeBlock;
+import com.kolodkingal.enhanced.multiverse.made.MadeLife;
 import com.kolodkingal.enhanced.platform.event.BlockEvent;
 import com.kolodkingal.enhanced.platform.event.EntityJoinLevelEvent;
 import com.kolodkingal.enhanced.platform.event.PlayerInteractEvent;
@@ -79,6 +80,7 @@ public final class MultiverseEvents {
         BlockPos pos = player.blockPosition();
         int universe = Multiverse.universeAt(level, pos);
         physics(player, Multiverse.isRandomDimension(level.dimension()) ? UniverseRecipe.of(universe) : null);
+        MadeLife.everySecond(player);
         UniverseStones.check(player);
         Integer told = TOLD.get(player.getUUID());
         if (told == null) {
@@ -143,7 +145,7 @@ public final class MultiverseEvents {
     }
 
     /** A zombie of a universe of the dead wears a helmet that the sun never wears out, and never drops it. */
-    static void helmet(Zombie zombie) {
+    public static void helmet(Zombie zombie) {
         ItemStack head = zombie.getItemBySlot(EquipmentSlot.HEAD);
         if (head.isEmpty()) {
             zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(zombie.getRandom().nextInt(3) == 0 ? Items.IRON_HELMET
@@ -161,6 +163,10 @@ public final class MultiverseEvents {
         }
         Entity entity = event.getEntity();
         Level level = event.getLevel();
+        if (MadeLife.joins(entity, level)) {
+            event.setCanceled(true);
+            return;
+        }
         if (entity instanceof Zombie zombie && zombieCap(level, entity.blockPosition()) > 0) {
             helmet(zombie);
         }
@@ -207,9 +213,10 @@ public final class MultiverseEvents {
         }
     }
 
-    private static void modifier(net.minecraft.world.entity.LivingEntity entity,
-                                 net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
-                                 net.minecraft.resources.ResourceLocation id, double amount) {
+    /** The entity has the modifier with this amount, or none at 0 (a fall's safe distance adds; every other multiplies). */
+    public static void modifier(net.minecraft.world.entity.LivingEntity entity,
+                                net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+                                net.minecraft.resources.ResourceLocation id, double amount) {
         net.minecraft.world.entity.ai.attributes.AttributeInstance instance = entity.getAttribute(attribute);
         if (instance == null) {
             return;
@@ -307,6 +314,7 @@ public final class MultiverseEvents {
 
     @Subscribe
     public static void onServerStopped(ServerStoppedEvent event) {
+        MadeLife.stopped();
         MultiverseBridge.clear();
         TOLD.clear();
         SWAPS.clear();

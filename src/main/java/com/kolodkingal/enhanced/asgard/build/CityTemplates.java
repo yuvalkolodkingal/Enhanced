@@ -109,7 +109,7 @@ public final class CityTemplates {
         if (templates == null) {
             return;
         }
-        long key = canvas.chunk().getPos().toLong();
+        long key = canvas.planChunk();
         for (Placed p : all(templates)) {
             int[] mine = p.byChunk().get(key);
             if (mine == null) {

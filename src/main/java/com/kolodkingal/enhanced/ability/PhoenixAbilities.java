@@ -543,6 +543,10 @@ public final class PhoenixAbilities {
             return;
         }
         PhoenixPower.touched(player, target, PhoenixPower.Kind.MIND_CONTROL, 0.0F);
+        if (com.kolodkingal.enhanced.sentry.SentryVoid.calm(player, target)) { // (3.40: she brings the Sentry back)
+            data.startCooldown(HeroAbility.PHOENIX_CONTROL, now, PhoenixConfig.MIND_CONTROL_COOLDOWN.get());
+            return;
+        }
 
         String refusal = controlRefusal(player, target);
         if (refusal != null) {
@@ -841,6 +845,10 @@ public final class PhoenixAbilities {
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius),
                 e -> e != player && hasMind(e) && e.distanceToSqr(player) <= radius * radius && !Shelters.shelters(player, e))) {
             PhoenixPower.touched(player, e, PhoenixPower.Kind.PSIONIC_FIELD, 0.0F);
+            if (com.kolodkingal.enhanced.sentry.SentryVoid.calm(player, e)) { // (3.40)
+                held++;
+                continue;
+            }
             if (!fieldHolds(player, e)) {
                 continue;
             }

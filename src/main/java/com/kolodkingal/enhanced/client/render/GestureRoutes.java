@@ -216,6 +216,8 @@ public final class GestureRoutes {
             // ===== nightcrawler (3.24) =====
             // (Wall climb on or off: a hand hooked high, as Beast's.)
             case NIGHTCRAWLER_CLIMB_OFF -> power == Power.NIGHTCRAWLER ? GestureId.WOLVERINE_CLIMB : null;
+            // (3.39: the Ten Rings come with an upgrade, not a gesture)
+            case SHANG_CHI_NO_RINGS -> null;
         };
     }
 
@@ -574,6 +576,11 @@ public final class GestureRoutes {
             case GAMBIT -> "none: the charge is a stance (BEAM_HAND) while the thing glows in his hand, the throw and the touch are"
                     + " the gesture GAMBIT_THROW, played by the state GAMBIT_THROWING; the staff is an item he swings and guards with";
             // ===== mystique (3.32) =====
+            case SHANG_CHI -> "none: the payloads of the Rings start his gestures (SC_*, ShangChiActing), the shield and the vortex are"
+                    + " stances (SHANG_SHIELD, SHANG_VORTEX) while the server says they last; the steps are drawn (ShangChiFx)";
+            // ===== the sentry (3.37) =====
+            case SENTRY -> ability == 2 ? "flight" : "none: his look and his hold need no hand (SentryFx, TK_HOLD), and the payloads of his other powers start their gestures"
+                    + " (SENTRY_STRIKE, SENTRY_SMASH, SENTRY_SPIN, SENTRY_BEAM, SentryActing)";
             case MYSTIQUE -> "none: her change of shape is drawn by ScaleFlip (her scales turning over), her wings by MystiqueWingsLayer";
             // ===== doctor doom (3.29) =====
             // (His casts are stances of DoomClients, told by his Live states; what flies and stands is its own entity.)
@@ -584,6 +591,11 @@ public final class GestureRoutes {
                     : "none: her casts are stances of DoomClients told by her Live states, and her change of shape is drawn by Shapeshifts";
             default -> "none: no abilities";
         };
+    }
+
+    /** Why a toggle has no gesture and no ability that owns it, or null when it has. */
+    public static String reason(Toggle toggle) {
+        return toggle == Toggle.SHANG_CHI_NO_RINGS ? "no key switches it: the upgrade menu does, when he gets the Ten Rings" : null;
     }
 
     /** Why a momentary state has no gesture of its own (it is acted by something else), or null when it has one. */

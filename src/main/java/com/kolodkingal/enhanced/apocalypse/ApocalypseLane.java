@@ -226,7 +226,7 @@ public final class ApocalypseLane implements BossLane {
     static boolean breakerNear(ServerLevel level, Vec3 centre) {
         double range = ApocalypseBossConfig.BREAKER_RANGE.get();
         for (ServerPlayer player : level.players()) {
-            if (!player.isSpectator() && !player.isCreative() && player.position().distanceToSqr(centre) <= range * range && MindPower.isBreaker(player)) {
+            if (!player.isSpectator() && !player.isCreative() && player.position().distanceToSqr(centre) <= range * range && MindPower.canBreak(player)) {
                 return true;
             }
         }

@@ -16,6 +16,9 @@ public final class ApocalypseBossConfig {
 
     // 3.2: the master factor
     public static ConfigSpec.DoubleValue POWER_FACTOR;
+    // 3.38.3: weaker still
+    public static ConfigSpec.DoubleValue TOUGHNESS_FACTOR;
+    public static ConfigSpec.DoubleValue DAMAGE_FACTOR;
     // the ritual
     public static ConfigSpec.BooleanValue ENABLED;
     public static ConfigSpec.ConfigValue<List<? extends String>> RITUAL_DIMENSIONS;
@@ -84,6 +87,11 @@ public final class ApocalypseBossConfig {
                         "attacks and every attack's cooldown last 1/powerFactor times as long. His health, his armour and his shield are not",
                         "touched by it (they have their own options).")
                 .defineInRange("powerFactor", 0.65, 0.1, 1.0);
+        TOUGHNESS_FACTOR = builder.comment("3.38.3: how much he can take: his health, his armour, its toughness and the strength of his shields are",
+                        "multiplied by this (1.0 = the numbers below as they are).")
+                .defineInRange("toughnessFactor", 0.6, 0.1, 5.0);
+        DAMAGE_FACTOR = builder.comment("3.38.3: every damage he and his Horsemen deal is multiplied by this, on top of powerFactor.")
+                .defineInRange("damageFactor", 0.75, 0.0, 5.0);
         ENABLED = builder.comment("If false, the Capstone's ritual is refused.")
                 .define("enabled", true);
         RITUAL_DIMENSIONS = builder.comment("The dimensions where he can be woken.")
@@ -93,7 +101,7 @@ public final class ApocalypseBossConfig {
                 .define("ritualNeedsSand", true);
         RITUAL_DAYLIGHT_ONLY = builder.comment("It must be day, under the open sky, at the start of the ritual.")
                 .define("ritualDaylightOnly", true);
-        REQUIRE_BREAKER = builder.comment("The ritual is refused unless a hero who can break his shield (one of apocalypse_shield.mindPowerHeroes)",
+        REQUIRE_BREAKER = builder.comment("The ritual is refused unless a hero who can break his shield (any hero while apocalypse_shield.heroShieldFactor is above 0)",
                         "stands within breakerRange: without one nobody could win.")
                 .define("requireBreaker", true);
         BREAKER_RANGE = builder.comment("Blocks.")
@@ -210,7 +218,12 @@ public final class ApocalypseBossConfig {
 
     /** A damage he or a Horseman deals, after the master factor. */
     public static float dealt(double damage) {
-        return (float) (damage * power());
+        return (float) (damage * power() * DAMAGE_FACTOR.get());
+    }
+
+    /** (3.38.3) His health, his armour or the strength of a shield, after {@code toughnessFactor}. */
+    public static double tough(double value) {
+        return value * TOUGHNESS_FACTOR.get();
     }
 
     /** A number of lances, Horsemen or tornadoes, after the master factor: rounded up, never below one (zero stays zero). */

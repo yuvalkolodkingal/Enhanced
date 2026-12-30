@@ -81,6 +81,7 @@ public final class CommonEvents {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             PowerTicker.tick(player);
+            com.kolodkingal.enhanced.upgrade.Upgrades.tick(player);
         }
     }
 
@@ -217,6 +218,8 @@ public final class CommonEvents {
             MjolnirPin.onOwnerGone(player);
             HeroLifecycle.onDeath(player);
         }
+        // (3.39) the missions of the hero who defeated it
+        com.kolodkingal.enhanced.upgrade.Upgrades.onDeath(event.getEntity(), event.getSource().getEntity());
         // (3.18.1) a witch's kill by a spell, or a boss's fall, earns the witches experience
         com.kolodkingal.enhanced.spellbook.WitchLevels.onDeath(event.getEntity(), event.getSource());
     }
@@ -254,6 +257,8 @@ public final class CommonEvents {
             event.setAmount(com.kolodkingal.enhanced.ability.Demiurge.outgoing(event.getEntity(), event.getSource(), event.getAmount()));
             // (3.19) and Ultimate Wanda's (and a body she steers)
             event.setAmount(com.kolodkingal.enhanced.ability.UltimateWanda.outgoing(event.getEntity(), event.getSource(), event.getAmount()));
+            // (3.38) and whoever is in a universe of his own making is mightier there
+            event.setAmount(com.kolodkingal.enhanced.multiverse.made.MadeLife.blow(event.getEntity(), event.getSource(), event.getAmount()));
             // (3.33) whom Mystique strikes knows her; who still takes her for an animal doesn't strike her
             if (com.kolodkingal.enhanced.mystique.Unnoticed.onBlow(event.getEntity(), event.getSource())) {
                 event.setCanceled(true);
@@ -266,7 +271,8 @@ public final class CommonEvents {
         DamageSource source = event.getSource();
         boolean unstoppable = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
 
-        if (VisionAbilities.isPhased(player) && !unstoppable) {
+        if (VisionAbilities.isPhased(player) && !unstoppable
+                && !com.kolodkingal.enhanced.sentry.SentryEvents.reachesPhased(source)) { // (3.37: the Sentry's blows land on him all the same)
             event.setCanceled(true);
             return;
         }
@@ -512,7 +518,8 @@ public final class CommonEvents {
     @Subscribe
     public static void onChangeTarget(LivingChangeTargetEvent event) {
         LivingEntity target = event.getNewAboutToBeSetTarget();
-        if (target != null && (event.getEntity().hasEffect(ModEffects.SPELLBOUND) || event.getEntity().hasEffect(ModEffects.CONFUSED))) {
+        if (target != null && (event.getEntity().hasEffect(ModEffects.SPELLBOUND) || event.getEntity().hasEffect(ModEffects.CONFUSED)
+                || event.getEntity().hasEffect(ModEffects.SUN_BLIND))) {
             event.setCanceled(true);
         } else if (target instanceof Player player && (LokiAbilities.passesAs(player, event.getEntity().getType())
                 || com.kolodkingal.enhanced.mystique.Unnoticed.by(event.getEntity(), player))) {

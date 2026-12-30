@@ -198,9 +198,15 @@ public final class CustomHeroes {
             }
             PowerTicker.applyPassives(player, data);
         }
+        com.kolodkingal.enhanced.upgrade.Upgrades.beginCustom(player); // (3.41: what stays of the hero he was)
         CustomHeroServer.onBecome(player, hero, state);
         // (3.16) Billy's Build Magic: its strength in the creator is his rank (his meter, reach and size)
+        // (3.40: the same with the Sentry's Matter Manipulation, by its own ranks)
+        com.kolodkingal.enhanced.build.BuildMagic.keepMatter(player);
         CustomHero.Pick build = hero.pick(HeroAbility.BILLY_BUILD_MAGIC);
+        if (build == null) {
+            build = hero.pick(HeroAbility.SENTRY_MATTER);
+        }
         if (build != null) {
             long time = player.serverLevel().getGameTime();
             int rank = Math.max(com.kolodkingal.enhanced.build.BillyRanks.MIN_RANK,

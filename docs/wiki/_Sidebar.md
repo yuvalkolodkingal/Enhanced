@@ -3,6 +3,7 @@
 * [Installation](Installation)
 * [Becoming a Hero](Becoming-a-Hero)
 * [Controls](Controls)
+* [Hero Upgrades](Hero-Upgrades)
 * [Looks](Looks)
 * [Meeting Death](Meeting-Death)
 
@@ -38,6 +39,8 @@
 * [Nightcrawler](Nightcrawler)
 * [Gambit](Gambit)
 * [Mystique](Mystique)
+* [Shang-Chi](Shang-Chi)
+* [Sentry](Sentry)
 * [The Fantastic Four](Fantastic-Four)
 * [Doctor Doom](Doctor-Doom)
 * [The Healing Factor](Healing-Factor)
@@ -98,6 +101,7 @@
 * [התקנה](Installation-HE)
 * [איך הופכים לגיבור](Becoming-a-Hero-HE)
 * [שליטה ומקשים](Controls-HE)
+* [שדרוג דמויות](Hero-Upgrades-HE)
 * [מראות](Looks-HE)
 * [הפגישה עם המוות](Meeting-Death-HE)
 
@@ -133,6 +137,8 @@
 * [נייטקרולר](Nightcrawler-HE)
 * [גמביט](Gambit-HE)
 * [מיסטיק](Mystique-HE)
+* [שאנג-צ'י](Shang-Chi-HE)
+* [סנטרי](Sentry-HE)
 * [ארבעת המופלאים](Fantastic-Four-HE)
 * [דוקטור דום](Doctor-Doom-HE)
 * [גורם הריפוי](Healing-Factor-HE)

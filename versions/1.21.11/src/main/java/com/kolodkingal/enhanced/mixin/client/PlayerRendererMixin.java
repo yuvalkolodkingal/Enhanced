@@ -3,6 +3,7 @@ package com.kolodkingal.enhanced.mixin.client;
 
 import com.kolodkingal.enhanced.client.render.BodyLean;
 import com.kolodkingal.enhanced.client.render.GauntletLayer;
+import com.kolodkingal.enhanced.client.render.ShangChiRingsLayer;
 import com.kolodkingal.enhanced.compat.RenderBridge;
 import com.kolodkingal.enhanced.compat.SubmitBuffers;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -36,6 +37,7 @@ public abstract class PlayerRendererMixin {
         if (player != null) {
             SubmitBuffers buffers = new SubmitBuffers(collector);
             GauntletLayer.renderFirstPerson(poseStack, buffers, light, player, arm, (AvatarRenderer<?>) (Object) this);
+            ShangChiRingsLayer.renderFirstPerson(poseStack, buffers, light, player, arm, (AvatarRenderer<?>) (Object) this);
             buffers.flush();
         }
     }

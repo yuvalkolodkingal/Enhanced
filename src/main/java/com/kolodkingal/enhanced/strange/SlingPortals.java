@@ -19,6 +19,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -210,16 +211,27 @@ public final class SlingPortals {
         BY_OWNER.put(owner.getUUID(), id);
         nearLevel.addFreshEntity(near);
         farLevel.addFreshEntity(far);
-        nearLevel.playSound(null, nearFeet.x, nearFeet.y + 1, nearFeet.z, ModSounds.STRANGE_PORTAL_OPEN.get(),
-                SoundSource.PLAYERS, 1.0F, 1.0F);
-        farLevel.playSound(null, farFeet.x, farFeet.y + 1, farFeet.z, ModSounds.STRANGE_PORTAL_OPEN.get(),
-                SoundSource.PLAYERS, 1.0F, 1.0F);
-        StrangeSignals.near(nearLevel, nearFeet, StrangeFxPayload.PORTAL_OPEN, owner,
+        openSound(nearLevel, near);
+        openSound(farLevel, far);
+        int opening = near.cosmic() ? StrangeFxPayload.COSMIC_OPEN : StrangeFxPayload.PORTAL_OPEN;
+        StrangeSignals.near(nearLevel, nearFeet, opening, owner,
                 List.of(near.center(), far.center()), life);
         if (farLevel != nearLevel || farFeet.distanceTo(nearFeet) > StrangeSignals.RANGE) {
-            StrangeSignals.near(farLevel, farFeet, StrangeFxPayload.PORTAL_OPEN, null, List.of(far.center()), life);
+            StrangeSignals.near(farLevel, farFeet, opening, null, List.of(far.center()), life);
         }
         return pair;
+    }
+
+    private static void openSound(ServerLevel level, SlingPortalEntity ring) {
+        double x = ring.getX();
+        double y = ring.getY() + 1;
+        double z = ring.getZ();
+        if (ring.cosmic()) { // (3.38.3) a crystal chord and a deep breath of space, no hiss of sparks
+            level.playSound(null, x, y, z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.4F, 0.7F);
+            level.playSound(null, x, y, z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.6F);
+        } else {
+            level.playSound(null, x, y, z, ModSounds.STRANGE_PORTAL_OPEN.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+        }
     }
 
     private static SlingPortalEntity ring(ServerLevel level, Vec3 feet, float yaw, int life, UUID pair) {
@@ -259,9 +271,10 @@ public final class SlingPortals {
             Entity ring = level.getEntity(i == 0 ? pair.near() : pair.far());
             if (ring instanceof SlingPortalEntity portal) {
                 where.add(portal.center());
-                level.playSound(null, portal.getX(), portal.getY() + 1, portal.getZ(),
-                        ModSounds.STRANGE_PORTAL_CLOSE.get(), SoundSource.PLAYERS, 0.8F, 1.0F);
-                StrangeSignals.near(level, portal.center(), StrangeFxPayload.PORTAL_CLOSE, null,
+                boolean cosmic = portal.cosmic();
+                level.playSound(null, portal.getX(), portal.getY() + 1, portal.getZ(), cosmic ? SoundEvents.BEACON_DEACTIVATE
+                        : ModSounds.STRANGE_PORTAL_CLOSE.get(), SoundSource.PLAYERS, 0.8F, cosmic ? 1.6F : 1.0F);
+                StrangeSignals.near(level, portal.center(), cosmic ? StrangeFxPayload.COSMIC_CLOSE : StrangeFxPayload.PORTAL_CLOSE, null,
                         List.of(portal.center()), 0);
                 portal.discard();
             }
@@ -428,7 +441,8 @@ public final class SlingPortals {
         arrived.setDeltaMovement(velocity);
         arrived.hurtMarked = true;
         arrived.resetFallDistance();
-        toLevel.playSound(null, feet.x, feet.y, feet.z, ModSounds.STRANGE_PORTAL_PASS.get(), SoundSource.PLAYERS, 0.8F,
+        toLevel.playSound(null, feet.x, feet.y, feet.z, from.cosmic() ? SoundEvents.AMETHYST_BLOCK_CHIME
+                : ModSounds.STRANGE_PORTAL_PASS.get(), SoundSource.PLAYERS, 0.8F,
                 1.0F);
         if (far && arrived instanceof ServerPlayer traveller) {
             com.kolodkingal.enhanced.spellbook.WitchLevels.practice(traveller,

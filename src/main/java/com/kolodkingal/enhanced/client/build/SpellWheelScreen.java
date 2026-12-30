@@ -121,7 +121,7 @@ public final class SpellWheelScreen extends Screen {
     }
 
     /** Opens the wheel after a hold of Y (build mode is on by then). */
-    static void open() {
+    public static void open() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null) {
@@ -274,7 +274,7 @@ public final class SpellWheelScreen extends Screen {
         Font font = mc.font;
         super.render(g, mx, my, partialTick);
         Power hero = BuildClient.hero(player);
-        int rgb = hero.color;
+        int rgb = BuildClient.color(hero);
         BuildGrammar grammar = BuildClient.grammar();
         BuildData data = ModAttachments.BUILD_DATA.get(player);
         boolean calm = com.kolodkingal.enhanced.client.EnhancedClientConfig.REDUCED_MOTION.get();
@@ -373,8 +373,8 @@ public final class SpellWheelScreen extends Screen {
     /** The disc in the middle: a door, and a ring in the hero's colour that lights when it is pointed at. */
     private void door(GuiGraphics g, Power hero, boolean lit, boolean on) {
         float r = DISC * k;
-        HudDraw.ring(g, cx, cy, 0.0F, r, 0.0F, 1.0F, HudDraw.argb(lit ? HudDraw.darker(hero.color) : 0x101826, 0.95F));
-        HudDraw.ring(g, cx, cy, r - 1.5F, r, 0.0F, 1.0F, HudDraw.argb(lit ? WHITE : hero.color, 0.9F));
+        HudDraw.ring(g, cx, cy, 0.0F, r, 0.0F, 1.0F, HudDraw.argb(lit ? HudDraw.darker(BuildClient.color(hero)) : 0x101826, 0.95F));
+        HudDraw.ring(g, cx, cy, r - 1.5F, r, 0.0F, 1.0F, HudDraw.argb(lit ? WHITE : BuildClient.color(hero), 0.9F));
         float scale = r * 1.2F / 16.0F;
         g.pose().pushPose();
         g.pose().translate(cx, cy, 0.0F);
@@ -391,7 +391,7 @@ public final class SpellWheelScreen extends Screen {
 
     private Caption caption(LocalPlayer player, BuildGrammar grammar, BuildData data, @Nullable Hit hit, int sector, boolean disc,
                             Power hero) {
-        int rgb = hero.color;
+        int rgb = BuildClient.color(hero);
         if (hit != null) {
             switch (hit.kind()) {
                 case UNDO:
@@ -473,9 +473,10 @@ public final class SpellWheelScreen extends Screen {
 
     /** Over the ring: Wanda's name and "∞"; Billy's name, stars, rank, meter and the way to the next rank. */
     private void info(GuiGraphics g, Font font, LocalPlayer player, Power hero, BuildData data) {
-        int rgb = hero.color;
+        int rgb = BuildClient.color(hero);
         boolean billy = hero == Power.BILLY;
-        MutableComponent title = Component.translatable("screen.enhanced.build.title." + hero.name().toLowerCase(Locale.ROOT));
+        MutableComponent title = Component.translatable(BuildClient.matter(player) ? "hud.enhanced.phoenix.matter"
+                : "screen.enhanced.build.title." + hero.name().toLowerCase(Locale.ROOT));
         title = title.withStyle(s -> s.withBold(true).withColor(rgb));
         if (!billy) {
             title.append(Component.literal(" ∞"));
@@ -490,20 +491,20 @@ public final class SpellWheelScreen extends Screen {
         int rank = BillyRanks.rank(data);
         if (billy) {
             Limits limits = Limits.of(player);
-            int top = BillyRanks.meter(rank);
+            int top = BillyRanks.meter(data);
             MutableComponent stars = Component.empty();
             for (int i = 1; i <= BillyRanks.maxRank(); i++) {
                 int star = i;
                 stars.append(Component.literal(i <= rank ? "★" : "☆").withStyle(s -> s.withColor(star <= rank ? GOLD : DARK_GREY)));
             }
-            stars.append(Component.literal(" ")).append(Component.translatable(BillyRanks.nameKey(rank)).withStyle(s -> s.withColor(WHITE)));
+            stars.append(Component.literal(" ")).append(Component.translatable(BillyRanks.nameKey(rank, data.matter())).withStyle(s -> s.withColor(WHITE)));
             rows.add(HudDraw.visual(stars));
             if (limits == null || limits.limited()) {
                 rows.add(null);
                 int next = rank < BillyRanks.maxRank() ? rank + 1 : 0;
                 Component line = next > 0
                         ? Component.translatable("screen.enhanced.build.next_rank", HudDraw.number(data.practice()),
-                                HudDraw.number(BillyRanks.practiceFor(next)), Component.translatable(BillyRanks.nameKey(next)))
+                                HudDraw.number(BillyRanks.practiceFor(next, data.matter())), Component.translatable(BillyRanks.nameKey(next, data.matter())))
                         : Component.translatable("screen.enhanced.build.top_rank");
                 Component grey = line.copy().withStyle(s -> s.withColor(GREY));
                 for (FormattedText part : font.getSplitter().splitLines(grey, Math.max(60, room), Style.EMPTY)) {
@@ -532,7 +533,7 @@ public final class SpellWheelScreen extends Screen {
 
     /** Billy's meter: a bar and "✦ 372/512", refilling as it does outside the wheel. */
     private void meter(GuiGraphics g, Font font, LocalPlayer player, BuildData data, int rank, int centre, int y, boolean corner, int rgb) {
-        int top = BillyRanks.meter(rank);
+        int top = BillyRanks.meter(data);
         double now = BillyRanks.meterNow(data, player.level().getGameTime());
         FormattedCharSequence text = HudDraw.visual(Component.translatable("hud.enhanced.build.meter", HudDraw.number((long) now),
                 HudDraw.number(top)));

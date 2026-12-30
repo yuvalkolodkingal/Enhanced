@@ -53,7 +53,7 @@ public class GlowingEyesLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
     private static RenderType eyes(AbstractClientPlayer player, PowerData data) {
         return switch (data.power()) {
             case SCARLET_WITCH -> data.beamActive() || data.chaosShieldActive() || data.heldEntityId() != -1 || building(player)
-                    ? (SuitSkins.suitFor(player) != null ? WANDA_SUIT : WANDA) : null;
+                    ? (lowEyes(player, data) ? WANDA_SUIT : WANDA) : null;
             // (3.4) By his abilities; a custom hero with them glows on the generic eye mask of CustomLooksLayer.
             case THOR -> data.has(HeroAbility.THOR_THUNDER) && data.toggle(Toggle.GOD_OF_THUNDER)
                     || data.has(HeroAbility.THOR_LIGHTNING) && data.is(Live.CALLING_LIGHTNING)
@@ -63,6 +63,17 @@ public class GlowingEyesLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
                 HeroClient hero = HeroClients.of(data.power());
                 yield hero == null ? null : hero.eyes(player, data);
             }
+        };
+    }
+
+    /** Whether the Scarlet Witch is drawn in a suit with its eyes two rows lower: every one but the four looks of 3.38.1. */
+    private static boolean lowEyes(AbstractClientPlayer player, PowerData data) {
+        if (SuitSkins.suitFor(player) == null) {
+            return false;
+        }
+        return com.kolodkingal.enhanced.ability.UltimateWanda.is(data) || switch (Variants.current(data).id()) {
+            case "civil_war", "classic", "modern", "house_of_m" -> false;
+            default -> true;
         };
     }
 

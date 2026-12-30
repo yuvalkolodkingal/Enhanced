@@ -13,6 +13,8 @@ import com.kolodkingal.enhanced.client.render.WorldEffectsRenderer;
 import com.kolodkingal.enhanced.network.BuildFxPayload;
 import com.kolodkingal.enhanced.network.HexBoltPayload;
 import com.kolodkingal.enhanced.particle.EnergyParticleOptions;
+import com.kolodkingal.enhanced.custom.AbilityColors;
+import com.kolodkingal.enhanced.custom.HeroAbility;
 import com.kolodkingal.enhanced.power.Power;
 import com.kolodkingal.enhanced.registry.ModAttachments;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -124,6 +126,9 @@ public final class BuildFx {
         final int job;
         final int caster;
         final Power hero;
+        /** Its colours: the hero's, or (3.40) the gold of Matter Manipulation. */
+        final int core;
+        final int glow;
         final BoundingBox box;
         final Vec3 origin;
         int order;
@@ -147,6 +152,10 @@ public final class BuildFx {
             this.job = p.job();
             this.caster = p.casterId();
             this.hero = p.hero() == BuildFxPayload.BILLY ? Power.BILLY : Power.SCARLET_WITCH;
+            ClientLevel level = Minecraft.getInstance().level;
+            Player by = level != null && level.getEntity(caster) instanceof Player player && BuildClient.matter(player) ? player : null;
+            this.core = AbilityColors.color(by, HeroAbility.BILLY_BUILD_MAGIC, hero.color);
+            this.glow = AbilityColors.glow(by, HeroAbility.BILLY_BUILD_MAGIC, hero.glow);
             this.box = new BoundingBox(Math.min(p.min().getX(), p.max().getX()), Math.min(p.min().getY(), p.max().getY()),
                     Math.min(p.min().getZ(), p.max().getZ()), Math.max(p.min().getX(), p.max().getX()),
                     Math.max(p.min().getY(), p.max().getY()), Math.max(p.min().getZ(), p.max().getZ()));
@@ -278,7 +287,7 @@ public final class BuildFx {
             GestureId gesture = run.hero == Power.BILLY ? GestureId.BILLY_BOLT
                     : payload.cells() >= BuildSounds.HUGE_CAST ? GestureId.WANDA_HEX_RISE : GestureId.WANDA_HEX_TWEAK;
             HeroAnimator.play(caster, gesture, 0.0F);
-            if (run.hero == Power.BILLY) {
+            if (run.hero == Power.BILLY && !BuildClient.matter(caster)) { // (3.40: the Sentry throws no Hex Bolt)
                 arc(level, caster, run, now);
             }
         }
@@ -484,15 +493,15 @@ public final class BuildFx {
                 continue;
             }
             if (billy) {
-                level.addParticle(new EnergyParticleOptions(random.nextInt(3) == 0 ? BillyAbilities.INNER : BillyAbilities.MAIN, 0.7F), hand.x, hand.y,
+                level.addParticle(new EnergyParticleOptions(random.nextInt(3) == 0 ? shade(player, BillyAbilities.INNER) : shade(player, BillyAbilities.MAIN), 0.7F), hand.x, hand.y,
                         hand.z, (random.nextDouble() - 0.5) * 0.03, 0.01 + random.nextDouble() * 0.02, (random.nextDouble() - 0.5) * 0.03);
             } else {
                 // Two wisps, curling up as they rise.
                 // (3.19.3: in the colour of her Build Magic: Jean Grey's orange, or a custom hero's choice)
-                int core = com.kolodkingal.enhanced.custom.AbilityColors.color(player,
-                        com.kolodkingal.enhanced.custom.HeroAbility.WANDA_BUILD_MAGIC, Power.SCARLET_WITCH.color);
+                int core = AbilityColors.color(player,
+                        HeroAbility.WANDA_BUILD_MAGIC, Power.SCARLET_WITCH.color);
                 int glow = core == Power.SCARLET_WITCH.color ? Power.SCARLET_WITCH.glow
-                        : com.kolodkingal.enhanced.custom.AbilityColors.glowOf(core);
+                        : AbilityColors.glowOf(core);
                 for (int i = 0; i < 2; i++) {
                     double turn = (now + i * 9) * 0.5;
                     level.addParticle(new EnergyParticleOptions(i == 0 ? glow : core, 0.9F), hand.x, hand.y,
@@ -569,11 +578,11 @@ public final class BuildFx {
         if (run.state == State.FIZZLED) {
             return FastColor.ARGB32.lerp(0.5F + 0.5F * Mth.cos(time * Mth.PI / 2.0F), GREY, RED);
         }
-        return run.hero.color;
+        return run.core;
     }
 
     private static int glowOf(Run run) {
-        return run.reverse ? SHIMMER : run.hero.glow;
+        return run.reverse ? SHIMMER : run.glow;
     }
 
     /** The box of a spell, glowing in its hero's colour while it works, then fading (the box edges, two layers). */
@@ -608,7 +617,7 @@ public final class BuildFx {
             float flash = 1.0F - Mth.clamp((time - run.endedAt) / POP_TICKS, 0.0F, 1.0F);
             if (flash > 0.0F) {
                 slab(pose, vc, new Vec3(b.minX() - camera.x - INFLATE, b.minY() - camera.y, b.minZ() - camera.z - INFLATE),
-                        new Vec3(b.maxX() + 1 - camera.x + INFLATE, b.maxY() + 1 - camera.y, b.maxZ() + 1 - camera.z + INFLATE), run.hero.color,
+                        new Vec3(b.maxX() + 1 - camera.x + INFLATE, b.maxY() + 1 - camera.y, b.maxZ() + 1 - camera.z + INFLATE), run.core,
                         glowOf(run), 0.3F * flash * flash);
             }
             return;
@@ -619,7 +628,7 @@ public final class BuildFx {
         double y1 = b.maxY() + 1 - camera.y;
         double z0 = b.minZ() - camera.z - INFLATE;
         double z1 = b.maxZ() + 1 - camera.z + INFLATE;
-        int rgb = run.hero.color;
+        int rgb = run.core;
         int shine = glowOf(run);
         double height = y1 - y0;
         double band = Mth.clamp(height * 0.06, 0.7, 2.5);
@@ -750,7 +759,7 @@ public final class BuildFx {
             return;
         }
         double step = Math.max(2.0, Math.max(x1 - x0, z1 - z0) / 8.0);
-        int colour = EnergyGeometry.argb(run.hero.glow, alpha * 0.6F);
+        int colour = EnergyGeometry.argb(run.glow, alpha * 0.6F);
         for (double x = x0 + step / 2.0; x < x1; x += step) {
             BuildRenderer.line(pose, vc, new Vec3(x, top, z0), new Vec3(x, top, z1), 0.03F, colour);
         }
@@ -807,7 +816,7 @@ public final class BuildFx {
             float radius = 0.55F + 1.1F * at;
             Vec3 centre = feet.add(0, height * (0.15 + 0.85 * (calm ? 0.5F : at)), 0);
             float fade = (1.0F - at) * envelope;
-            EnergyGeometry.ring(pose, vc, centre, UP, radius, 0.06F, 28, EnergyGeometry.argb(BillyAbilities.MAIN, 0.55F * fade));
+            EnergyGeometry.ring(pose, vc, centre, UP, radius, 0.06F, 28, EnergyGeometry.argb(shade(billy, BillyAbilities.MAIN), 0.55F * fade));
             EnergyGeometry.ring(pose, vc, centre, UP, radius, 0.025F, 28, EnergyGeometry.argb(WHITE, 0.85F * fade));
         }
         // His crown flares white: a halo about his head that widens and fades in the first ten ticks.
@@ -816,7 +825,7 @@ public final class BuildFx {
             Vec3 head = feet.add(0, height + 0.05, 0);
             float widen = 0.3F + 0.4F * (1.0F - flare);
             EnergyGeometry.ring(pose, vc, head, UP, widen, 0.07F, 24, EnergyGeometry.argb(WHITE, 0.8F * flare));
-            EnergyGeometry.ring(pose, vc, head, UP, widen * 0.7F, 0.04F, 24, EnergyGeometry.argb(BillyAbilities.INNER, 0.9F * flare));
+            EnergyGeometry.ring(pose, vc, head, UP, widen * 0.7F, 0.04F, 24, EnergyGeometry.argb(shade(billy, BillyAbilities.INNER), 0.9F * flare));
         }
         // Runes: a ring of them spins round him and climbs.
         float spin = calm ? 0.0F : age * 0.3F;
@@ -829,7 +838,7 @@ public final class BuildFx {
                 // A rune right against the camera (his own, in first person) would fill the screen.
                 continue;
             }
-            rune(pose, vc, at, 0.13F, GLYPHS[i % GLYPHS.length], EnergyGeometry.argb(i % 2 == 0 ? WHITE : BillyAbilities.INNER, 0.9F * envelope));
+            rune(pose, vc, at, 0.13F, GLYPHS[i % GLYPHS.length], EnergyGeometry.argb(i % 2 == 0 ? WHITE : shade(billy, BillyAbilities.INNER), 0.9F * envelope));
         }
     }
 
@@ -852,7 +861,7 @@ public final class BuildFx {
     /** A tiny arc between Billy's fingers every second, while he is in build mode (D-B 7.1). */
     private static void fingers(Minecraft mc, ClientLevel level, Matrix4f pose, VertexConsumer vc, Vec3 camera, float partialTick, float time) {
         for (AbstractClientPlayer player : level.players()) {
-            if (BuildClient.hero(player) != Power.BILLY || player.isInvisible() || player.isSpectator()
+            if (BuildClient.hero(player) != Power.BILLY || BuildClient.matter(player) || player.isInvisible() || player.isSpectator()
                     || player.distanceToSqr(camera) > HAND_RANGE * HAND_RANGE
                     || !ModAttachments.BUILD_VIEW.getExisting(player).map(BuildView::active).orElse(false)) {
                 continue;
@@ -890,12 +899,17 @@ public final class BuildFx {
     private BuildFx() {
     }
 
+    /** (3.40) A colour of Billy's magic round this builder: as it is, or in the gold of Matter Manipulation. */
+    private static int shade(Player builder, int billys) {
+        return BuildClient.matter(builder) ? AbilityColors.shade(builder, HeroAbility.BILLY_BUILD_MAGIC, billys) : billys;
+    }
+
     /** (3.16) A spell's colour: the hero's, or the one a custom hero chose for his Build Magic. */
     private static int runColour(net.minecraft.world.level.Level level, Run run) {
         int builtIn = run.hero == Power.BILLY ? BillyAbilities.MAIN : Power.SCARLET_WITCH.glow;
         net.minecraft.world.entity.Entity caster = level.getEntity(run.caster);
-        return com.kolodkingal.enhanced.custom.AbilityColors.color(caster, run.hero == Power.BILLY
-                ? com.kolodkingal.enhanced.custom.HeroAbility.BILLY_BUILD_MAGIC
-                : com.kolodkingal.enhanced.custom.HeroAbility.WANDA_BUILD_MAGIC, builtIn);
+        return AbilityColors.color(caster, run.hero == Power.BILLY
+                ? HeroAbility.BILLY_BUILD_MAGIC
+                : HeroAbility.WANDA_BUILD_MAGIC, builtIn);
     }
 }

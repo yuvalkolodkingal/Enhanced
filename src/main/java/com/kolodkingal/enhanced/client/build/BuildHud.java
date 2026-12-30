@@ -299,7 +299,7 @@ public final class BuildHud implements LayeredDraw.Layer {
         float cy = (height - 15) / 2 + 7.5F;
 
         if (building) {
-            edges(graphics, width, height, power.color);
+            edges(graphics, width, height, BuildClient.color(power));
             if (mc.options.getCameraType().isFirstPerson()) {
                 rune(graphics, cx, cy, power, time, calm);
             }
@@ -337,7 +337,7 @@ public final class BuildHud implements LayeredDraw.Layer {
      * ring (a ring and four turning marks), the Scarlet Witch's turning hexagram; a bright dot in the middle.
      */
     private static void rune(GuiGraphics g, float cx, float cy, Power power, float time, boolean calm) {
-        int core = HudDraw.argb(power.color, 0.95F);
+        int core = HudDraw.argb(BuildClient.color(power), 0.95F);
         int shade = HudDraw.argb(0x000000, 0.45F);
         if (power == Power.BILLY) {
             float turn = calm ? 0.0F : time / 160.0F;
@@ -368,7 +368,7 @@ public final class BuildHud implements LayeredDraw.Layer {
         int x = Mth.floor(cx);
         int y = Mth.floor(cy);
         g.fill(x - 1, y - 1, x + 2, y + 2, shade);
-        g.fill(x, y, x + 1, y + 1, HudDraw.argb(power.glow, 1.0F));
+        g.fill(x, y, x + 1, y + 1, HudDraw.argb(BuildClient.glow(power), 1.0F));
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -383,19 +383,19 @@ public final class BuildHud implements LayeredDraw.Layer {
         int track = HudDraw.argb(0x000000, 0.45F);
         float hold = building ? BuildClient.holdProgress() : -1.0F;
         if (hold >= 0.0F) {
-            int colour = BuildClient.holdHuge() ? power.color : REMOVAL;
+            int colour = BuildClient.holdHuge() ? BuildClient.color(power) : REMOVAL;
             HudDraw.ring(g, cx, cy, 8.5F, 11.0F, 0.0F, 1.0F, track);
             HudDraw.ring(g, cx, cy, 8.5F, 11.0F, 0.0F, hold, HudDraw.argb(colour, 0.95F));
         } else if (!calm && time - unwindAt < UNWIND_TICKS) {
             float left = unwindFrom * (1.0F - (time - unwindAt) / UNWIND_TICKS);
-            HudDraw.ring(g, cx, cy, 8.5F, 11.0F, 0.0F, left, HudDraw.argb(unwindHuge ? power.color : REMOVAL, 0.6F));
+            HudDraw.ring(g, cx, cy, 8.5F, 11.0F, 0.0F, left, HudDraw.argb(unwindHuge ? BuildClient.color(power) : REMOVAL, 0.6F));
         }
         if (!data.working()) {
             return;
         }
         float progress = Mth.clamp(data.progress() / 1000.0F, 0.0F, 1.0F);
         HudDraw.ring(g, cx, cy, 13.0F, 15.0F, 0.0F, 1.0F, track);
-        HudDraw.ring(g, cx, cy, 13.0F, 15.0F, 0.0F, progress, HudDraw.argb(power.glow, 0.95F));
+        HudDraw.ring(g, cx, cy, 13.0F, 15.0F, 0.0F, progress, HudDraw.argb(BuildClient.glow(power), 0.95F));
         FormattedCharSequence percent = HudDraw.visual(Component.translatable("hud.enhanced.build.progress", Math.round(progress * 100.0F)));
         int y = Mth.floor(cy) + 18;
         HudDraw.text(g, font, percent, Mth.floor(cx) - font.width(percent) / 2, y, HudDraw.argb(WHITE, 1.0F), true);
@@ -411,7 +411,7 @@ public final class BuildHud implements LayeredDraw.Layer {
         }
         int x = Mth.floor(cx) - (queued * 4 - 2) / 2;
         for (int i = 0; i < queued; i++) {
-            g.fill(x + i * 4, y, x + i * 4 + 2, y + 2, HudDraw.argb(power.glow, 0.9F));
+            g.fill(x + i * 4, y, x + i * 4 + 2, y + 2, HudDraw.argb(BuildClient.glow(power), 0.9F));
         }
     }
 
@@ -441,7 +441,7 @@ public final class BuildHud implements LayeredDraw.Layer {
         int head = pictures + Math.max(font.width(name), sizeText == null ? 0 : font.width(sizeText));
 
         // The meter and the cost, or "∞" and the count.
-        int top = BillyRanks.meter(BillyRanks.rank(data));
+        int top = BillyRanks.meter(data);
         double meterNow = BillyRanks.meterNow(data, gameTime);
         long cost = limited && !spell.isBrush() ? BuildClient.cost(data) : -1;
         Component amount = amount(grammar, limited, cost, meterNow, top);
@@ -455,7 +455,7 @@ public final class BuildHud implements LayeredDraw.Layer {
 
         // Billy's stars and rank.
         int stars = power == Power.BILLY ? BillyRanks.maxRank() : 0;
-        FormattedCharSequence rankName = HudDraw.visual(Component.translatable(BillyRanks.nameKey(BillyRanks.rank(data))));
+        FormattedCharSequence rankName = HudDraw.visual(Component.translatable(BillyRanks.nameKey(BillyRanks.rank(data), data.matter())));
         int rankRow = stars > 0 ? stars * 8 + 4 + font.width(rankName) : 0;
 
         // What he should know: Mom's help, too far, no block in hand.
@@ -489,7 +489,7 @@ public final class BuildHud implements LayeredDraw.Layer {
         int y = Mth.clamp(Mth.floor(cy) - h / 2, 4, Math.max(4, g.guiHeight() - 4 - h));
 
         g.fill(x, y, x + w, y + h, HudDraw.argb(0x101010, 0.72F));
-        g.fill(x, y, x + w, y + 1, HudDraw.argb(power.color, 0.8F));
+        g.fill(x, y, x + w, y + 1, HudDraw.argb(BuildClient.color(power), 0.8F));
         int left = x + PAD;
         int row = y + PAD + 1;
 
@@ -511,7 +511,7 @@ public final class BuildHud implements LayeredDraw.Layer {
             meter(g, left, row + 2, power, data, meterNow, top, cost, never, flash);
             at = left + METER_W + 2;
         } else {
-            at = left + HudDraw.text(g, font, infinity, left, row + 1, HudDraw.argb(power.glow, 1.0F), true);
+            at = left + HudDraw.text(g, font, infinity, left, row + 1, HudDraw.argb(BuildClient.glow(power), 1.0F), true);
         }
         if (amountText != null) {
             int colour = never ? FastColor.ARGB32.lerp(flash, RED, WHITE) : waits ? ORANGE : WHITE;
@@ -638,7 +638,7 @@ public final class BuildHud implements LayeredDraw.Layer {
         g.fill(x, y, x + METER_W, y + METER_H, HudDraw.argb(0x1C2833, 1.0F));
         int has = top <= 0 ? 0 : Mth.clamp(Mth.floor(now / top * METER_W), 0, METER_W);
         if (cost <= 0) {
-            HudDraw.box(g, x, y, x + has, y + METER_H, power.color, 1.0F);
+            HudDraw.box(g, x, y, x + has, y + METER_H, BuildClient.color(power), 1.0F);
         } else if (never) {
             HudDraw.box(g, x, y, x + METER_W, y + METER_H, RED, Mth.lerp(flash, 0.55F, 0.25F));
             HudDraw.box(g, x, y, x + has, y + METER_H, RED, Mth.lerp(flash, 1.0F, 0.6F));
@@ -648,8 +648,8 @@ public final class BuildHud implements LayeredDraw.Layer {
             HudDraw.box(g, x + has, y, x + needs, y + METER_H, ORANGE, 0.35F);
         } else {
             int chunk = Mth.clamp(Mth.ceil((double) cost / top * METER_W), 1, Math.max(1, has));
-            HudDraw.box(g, x, y, x + has - chunk, y + METER_H, power.color, 1.0F);
-            HudDraw.box(g, x + has - chunk, y, x + has, y + METER_H, HudDraw.darker(power.color), 1.0F);
+            HudDraw.box(g, x, y, x + has - chunk, y + METER_H, BuildClient.color(power), 1.0F);
+            HudDraw.box(g, x + has - chunk, y, x + has, y + METER_H, HudDraw.darker(BuildClient.color(power)), 1.0F);
             g.fill(x + has - chunk, y, x + has - chunk + 1, y + METER_H, HudDraw.argb(WHITE, 0.6F));
         }
         if (data.momNear()) {
@@ -748,7 +748,7 @@ public final class BuildHud implements LayeredDraw.Layer {
         int y = badge != null ? badge[1] - 10 : Mth.floor(cy) - 14;
         g.pose().pushPose();
         g.pose().translate(0.0F, -rise, 0.0F);
-        HudDraw.text(g, font, text, x, y, HudDraw.argb(power.glow, fade), true);
+        HudDraw.text(g, font, text, x, y, HudDraw.argb(BuildClient.glow(power), fade), true);
         g.pose().popPose();
     }
 
@@ -800,10 +800,10 @@ public final class BuildHud implements LayeredDraw.Layer {
             int y = top + PAD + i * ROW_H;
             FormattedCharSequence text = texts.get(i);
             if (rtl) {
-                HudDraw.picture(g, font, picture, right - PAD - pictures, y, power.color, true, false, 1.0F);
+                HudDraw.picture(g, font, picture, right - PAD - pictures, y, BuildClient.color(power), true, false, 1.0F);
                 HudDraw.text(g, font, text, right - PAD - pictures - gap - font.width(text), y + 2, HudDraw.argb(WHITE, 1.0F), true);
             } else {
-                HudDraw.picture(g, font, picture, left + PAD + pictures - HudDraw.width(font, picture), y, power.color, true, false, 1.0F);
+                HudDraw.picture(g, font, picture, left + PAD + pictures - HudDraw.width(font, picture), y, BuildClient.color(power), true, false, 1.0F);
                 HudDraw.text(g, font, text, left + PAD + pictures + gap, y + 2, HudDraw.argb(WHITE, 1.0F), true);
             }
         }
@@ -845,7 +845,7 @@ public final class BuildHud implements LayeredDraw.Layer {
             left = Math.max(4, Math.min(left, badge[0] - 4 - w));
         }
         g.fill(left, top, left + w, bottom, HudDraw.faded(HudDraw.argb(0x101010, 0.82F), fade));
-        g.renderOutline(left, top, w, h, HudDraw.faded(HudDraw.argb(power.color, 0.9F), fade));
+        g.renderOutline(left, top, w, h, HudDraw.faded(HudDraw.argb(BuildClient.color(power), 0.9F), fade));
         boolean rtl = HudDraw.rtl();
         int px = rtl ? left + w - pad - pw : left + pad;
         int py = top + pad + arrow;
@@ -853,7 +853,7 @@ public final class BuildHud implements LayeredDraw.Layer {
         g.pose().pushPose();
         g.pose().translate(px, py, 0.0F);
         g.pose().scale(scale, scale, 1.0F);
-        HudDraw.picture(g, font, tip.picture(), 0, 0, power.color, on, on, fade);
+        HudDraw.picture(g, font, tip.picture(), 0, 0, BuildClient.color(power), on, on, fade);
         g.pose().popPose();
         // The arrow, pointing down at what to press, bobbing.
         int bob = calm ? 0 : Math.round(1.0F + Mth.sin(age * 0.5F));

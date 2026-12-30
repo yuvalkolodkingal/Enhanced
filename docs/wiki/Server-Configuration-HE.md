@@ -846,18 +846,22 @@
 | `apocalypse_shield.critHeroes` | `["scarlet_witch", "phoenix"]` | רשימת שמות של כוחות | גיבורים שכוח המוח שלהם פוגע בבוס אפוקליפסה פגיעה קריטית, על המגן שלו ועל הגוף שלו (רק הבוס, אף פעם לא הגיבור אפוקליפסה). נפרד מ-`mindPowerHeroes`: גיבור שמוסיפים לשם לא מקבל גם פגיעות קריטיות. |
 | `apocalypse_shield.critShieldFactor` | `2.0` | 1.0 עד 10.0 | כוח המוח שלהם (והמתחים של השליטה בתודעה והשדה הפסיוני של הפניקס) שוחק את המגן של הבוס פי כמה. |
 | `apocalypse_shield.critBodyFactor` | `2.0` | 1.0 עד 10.0 | כוח המוח שלהם פוגע בגוף של הבוס פי כמה כשהמגן שלו למטה. |
-| `apocalypse_shield.othersBodyFactor` | `0.4` | 0.05 עד 1.0 | כל מכה אחרת בגוף של הבוס מוכפלת בזה כשהמגן שלו למטה. |
+| `apocalypse_shield.othersBodyFactor` | `0.4` | 0.05 עד 1.0 | מכה בגוף של הבוס ממי שאין לו כוח (שחקן רגיל, חיה, יצור) מוכפלת בזה כשהמגן שלו למטה. |
+| `apocalypse_shield.heroShieldFactor` | `0.5` | 0.0 עד 20.0 | 3.38.3: כמה מכה של גיבור שאינה כוח מוח שוחקת את המגן של הבוס, לכל נקודת נזק. 0: רק כוח מוח שוחק אותו, כמו קודם. |
+| `apocalypse_shield.heroBodyFactor` | `0.8` | 0.05 עד 2.0 | 3.38.3: מכה לא קריטית של גיבור בגוף של הבוס מוכפלת בזה. |
 
 ### `[apocalypse_boss]`: הקרב
 
 | אפשרות | ברירת מחדל | ערכים מותרים | משמעות |
 |---|---|---|---|
 | `apocalypse_boss.powerFactor` | `0.65` | 0.1 עד 1.0 | 3.2: כמה חזק הקרב בבוס, כפתור ראשי אחד (1.0 = המספרים של 3.1). הוא מכפיל כל נזק שהוא והפרשים שלו עושים ואת מספר החניתות, הפרשים והמערבולות שלו, ומאט את ההתקפות שלו: ההפסקה בין שתי התקפות והקולדאון של כל התקפה נמשכים פי 1 חלקי powerFactor. החיים, השריון והמגן שלו לא מושפעים ממנו (יש להם אפשרויות משלהם). |
+| `apocalypse_boss.toughnessFactor` | `0.6` | 0.1 עד 5.0 | 3.38.3: מכפיל את החיים, השריון, הקשיחות והמגנים שלו (1.0 = כמו קודם). |
+| `apocalypse_boss.damageFactor` | `0.75` | 0.0 עד 5.0 | 3.38.3: מכפיל כל נזק שהוא והפרשים שלו עושים, בנוסף ל-`powerFactor` (1.0 = כמו קודם). |
 | `apocalypse_boss.enabled` | `true` | `true` או `false` | אם `false`, הטקס של אבן הפסגה נדחה. |
 | `apocalypse_boss.ritualDimensions` | `["minecraft:overworld"]` | רשימת מזהי ממדים | איפה אפשר להעיר אותו. |
 | `apocalypse_boss.ritualNeedsSand` | `true` | `true` או `false` | הבלוק של הטקס חייב להיות חול או אבן חול (`enhanced:ritual_ground`). |
 | `apocalypse_boss.ritualDaylightOnly` | `true` | `true` או `false` | חייב להיות יום בתחילת הטקס, תחת שמיים פתוחים. |
-| `apocalypse_boss.requireBreaker` | `true` | `true` או `false` | הטקס נדחה אלא אם יש בטווח `breakerRange` מכשפת השני או פניקס (גיבור שמופיע ב-`mindPowerHeroes`). |
+| `apocalypse_boss.requireBreaker` | `true` | `true` או `false` | הטקס נדחה אלא אם יש בטווח `breakerRange` מי שיכול לשבור את המגן שלו (מאז 3.38.3 כל גיבור). |
 | `apocalypse_boss.breakerRange` | `64` | 8 עד 256 | בבלוקים. |
 | `apocalypse_boss.arenaRadius` | `24` | 12 עד 48 | הרדיוס של המעגל שבו הוא נלחם. |
 | `apocalypse_boss.arenaHeight` | `40` | 16 עד 100 | עד איזה גובה מגיעה חומת החול. |

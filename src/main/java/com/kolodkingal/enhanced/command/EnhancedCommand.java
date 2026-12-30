@@ -104,6 +104,8 @@ public final class EnhancedCommand {
                 .then(com.kolodkingal.enhanced.spellbook.SpellbookCommand.node())
                 // 3.18: the Ultimate switch and its grants (Cosmic Spider-Man)
                 .then(com.kolodkingal.enhanced.ultimate.UltimateCommand.node())
+                // 3.39: the hero upgrades (open everything, or from the beginning)
+                .then(com.kolodkingal.enhanced.upgrade.UpgradeCommand.node())
                 // 3.18.1: Billy the Demiurge, and his gift of magic, by an operator
                 .then(com.kolodkingal.enhanced.ultimate.DemiurgeCommand.node())
                 // 3.19: the multiverse (where am I; an operator's journey; the other universes' stones)
@@ -215,6 +217,10 @@ public final class EnhancedCommand {
                 Powers.setVariant(player, Variants.get(power, look));
             } else {
                 Powers.awaken(player, power, look, false);
+                if (!look.isEmpty()) { // (3.39: an operator's choice of look needs no upgrades)
+                    com.kolodkingal.enhanced.upgrade.Upgrades.grantLook(player, Variants.get(power, look));
+                    Powers.setVariant(player, Variants.get(power, look));
+                }
             }
         }
         ctx.getSource().sendSuccess(() -> Component.translatable("commands.enhanced.power.set", players.size(), power.displayName()), true);

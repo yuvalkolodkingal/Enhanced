@@ -42,6 +42,7 @@ Beat them to win their powers: **Doctor Doom**, **Thanos**, **Ultron**, **Apocal
 * **Earth-828**, the Fantastic Four's: a future city, the **Baxter Building**, flying cars, and **Latveria** in the snow to the south
 * **Earth-2149**, where everything is a zombie
 * **What If...?** worlds: the Gamma Bomb, Hydra Won, Ultron Won, and endless random universes made from any name you type
+* **Your own universes**: as the Scarlet Witch or Billy, write a universe's rules (its land, gravity, monsters, animals, riches and the colours of its sky), create it and summon characters into it
 * **Asgard**, the **Witches' Road** and **Eternity's realm**
 * The six **Infinity Stones**, the **Infinity Gauntlet** and the **Snap**
 

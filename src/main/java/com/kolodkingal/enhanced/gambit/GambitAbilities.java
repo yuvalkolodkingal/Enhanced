@@ -392,10 +392,18 @@ public final class GambitAbilities {
 
     /**
      * How long a telepath holds {@code target} (steers, freezes or blanks its mind) who would hold another for {@code ticks}:
-     * half as long for Gambit, whose own energy clouds his mind, and never without end.
+     * half as long for Gambit, whose own energy clouds his mind, and never without end; three times as long for the Sentry.
      */
     public static int telepathTicks(LivingEntity target, int ticks) {
-        if (!(target instanceof Player player) || !Powers.get(player).has(HeroAbility.GAMBIT_BODY)) {
+        if (!(target instanceof Player player)) {
+            return ticks;
+        }
+        if (Powers.get(player).has(HeroAbility.SENTRY_VOID)) {
+            // (3.37) the Sentry's broken mind is an open door: three times as long
+            return ticks >= Integer.MAX_VALUE / com.kolodkingal.enhanced.sentry.SentryEvents.MIND_WEAKNESS ? ticks
+                    : ticks * com.kolodkingal.enhanced.sentry.SentryEvents.MIND_WEAKNESS;
+        }
+        if (!Powers.get(player).has(HeroAbility.GAMBIT_BODY)) {
             return ticks;
         }
         return ticks == Integer.MAX_VALUE ? LONGEST_HOLD : Math.max(1, ticks / 2);

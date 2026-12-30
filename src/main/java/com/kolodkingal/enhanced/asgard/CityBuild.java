@@ -58,7 +58,20 @@ public final class CityBuild {
 
     /** Builds the city's part of {@code chunk} (its land is there already). {@code templates}: null leaves them out. */
     public static void place(ChunkAccess chunk, @Nullable StructureTemplateManager templates) {
+        place(new CityCanvas(chunk), templates);
+        // What the realm of Asgard alone has (3.38: a universe of its style has the city without them).
         CityCanvas canvas = new CityCanvas(chunk);
+        set(canvas, CityPlan.HELA_SEAL, ModBlocks.HELA_SEAL.get().defaultBlockState());
+        set(canvas, CityPlan.OBSERVATORY_SOCKET, ModBlocks.HOFUND_SOCKET.get().defaultBlockState());
+        set(canvas, CityPlan.MECHANISM, ModBlocks.BIFROST_MECHANISM.get().defaultBlockState());
+        set(canvas, CityPlan.GUNGNIR_STAND, ModBlocks.GUNGNIR_STAND.get().defaultBlockState());
+    }
+
+    /**
+     * The city alone, on a canvas that may be moved: without the blocks that are the realm of Asgard's own (Hela's Seal,
+     * the Hofund socket, the Bifrost mechanism, Gungnir's stand).
+     */
+    public static void place(CityCanvas canvas, @Nullable StructureTemplateManager templates) {
         BoundingBox box = canvas.box();
         for (CityBuilder builder : BUILDERS) {
             if (builder.box().intersects(box)) {
@@ -73,10 +86,6 @@ public final class CityBuild {
     /** The fixed blocks of the plan, where they fall in this chunk. */
     private static void placeFixed(CityCanvas canvas) {
         set(canvas, CityPlan.THRONE, ModBlocks.ODIN_THRONE.get().defaultBlockState().setValue(OdinThroneBlock.FACING, Direction.SOUTH));
-        set(canvas, CityPlan.HELA_SEAL, ModBlocks.HELA_SEAL.get().defaultBlockState());
-        set(canvas, CityPlan.OBSERVATORY_SOCKET, ModBlocks.HOFUND_SOCKET.get().defaultBlockState());
-        set(canvas, CityPlan.MECHANISM, ModBlocks.BIFROST_MECHANISM.get().defaultBlockState());
-        set(canvas, CityPlan.GUNGNIR_STAND, ModBlocks.GUNGNIR_STAND.get().defaultBlockState());
         for (BlockPos rune : runeCircle()) {
             set(canvas, rune, Palette.bridge(Direction.Axis.Z));
         }

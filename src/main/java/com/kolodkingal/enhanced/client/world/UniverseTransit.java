@@ -85,6 +85,9 @@ public final class UniverseTransit implements LayeredDraw.Layer {
         if (universe == Multiverse.MAIN) {
             return 0x7FD0FF;
         }
+        if (com.kolodkingal.enhanced.multiverse.made.MadeUniverses.isNumber(universe)) {
+            return com.kolodkingal.enhanced.multiverse.made.MadeUniverses.rules(universe, true).sky();
+        }
         int fog = UniverseRecipe.of(universe).fog();
         return fog < 0 ? 0x4FB8FF : fog;
     }

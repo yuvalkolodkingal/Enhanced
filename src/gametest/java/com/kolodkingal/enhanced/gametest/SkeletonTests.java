@@ -220,7 +220,8 @@ public final class SkeletonTests {
         for (Power hero : NEW_HEROES) {
             run(player, "enhanced power set " + player.getGameProfile().getName() + " " + hero.getSerializedName());
             check(Powers.power(player) == hero, "the command makes " + hero + ", not " + Powers.power(player));
-            check(Powers.variant(player).equals(Variants.of(hero).get(0)), hero + " starts in its first look");
+            check(Powers.variant(player).equals(com.kolodkingal.enhanced.upgrade.UpgradeTree.looks(hero).stream().findFirst()
+                    .orElse(Variants.of(hero).get(0))), hero + " starts in its first look");
             String look = Variants.of(hero).get(1).id();
             run(player, "enhanced power set " + player.getGameProfile().getName() + " " + hero.getSerializedName() + " " + look);
             check(Powers.variant(player).id().equals(look), hero + " takes the look " + look);
@@ -662,7 +663,9 @@ public final class SkeletonTests {
                 // (3.8: Red Hulk's Ground Smash, Iron Man's energy blades and the Hulkbuster's punch.)
                 "enhanced:red_hulk_smash", "enhanced:iron_blade", "enhanced:hulkbuster_punch",
                 // (3.8.1: Captain America's combo and flip kick.)
-                "enhanced:cap_combo");
+                "enhanced:cap_combo",
+                // (3.37: the Sentry's Flying Punch.)
+                "enhanced:sentry_punch");
         Zombie attacker = TestKit.spawnWithNoFreeWill(helper, EntityType.ZOMBIE, new Vec3(5.5, FLOOR, 5.5));
         Set<String> inTag = new LinkedHashSet<>();
         for (Holder.Reference<DamageType> holder : registry.holders().toList()) {

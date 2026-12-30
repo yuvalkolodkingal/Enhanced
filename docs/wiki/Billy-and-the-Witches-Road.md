@@ -100,6 +100,10 @@ He has all eleven spells from the first minute; what grows is how big. Ranks 1 t
 
 **Near a Scarlet Witch (16 blocks), his spells cost half**, and a thin scarlet thread runs from her hand to his. A spell too big for him never starts half-built. Everything is on the [Build Magic](Build-Magic) page.
 
+## Universes of your own
+
+(3.38) With an empty grip, look straight down and press **Sneak + V**: the last window of the Multiverse screen is **Create a universe**, where you write its rules, and in a universe you made **Sneak + V** looking straight up summons characters. There Billy's Build Magic has no limits. See [The Multiverse](Multiverse.md#a-universe-by-your-own-rules).
+
 ## Looks
 
 ![Billy, second look](images/021-billy-look-2.png)

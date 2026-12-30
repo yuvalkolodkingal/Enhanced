@@ -151,6 +151,10 @@ public final class NightcrawlerAbilities {
         int moveIndex;
         /** (3.24.1) How far he had fallen when he lashed (the mace). */
         float whipFall;
+        /** (3.38.3) V held with a spear on the tail: when it was pressed (0: not), and who may be run through again when. */
+        long lanceAt;
+        final Map<UUID, Long> lanced = new HashMap<>();
+        int lancesLanded;
         /** (3.24.1) For the tests: the last lash's bonus damage from the spear's speed or the mace's fall. */
         float lastBonus;
     }
@@ -162,6 +166,9 @@ public final class NightcrawlerAbilities {
     // ---- input ----
 
     static void onKey(ServerPlayer player, PowerData data, int ability, boolean down, boolean alt) {
+        if (!down && ability == 3) {
+            lower(player); // (3.38.3: V let go, the tail's spear comes down)
+        }
         if (!down || player.isSpectator() || !player.isAlive()) {
             return;
         }
@@ -179,6 +186,7 @@ public final class NightcrawlerAbilities {
                     armTail(player, data);
                 } else {
                     whip(player, data);
+                    level(player, data);
                 }
             }
             case 4 -> {
@@ -521,6 +529,105 @@ public final class NightcrawlerAbilities {
         }
     }
 
+    // ---- V held: the tail's spear, levelled ----
+
+    /** From the press until the spear is levelled: the lash of the press comes first. */
+    public static final int LANCE_DELAY = 8;
+    /** How long he can keep it levelled. */
+    public static final int LANCE_TICKS = 200;
+    /** How far before him its point reaches, and how soon it runs the same foe through again. */
+    static final double LANCE_REACH = 4.2;
+    static final int LANCE_AGAIN = 10;
+    /** He and his foe must close in at least this fast (blocks a second), a sprint but not a walk: the game's own spear's rule. */
+    public static final double LANCE_SPEED = 4.6;
+
+    /**
+     * (3.38.3, Yuval) V held with a spear on the tail: as a spear held levelled in the hand. The tail comes over his shoulder,
+     * the point ahead, and whoever he runs, rides, flies or falls into (or who runs into it) is hurt, the harder the faster.
+     */
+    static void level(ServerPlayer player, PowerData data) {
+        if (data.has(HeroAbility.NIGHTCRAWLER_TAIL) && weaponKind(tailWeapon(player)) == WeaponKind.SPEAR) {
+            State state = state(player.getUUID());
+            state.lanceAt = player.level().getGameTime();
+            state.lanced.clear();
+        }
+    }
+
+    /** The spear comes down. */
+    static void lower(ServerPlayer player) {
+        State state = STATES.get(player.getUUID());
+        if (state == null || state.lanceAt == 0) {
+            return;
+        }
+        boolean shown = player.level().getGameTime() - state.lanceAt >= LANCE_DELAY;
+        state.lanceAt = 0;
+        state.lanced.clear();
+        if (shown) {
+            lanceFx(player, 0);
+        }
+    }
+
+    /** Whether the tail's spear is levelled now. */
+    public static boolean lancing(Player player) {
+        State state = STATES.get(player.getUUID());
+        return state != null && state.lanceAt != 0 && player.level().getGameTime() - state.lanceAt >= LANCE_DELAY;
+    }
+
+    private static void lanceFx(ServerPlayer player, int on) {
+        Net.sendToPlayersNear(player.serverLevel(), null, player.getX(), player.getY(), player.getZ(), 96,
+                new NightcrawlerFxPayload(NightcrawlerFxPayload.LANCE, player.getId(), player.position(), player.position(), on));
+    }
+
+    private static void lanceTick(ServerPlayer player, PowerData data, State state, long now) {
+        if (state.lanceAt == 0) {
+            return;
+        }
+        long held = now - state.lanceAt;
+        ItemStack weapon = tailWeapon(player);
+        if (held > LANCE_TICKS || !player.isAlive() || player.isSpectator() || !data.has(HeroAbility.NIGHTCRAWLER_TAIL)
+                || weaponKind(weapon) != WeaponKind.SPEAR) {
+            lower(player);
+            return;
+        }
+        if (held < LANCE_DELAY) {
+            return;
+        }
+        if ((held - LANCE_DELAY) % 20 == 0) {
+            lanceFx(player, 1); // (told again each second, for who comes into sight)
+            if (held == LANCE_DELAY) {
+                sound(player.serverLevel(), player.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.35F, 1.7F);
+            }
+        }
+        ServerLevel level = player.serverLevel();
+        Vec3 look = player.getLookAngle();
+        double speed = chargeSpeed(state, look);
+        Vec3 from = player.getEyePosition().subtract(0, 0.3, 0);
+        Vec3 to = from.add(look.scale(LANCE_REACH));
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1.0), e -> mayHurt(player, e))) {
+            if (now < state.lanced.getOrDefault(e.getUUID(), 0L) || e.isPassengerOfSameVehicle(player)
+                    || !(e.getBoundingBox().inflate(0.5).contains(from) || e.getBoundingBox().inflate(0.5).clip(from, to).isPresent())
+                    || !player.hasLineOfSight(e)) {
+                continue;
+            }
+            double closing = speed - new Vec3(e.getX() - e.xo, e.getY() - e.yo, e.getZ() - e.zo).dot(look);
+            if (closing * 20.0 < LANCE_SPEED) {
+                continue;
+            }
+            float bonus = spearBonus(weaponDamage(weapon), closing);
+            state.lastBonus = bonus;
+            state.lanced.put(e.getUUID(), now + LANCE_AGAIN);
+            state.lancesLanded++;
+            hurt(player, e, whipDamage(player) + bonus);
+            if (!isBoss(e)) {
+                e.knockback(0.4 + Math.min(0.8, closing * 0.6), -look.x, -look.z);
+            }
+            com.kolodkingal.enhanced.vormir.VormirTracker.credit(e, player);
+            Vec3 at = e.position().add(0, e.getBbHeight() * 0.6, 0);
+            level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 12, 0.3, 0.3, 0.3, 0.4);
+            sound(level, at, SoundEvents.TRIDENT_HIT, 1.0F, 0.9F);
+        }
+    }
+
     /** (3.24.1) What kind of weapon the tail holds: one that fights by its own rules, or any other. */
     public enum WeaponKind { NONE, SPEAR, MACE }
 
@@ -541,7 +648,7 @@ public final class NightcrawlerAbilities {
         if (path.contains("mace")) {
             return WeaponKind.MACE;
         }
-        if (path.contains("spear") || path.contains("trident") || path.contains("lance") || path.contains("pike")
+        if (path.contains("spear") || path.contains("trident") || path.contains("lance") || path.contains("pike") || path.equals("gungnir")
                 || path.contains("javelin") || path.contains("halberd") || path.contains("glaive")) {
             return WeaponKind.SPEAR;
         }
@@ -1021,6 +1128,7 @@ public final class NightcrawlerAbilities {
         }
         kickTick(player, state, now);
         whipTick(player, state, now);
+        lanceTick(player, data, state, now);
         carryTick(player, state, now);
     }
 
@@ -1108,6 +1216,11 @@ public final class NightcrawlerAbilities {
         return state == null ? 0 : state.lashesLanded;
     }
 
+    public static int lancesLanded(Player player) {
+        State state = STATES.get(player.getUUID());
+        return state == null ? 0 : state.lancesLanded;
+    }
+
     public static boolean kicking(Player player) {
         State state = STATES.get(player.getUUID());
         return state != null && state.kickTarget != null;
@@ -1120,6 +1233,7 @@ public final class NightcrawlerAbilities {
         if (state != null) {
             endKick(state);
             state.whipAt = 0;
+            lower(player);
             state.carryTo = null;
             state.carried = List.of();
             state.shadow = false;

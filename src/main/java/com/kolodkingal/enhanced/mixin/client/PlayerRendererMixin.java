@@ -2,6 +2,7 @@ package com.kolodkingal.enhanced.mixin.client;
 
 import com.kolodkingal.enhanced.client.render.BodyLean;
 import com.kolodkingal.enhanced.client.render.GauntletLayer;
+import com.kolodkingal.enhanced.client.render.ShangChiRingsLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -34,5 +35,6 @@ public abstract class PlayerRendererMixin {
     private void enhanced$gauntlet(PoseStack poseStack, MultiBufferSource buffer, int light, AbstractClientPlayer player, ModelPart arm,
                                    ModelPart sleeve, CallbackInfo ci) {
         GauntletLayer.renderFirstPerson(poseStack, buffer, light, player, arm, (PlayerRenderer) (Object) this);
+        ShangChiRingsLayer.renderFirstPerson(poseStack, buffer, light, player, arm, (PlayerRenderer) (Object) this);
     }
 }

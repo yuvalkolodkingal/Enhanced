@@ -393,6 +393,8 @@ public final class SpiderManTests {
         check(Powers.is(player, Power.SPIDER_MAN), "when the bite ends he is Spider-Man");
         check(Powers.variant(player).id().equals("homemade"), "in the Homemade Suit");
         PowerData data = data(player);
+        check(!data.toggle(Toggle.WALL_CRAWL) && !data.toggle(Toggle.SPIDER_SENSE), "a new Spider-Man buys the crawl and the sense");
+        com.kolodkingal.enhanced.upgrade.Upgrades.unlockAll(player);
         check(data.toggle(Toggle.WALL_CRAWL) && data.toggle(Toggle.SPIDER_SENSE) && !data.toggle(Toggle.SPIDER_LEGS), "with his toggles at their defaults");
         helper.succeed();
     }

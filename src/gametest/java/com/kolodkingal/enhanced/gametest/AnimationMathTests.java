@@ -797,7 +797,7 @@ public final class AnimationMathTests {
             for (Power power : heroes) {
                 acted |= GestureRoutes.toggle(power, toggle, true) != null;
             }
-            check(acted, "the toggle " + toggle + " has no gesture");
+            check(acted || GestureRoutes.reason(toggle) != null, "the toggle " + toggle + " has neither a gesture nor a reason");
         }
         for (GestureRoutes.Flag flag : GestureRoutes.Flag.values()) {
             boolean acted = false;

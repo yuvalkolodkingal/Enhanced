@@ -198,6 +198,8 @@ The `<power>` argument is one of:
 | `nightcrawler` | [Nightcrawler](Nightcrawler) (3.24) |
 | `gambit` | [Gambit](Gambit) (3.31) |
 | `mystique` | [Mystique](Mystique) (3.32) |
+| `shang_chi` | [Shang-Chi](Shang-Chi) (3.36) |
+| `sentry` | [Sentry](Sentry) (3.37) |
 | `mister_fantastic` | [Mister Fantastic](Fantastic-Four) (3.26) |
 | `invisible_woman` | [Invisible Woman](Fantastic-Four) (3.26) |
 | `human_torch` | [Human Torch](Fantastic-Four) (3.26) |

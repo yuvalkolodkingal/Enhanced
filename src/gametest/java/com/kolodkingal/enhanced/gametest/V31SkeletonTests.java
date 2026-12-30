@@ -410,7 +410,7 @@ public final class V31SkeletonTests {
                 "a box is kept by its low and high corners");
         check(roundTrip(BuildView.STREAM_CODEC, view).equals(view) && roundTrip(BuildView.STREAM_CODEC, BuildView.EMPTY).equals(BuildView.EMPTY),
                 "the view's stream codec");
-        BuildData saved = new BuildData(123.5, 4000L, 3, 9000L, 17, new Vec3i(7, 5, 9), false, 0, 0, false, 0, 0, 0L, false);
+        BuildData saved = new BuildData(123.5, 4000L, 3, 9000L, 17, new Vec3i(7, 5, 9), false, 0, 0, false, 0, 0, 0L, false, false);
         Tag nbt = BuildData.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
         check(BuildData.CODEC.parse(NbtOps.INSTANCE, nbt).getOrThrow().equals(saved), "only the meter, rank, practice and pocket are saved");
         check(BuildData.CODEC.parse(NbtOps.INSTANCE, new CompoundTag()).getOrThrow().equals(BuildData.EMPTY), "nothing saved reads as empty");

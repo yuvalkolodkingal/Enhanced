@@ -1,6 +1,7 @@
 package com.kolodkingal.enhanced.multiverse;
 
 import com.kolodkingal.enhanced.Enhanced;
+import com.kolodkingal.enhanced.multiverse.made.MadeUniverses;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -31,6 +32,7 @@ import java.util.Locale;
  *     the biomes, the colour of the sky and the creatures. Any number or any words name one;</li>
  *     <li>three <b>What If</b> universes of the series, each a world of its own: the Gamma Bomb went off
  *     ({@link #GAMMA}), Hydra won ({@link #HYDRA}) and Ultron won ({@link #ULTRON}).</li>
+ *     <li>(3.38) the universes Wanda and Billy <b>make</b>, each by the rules its maker chose ({@link MadeUniverses}).</li>
  * </ul>
  * Outside 616 there are none of the mod's structures (so no Infinity Stone sites): the stones are found in chests
  * instead, one of each per universe ({@link UniverseStones}), and a stone works only in the universe it came from.
@@ -99,7 +101,7 @@ public final class Multiverse {
     public static boolean isUniverseDimension(ResourceKey<Level> dimension) {
         return dimension == XMEN_KEY || dimension == ZOMBIES_KEY || isRandomDimension(dimension) || dimension == GAMMA_KEY
                 || dimension == HYDRA_KEY || dimension == ULTRON_KEY || dimension == FANTASTIC_KEY
-                || dimension == com.kolodkingal.enhanced.latveria.Latveria.KEY;
+                || dimension == com.kolodkingal.enhanced.latveria.Latveria.KEY || MadeUniverses.isDimension(dimension);
     }
 
     /** Whether the dimension is one of the seven cut into the random universes' cells. */
@@ -142,6 +144,9 @@ public final class Multiverse {
         if (isRandomDimension(dimension)) {
             return numberOfCell(cellOf(x), cellOf(z));
         }
+        if (MadeUniverses.isDimension(dimension)) {
+            return MadeUniverses.numberOfCell(cellOf(x), cellOf(z));
+        }
         return MAIN;
     }
 
@@ -176,7 +181,8 @@ public final class Multiverse {
 
     /** Whether the number is a random universe of the cells (not 616, 10005, 2149 or one of the series' What Ifs). */
     public static boolean isWhatIf(int universe) {
-        return universe != MAIN && universe != XMEN && universe != ZOMBIES && universe != FANTASTIC && universe != LATVERIA && !isThemed(universe);
+        return universe != MAIN && universe != XMEN && universe != ZOMBIES && universe != FANTASTIC && universe != LATVERIA && !isThemed(universe)
+                && !MadeUniverses.isNumber(universe);
     }
 
     /**
@@ -241,6 +247,10 @@ public final class Multiverse {
         if (universe == ULTRON) {
             return server.getLevel(ULTRON_KEY);
         }
+        if (MadeUniverses.isNumber(universe)) {
+            MadeUniverses.Made made = MadeUniverses.of(universe, false);
+            return made == null ? null : server.getLevel(MadeUniverses.KEYS.get(made.rules().style()));
+        }
         return server.getLevel(SHAPES.get(UniverseRecipe.of(universe).shape()));
     }
 
@@ -255,7 +265,7 @@ public final class Multiverse {
             case GAMMA -> Component.translatable("universe.enhanced.gamma");
             case HYDRA -> Component.translatable("universe.enhanced.hydra");
             case ULTRON -> Component.translatable("universe.enhanced.ultron");
-            default -> Component.translatable("universe.enhanced.what_if", universe, UniverseRecipe.of(universe).title());
+            default -> MadeUniverses.isNumber(universe) ? MadeUniverses.name(universe) : Component.translatable("universe.enhanced.what_if", universe, UniverseRecipe.of(universe).title());
         };
     }
 }

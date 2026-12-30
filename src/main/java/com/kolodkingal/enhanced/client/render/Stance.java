@@ -198,6 +198,11 @@ public enum Stance {
     HANG_CEILING(2.5F, 3.0F, true),
     /** Beast's Claw Dash: low and forward, the arms swept back with the claws out, then the slash. */
     BEAST_DASH(1.0F, 3.0F, true),
+    // ===== shang-chi (3.36) =====
+    /** Behind the spinning rings: both palms out before him, low and braced. */
+    SHANG_SHIELD(1.5F, 3.0F, true),
+    /** The Energy Vortex: his hands go round each other in wide circles, faster and faster. */
+    SHANG_VORTEX(2.0F, 1.5F, true),
     ;
 
     public static final Stance[] VALUES = values();

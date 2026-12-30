@@ -69,6 +69,10 @@ public final class KeyBindings {
     public static final KeyMapping READ_BOOK = Keys.newKey("key.enhanced.read_book", KeyContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, CATEGORY);
 
+    /** (3.39) The upgrade menu of the hero he is (UpgradeScreen). */
+    public static final KeyMapping UPGRADES = Keys.newKey("key.enhanced.upgrades", KeyContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, CATEGORY);
+
     private static KeyMapping create(int ability, int key) {
         return Keys.newKey("key.enhanced.ability_" + ability, KeyContext.IN_GAME, InputConstants.Type.KEYSYM, key,
                 CATEGORY);

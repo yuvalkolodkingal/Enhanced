@@ -189,7 +189,7 @@ public final class BossGrip {
         double factor = switch (mode) {
             case BILLY -> BossConfig.BILLY_HOLD_FACTOR.get();
             case MAGNETO -> BossConfig.MAGNETO_HOLD_FACTOR.get();
-            case WANDA, JEAN, CUSTOM, CUSTOM_BLOCKS, DOOM -> 1.0;
+            case WANDA, JEAN, CUSTOM, CUSTOM_BLOCKS, DOOM, SENTRY -> 1.0;
         };
         return Math.max(MIN_HOLD_TICKS, (int) Math.round(ticks * factor));
     }

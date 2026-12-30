@@ -1,0 +1,12 @@
+{
+  "type": "enhanced:made",
+  "generator": {
+    "type": "enhanced:made",
+    "style": 1,
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "preset": "minecraft:nether"
+    },
+    "settings": "minecraft:overworld"
+  }
+}

@@ -45,8 +45,11 @@ public final class XavierEvents {
         }
     }
 
-    /** Neither a body he steers nor his own body, while he is away, acts by itself. */
+    /** Neither a body he steers nor his own body, while he is away, acts by itself; nor (3.37) the Sentry while the Void has him. */
     private static boolean entranced(Entity entity) {
+        if (entity instanceof ServerPlayer sentry && com.kolodkingal.enhanced.sentry.SentryVoid.has(sentry)) {
+            return true;
+        }
         return entity instanceof ServerPlayer player && (MindLink.isHost(player) || MindLink.isLinked(player))
                 && !MindLink.actsForHim(player); // (3.18.3: what he makes the body use goes through)
     }

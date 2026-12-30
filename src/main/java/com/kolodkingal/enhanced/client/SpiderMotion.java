@@ -326,6 +326,9 @@ public final class SpiderMotion {
                 boolean sneaking = player.isShiftKeyDown() || mc.options.keyShift.isDown();
                 HeroKit kit = data.kit();
                 if (data.power() == Power.SPIDER_MAN) {
+                    if (com.kolodkingal.enhanced.upgrade.Upgrades.locked(player, i, sneaking) != null) {
+                        continue; // (3.39: not bought yet)
+                    }
                     pressed(player, data, i, sneaking);
                 } else if (kit != null) {
                     // (3.4: a custom hero's key is the Spider-Man key its binding holds, and its Sneak variant the binding's.)

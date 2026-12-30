@@ -63,6 +63,18 @@ public class SlingPortalEntity extends Entity {
      */
     public static final int TEAR = 0x1000000;
 
+    /**
+     * (3.38.3, Yuval) The flag on a tint that draws the pair as Captain Universe's own: a web of cosmic light spun across the
+     * air and torn open on the stars, nothing of a Sling Ring's spinning sparks.
+     */
+    public static final int COSMIC = 0x2000000;
+
+    /** (3.38.3) Whether this is Captain Universe's web of stars ({@link #COSMIC}), drawn by {@code CosmicPortalFx}. */
+    public boolean cosmic() {
+        int raw = entityData.get(TINT);
+        return raw >= 0 && (raw & COSMIC) != 0;
+    }
+
     /** (3.16) a custom hero's colour: the colour chosen for the ring (RGB), or -1. */
     public int tint() {
         int raw = entityData.get(TINT);
@@ -119,9 +131,26 @@ public class SlingPortalEntity extends Entity {
         super.tick();
         if (level() instanceof ServerLevel level) {
             SlingPortals.ringTick(level, this);
+        } else if (cosmic()) {
+            stardust();
         } else if (tickCount > 2 && tickCount < life() - 4) {
             sparks();
         }
+    }
+
+    /** Client (3.38.3): slow motes of starlight drifting out of the web, not sparks off a wheel. */
+    private void stardust() {
+        if (tickCount < 6 || tickCount > life() - 6 || random.nextInt(3) != 0) {
+            return;
+        }
+        Vec3 n = normal();
+        Vec3 side = new Vec3(n.z, 0, -n.x);
+        double a = random.nextDouble() * Math.PI * 2;
+        double r = Math.sqrt(random.nextDouble()) * RADIUS;
+        Vec3 at = center().add(side.scale(Math.cos(a) * r)).add(0, Math.sin(a) * r, 0);
+        Vec3 v = n.scale((random.nextBoolean() ? 1 : -1) * 0.02).add(0, 0.012, 0);
+        level().addParticle(new com.kolodkingal.enhanced.particle.EnergyParticleOptions(random.nextInt(3) == 0 ? 0xFFFFFF : tint(), 0.3F),
+                at.x, at.y, at.z, v.x, v.y, v.z);
     }
 
     /** Client: sparks flung off the rim, along it and a little out (the film's dripping embers). */

@@ -31,8 +31,12 @@ public final class EarnedLooks {
         return EARNED.contains(key(variant));
     }
 
-    /** Whether the player may wear the look (always, for one that is not earned). */
+    /** Whether the player may wear the look: he has earned it, or (3.39) come far enough in his hero's upgrades. */
     public static boolean has(Player player, Variant variant) {
+        return earned(player, variant) && com.kolodkingal.enhanced.upgrade.Upgrades.lookOpen(player, variant);
+    }
+
+    private static boolean earned(Player player, Variant variant) {
         if (!earnable(variant)) {
             return true;
         }
@@ -48,7 +52,7 @@ public final class EarnedLooks {
 
     /** The player earns the look (no effect if already). Returns whether it is new. */
     public static boolean earn(Player player, Variant variant) {
-        if (has(player, variant)) {
+        if (earned(player, variant)) {
             return false;
         }
         CompoundTag data = ModAttachments.PERSISTENT_DATA.get(player);

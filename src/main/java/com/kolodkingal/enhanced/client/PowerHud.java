@@ -363,6 +363,10 @@ public class PowerHud implements LayeredDraw.Layer {
     }
 
     private static Component status(LocalPlayer player, PowerData data, int ability, long now) {
+        // (3.39) an ability he has still to buy in the upgrade menu
+        if (com.kolodkingal.enhanced.upgrade.Upgrades.locked(player, ability, false) != null) {
+            return Component.translatable("hud.enhanced.upgrade.locked").withStyle(ChatFormatting.DARK_GRAY);
+        }
         // (3.17) a charged beam shows its charge on its key's line
         if (data.is(com.kolodkingal.enhanced.power.Live.BEAM_CHARGING) && ability == com.kolodkingal.enhanced.client.render.ChargedBeamFx.hudKey(data.power())) {
             return com.kolodkingal.enhanced.client.render.ChargedBeamFx.hudLine(player, data, now);
@@ -426,7 +430,7 @@ public class PowerHud implements LayeredDraw.Layer {
             case THOR -> thor(player, data, ability);
             case PHOENIX, SPIDER_MAN, THANOS, ULTRON, APOCALYPSE, AGATHA, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN,
                     HELA, DOCTOR_STRANGE, HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, IRON_MAN, FALCON, LOVE,
-                    JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH, GAMBIT, MYSTIQUE, NONE -> null;
+                    JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH, GAMBIT, MYSTIQUE, SHANG_CHI, SENTRY, NONE -> null;
         };
     }
 
@@ -440,19 +444,26 @@ public class PowerHud implements LayeredDraw.Layer {
      * as flight shows it; for Billy then his magic meter as it refills ("✦ 372/512", the top his rank's).
      */
     private static Component buildLine(LocalPlayer player, Power power, long now) {
+        boolean jean = com.kolodkingal.enhanced.ability.PhoenixMatter.builds(com.kolodkingal.enhanced.power.Powers.get(player));
+        // (3.40: and the Sentry's is his)
+        boolean matter = com.kolodkingal.enhanced.sentry.SentryMatter.builds(com.kolodkingal.enhanced.power.Powers.get(player));
         MutableComponent line = Component.literal("[").append(BuildKeys.MAGIC.getTranslatedKeyMessage()).append("] ")
                 .withStyle(ChatFormatting.YELLOW)
                 // (3.19.3: Jean Grey's is Matter Manipulation, in her orange)
-                .append(com.kolodkingal.enhanced.ability.PhoenixMatter.builds(com.kolodkingal.enhanced.power.Powers.get(player))
+                .append(jean
                         ? Component.translatable("hud.enhanced.phoenix.matter").withStyle(s -> s.withColor(
                         com.kolodkingal.enhanced.ability.PhoenixAbilities.FIRE_GOLD))
-                        : Component.translatable("hud.enhanced.build").withStyle(ChatFormatting.WHITE))
-                .append(Component.literal("  ")).append(onOff(BuildClient.buildMode()));
+                        : Component.translatable(matter ? "hud.enhanced.phoenix.matter" : "hud.enhanced.build").withStyle(ChatFormatting.WHITE))
+                .append(Component.literal("  "))
+                // (3.39: "locked" until he buys it in the upgrade menu)
+                .append(com.kolodkingal.enhanced.upgrade.Upgrades.locked(player, jean ? 5 : com.kolodkingal.enhanced.custom.HeroKeys.Y, jean) != null
+                        ? Component.translatable("hud.enhanced.upgrade.locked").withStyle(ChatFormatting.DARK_GRAY)
+                        : onOff(BuildClient.buildMode()));
         if (power == Power.BILLY) {
             BuildData build = ModAttachments.BUILD_DATA.getExisting(player).orElse(BuildData.EMPTY);
             int meter = (int) Math.floor(BillyRanks.meterNow(build, now));
             line.append(Component.literal("  ")).append(Component.translatable("hud.enhanced.build.meter", meter,
-                    BillyRanks.meter(BillyRanks.rank(build))).withStyle(s -> s.withColor(Power.BILLY.color)));
+                    BillyRanks.meter(build)).withStyle(s -> s.withColor(matter ? Power.SENTRY.color : Power.BILLY.color)));
         }
         return line;
     }

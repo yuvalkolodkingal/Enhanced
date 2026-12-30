@@ -20,6 +20,8 @@ import java.util.List;
 public record UniverseScreenPayload(int mode, List<UniverseOption> universes) implements CustomPacketPayload {
     /** (3.29.1: 16; 8 was full once Latveria came, and the ninth window, the What If, failed to encode and dropped the player.) */
     public static final int MAX = 16;
+    /** (3.38) The most universes of the player's own among them (his newest). */
+    public static final int MAX_MADE = 6;
 
     /**
      * One universe's window.

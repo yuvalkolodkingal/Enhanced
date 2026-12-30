@@ -66,6 +66,8 @@ public final class PowerTicker {
                 && !(power == Power.LOVE && !com.kolodkingal.enhanced.love.LoveAbilities.canFly(player))
                 // (3.23.1: Rogue flies only with a flier's power on her keys)
                 && !(power == Power.ROGUE && !raven && !com.kolodkingal.enhanced.rogue.RogueAbilities.flies(player, data))
+                // (3.39: one who has still to buy his flight in the upgrade menu stays on the ground)
+                && (cosmic || raven || com.kolodkingal.enhanced.upgrade.Upgrades.flies(player))
                 && !HexRunes.silences(player) && !player.hasEffect(ModEffects.DRAINED); // 3.3: the Hex Runes hold a sorcerer's powers, flight too
         setModifier(player, Platform.get().attributes().creativeFlight(), FLIGHT_ID, 1.0, canFly);
 
@@ -145,7 +147,7 @@ public final class PowerTicker {
             case THOR -> ThorAbilities.tick(player, data);
             case PHOENIX, SPIDER_MAN, THANOS, ULTRON, APOCALYPSE, AGATHA, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN,
                     HELA, DOCTOR_STRANGE, HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, IRON_MAN, FALCON,
-                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH, GAMBIT, MYSTIQUE -> HeroServers.tick(hero, player, data);
+                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH, GAMBIT, MYSTIQUE, SHANG_CHI, SENTRY -> HeroServers.tick(hero, player, data);
             case NONE -> {
             }
         }
@@ -175,7 +177,7 @@ public final class PowerTicker {
             case QUICKSILVER -> QuicksilverAbilities.endAll(player, data);
             case PHOENIX, SPIDER_MAN, THANOS, ULTRON, APOCALYPSE, AGATHA, CYCLOPS, PROFESSOR_X, CUSTOM, HEIMDALL, ODIN,
                     HELA, DOCTOR_STRANGE, HULK, WOLVERINE, DEADPOOL, CAPTAIN_AMERICA, RED_HULK, IRON_MAN, FALCON,
-                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH, GAMBIT, MYSTIQUE -> HeroServers.endAll(hero, player, data);
+                    LOVE, JIM_HAMMOND, STORM, ICEMAN, BEAST, ROGUE, NIGHTCRAWLER, MISTER_FANTASTIC, INVISIBLE_WOMAN, HUMAN_TORCH, THING, DOCTOR_DOOM, DOOM_WITCH, GAMBIT, MYSTIQUE, SHANG_CHI, SENTRY -> HeroServers.endAll(hero, player, data);
             default -> {
             }
         }

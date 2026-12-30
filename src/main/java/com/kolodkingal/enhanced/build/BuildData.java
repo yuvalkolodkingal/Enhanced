@@ -33,15 +33,17 @@ import net.minecraft.util.Mth;
  * @param progress   the working spell's progress, in thousandths
  * @param pauseUntil the game time Billy may cast again after his last spell
  * @param instant    the Scarlet Witch's Instant switch is on (3.2): the HUD's badge and the wheel's button show it
+ * @param matter     (3.40) his Build Magic is the Sentry's Matter Manipulation: half of Billy's meter, ranks that come sooner
+ *                   ({@link BillyRanks}); saved, so the meter reads right from the first tick
  */
 public record BuildData(double meter, long meterAt, int rank, long practice, int pocket, Vec3i pocketSize, boolean momNear,
                         int undo, int redo, boolean working, int queued, int progress, long pauseUntil,
-                        boolean instant) {
+                        boolean instant, boolean matter) {
     /** A meter that reads full, whatever its top (bigger than any meter can be). */
     public static final double FULL = 1.0E9;
     /** Billy at rank 1 with a full meter, no pocket, nothing to undo: what a player who never built reads as. */
     public static final BuildData EMPTY = new BuildData(FULL, 0L, BillyRanks.MIN_RANK, 0L, 0, Vec3i.ZERO, false, 0, 0, false, 0, 0, 0L,
-            false);
+            false, false);
 
     /** Only the saved part: what the moment shows starts empty again after a load (and after a death). */
     public static final Codec<BuildData> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -50,9 +52,10 @@ public record BuildData(double meter, long meterAt, int rank, long practice, int
             Codec.INT.optionalFieldOf("rank", BillyRanks.MIN_RANK).forGetter(BuildData::rank),
             Codec.LONG.optionalFieldOf("practice", 0L).forGetter(BuildData::practice),
             Codec.INT.optionalFieldOf("pocket", 0).forGetter(BuildData::pocket),
-            Vec3i.CODEC.optionalFieldOf("pocket_size", Vec3i.ZERO).forGetter(BuildData::pocketSize)
-    ).apply(i, (meter, meterAt, rank, practice, pocket, pocketSize) ->
-            new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, false, 0, 0, false, 0, 0, 0L, false)));
+            Vec3i.CODEC.optionalFieldOf("pocket_size", Vec3i.ZERO).forGetter(BuildData::pocketSize),
+            Codec.BOOL.optionalFieldOf("matter", false).forGetter(BuildData::matter)
+    ).apply(i, (meter, meterAt, rank, practice, pocket, pocketSize, matter) ->
+            new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, false, 0, 0, false, 0, 0, 0L, false, matter)));
 
     /** Everything, saved or not, to the player himself. */
     public static final StreamCodec<ByteBuf, BuildData> STREAM_CODEC = StreamCodec.of((buf, d) -> {
@@ -72,12 +75,13 @@ public record BuildData(double meter, long meterAt, int rank, long practice, int
         ByteBufCodecs.VAR_INT.encode(buf, d.progress);
         ByteBufCodecs.VAR_LONG.encode(buf, d.pauseUntil);
         ByteBufCodecs.BOOL.encode(buf, d.instant);
+        ByteBufCodecs.BOOL.encode(buf, d.matter);
     }, buf -> new BuildData(ByteBufCodecs.DOUBLE.decode(buf), ByteBufCodecs.VAR_LONG.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
             ByteBufCodecs.VAR_LONG.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
             new Vec3i(ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf)),
             ByteBufCodecs.BOOL.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
             ByteBufCodecs.BOOL.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
-            ByteBufCodecs.VAR_LONG.decode(buf), ByteBufCodecs.BOOL.decode(buf)));
+            ByteBufCodecs.VAR_LONG.decode(buf), ByteBufCodecs.BOOL.decode(buf), ByteBufCodecs.BOOL.decode(buf)));
 
     public BuildData {
         rank = Mth.clamp(rank, BillyRanks.MIN_RANK, BillyRanks.MAX_RANK);
@@ -100,41 +104,54 @@ public record BuildData(double meter, long meterAt, int rank, long practice, int
 
     /** The meter set to {@code meter} at game time {@code gameTime} (a spell paid, an undo refunded, a rank-up's gift). */
     public BuildData withMeter(double meter, long gameTime) {
-        return new BuildData(meter, gameTime, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant);
+        return new BuildData(meter, gameTime, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant, matter);
     }
 
     public BuildData withRank(int rank) {
-        return new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant);
+        return new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant, matter);
     }
 
     public BuildData withPractice(long practice) {
-        return new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant);
+        return new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant, matter);
     }
 
     public BuildData withPocket(int pocket, Vec3i pocketSize) {
-        return new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant);
+        return new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant, matter);
     }
 
     public BuildData withMomNear(boolean momNear) {
-        return new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant);
+        return new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant, matter);
     }
 
     /** How many spells can be undone and redone now. */
     public BuildData withHistory(int undo, int redo) {
-        return new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant);
+        return new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant, matter);
     }
 
     /** Whether a spell is at work, how many wait behind it, and how far it is (thousandths). */
     public BuildData withWork(boolean working, int queued, int progress) {
-        return new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant);
+        return new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant, matter);
     }
 
     public BuildData withPauseUntil(long pauseUntil) {
-        return new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant);
+        return new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant, matter);
     }
 
     /** The Scarlet Witch's Instant switch on or off (the server sets it; the client only reads it). */
     public BuildData withInstant(boolean instant) {
-        return new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant);
+        return new BuildData(meter, meterAt, rank, practice, pocket, pocketSize, momNear, undo, redo, working, queued, progress, pauseUntil, instant, matter);
+    }
+
+    /**
+     * (3.40) Build Magic turned into Matter Manipulation, or back (he became another hero): the practice is kept, and the rank
+     * is what it is worth there. (Ranks learned the easy way are not Billy's.)
+     */
+    public BuildData withMatter(boolean matter) {
+        if (matter == this.matter) {
+            return this;
+        }
+        int worth = BillyRanks.rankFor(practice, matter);
+        return new BuildData(meter, meterAt, matter ? Math.max(rank, worth) : Math.min(rank, worth), practice, pocket, pocketSize, momNear,
+                undo, redo, working, queued, progress, pauseUntil, instant, matter);
     }
 }

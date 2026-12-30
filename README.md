@@ -19,7 +19,7 @@ with six suits; and in the End, **Eternity** grants one wish, which can make you
 and the **Stone Locator** points the way to them. In the woods, **Agatha**, her son **Nicky** and **Rio, the Green Witch**,
 live happily together, and when you die, Rio lets you choose where to start again. In Creative mode the **Hero Creator**
 turns you into any hero, or into a hero of your own.
-From the X-Men come **Storm**, **Iceman**, **Beast**, **Rogue**, **Nightcrawler**, **Gambit** and **Mystique**; in **Earth-828** a rocket makes you one of the
+**Shang-Chi** fights with the **Ten Rings**, five on each arm, and the **Sentry** has the strength of a million suns and the **Void** inside him. From the X-Men come **Storm**, **Iceman**, **Beast**, **Rogue**, **Nightcrawler**, **Gambit** and **Mystique**; in **Earth-828** a rocket makes you one of the
 **Fantastic Four** (**Mister Fantastic**, the **Invisible Woman**, the **Human Torch**, **the Thing**); and in **Latveria** you can beat
 **Doctor Doom** to become him, or take his deal and become one of his witches.
 Three villains are bosses, and their powers are won only by beating them: **Thanos**, the Mad Titan,
@@ -74,6 +74,134 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Minecraft** 1.21.1, 1.21.4, 1.21.11 or 26.3 (the same jar)
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
+
+## What's new in 3.43.0
+
+The server and every player need 3.43.0 (network protocol 69).
+
+* **Easier [missions](docs/wiki/Hero-Upgrades.md).** No mission asks for Doctor Doom, Thanos, Apocalypse, Ultron, Hela, the Wither or the Warden any more. Each of those heroes defeats a few ordinary enemies instead, such as 5 iron golems for Magneto or 20 blazes for the Human Torch.
+* **[Love](docs/wiki/Love.md) as in *Thor: Love and Thunder***: a new look with the green hoodie, the torn purple vest and the striped shirt. A new Love starts in it.
+
+**Everything new since 3.35.1:**
+
+* **New heroes:** **[Shang-Chi](docs/wiki/Shang-Chi.md)** with the Ten Rings, and **[Sentry](docs/wiki/Sentry.md)** with the **Void** inside him. When Sentry is almost dead the Void takes over and fights by itself.
+* **[Hero upgrades](docs/wiki/Hero-Upgrades.md)** (press **O**): a new hero starts with one ability and one look, buys the others with XP levels, and does missions before the strongest ones. Missions that ask for items take them when you click **Hand in**. Heroes you already are keep everything. A server setting says what happens to your upgrades when you change heroes.
+* **[Make your own universe](docs/wiki/Multiverse.md#a-universe-by-your-own-rules)** as the Scarlet Witch or Billy: its rules, land, animals and sky, and characters to summon into it.
+* **The Scarlet Witch's Ultimate Form** can be earned: the Eye of Agamotto, the Darkhold and all of her other abilities.
+* **New [looks](docs/wiki/Looks.md)** for the Scarlet Witch, the Phoenix, Quicksilver, Doctor Doom and Love.
+* **[Apocalypse](docs/wiki/Apocalypse.md) is weaker**, and every hero can hurt him now.
+* **Cosmic Spider-Man and Captain Universe** open starlight portals of their own, and Nightcrawler can charge with a spear on his tail.
+* **[Build Magic](docs/wiki/Build-Magic.md)** never copies the Phoenix Ember, the Power of the One Above All, the All-Father's spear, the Book of the Vishanti or the Darkhold.
+* **Fixed:** the server crash near a Horton Manor, and the blocked stair to Odin's vault.
+
+## What's new in 3.42.0
+
+The server and every player need 3.42.0 (network protocol 68).
+
+* **[Missions](docs/wiki/Hero-Upgrades.md) take their items.** When you have everything a mission asks for, press **O**, open **Missions** and click **Hand in**: the items are gone and the mission is done. The missions of the spellbooks' witches work the same way.
+* **Scarlet Witch**: defeat 10 witches on the way, and three missions before her Ultimate Form: hand in the **Eye of Agamotto**, hand in the **Darkhold**, and unlock all of her other abilities.
+* **Doctor Strange** gets the **Darkhold** and the **Book of the Vishanti**, and keeps both. **Captain America** keeps his shield.
+* **Gambit** defeats 10 thieves of the Thieves' Guild. A newly generated guild house has ten.
+* **Love** hands in 64 amethyst shards instead of defeating Hela.
+* **[Sentry](docs/wiki/Sentry.md)** heals half as fast, and the Void only as fast as he does: what it eats fills him, and heals nothing at once.
+
+## What's new in 3.41.1
+
+* The fixes of 3.35.2: Horton Manor no longer crashes the server, and the stair to Odin's vault is open.
+
+## What's new in 3.41.0
+
+* **Choose what happens to your [upgrades](docs/wiki/Hero-Upgrades.md) when you change heroes.** Server Settings > Hero upgrades > *Progress when changing heroes*: **Normal** (lost on every change, the default), **Easier** (kept only of a hero whose abilities are all open) or **Easy** (always kept). The upgrade menu says which one is on.
+
+## What's new in 3.40.1
+
+* **[Phoenix](docs/wiki/Looks.md)**: a new look, the green suit. It is the last look she unlocks in the upgrade menu.
+
+## What's new in 3.40.0
+
+The server and every player need 3.40.0 (network protocol 67).
+
+**[Sentry](docs/wiki/Sentry.md) and the Void, second round:**
+
+* **The Void comes when he is almost dead**, at a heart and a half, and stays two and a half minutes. The meter is gone. It dodges, breathes, eats, heals and finds its way, and the world round it turns to black shadow until he is himself again. **Telepaths can bring him back.**
+* **Sun Gaze** is much stronger, melts the ground to magma under a great fire, and rests for 7 seconds.
+* **New: Spin Grab** (N), round over his head like a lasso and into the ground; **Sun Beam** (Sneak + R), a barrage of light that blinds for 3 seconds; and **fast healing**.
+* **New: Matter Manipulation** (Y): Billy's Build Magic at half its strength, with ranks that come twice as fast.
+* **Capes** for both of his looks and for the Void, which no longer drags a black tail behind it.
+
+## What's new in 3.39.0
+
+The server and every player need 3.39.0 (network protocol 66).
+
+**Hero upgrades.** From now on a new hero starts with **one basic ability** and one look, and grows. Press **O** to open the upgrade menu, a page of a comic book with a symbol of its own for every ability.
+
+* **Abilities cost XP levels:** the stronger the ability, the more it costs. One you have not bought is marked as locked on the panel.
+* **Looks are unlocked on the way.** The Scarlet Witch starts in her Civil War look and goes on to the classic comics, House of M, her *WandaVision* suit and the modern comics.
+* **Missions** stand before the strongest abilities. Every hero has his own: the Scarlet Witch defeats Thanos, Jean Grey defeats Apocalypse, Thor defeats Hela and gets Gungnir to become the All-Father, Vision gets the Source Code, Iron Man brings a beacon, iron and gold and defeats Ultron, Spider-Man collects 50 cobwebs, Magneto 200 iron ingots, Beast brews a potion. The items are not taken.
+* **Shang-Chi starts without the Ten Rings**, with his kung fu only. The rings are his first upgrade.
+* **The witches of the spellbooks** buy the five levels of their magic in the same menu. Practising still raises them too.
+* **The Scarlet Witch's Ultimate Form** can be earned: it is her last upgrade.
+* **Heroes you already are keep everything.** A button in the menu starts one of them from the beginning, if you like.
+* Operators: `/enhanced upgrades unlock <players>` and `/enhanced upgrades reset <players>`. The server config has a section `[upgrades]`: `enabled` and `costScale`.
+
+## What's new in 3.38.3
+
+* **[Apocalypse](docs/wiki/Apocalypse.md) is weaker**: 540 health instead of 900, shields two fifths weaker, blows a quarter softer. **Every hero** can wear his shield down and hurt him now; the Scarlet Witch and the Phoenix are still the best at it.
+* **Cosmic Spider-Man and Captain Universe** open portals of their own: strands of starlight tear a window into space, no more ring of sparks.
+* **[Build Magic](docs/wiki/Build-Magic.md) never copies** the Phoenix Ember, the Power of the One Above All, the All-Father's spear, the Book of the Vishanti or the Darkhold.
+* **[Nightcrawler](docs/wiki/Nightcrawler.md)**: hold V with a spear on the tail to keep it levelled and charge, as with a spear in the hand.
+
+## What's new in 3.38.2
+
+Eight new [looks](docs/wiki/Looks.md) (the Change Look key goes through them):
+
+* **Scarlet Witch**, with her crown on: Captain America: Civil War, Classic comics, Modern comics and House of M.
+* **Phoenix**: X-Men '97.
+* **Quicksilver**, with his goggles on: X-Men: Apocalypse and Comics. He can change his look now.
+* **Doctor Doom**: Comics.
+
+## What's new in 3.38.0
+
+The server and every player need 3.38.0 (network protocol 65).
+
+**[Make your own universe](docs/wiki/Multiverse.md#a-universe-by-your-own-rules)**, as the Scarlet Witch or Billy. Sneak + V at your feet opens the Multiverse screen, and its last window is new: **Create a universe**.
+
+* **You write its rules:** monsters or none, gravity or none (what you throw floats, you jump sky high and sink slowly), how rich it is from 1 to 10 (ores, food, plants, forests), and whether its Infinity Stones are in it.
+* **Its land:** the normal world, the Nether, the End or Asgard with its city.
+* **Its animals:** look at every one of them, live, and cross out whoever should not be there.
+* **Its sky:** choose the colour of the sky, of the sun and of the moon.
+* **Create World** makes it and opens a portal to it. You can go back to it from the Multiverse screen at any time.
+* **It is yours:** there you hit twice as hard, take half the damage, and your Build Magic has no limits.
+* **Summon characters** into it: Professor X, Heimdall, Odin and the people of Asgard, of Hydra's world, of the zombies' and more, thirty in all.
+
+## What's new in 3.37.0
+
+The server and every player need 3.37.0 (network protocol 64).
+
+**New hero: [Sentry](docs/wiki/Sentry.md)** (Choose a Hero in the Hero Creator), from Thunderbolts\* and from the comics, and the **Void** inside him.
+
+* **Sun Gaze** (hold R): no beam. He just looks, and the enemy burns.
+* **Flight** (G), the fastest of all the heroes, and **Telekinesis** (V) without lightning: the thing simply rises.
+* **Flying Punch** (B): one blow sends the enemy into the sky, he flies behind it, and another smashes it into the ground.
+* Immense strength, a skin like netherite, and guns, bombs and explosions do nothing to him. Weapons that hit him wear out seven times as fast, and he can hit even a phased Vision.
+* **The Void** (until 3.40): every power fills a meter at the side of the screen, from 0 to 300 and from yellow to black. A little drains away soon, a lot stays very long. When it is full the Void takes him for ten minutes: the player controls nothing, and it attacks everything round him with powers as dark as shadows.
+* Powers of the mind hurt him three times as much.
+* All of his abilities are in the Hero Creator too.
+
+## What's new in 3.36.0
+
+The server and every player need 3.36.0 (network protocol 63).
+
+**New hero: [Shang-Chi](docs/wiki/Shang-Chi.md)**, the master of the Ten Rings (Choose a Hero in the Hero Creator). He is fast and strong, wears five rings on each arm, and has three looks: the Marvel films, Avengers: Doomsday and the comics.
+
+* **Ring Shot** (R): two rings fly out, burst the air, throw the enemy far and come back.
+* **Ring Steps** (G): rings lie down in the air under his feet wherever he walks or jumps.
+* **Ring Whip** (V): five rings on lines of golden energy. Sneak + V captures a creature and tears the weapon from its hand.
+* **Ring Shield** (hold B): all the rings spin before him, stop everything from that side and blow the enemies away.
+* **Energy Vortex** (N): the rings surround an enemy, spin faster and faster, then close and explode.
+* **Ringed Fist**: his punches are stronger for every ring on that arm.
+* **Only ten rings**: every power takes some until they fly back. A counter beside the hotbar shows how many he has.
+* All of his abilities are in the Hero Creator too.
 
 ## What's new in 3.35.2
 
@@ -606,7 +734,7 @@ Every hero was put through every ability key (alone and with Sneak) and every lo
 | **Falcon** | Take the **Falcon Exo-Wings** from the tower's observation deck (its highest room), then use the serum with the wings in your bag and choose **Falcon** (locked without them). Wear the wings on your chest: **Wrist Blasters** (Sneak: Wrist Rocket), flight (Sneak: Glide), the **Dive** (Sneak: Boost Climb), the **Wing Shield** (Sneak: Wing Slash), **Redwing** (Sneak: Redwing Strike). |
 | **Iron Man** | On Tony's desk in the tower's Iron Man workshop, take an **Arc Reactor** and **hold right-click for 2 seconds** (or wear the **Nano Arc Reactor**): any hero is replaced. Take the suits from the workshop's displays (one of each per player) and press **H** to suit up: each suit has its own moves on **R G V B N**. |
 | **Love** | In the End, find the **Shrine of the Cosmic Entities**, right-click **Eternity's altar** holding a key of the Bifrost (Stormbreaker, your Mjolnir, Hofund or your Gungnir), and in Eternity's realm wish to **become Love**: any hero is replaced, and you get a Stormbreaker. The **Axe Throw** (Sneak: Thunder Strike), flight with the axe, **Lightning**, the **Eye Laser**, the **Bifrost**. |
-| **Storm**, **Iceman**, **Rogue**, **Nightcrawler**, **Mystique** | **Choose a Hero** in the **Hero Creator** (Creative or operator). |
+| **Storm**, **Iceman**, **Rogue**, **Nightcrawler**, **Mystique**, **Shang-Chi**, **Sentry** | **Choose a Hero** in the **Hero Creator** (Creative or operator). |
 | **Gambit** | In the X-Men's universe, find the thieves' temple, break into the vaults of both guilds, craft the **Amulet of Union** and hold it. |
 | **Beast** | In the study of the **Mutant School** (the X-Men's universe), talk to the old **Professor X** and bring him 10 different potions, each at its highest level. |
 | **Mister Fantastic**, the **Invisible Woman**, the **Human Torch**, **the Thing** | In **Earth-828**, board the **rocket** by the Baxter Building and choose when the cosmic rays strike. |

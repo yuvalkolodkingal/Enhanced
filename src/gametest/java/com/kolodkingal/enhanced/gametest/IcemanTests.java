@@ -541,6 +541,7 @@ public final class IcemanTests {
         TestKit.Fixture f = TestKit.fixture(helper);
         ServerPlayer iceman = f.player(2.5, FLOOR, 8.5);
         Powers.awaken(iceman, Power.ICEMAN, "animated", false);
+        com.kolodkingal.enhanced.upgrade.Upgrades.unlockAll(iceman);
         Zombie zombie = TestKit.spawnWithNoFreeWill(helper, EntityType.ZOMBIE, new Vec3(6.5, FLOOR, 8.5));
         look(iceman, TestKit.EAST, 10.0F);
         AbilityHandler.onKey(iceman, 3, true, false);

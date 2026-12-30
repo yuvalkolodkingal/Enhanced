@@ -89,7 +89,8 @@ public final class ThanosEvents {
     /** Whether the stones hold the creature still: it cannot strike or use anything. */
     private static boolean held(LivingEntity entity) {
         return entity.hasEffect(ModEffects.PETRIFIED) || entity.hasEffect(ModEffects.SOULWORLD)
-                || entity.hasEffect(ModEffects.FROZEN); // (3.21: and Iceman's ice)
+                || entity.hasEffect(ModEffects.FROZEN) // (3.21: and Iceman's ice)
+                || entity.hasEffect(ModEffects.RING_BOUND); // (3.36: and Shang-Chi's Ten Rings)
     }
 
     @Subscribe
