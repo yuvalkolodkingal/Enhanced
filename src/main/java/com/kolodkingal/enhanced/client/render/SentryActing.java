@@ -323,6 +323,12 @@ public final class SentryActing {
                 trail(level, player);
             }
         }
+        for (View v : VIEWS.values()) {
+            // (3.44: it is held by its feet: its legs do not walk on in the air)
+            if (gripped(v, level.getGameTime()) > 0.0F && level.getEntity(v.spinAt) instanceof LivingEntity swung) {
+                swung.walkAnimation.setSpeed(0.0F);
+            }
+        }
         LocalPlayer me = mc.player;
         if (me != null && me.isAlive()) {
             turn(level, me);
