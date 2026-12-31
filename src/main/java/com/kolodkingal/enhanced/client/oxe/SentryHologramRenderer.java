@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 
 /**
  * Project Sentry's hologram (3.45): the Sentry in his suit and cape, see-through and made of light, turning slowly over the
@@ -138,7 +139,7 @@ public class SentryHologramRenderer implements BlockEntityRenderer<SentryHologra
         Component says = Component.translatable("hologram.enhanced.sentry.says");
         pose.pushPose();
         pose.translate(0.5F, height, 0.5F);
-        pose.mulPose(mc.gameRenderer.getMainCamera().rotation());
+        pose.mulPose(new Quaternionf(mc.gameRenderer.getMainCamera().rotation()));
         float size = 0.0135F * scale;
         pose.scale(size, -size, size);
         Matrix4f matrix = pose.last().pose();

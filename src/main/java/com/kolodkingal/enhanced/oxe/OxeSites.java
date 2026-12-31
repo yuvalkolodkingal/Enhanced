@@ -107,7 +107,11 @@ public final class OxeSites {
         // A new world loads its Overworld before it sets its spawn: that will be within 5 chunks of where the climate begins.
         boolean fresh = !level.getServer().getWorldData().overworldData().isInitialized();
         if (fresh) {
+            //#if >=26.3
+            //$$ spawn = level.getChunkSource().getGenerator().getOrigin(level.getChunkSource().randomState()).getWorldPosition();
+            //#else
             spawn = level.getChunkSource().randomState().sampler().findSpawnPosition();
+            //#endif
         }
         Predicate<ChunkPos> made = new Made(level);
         for (int[] ring : RINGS) {
@@ -209,7 +213,7 @@ public final class OxeSites {
             String id = set.unwrapKey().map(key -> key.location().toString()).orElse("");
             boolean building = id.startsWith("minecraft:villages") || id.equals("minecraft:pillager_outposts")
                     || id.equals("minecraft:woodland_mansions") || id.startsWith(Enhanced.MODID + ":") && !id.endsWith(":oxe_labs");
-            if (building && state.hasStructureChunkInRange(set, at.x, at.z, 6)) {
+            if (building && state.hasStructureChunkInRange(set, x(at), z(at), 6)) {
                 return true;
             }
         }
@@ -228,8 +232,10 @@ public final class OxeSites {
 
         @Override
         public boolean test(ChunkPos at) {
-            int[] table = tables.computeIfAbsent(ChunkPos.asLong(at.x >> 5, at.z >> 5), key -> read(at.x >> 5, at.z >> 5));
-            return table[(at.x & 31) + (at.z & 31) * 32] != 0;
+            int x = x(at);
+            int z = z(at);
+            int[] table = tables.computeIfAbsent(ChunkPos.asLong(x >> 5, z >> 5), key -> read(x >> 5, z >> 5));
+            return table[(x & 31) + (z & 31) * 32] != 0;
         }
 
         private int[] read(int x, int z) {
@@ -271,11 +277,20 @@ public final class OxeSites {
         public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
             tag.putBoolean("known", known);
             if (chunk != null) {
-                tag.putInt("x", chunk.x);
-                tag.putInt("z", chunk.z);
+                tag.putInt("x", x(chunk));
+                tag.putInt("z", z(chunk));
             }
             return tag;
         }
+    }
+
+    /** A chunk's own numbers (26.3 made them methods). */
+    private static int x(ChunkPos at) {
+        return at.getMinBlockX() >> 4;
+    }
+
+    private static int z(ChunkPos at) {
+        return at.getMinBlockZ() >> 4;
     }
 
     private OxeSites() {

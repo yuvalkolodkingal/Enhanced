@@ -1056,7 +1056,7 @@ public final class MindTour {
                     com.kolodkingal.enhanced.Enhanced.id("oxe_lab")));
             var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(holder),
                     p.blockPosition(), 100, false);
-            var start = level.getChunk(chunk.x, chunk.z).getStartForStructure(holder.value());
+            var start = level.getChunk(chunk.getMiddleBlockX() >> 4, chunk.getMiddleBlockZ() >> 4).getStartForStructure(holder.value());
             com.kolodkingal.enhanced.Enhanced.LOGGER.info("OXE spawn {} chosen {} located {} box {}", level.getSharedSpawnPos(), chunk,
                     found == null ? null : found.getFirst(), start == null ? null : start.getBoundingBox());
             if (start != null) {
@@ -1084,7 +1084,10 @@ public final class MindTour {
             p.teleportTo(at[0].getX() + 0.5, at[0].getY() + 52.5, at[0].getZ() - 0.2);
             com.kolodkingal.enhanced.tower.Armoury.takeFromCase(p.serverLevel(), at[0].offset(0, 53, -2), p);
         }, 8);
-        client(() -> Minecraft.getInstance().options.hideGui = false, 1);
+        client(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.options.hideGui = false;
+        }, 1);
         shot("x32_taken", 20);
         client(() -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.BookViewScreen(
                 net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess.fromItem(com.kolodkingal.enhanced.oxe.OxeDocuments.file(1)))), 10);
