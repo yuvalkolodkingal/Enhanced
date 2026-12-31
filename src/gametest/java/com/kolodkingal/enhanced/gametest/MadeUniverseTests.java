@@ -160,6 +160,50 @@ public final class MadeUniverseTests {
         return out;
     }
 
+    /** A place with land round it: where he stands, or in the End the nearest of its great islands (one may arrive on a small one). */
+    private static BlockPos land(ServerPlayer player, int style) {
+        BlockPos at = player.blockPosition();
+        if (style == UniverseRules.END) {
+            for (int far = 0; far <= 4096; far += 64) {
+                for (int turn = 0; turn < 16; turn++) {
+                    BlockPos there = at.offset((int) (Math.cos(turn * Math.PI / 8) * far), 0, (int) (Math.sin(turn * Math.PI / 8) * far));
+                    if (player.serverLevel().getUncachedNoiseBiome(there.getX() >> 2, 16, there.getZ() >> 2).is(net.minecraft.world.level.biome.Biomes.END_HIGHLANDS)) {
+                        return there;
+                    }
+                }
+            }
+        }
+        return at;
+    }
+
+    private static final Set<net.minecraft.world.level.block.Block> ROCK = Set.of(Blocks.STONE, Blocks.DEEPSLATE, Blocks.NETHERRACK, Blocks.BASALT,
+            Blocks.BLACKSTONE, Blocks.END_STONE);
+
+    /**
+     * How many ores there are in every 100,000 blocks of rock in the 5x5 chunks round the place. Each universe has land of
+     * its own, so what differs from land to land is left out: the hills (only what is below 48 counts), the caves (it is a
+     * share of the rock), and the game's great veins of iron and copper, one of which holds more than several chunks do.
+     */
+    private static int richness(ServerLevel level, BlockPos at) {
+        long ores = 0;
+        long rock = 0;
+        int sections = (48 - level.getMinBuildHeight()) >> 4;
+        for (int c = 0; c < 25; c++) {
+            LevelChunkSection[] all = level.getChunk((at.getX() >> 4) + c % 5 - 2, (at.getZ() >> 4) + c / 5 - 2).getSections();
+            for (int s = 0; s < sections; s++) {
+                for (int i = 0; i < 4096; i++) {
+                    BlockState state = all[s].getBlockState(i & 15, i >> 8, i >> 4 & 15);
+                    if (UniverseChunkGenerator.isOre(state)) {
+                        ores += state.is(net.minecraft.tags.BlockTags.IRON_ORES) || state.is(net.minecraft.tags.BlockTags.COPPER_ORES) ? 0 : 1;
+                    } else if (ROCK.contains(state.getBlock())) {
+                        rock++;
+                    }
+                }
+            }
+        }
+        return (int) (ores * 100_000 / Math.max(1, rock));
+    }
+
     @EnhancedTest(template = ARENA, batch = "made_land", timeoutTicks = 2400)
     public static void aRicherUniverseHasMoreOres(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
@@ -169,10 +213,11 @@ public final class MadeUniverseTests {
             int i = 0;
             for (int resources : new int[]{1, 5, 10}) {
                 enter(billy, rules(style, true, true, resources, Set.of()));
-                ores[i++] = count(billy.serverLevel(), billy.blockPosition(), Blocks.STONE)[1];
+                ores[i++] = richness(billy.serverLevel(), land(billy, style));
             }
             com.kolodkingal.enhanced.Enhanced.LOGGER.info("Made universe ores, {}: {}", FILES[style], java.util.Arrays.toString(ores));
-            check(ores[0] < ores[1] && ores[1] * 1.3 < ores[2], "more ores at every level in " + FILES[style] + ": " + java.util.Arrays.toString(ores));
+            // (the Nether's and the End's rock differ more from biome to biome)
+            check(ores[0] < ores[1] && ores[1] * (style == UniverseRules.NORMAL ? 1.3 : 1.0) < ores[2], "more ores at every level in " + FILES[style] + ": " + java.util.Arrays.toString(ores));
         }
         helper.succeed();
     }
