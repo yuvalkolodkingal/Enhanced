@@ -12,6 +12,7 @@ import com.kolodkingal.enhanced.world.TemplateSiteStructure;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 
 /**
@@ -57,6 +58,15 @@ public final class ModStructures {
             STRUCTURE_TYPES.register("horton_manor", () -> () -> com.kolodkingal.enhanced.nano.HortonManorStructure.CODEC);
     public static final RegEntry<StructurePieceType, StructurePieceType> HORTON_MANOR_PIECE =
             STRUCTURE_PIECES.register("horton_manor", () -> (StructurePieceType.ContextlessType) com.kolodkingal.enhanced.nano.HortonManorPiece::new);
+    // ===== O.X.E. (3.45): the laboratory of Project Sentry =====
+    public static final Registrar<StructurePlacementType<?>> PLACEMENTS = Registrars.create(Registries.STRUCTURE_PLACEMENT, Enhanced.MODID);
+    public static final RegEntry<StructureType<?>, StructureType<com.kolodkingal.enhanced.oxe.OxeLabStructure>> OXE_LAB =
+            STRUCTURE_TYPES.register("oxe_lab", () -> () -> com.kolodkingal.enhanced.oxe.OxeLabStructure.CODEC);
+    public static final RegEntry<StructurePieceType, StructurePieceType> OXE_LAB_PIECE =
+            STRUCTURE_PIECES.register("oxe_lab", () -> (StructurePieceType.ContextlessType) com.kolodkingal.enhanced.oxe.OxeLabPiece::new);
+    /** One near the spawn in a world of one's own, a few far apart on a server. */
+    public static final RegEntry<StructurePlacementType<?>, StructurePlacementType<com.kolodkingal.enhanced.oxe.OxePlacement>> OXE_PLACEMENT =
+            PLACEMENTS.register("oxe_labs", () -> () -> com.kolodkingal.enhanced.oxe.OxePlacement.CODEC);
     public static final RegEntry<StructurePieceType, StructurePieceType> CRATER_PIECE =
             STRUCTURE_PIECES.register("crater", () -> (StructurePieceType.ContextlessType) CraterPiece::new);
 

@@ -459,6 +459,8 @@ event net.neoforged.neoforge.event.level.ExplosionKnockbackEvent -> com.kolodkin
     NORMAL - com.kolodkingal.enhanced.protect.ShelterEvents#onExplosionKnockback
     NORMAL - com.kolodkingal.enhanced.strange.StrangeEvents#onExplosionKnockback
     NORMAL - com.kolodkingal.enhanced.sentry.SentryEvents#onBlast
+event net.neoforged.neoforge.event.level.LevelEvent$Load -> com.kolodkingal.enhanced.platform.event.LevelEvent$Load
+    NORMAL - com.kolodkingal.enhanced.oxe.OxeSites#onLevelLoad
 event net.neoforged.neoforge.event.level.LevelEvent$Save -> com.kolodkingal.enhanced.platform.event.LevelEvent$Save
     NORMAL - com.kolodkingal.enhanced.build.BuildEvents#onLevelSave
     NORMAL - com.kolodkingal.enhanced.ability.TelekinesisEvents#onLevelSave
@@ -511,6 +513,7 @@ event net.neoforged.neoforge.event.server.ServerStoppedEvent -> com.kolodkingal.
     NORMAL - com.kolodkingal.enhanced.balance.BalanceEvents#onServerStopped
     NORMAL - com.kolodkingal.enhanced.multiverse.MultiverseEvents#onServerStopped
     NORMAL - com.kolodkingal.enhanced.ability.UltimateWandaEvents#onServerStopped
+    NORMAL - com.kolodkingal.enhanced.oxe.OxeSites#onServerStopped
     LOWEST - com.kolodkingal.enhanced.config.neoforge.ConfigNeoForge#lambda
 event net.neoforged.neoforge.event.server.ServerStoppingEvent -> com.kolodkingal.enhanced.platform.event.ServerStoppingEvent
     HIGHEST - com.kolodkingal.enhanced.boss.BossEvents#onServerStopping
@@ -1264,6 +1267,8 @@ event net.neoforged.neoforge.event.level.ExplosionKnockbackEvent -> com.kolodkin
     NORMAL - com.kolodkingal.enhanced.protect.ShelterEvents#onExplosionKnockback
     NORMAL - com.kolodkingal.enhanced.strange.StrangeEvents#onExplosionKnockback
     NORMAL - com.kolodkingal.enhanced.sentry.SentryEvents#onBlast
+event net.neoforged.neoforge.event.level.LevelEvent$Load -> com.kolodkingal.enhanced.platform.event.LevelEvent$Load
+    NORMAL - com.kolodkingal.enhanced.oxe.OxeSites#onLevelLoad
 event net.neoforged.neoforge.event.level.LevelEvent$Save -> com.kolodkingal.enhanced.platform.event.LevelEvent$Save
     NORMAL - com.kolodkingal.enhanced.build.BuildEvents#onLevelSave
     NORMAL - com.kolodkingal.enhanced.ability.TelekinesisEvents#onLevelSave
@@ -1317,6 +1322,7 @@ event net.neoforged.neoforge.event.server.ServerStoppedEvent -> com.kolodkingal.
     NORMAL - com.kolodkingal.enhanced.serum.SerumEvents#onServerStopped
     NORMAL - com.kolodkingal.enhanced.mind.MindEvents#onStopped
     NORMAL - com.kolodkingal.enhanced.balance.BalanceEvents#onServerStopped
+    NORMAL - com.kolodkingal.enhanced.oxe.OxeSites#onServerStopped
     LOWEST - com.kolodkingal.enhanced.config.neoforge.ConfigNeoForge#lambda
 event net.neoforged.neoforge.event.server.ServerStoppingEvent -> com.kolodkingal.enhanced.platform.event.ServerStoppingEvent
     HIGHEST - com.kolodkingal.enhanced.boss.BossEvents#onServerStopping

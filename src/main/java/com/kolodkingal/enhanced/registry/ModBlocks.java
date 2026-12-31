@@ -481,6 +481,17 @@ public final class ModBlocks {
                     .sound(SoundType.NETHERITE_BLOCK)
                     .noOcclusion()
                     .lightLevel(state -> 7));
+    // ===== O.X.E. (3.45) =====
+    /** The hologram projector of Project Sentry. */
+    public static final BlockEntry<com.kolodkingal.enhanced.oxe.SentryHologramBlock> SENTRY_HOLOGRAM =
+            BLOCKS.registerBlock("sentry_hologram", com.kolodkingal.enhanced.oxe.SentryHologramBlock::new,
+                    BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.GOLD)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .lightLevel(state -> 10));
     // ===== vision's mind (3.12) =====
     /** The elevator's panel in Vision's house. */
     public static final BlockEntry<com.kolodkingal.enhanced.mind.MindElevatorBlock> MIND_ELEVATOR =

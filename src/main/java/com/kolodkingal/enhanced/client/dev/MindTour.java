@@ -1034,6 +1034,78 @@ public final class MindTour {
         STEPS.add(new Step(10, () -> Minecraft.getInstance().setScreen(null)));
     }
 
+    /**
+     * (3.45) -Denhanced.mindtour.mode=oxe: O.X.E.'s laboratory where this world's own generation put it: from outside, the
+     * lobby's hologram, every kind of laboratory, a file, the top floor with the golden serum, and its case taken from.
+     */
+    private static void oxe() {
+        BlockPos[] at = {null};
+        client(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.options.fov().set(80);
+            mc.options.renderDistance().set(8);
+            mc.options.hideGui = true;
+        }, 1);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(3000);
+            level.setWeatherParameters(100000, 0, false, false);
+            net.minecraft.world.level.ChunkPos chunk = com.kolodkingal.enhanced.oxe.OxeSites.chosen();
+            var structures = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+            var holder = structures.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE,
+                    com.kolodkingal.enhanced.Enhanced.id("oxe_lab")));
+            var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(holder),
+                    p.blockPosition(), 100, false);
+            var start = level.getChunk(chunk.x, chunk.z).getStartForStructure(holder.value());
+            com.kolodkingal.enhanced.Enhanced.LOGGER.info("OXE spawn {} chosen {} located {} box {}", level.getSharedSpawnPos(), chunk,
+                    found == null ? null : found.getFirst(), start == null ? null : start.getBoundingBox());
+            if (start != null) {
+                var box = start.getBoundingBox();
+                at[0] = new BlockPos(box.minX() + 30, box.minY() + 45, box.minZ() + 15);
+            }
+        }, 20);
+        oxeView(at, "x01_front", 26, 44, -58, -2, 30, 0, 260);
+        oxeView(at, "x02_front_low", 3, 1, -17, 0, 11, -6, 60);
+        oxeView(at, "x02_front_right", -40, 34, -48, 0, 30, 0, 60);
+        oxeView(at, "x03_side", -52, 30, -30, 0, 24, 0, 60);
+        oxeView(at, "x04_lobby", 0, 1, -7, 0, 2.5, -2, 60);
+        oxeView(at, "x05_lobby_side", 11, 2, -2, 0, 2, -3, 30);
+        for (int floor = 1; floor <= (Boolean.getBoolean("enhanced.mindtour.short") ? 0 : 4); floor++) {
+            int y = 7 + 5 * (floor - 1);
+            oxeView(at, "x1" + floor + "_hall", 4, y + 0.2, 0, -1, y + 1.4, -4, 40);
+            oxeView(at, "x1" + floor + "_west", -7.5, y + 0.6, 0.5, -12, y + 0.8, floor == 1 ? -4 : 5, 30);
+            oxeView(at, "x1" + floor + "_east", 7.5, y + 0.6, 0.5, 12, y + 0.8, floor == 3 ? -3 : 5, 30);
+        }
+        oxeView(at, "x20_operating_aisle", -10.5, 7.2, 5.5, -10.5, 8.2, -4, 30);
+        oxeView(at, "x21_stairs", 0, 12.2, 5, -4, 13, 5, 30);
+        oxeView(at, "x30_vault", 0, 53.6, 1, 0, 53.4, -2, 40);
+        oxeView(at, "x31_vault_wide", 9, 54.4, 0.5, -2, 53, -3, 30);
+        server(p -> {
+            p.teleportTo(at[0].getX() + 0.5, at[0].getY() + 52.5, at[0].getZ() - 0.2);
+            com.kolodkingal.enhanced.tower.Armoury.takeFromCase(p.serverLevel(), at[0].offset(0, 53, -2), p);
+        }, 8);
+        client(() -> Minecraft.getInstance().options.hideGui = false, 1);
+        shot("x32_taken", 20);
+        client(() -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.BookViewScreen(
+                net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess.fromItem(com.kolodkingal.enhanced.oxe.OxeDocuments.file(1)))), 10);
+        shot("x33_file", 5);
+        client(() -> Minecraft.getInstance().setScreen(null), 5);
+        server(p -> p.getMainHandItem().finishUsingItem(p.serverLevel(), p), 30);
+        shot("x34_sentry", 5);
+    }
+
+    /** Stands him at a place of the laboratory, seen from its origin, looking at another. */
+    private static void oxeView(BlockPos[] at, String name, double x, double y, double z, double lx, double ly, double lz, int settle) {
+        server(p -> {
+            Vec3 o = Vec3.atBottomCenterOf(at[0]);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(o.x + x, o.y + y, o.z + z);
+            aim(p, o.add(lx, ly, lz));
+        }, settle);
+        shot(name, 3);
+    }
+
     /** (3.38.3) -Denhanced.mindtour.mode=fixes3383: the cosmic Spider-Man's portal, then the spear levelled on Nightcrawler's tail. */
     private static void fixes3383() {
         client(() -> Minecraft.getInstance().options.fov().set(70), 1);
@@ -3540,6 +3612,10 @@ public final class MindTour {
         }
         if ("tear2905".equals(System.getProperty("enhanced.mindtour.mode"))) {
             tear2905();
+            return;
+        }
+        if ("oxe".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            oxe();
             return;
         }
         if ("fixes3383".equals(System.getProperty("enhanced.mindtour.mode"))) {

@@ -58,6 +58,7 @@ public class Enhanced {
         // 3.3: the world structures (the Hydra outposts, Mjolnir's landing sites, the Mutant School).
         NeoRegistrars.register(ModStructures.STRUCTURE_TYPES, modBus);
         NeoRegistrars.register(ModStructures.STRUCTURE_PIECES, modBus);
+        NeoRegistrars.register(ModStructures.PLACEMENTS, modBus); // (3.45: O.X.E.'s laboratories)
         // 3.5: the chunk generator of Asgard.
         NeoRegistrars.register(com.kolodkingal.enhanced.registry.ModChunkGenerators.CHUNK_GENERATORS, modBus);
         NeoRegistrars.register(ModStructures.PROCESSORS, modBus);

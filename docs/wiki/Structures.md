@@ -25,6 +25,7 @@ Hebrew: [עברית](Structures-HE)
 | Avengers Tower (3.6) | Plains, sunflower plains, forest, birch forest, meadow | 64 / 24 (8 chunks from a Sanctum) |
 | Agatha's Cottage (3.7) | Forest, birch forest, old growth birch forest, flower forest, dark forest | 40 / 14 (6 chunks from a school) |
 | End tunnel (3.6) | **The End**: the outer islands' highlands and midlands, 1,000 blocks or more from the middle | 28 / 10 |
+| O.X.E.'s research laboratory (3.45) | The Overworld. **In a world of your own: exactly one, within 640 blocks of the spawn** | On a server: 128 / 64, on level dry land |
 | Shrine of the Cosmic Entities (3.8) | **The End**: the outer islands' highlands and midlands | 40 / 14 (4 chunks from an End tunnel) |
 | Vormir Cliff (3.6) | **The Nether**: soul sand valley, basalt deltas, in a great cavern | 20 / 8 |
 
@@ -162,6 +163,16 @@ The fifth home is not a structure: **the Reality Stone** floats on a pedestal in
 ## The Shrine of the Cosmic Entities (3.8)
 
 `/locate structure enhanced:eternity_shrine` (in the End). A round plaza of end-stone bricks and purpur on the End's outer islands, with **Eternity's altar** on a dais in the middle, a seated statue of **Eternity** behind it, and round it on plinths the statues of **Infinity**, **Death**, **the Living Tribunal**, **Galactus**, **Arishem the Celestial**, **Oblivion**, **Master Order** and **Lord Chaos**, each with its sign; a lectern holds the book "The Cosmic Entities". **Right-click the altar with a key of the Bifrost** (Stormbreaker, Mjolnir, Hofund or your own Gungnir) and you are taken to Eternity's realm, for one wish. No chests. The whole story is on [Eternity](Eternity).
+
+## O.X.E.'s research laboratory (3.45)
+
+`/locate structure enhanced:oxe_lab`. The laboratory where the O.X.E. Group made the [Sentry](Sentry): a tower of pale blue glass with round corners, eleven floors, and a low dark annex beside it.
+
+* **The lobby** has a great hologram of the Sentry in his suit. There are smaller ones on every floor, in his suit of the films and of the comics, and over each stand the words **"The power of a million suns"**. Right-click one and it says them.
+* **Every floor over it** has a laboratory on either side: operating rooms behind glass, tanks, archives, computers, the test subjects' rooms, the serum's benches and a machine with a small sun in it.
+* **Ten files** of Project Sentry lie open on lecterns all over the building.
+* **On the top floor, in a glass case on gold, stands one bottle of the Project Sentry Serum.** Whoever takes it leaves the case empty. Drink it and you are the [Sentry](Sentry). [Build Magic](Build-Magic) and Matter Manipulation never copy it.
+* **How many:** a world of your own (also when you open it to LAN) has exactly one, all of it within 640 blocks of the spawn. A world from before 3.45 gets it too, where nobody has been yet; if everything that near is explored, it lies farther out. A dedicated server has a few, very far apart (one in every 2,048 blocks at most, and only on level dry land).
 
 ## For servers and data packs
 

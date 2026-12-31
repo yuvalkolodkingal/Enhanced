@@ -28,14 +28,16 @@ public class TechCaseBlockEntity extends BlockEntity {
     /** Who may take from a case. */
     public enum Rule {
         ANYONE,
-        CAPTAIN_ONLY;
+        CAPTAIN_ONLY,
+        /** (3.45) What it shows is the only one: whoever takes it leaves the case empty. */
+        ONCE;
 
         public String id() {
             return name().toLowerCase(Locale.ROOT);
         }
 
         public static Rule byId(String id) {
-            return "captain_only".equals(id) ? CAPTAIN_ONLY : ANYONE;
+            return "captain_only".equals(id) ? CAPTAIN_ONLY : "once".equals(id) ? ONCE : ANYONE;
         }
     }
 

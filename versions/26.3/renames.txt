@@ -599,3 +599,12 @@ new net\.minecraft\.client\.input\.MouseButtonInfo\(([^,()]+), 0\) => new net.mi
 @in(/ShapeMoves\.java) \bnet\.minecraft\.world\.entity\.monster\.Slime\b => net.minecraft.world.entity.monster.cubemob.AbstractCubeMob
 @in(/ShapeMoves\.java) \binstanceof Slime slime\b => instanceof AbstractCubeMob slime
 @in(/ShapeMoves\.java) \bplayer\.getAttackAnim\( => player.getSwingAnimation(
+# (3.45, 26.3: a placement's type is its codec, and the frequency and the exclusion zone are the spreading placements' own)
+@in(/OxePlacement\.java) \bnet\.minecraft\.world\.level\.levelgen\.structure\.placement\.StructurePlacementType\b => net.minecraft.world.level.levelgen.structure.placement.AbstractSpreadingStructurePlacement
+@in(/OxePlacement\.java) \bStructurePlacement\.(FrequencyReductionMethod|ExclusionZone)\b => AbstractSpreadingStructurePlacement.$1
+@in(/OxePlacement\.java) public StructurePlacementType<\?> type\(\) => @SuppressWarnings({"unchecked", "rawtypes"}) public MapCodec<RandomSpreadStructurePlacement> codec()
+@in(/OxePlacement\.java) return ModStructures\.OXE_PLACEMENT\.get\(\); => return (MapCodec) CODEC;
+@in(/ModStructures\.java) \bimport net\.minecraft\.world\.level\.levelgen\.structure\.placement\.StructurePlacementType; => import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+@in(/ModStructures\.java) \bStructurePlacementType<\?> => com.mojang.serialization.MapCodec<? extends StructurePlacement>
+@in(/ModStructures\.java) \bStructurePlacementType< => com.mojang.serialization.MapCodec<
+@in(/ModStructures\.java) \("oxe_labs", \(\) -> \(\) -> => ("oxe_labs", () ->

@@ -8,7 +8,9 @@ The power of a million exploding suns (3.37), and the dark thing behind it: the 
 
 ## Becoming the Sentry
 
-Pick him under **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator). Operators: `/enhanced power set <player> sentry`. There is no item or place for him in survival yet.
+Pick him under **Choose a Hero** in the [Hero Creator](Hero-Creator) (Creative or operator). Operators: `/enhanced power set <player> sentry`. 
+
+**In survival** (3.45): find [O.X.E.'s research laboratory](Structures#oxes-research-laboratory-345) and climb to its top floor. In the glass case stands one bottle of the **Project Sentry Serum**: the Super Soldier Serum, improved, and gold instead of blue. Hold right-click to drink it. It has no recipe, and neither [Build Magic](Build-Magic) nor his own Matter Manipulation can make another.
 
 ## Body
 - **Immense strength**: his blows do 12 more damage, more than the Hulk's.

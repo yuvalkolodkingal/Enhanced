@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "enhanced:oxe_lab",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "enhanced:oxe_labs",
+    "spacing": 128,
+    "separation": 64,
+    "salt": 20250502
+  }
+}

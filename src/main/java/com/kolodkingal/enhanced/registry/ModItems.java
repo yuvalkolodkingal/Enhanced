@@ -418,6 +418,12 @@ public final class ModItems {
     /** Captain Hydra's drop: a shard of Kobik makes the user Captain Hydra. */
     public static final ItemEntry<com.kolodkingal.enhanced.hydra.HydraRulerItem> KOBIK_SHARD = ITEMS.register("kobik_shard",
             () -> new com.kolodkingal.enhanced.hydra.HydraRulerItem("captain_hydra", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+    // ===== O.X.E. (3.45) =====
+    /** The golden serum of Project Sentry: whoever drinks it becomes the Sentry. One in each laboratory, never copied. */
+    public static final ItemEntry<com.kolodkingal.enhanced.oxe.SentrySerumItem> SENTRY_SERUM = ITEMS.register("sentry_serum",
+            () -> new com.kolodkingal.enhanced.oxe.SentrySerumItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
+    public static final ItemEntry<BlockItem> SENTRY_HOLOGRAM = ITEMS.registerSimpleBlockItem(ModBlocks.SENTRY_HOLOGRAM,
+            new Item.Properties().rarity(Rarity.RARE));
     /** The cinema's popcorn. */
     public static final ItemEntry<Item> POPCORN = ITEMS.register("popcorn", () -> new Item(new Item.Properties()
             .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).fast().build())));

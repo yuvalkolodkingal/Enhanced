@@ -75,6 +75,13 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.45.0
+
+The server and every player need 3.45.0 (network protocol 71).
+
+* **[O.X.E.'s research laboratory](docs/wiki/Structures.md#oxes-research-laboratory-345).** A glass tower of eleven floors, full of laboratories, files to read and holograms of the Sentry in his suit: "The power of a million suns". A world of your own has exactly one, within 640 blocks of the spawn. On a server they are very rare.
+* **The Project Sentry serum.** One golden bottle stands on the laboratory's top floor. Drink it and you become **[Sentry](docs/wiki/Sentry.md)**. Neither Build Magic nor Matter Manipulation can copy it.
+
 ## What's new in 3.44.0
 
 The server and every player need 3.44.0 (network protocol 70).

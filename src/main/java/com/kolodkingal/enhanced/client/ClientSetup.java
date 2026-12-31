@@ -351,6 +351,8 @@ public final class ClientSetup {
         registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.TECH_CASE,
                 com.kolodkingal.enhanced.client.tower.TechCaseRenderer::new);
         // ===== eternity (3.8) =====
+        registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.SENTRY_HOLOGRAM,
+                com.kolodkingal.enhanced.client.oxe.SentryHologramRenderer::new);
         // ===== vision's mind (3.12) =====
         registrar.entityRenderer(ModEntities.NANO_ULTRON, com.kolodkingal.enhanced.client.nano.NanoUltronRenderer::new);
         registrar.entityRenderer(ModEntities.NANO_INFECTED, com.kolodkingal.enhanced.client.nano.NanoInfectedRenderer::new);
@@ -402,6 +404,8 @@ public final class ClientSetup {
                 com.kolodkingal.enhanced.client.mind.MindNpcRenderer::createDumE);
         registrar.layerDefinition(com.kolodkingal.enhanced.client.mind.MindNpcRenderer.ORB,
                 com.kolodkingal.enhanced.client.mind.MindNpcRenderer::createOrb);
+        registrar.layerDefinition(com.kolodkingal.enhanced.client.oxe.SentryHologramRenderer.CAPE,
+                com.kolodkingal.enhanced.client.oxe.SentryHologramRenderer::createCape);
         registrar.layerDefinition(ThanosSwordModel.LAYER, ThanosSwordModel::createBodyLayer);
         registrar.layerDefinition(GauntletLayer.LAYER, GauntletLayer::createLayer);
         // ===== ultron =====
