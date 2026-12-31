@@ -37,8 +37,14 @@ public record SentryFxPayload(int kind, int entityId, int targetId, Vec3 at) imp
     public static final int VOID_BLOW = 9;
     /** (3.40) A ray of the Sun Beam, that ends there. */
     public static final int BEAM = 10;
-    /** (3.40) He swings it round over his head (-1: he has let go). */
+    /** (3.40) He swings it round over his head (-1: he has let go). (3.44: {@code at} is the way it starts from him, level.) */
     public static final int SPIN = 11;
+    /** (3.44) A moment of the giant beam of the sun, that ends there. */
+    public static final int GIANT_BEAM = 12;
+    /** (3.44) A telepath has set his mind free. */
+    public static final int FREED = 13;
+    /** (3.44) The hill he threw strikes there. */
+    public static final int HILL = 14;
 
     public static final Type<SentryFxPayload> TYPE = new Type<>(Enhanced.id("sentry_fx"));
     public static final StreamCodec<ByteBuf, SentryFxPayload> STREAM_CODEC = StreamCodec.of(SentryFxPayload::write, SentryFxPayload::read);

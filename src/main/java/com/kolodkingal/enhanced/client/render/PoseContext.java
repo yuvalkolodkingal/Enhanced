@@ -263,6 +263,28 @@ final class PoseContext {
         return new Vector3f(v.x, v.y, -v.z);
     }
 
+    /**
+     * (3.44) Points an arm along a direction of the world, whatever way the body leans, without turning it about itself (so an arm
+     * straight up can go round and round), and gives where its hand then is, as an offset from the feet in the world.
+     */
+    Vec3 pointAlong(boolean main, Vec3 way, float w, double length) {
+        float yawRad = bodyYaw * RAD;
+        float sin = Mth.sin(yawRad);
+        float cos = Mth.cos(yawRad);
+        // Into the entity's own frame, and back through the extra turn and the lean, into the model's.
+        Vector3f v = new Vector3f((float) (-way.x * cos - way.z * sin), (float) way.y, (float) (way.x * sin - way.z * cos));
+        v.rotateY(yaw * bodySide * RAD).rotateZ(roll * RAD).rotateX(pitch * RAD);
+        float mx = -v.x;
+        float mz = Mth.clamp(v.z, -1.0F, 1.0F);
+        double b = Math.asin(mz);
+        double cb = Math.max(1.0E-3, Math.cos(b));
+        double turn = Math.asin(Mth.clamp(mx / cb, -1.0, 1.0));
+        armRad(main, (float) -(Math.PI + b), 0.0F, (float) turn, w);
+        Vector3f s = shoulder(main);
+        Vec3 shoulder = new Vec3(-s.x * cos - s.z * sin, s.y, -s.x * sin + s.z * cos);
+        return shoulder.add(way.scale(length));
+    }
+
     /** Blends the physical right or left arm toward raw angles (degrees, that arm's own signs) by weight {@code w}. */
     void physArm(boolean right, float x, float y, float z, float w) {
         boolean main = right == (mSide == HumanoidArm.RIGHT);

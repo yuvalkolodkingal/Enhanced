@@ -33,6 +33,7 @@ public final class SentryServer implements HeroServer {
     @Override
     public void everyPlayerTick(ServerPlayer player, PowerData data) {
         SentryVoid.everyPlayerTick(player, data);
+        SentryPotential.everyPlayerTick(player, data);
     }
 
     @Override
@@ -44,6 +45,7 @@ public final class SentryServer implements HeroServer {
     public void endAll(ServerPlayer player, PowerData data) {
         SentryAbilities.endGaze(player);
         SentryAbilities.endSpin(player);
+        SentryHill.drop(player);
         SentryAbilities.forget(player.getUUID());
         SentryVoid.forget(player.getUUID());
         if (data.power() == Power.CUSTOM && data.has(HeroAbility.SENTRY_MATTER)) {
@@ -54,18 +56,22 @@ public final class SentryServer implements HeroServer {
 
     @Override
     public void onLogout(ServerPlayer player) {
+        SentryHill.drop(player);
         SentryAbilities.forget(player.getUUID());
         SentryVoid.forget(player.getUUID());
     }
 
     @Override
     public void onDeath(ServerPlayer player) {
+        SentryHill.drop(player);
+        SentryPotential.onDeath(player);
         SentryAbilities.forget(player.getUUID());
         SentryVoid.onDeath(player);
     }
 
     @Override
     public void onChangeDimension(ServerPlayer player) {
+        SentryHill.drop(player);
         SentryAbilities.forget(player.getUUID());
         SentryVoid.forget(player.getUUID());
     }
@@ -75,5 +81,7 @@ public final class SentryServer implements HeroServer {
         SentryAbilities.clear();
         SentryVoid.clear();
         SentryShadows.clear();
+        SentryHill.clear();
+        SentryPotential.clear();
     }
 }

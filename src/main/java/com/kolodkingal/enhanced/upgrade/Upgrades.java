@@ -125,7 +125,7 @@ public final class Upgrades {
     /** Whether the hero has this ability of his ({@link UpgradeNode#id}) open. */
     public static boolean open(Player player, String node) {
         HeroProgress progress = active(player);
-        return progress == null || progress.nodes().contains(node);
+        return progress == null || progress.nodes().contains(node) || Powers.get(player).fullPotential();
     }
 
     /** The ability a key press would use that the player has still to buy, or null when the key is his. */
@@ -137,7 +137,8 @@ public final class Upgrades {
         }
         PowerData data = Powers.get(player);
         // (another hero's powers on his keys, and the ultimate forms an operator gives, are not his to upgrade)
-        if (data.borrowed() != Power.NONE || UltimateWanda.is(data) || CosmicSpider.isCosmic(data) || Demiurge.is(data)
+        // (3.44: and a Sentry whose mind a telepath has set free has all of his powers)
+        if (data.fullPotential() || data.borrowed() != Power.NONE || UltimateWanda.is(data) || CosmicSpider.isCosmic(data) || Demiurge.is(data)
                 || sneak && ultimateKey(data.power(), key) && Ultimate.allowed(player)) {
             return null;
         }

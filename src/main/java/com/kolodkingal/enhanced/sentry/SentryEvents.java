@@ -61,6 +61,10 @@ public final class SentryEvents {
             event.setCanceled(true); // (3.40: while it comes over him nothing hurts him)
             return;
         }
+        if (data.fullPotential() && source.is(DamageTypeTags.IS_FIRE)) {
+            event.setCanceled(true); // (3.44: no fire, no lava)
+            return;
+        }
         if (ofTheMind(source)) {
             if (data.has(HeroAbility.SENTRY_VOID)) {
                 event.setAmount(event.getAmount() * MIND_WEAKNESS);
@@ -75,6 +79,8 @@ public final class SentryEvents {
         if (source.is(DamageTypeTags.IS_FALL) && SentryAbilities.landsSoftly(player) || SentryAbilities.swings(player, source.getEntity())
                 || data.isVoid() && SentryVoid.slips(player, source)) {
             event.setCanceled(true);
+        } else if (data.fullPotential()) {
+            event.setAmount(event.getAmount() * SentryPotential.TAKES); // (3.44)
         }
     }
 

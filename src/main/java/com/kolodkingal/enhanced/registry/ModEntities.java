@@ -479,6 +479,18 @@ public final class ModEntities {
                     .updateInterval(1)
                     .noSummon()
                     .build("scrap_ball"));
+    /** (3.44) The hill the Sentry tears out of the ground at his full potential. */
+    public static final RegEntry<EntityType<?>,
+            EntityType<com.kolodkingal.enhanced.sentry.SentryHillEntity>> SENTRY_HILL =
+            ENTITIES.register("sentry_hill",
+                    () -> EntityType.Builder.<com.kolodkingal.enhanced.sentry.SentryHillEntity>of(
+                            com.kolodkingal.enhanced.sentry.SentryHillEntity::new, MobCategory.MISC)
+                    .sized(6.0F, 5.0F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .noSummon()
+                    .noSave()
+                    .build("sentry_hill"));
     // ===== hydra (3.6) =====
     /** A Hydra soldier: a rifleman, an enforcer or a sniper (lane L8). A monster; saved. */
     public static final RegEntry<EntityType<?>,

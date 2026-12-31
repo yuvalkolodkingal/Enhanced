@@ -102,6 +102,13 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("tech_case",
                     () -> BlockEntityType.Builder.of(com.kolodkingal.enhanced.block.TechCaseBlockEntity::new,
                     ModBlocks.TECH_CASE.get()).build(null));
+    // ===== O.X.E. (3.45) =====
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegEntry<BlockEntityType<?>,
+            BlockEntityType<com.kolodkingal.enhanced.oxe.SentryHologramBlockEntity>> SENTRY_HOLOGRAM =
+            BLOCK_ENTITIES.register("sentry_hologram",
+                    () -> BlockEntityType.Builder.of(com.kolodkingal.enhanced.oxe.SentryHologramBlockEntity::new,
+                    ModBlocks.SENTRY_HOLOGRAM.get()).build(null));
     // ===== eternity (3.8) =====
     @SuppressWarnings("DataFlowIssue")
     public static final RegEntry<BlockEntityType<?>,

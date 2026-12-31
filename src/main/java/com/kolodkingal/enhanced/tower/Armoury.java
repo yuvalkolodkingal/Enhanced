@@ -86,12 +86,16 @@ public final class Armoury {
             refuse(level, pos, player, Component.translatable("message.enhanced.tower.cap_only"));
             return false;
         }
-        if (!mayTakeMore(box.taken(player.getUUID()), perPlayer(item))) {
+        boolean once = box.rule() == TechCaseBlockEntity.Rule.ONCE;
+        if (!once && !mayTakeMore(box.taken(player.getUUID()), perPlayer(item))) {
             refuse(level, pos, player, Component.translatable("message.enhanced.tower.already_case",
                     item.getHoverName()));
             return false;
         }
         box.take(player.getUUID());
+        if (once) {
+            box.setShown(ItemStack.EMPTY, TechCaseBlockEntity.Rule.ONCE); // (3.45: the one bottle of O.X.E.'s laboratory)
+        }
         give(player, item);
         sound(level, pos, ModSounds.TECH_CASE_OPEN.get());
         sound(level, pos, ModSounds.TECH_CASE_TAKE.get());

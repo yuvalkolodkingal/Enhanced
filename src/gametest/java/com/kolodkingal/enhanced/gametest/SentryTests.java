@@ -22,6 +22,8 @@ import com.kolodkingal.enhanced.registry.ModEffects;
 import com.kolodkingal.enhanced.sentry.SentryAbilities;
 import com.kolodkingal.enhanced.sentry.SentryAbilities.Punch;
 import com.kolodkingal.enhanced.sentry.SentryEvents;
+import com.kolodkingal.enhanced.sentry.SentryHill;
+import com.kolodkingal.enhanced.sentry.SentryPotential;
 import com.kolodkingal.enhanced.sentry.SentryShadows;
 import com.kolodkingal.enhanced.sentry.SentryVoid;
 import net.minecraft.core.registries.Registries;
@@ -202,7 +204,8 @@ public final class SentryTests {
         double[] top = {y};
         boolean[] sides = new boolean[2];
         WolverineTests.until(helper, 140, () -> {
-            top[0] = Math.max(top[0], pig.getY());
+            // (3.44: he holds it by its feet, lying outward from his raised fist: its middle is what goes round over his head)
+            top[0] = Math.max(top[0], pig.getBoundingBox().getCenter().y);
             sides[pig.getX() > bob.getX() ? 1 : 0] = true;
             return !SentryAbilities.spinning(bob);
         }, () -> {
@@ -247,6 +250,168 @@ public final class SentryTests {
                     helper.succeed();
                 }, bob);
             }, bob);
+        }, bob);
+    }
+
+    // ---- his full potential (3.44) ----
+
+    /** He, freed by a telepath of the same arena. */
+    private static ServerPlayer freed(ServerPlayer telepath, ServerPlayer bob) {
+        SentryPotential.free(telepath, bob);
+        check(SentryPotential.has(bob), "he is free");
+        PowerTicker.applyPassives(bob, Powers.get(bob));
+        bob.doTick();
+        return bob;
+    }
+
+    private static ServerPlayer telepath(TestKit.Fixture f, double x, double z) {
+        ServerPlayer charles = f.player(x, FLOOR, z, Power.PROFESSOR_X);
+        f.onClose(() -> HeroLifecycle.onLogout(charles));
+        TestKit.clearSpawnInvulnerability(charles);
+        return charles;
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 300)
+    public static void aTelepathFreesHimAndLocksHimAgain(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer bob = sentry(f, 5.5, 5.5);
+        ServerPlayer charles = telepath(f, 7.5, 5.5);
+        ServerPlayer plain = f.player(5.5, FLOOR, 7.5, Power.NONE);
+        PowerData data = Powers.get(bob);
+        double strength = bob.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        double speed = bob.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        float flight = bob.getAbilities().getFlyingSpeed();
+        plain.setShiftKeyDown(true);
+        plain.interactOn(bob, InteractionHand.MAIN_HAND);
+        charles.setShiftKeyDown(false);
+        charles.interactOn(bob, InteractionHand.MAIN_HAND);
+        WolverineTests.step(helper, SentryPotential.LINK_TICKS + 5, () -> {
+            check(!data.fullPotential(), "no touch of somebody else, nor one without Sneak");
+            charles.setShiftKeyDown(true);
+            charles.interactOn(bob, InteractionHand.MAIN_HAND);
+            WolverineTests.step(helper, SentryPotential.LINK_TICKS / 2, () -> {
+                check(!data.fullPotential(), "it takes three seconds");
+                WolverineTests.step(helper, SentryPotential.LINK_TICKS / 2 + 5, () -> {
+                    check(data.fullPotential() && data.freedBy().equals(charles.getStringUUID()), "he has his full potential");
+                    check(bob.getAttributeValue(Attributes.ATTACK_DAMAGE) >= 1.99 * strength, "twice as strong: " + bob.getAttributeValue(Attributes.ATTACK_DAMAGE));
+                    check(bob.getAttributeValue(Attributes.MOVEMENT_SPEED) > 1.4 * speed, "faster on foot");
+                    check(bob.getAbilities().getFlyingSpeed() > 1.4F * flight, "and in the air: " + bob.getAbilities().getFlyingSpeed());
+                    bob.igniteForSeconds(5.0F);
+                    bob.invulnerableTime = 0;
+                    check(!bob.hurt(bob.damageSources().lava(), 10.0F) && lost(bob) == 0.0F, "no lava hurts him");
+                    charles.interactOn(bob, InteractionHand.MAIN_HAND);
+                    WolverineTests.step(helper, SentryPotential.LINK_TICKS + 5, () -> {
+                        check(!bob.isOnFire(), "nor does he burn");
+                        check(!data.fullPotential() && !data.isVoid(), "the same telepath locks it again, and no Void comes");
+                        check(bob.getAttributeValue(Attributes.ATTACK_DAMAGE) < 1.1 * strength, "he is as strong as before");
+                        helper.succeed();
+                    }, bob, charles);
+                }, bob, charles);
+            }, bob, charles);
+        }, bob, charles);
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 200)
+    public static void theOldProfessorFreesHimToo(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer bob = sentry(f, 5.5, 5.5);
+        com.kolodkingal.enhanced.asgard.npc.AsgardianEntity old = TestKit.spawn(helper,
+                com.kolodkingal.enhanced.registry.ModEntities.ASGARDIAN.get(), new Vec3(7.0, FLOOR, 5.5));
+        old.setRole(com.kolodkingal.enhanced.asgard.npc.Role.XAVIER, 0);
+        old.setNoAi(true);
+        f.onClose(old::discard);
+        bob.setShiftKeyDown(true);
+        bob.interactOn(old, InteractionHand.MAIN_HAND);
+        WolverineTests.step(helper, SentryPotential.LINK_TICKS + 5, () -> {
+            check(SentryPotential.has(bob), "the old Professor X frees him");
+            helper.succeed();
+        }, bob);
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 200)
+    public static void whoHurtsTheTelepathWakesTheVoid(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer bob = sentry(f, 3.5, 3.5);
+        ServerPlayer charles = telepath(f, 8.5, 8.5);
+        Husk husk = WolverineTests.husk(helper, 8.5, 6.5);
+        freed(charles, bob);
+        charles.invulnerableTime = 0;
+        charles.hurt(charles.damageSources().fall(), 2.0F);
+        check(SentryPotential.has(bob), "a fall is nobody's blow");
+        charles.invulnerableTime = 0;
+        check(charles.hurt(husk.damageSources().mobAttack(husk), 4.0F), "it hurts him");
+        PowerData data = Powers.get(bob);
+        check(!data.fullPotential() && data.isVoid(), "and the Void has the Sentry at once");
+        SentryVoid.release(bob, data);
+        check(!data.fullPotential(), "he is not free again until a telepath frees him again");
+        helper.succeed();
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 200)
+    public static void theGiantBeamAndTheBurningFist(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer bob = sentry(f, 2.5, 5.5);
+        ServerPlayer charles = telepath(f, 2.5, 9.5);
+        freed(charles, bob);
+        Husk one = WolverineTests.husk(helper, 5.5, 5.5);
+        Husk two = WolverineTests.husk(helper, 9.5, 5.5);
+        TestKit.lookAt(bob, two);
+        AbilityHandler.onKey(bob, 1, true, true);
+        WolverineTests.step(helper, 24, () -> {
+            check(lost(one) >= 35.0F && lost(two) >= 35.0F, "it goes through the first and does far more: " + lost(one) + " " + lost(two));
+            check(one.isOnFire() && two.isOnFire() && !bob.isOnFire(), "and burns them");
+            Pig pig = pig(helper, 3.5, 7.5);
+            check(SentryPotential.has(bob) && !pig.isOnFire(), "a fresh one");
+            TestKit.lookAt(bob, pig);
+            bob.resetAttackStrengthTicker();
+            bob.attack(pig);
+            check(pig.isOnFire(), "each of his blows burns");
+            helper.succeed();
+        }, bob);
+    }
+
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 300)
+    public static void aWholeHill(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer bob = sentry(f, 2.5, 5.5);
+        ServerPlayer charles = telepath(f, 2.5, 9.5);
+        freed(charles, bob);
+        TestKit.look(bob, TestKit.EAST, 50.0F);
+        WolverineTests.press(bob, 3, false);
+        check(SentryHill.over(bob) != null && !Telekinesis.isHolding(bob), "a hill rises");
+        Husk husk = WolverineTests.husk(helper, 9.5, 5.5);
+        WolverineTests.step(helper, 30, () -> {
+            com.kolodkingal.enhanced.sentry.SentryHillEntity hill = SentryHill.over(bob);
+            check(hill != null && hill.getY() > bob.getEyeY(), "and hangs over him");
+            TestKit.lookAt(bob, husk);
+            WolverineTests.press(bob, 3, false);
+            check(SentryHill.over(bob) == null && hill.thrown(), "and is thrown");
+            WolverineTests.until(helper, 60, hill::isRemoved, () -> {
+                check(lost(husk) >= 40.0F, "it buries him: " + lost(husk));
+                helper.succeed();
+            }, bob);
+        }, bob);
+    }
+
+    /** (3.44) What he swings is in his fist: its feet are where his hand is, all the way round. */
+    @EnhancedTest(template = ARENA, batch = BATCH, timeoutTicks = 200)
+    public static void whatHeSwingsIsInHisHand(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer bob = sentry(f, 5.5, 5.5);
+        Pig pig = pig(helper, 7.5, 5.5);
+        TestKit.lookAt(bob, pig);
+        WolverineTests.press(bob, 5, false);
+        double[] farthest = {0.0};
+        int[] ticks = {0};
+        WolverineTests.until(helper, 38, () -> {
+            if (++ticks[0] > SentryAbilities.LIFT_TICKS + 6) {
+                Vec3 out = pig.getBoundingBox().getCenter().subtract(bob.position().add(0.0, 1.9, 0.0));
+                farthest[0] = Math.max(farthest[0], out.length());
+            }
+            return ticks[0] >= 34;
+        }, () -> {
+            check(farthest[0] < 1.9, "it never leaves the reach of his arm: " + farthest[0]);
+            helper.succeed();
         }, bob);
     }
 

@@ -292,6 +292,7 @@ public final class ClientSetup {
                 com.kolodkingal.enhanced.client.hulk.GammaEmitterRenderer::new);
         // ===== magneto (3.27) =====
         registrar.entityRenderer(ModEntities.SCRAP_BALL, com.kolodkingal.enhanced.client.magneto.ScrapBallRenderer::new);
+        registrar.entityRenderer(ModEntities.SENTRY_HILL, com.kolodkingal.enhanced.client.render.SentryHillRenderer::new);
         // ===== hydra (3.6) =====
         registrar.entityRenderer(ModEntities.HYDRA_SOLDIER,
                 com.kolodkingal.enhanced.client.hydra.HydraSoldierRenderer::new);
@@ -350,6 +351,8 @@ public final class ClientSetup {
         registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.TECH_CASE,
                 com.kolodkingal.enhanced.client.tower.TechCaseRenderer::new);
         // ===== eternity (3.8) =====
+        registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.SENTRY_HOLOGRAM,
+                com.kolodkingal.enhanced.client.oxe.SentryHologramRenderer::new);
         // ===== vision's mind (3.12) =====
         registrar.entityRenderer(ModEntities.NANO_ULTRON, com.kolodkingal.enhanced.client.nano.NanoUltronRenderer::new);
         registrar.entityRenderer(ModEntities.NANO_INFECTED, com.kolodkingal.enhanced.client.nano.NanoInfectedRenderer::new);
@@ -401,6 +404,8 @@ public final class ClientSetup {
                 com.kolodkingal.enhanced.client.mind.MindNpcRenderer::createDumE);
         registrar.layerDefinition(com.kolodkingal.enhanced.client.mind.MindNpcRenderer.ORB,
                 com.kolodkingal.enhanced.client.mind.MindNpcRenderer::createOrb);
+        registrar.layerDefinition(com.kolodkingal.enhanced.client.oxe.SentryHologramRenderer.CAPE,
+                com.kolodkingal.enhanced.client.oxe.SentryHologramRenderer::createCape);
         registrar.layerDefinition(ThanosSwordModel.LAYER, ThanosSwordModel::createBodyLayer);
         registrar.layerDefinition(GauntletLayer.LAYER, GauntletLayer::createLayer);
         // ===== ultron =====

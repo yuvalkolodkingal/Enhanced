@@ -89,6 +89,9 @@ public final class PowerTicker {
             // (3.18.1) in another's slowed time a hero flies as slowly as everything round him (Slowness never slows flight)
             speed /= SlowMotion.playerFactor(player);
         }
+        if (survivalLike && canFly && data.fullPotential()) {
+            speed *= com.kolodkingal.enhanced.sentry.SentryPotential.FLIGHT; // (3.44)
+        }
         boolean changed = false;
         if (Math.abs(abilities.getFlyingSpeed() - speed) > 1.0E-4F) {
             abilities.setFlyingSpeed(speed);

@@ -35,6 +35,15 @@ public class VoidMeterHud implements LayeredDraw.Layer {
             return;
         }
         PowerData data = Powers.get(player);
+        if (data.fullPotential()) { // (3.44)
+            Font font = mc.font;
+            Component text = Component.translatable("hud.enhanced.sentry.full_potential");
+            int x = graphics.guiWidth() - font.width(text) - 6;
+            int y = (graphics.guiHeight() - HEIGHT) / 2;
+            graphics.fill(x - 3, y - 3, graphics.guiWidth() - 3, y + font.lineHeight + 2, 0x90301800);
+            graphics.drawString(font, text, x, y, 0xFFFFB030, true);
+            return;
+        }
         if (!data.isVoid()) {
             return;
         }

@@ -26,8 +26,8 @@ LACE = (0xA2, 0x34, 0x34)
 FUR = [(0xE6, 0xDA, 0xC4), (0xCF, 0xBE, 0xA2), (0xF4, 0xEC, 0xDC), (0xB4, 0xA0, 0x82)]
 WHITE, ORANGE, YELLOW, BLUE, TAN = (0xF2, 0xEC, 0xE2), (0xE0, 0x7A, 0x58), (0xF0, 0xC4, 0x58), (0x9C, 0xB8, 0xC4), (0xD8, 0xB4, 0x90)
 METAL, GEM = (0xC8, 0xC8, 0xCE), (0x36, 0xC2, 0x4A)
-PAINT, BROW, LIPS = (0xA8, 0x5A, 0x48), (0x4A, 0x32, 0x28), (0xBE, 0x72, 0x68)
-EYE_WHITE, IRIS = (0xF6, 0xF4, 0xF2), (0x5A, 0x70, 0x78)
+PAINT, BROW = (0xD2, 0x96, 0x7E), (0xB4, 0x84, 0x69)
+EYE_WHITE, IRIS = (0xF2, 0xEC, 0xE6), (0x4B, 0x30, 0x22)
 
 
 def rows(im, box, colors, first):
@@ -54,18 +54,14 @@ def head(im):
         s.px(im, f['top'][0] + 3, dy, HAIR[2] if dy < 3 else (0x8A, 0x66, 0x54))
     s.px(im, x + 3, y, (0xA8, 0x80, 0x6A))
     for dx in (2, 5):
-        for dy in (2, 5):
-            s.px(im, x + dx, y + dy, PAINT)  # the paint above and below each eye
-        s.px(im, x + dx, y + 3, BROW)
+        s.px(im, x + dx, y + 5, PAINT)  # the paint under each eye (3.44: only a breath of it)
         s.px(im, x + dx, y + 4, IRIS)
-    s.px(im, x + 1, y + 3, BROW)
-    s.px(im, x + 6, y + 3, BROW)
+    for dx in (1, 2, 5, 6):
+        s.px(im, x + dx, y + 3, BROW)
     s.px(im, x + 1, y + 4, EYE_WHITE)
     s.px(im, x + 6, y + 4, EYE_WHITE)
     s.px(im, x + 3, y + 5, SKIN[1])
-    s.px(im, x + 4, y + 5, SKIN[3])
-    s.px(im, x + 3, y + 6, LIPS)
-    s.px(im, x + 4, y + 6, LIPS)
+    # (3.44, Eilon: no mouth, warm brown eyes, soft brows)
     for side, near in ((f['right'], 7), (f['left'], 0)):  # the cheek, the ear, the hair pulled back over it
         step = -1 if near else 1
         for dy in range(3, 8):

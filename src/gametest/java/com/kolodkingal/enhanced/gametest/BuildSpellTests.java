@@ -1305,14 +1305,14 @@ public final class BuildSpellTests {
         helper.succeed();
     }
 
-    /** 3.38.3: five things are never copied, not even inside a shulker box in the chest; a Move carries them. */
+    /** 3.38.3 (3.45: and the Sentry's golden serum): six things are never copied, not even inside a shulker box in the chest; a Move carries them. */
     @EnhancedTest(template = ARENA, batch = "build_magic_data")
     public static void someThingsAreNeverCopied(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.bossFixture(helper);
         ServerLevel level = f.level();
         ServerPlayer wanda = builder(f, Power.SCARLET_WITCH, 0.5, 20.5, null);
         List<net.minecraft.world.item.Item> never = List.of(ModItems.PHOENIX_EMBER.get(), ModItems.HERO_CREATOR.get(), ModItems.GUNGNIR.get(),
-                ModItems.BOOK_OF_THE_VISHANTI.get(), ModItems.DARKHOLD.get());
+                ModItems.BOOK_OF_THE_VISHANTI.get(), ModItems.DARKHOLD.get(), ModItems.SENTRY_SERUM.get());
         BlockPos chest = abs(f, 3, 2, 6);
         level.setBlock(chest, Blocks.CHEST.defaultBlockState(), Block.UPDATE_CLIENTS);
         ChestBlockEntity full = (ChestBlockEntity) level.getBlockEntity(chest);
@@ -1334,6 +1334,19 @@ public final class BuildSpellTests {
         check(copy.countItem(Items.DIAMOND) == 3, "the diamonds are");
         List<ItemStack> inside = copy.getItem(10).get(net.minecraft.core.component.DataComponents.CONTAINER).nonEmptyStream().toList();
         check(inside.size() == 1 && inside.get(0).is(Items.EMERALD), "the shulker box is copied without its Darkhold: " + inside);
+
+        // (3.45) O.X.E.'s case with the golden serum: its copy is empty, the Scarlet Witch's and the Sentry's own
+        BlockPos shown = abs(f, 3, 2, 9);
+        level.setBlock(shown, ModBlocks.TECH_CASE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        ((com.kolodkingal.enhanced.block.TechCaseBlockEntity) level.getBlockEntity(shown)).setShown(new ItemStack(ModItems.SENTRY_SERUM.get()),
+                com.kolodkingal.enhanced.block.TechCaseBlockEntity.Rule.ONCE);
+        copyAndStamp(wanda, shown, abs(f, 12, 1, 9));
+        check(!(level.getBlockEntity(abs(f, 12, 2, 9)) instanceof com.kolodkingal.enhanced.block.TechCaseBlockEntity other)
+                || other.shown().isEmpty(), "a copied case has no serum");
+        ServerPlayer sentry = builder(f, Power.SENTRY, 0.5, 18.5, null);
+        copyAndStamp(sentry, chest, abs(f, 14, 1, 6));
+        check(!(level.getBlockEntity(abs(f, 14, 2, 6)) instanceof ChestBlockEntity his) || his.countItem(ModItems.SENTRY_SERUM.get()) == 0,
+                "the Sentry's Matter Manipulation copies no serum");
         helper.succeed();
     }
 

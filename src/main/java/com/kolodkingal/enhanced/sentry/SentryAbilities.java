@@ -78,6 +78,9 @@ public final class SentryAbilities {
     private static final ResourceLocation BODY_ARMOR = Enhanced.id("sentry_armor");
     private static final ResourceLocation BODY_TOUGHNESS = Enhanced.id("sentry_toughness");
     private static final ResourceLocation BODY_STEADY = Enhanced.id("sentry_steady");
+    /** (3.44) What his full potential adds. */
+    private static final ResourceLocation FREED_STRENGTH = Enhanced.id("sentry_freed_strength");
+    private static final ResourceLocation FREED_SPEED = Enhanced.id("sentry_freed_speed");
     /** More than the Thing's (8) and the Hulk's (7). */
     public static final double STRENGTH = 12.0;
     /** A full suit of netherite: 3 + 8 + 6 + 3, 3 of toughness and a tenth of steadiness a piece. */
@@ -118,8 +121,8 @@ public final class SentryAbilities {
     /** Lifting it over his head, and swinging it round there. */
     public static final int LIFT_TICKS = 8;
     public static final int SPIN_TICKS = 44;
-    private static final double SPIN_SLOW = 0.3;
-    private static final double SPIN_FAST = 0.95;
+    static final double SPIN_SLOW = 0.3;
+    static final double SPIN_FAST = 0.95;
     public static final float SLAM_DAMAGE = 30.0F;
     public static final float SLAM_NEAR = 12.0F;
     public static final double SLAM_RADIUS = 6.0;
@@ -222,7 +225,7 @@ public final class SentryAbilities {
 
     /** V: his telekinesis. */
     private static void hold(ServerPlayer player, PowerData data, boolean alt) {
-        if (data.has(HeroAbility.SENTRY_TELEKINESIS)) {
+        if (data.has(HeroAbility.SENTRY_TELEKINESIS) && !SentryHill.press(player, data, alt)) {
             Telekinesis.press(player, Telekinesis.Mode.SENTRY, alt);
         }
     }
@@ -264,9 +267,17 @@ public final class SentryAbilities {
         setModifier(player, Attributes.ARMOR, BODY_ARMOR, ARMOR * k, body);
         setModifier(player, Attributes.ARMOR_TOUGHNESS, BODY_TOUGHNESS, TOUGHNESS * k, body);
         setModifier(player, Attributes.KNOCKBACK_RESISTANCE, BODY_STEADY, STEADY * k, body);
+        boolean freed = data.fullPotential();
+        setModifier(player, Attributes.ATTACK_DAMAGE, FREED_STRENGTH, SentryPotential.STRENGTH - 1.0, freed, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        setModifier(player, Attributes.MOVEMENT_SPEED, FREED_SPEED, SentryPotential.SPEED - 1.0, freed, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     }
 
     private static void setModifier(ServerPlayer player, Holder<Attribute> attribute, ResourceLocation id, double amount, boolean present) {
+        setModifier(player, attribute, id, amount, present, AttributeModifier.Operation.ADD_VALUE);
+    }
+
+    private static void setModifier(ServerPlayer player, Holder<Attribute> attribute, ResourceLocation id, double amount, boolean present,
+                                    AttributeModifier.Operation how) {
         AttributeInstance instance = player.getAttribute(attribute);
         if (instance == null) {
             return;
@@ -278,7 +289,7 @@ public final class SentryAbilities {
             }
         } else if (old == null || old.amount() != amount) {
             instance.removeModifier(id);
-            instance.addPermanentModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_VALUE));
+            instance.addPermanentModifier(new AttributeModifier(id, amount, how));
         }
     }
 
@@ -331,6 +342,10 @@ public final class SentryAbilities {
     /** The ground he looks at, or the ground under whom he looks at, turns to magma, and burns all round. */
     private static void melt(ServerPlayer player, @Nullable LivingEntity target) {
         ServerLevel level = player.serverLevel();
+        // (3.44: at his full potential the land all round turns to magma, lava and fire)
+        boolean freed = SentryPotential.has(player);
+        int magma = freed ? SentryPotential.MAGMA_RADIUS : MAGMA_RADIUS;
+        int fire = freed ? SentryPotential.FIRE_RADIUS : FIRE_RADIUS;
         BlockPos ground = null;
         if (target != null) {
             for (int down = 1; down <= 3 && ground == null; down++) {
@@ -347,22 +362,27 @@ public final class SentryAbilities {
                 || Shelters.keepsOut(level, player, player.getEyePosition(), ground)) {
             return;
         }
-        for (BlockPos pos : BlockPos.betweenClosed(ground.offset(-MAGMA_RADIUS, -1, -MAGMA_RADIUS), ground.offset(MAGMA_RADIUS, 1, MAGMA_RADIUS))) {
+        for (BlockPos pos : BlockPos.betweenClosed(ground.offset(-magma, freed ? -3 : -1, -magma), ground.offset(magma, freed ? 3 : 1, magma))) {
             double far = Math.hypot(pos.getX() - ground.getX(), pos.getZ() - ground.getZ());
-            if (far > MAGMA_RADIUS + 0.3 || level.getBlockState(pos.above()).isCollisionShapeFullBlock(level, pos.above())) {
+            if (far > magma + 0.3 || level.getBlockState(pos.above()).isCollisionShapeFullBlock(level, pos.above())) {
                 continue; // (only what is open to his look)
             }
             BlockState state = level.getBlockState(pos);
             float hard = state.getDestroySpeed(level, pos);
+            if (freed && state.is(Blocks.MAGMA_BLOCK) && far <= SentryPotential.LAVA_RADIUS && level.random.nextInt(8) == 0
+                    && SentryPotential.holdsLava(level, pos) && BlockRights.mayBlast(player, level, pos)) {
+                level.setBlockAndUpdate(pos.immutable(), Blocks.LAVA.defaultBlockState());
+                continue;
+            }
             if (!state.is(Blocks.MAGMA_BLOCK) && hard >= 0.0F && hard <= MELTS && !state.hasBlockEntity() && state.getFluidState().isEmpty()
                     && state.isCollisionShapeFullBlock(level, pos) && BlockRights.mayBlast(player, level, pos)) {
                 level.setBlockAndUpdate(pos.immutable(), Blocks.MAGMA_BLOCK.defaultBlockState());
             }
         }
-        for (int i = 0; i < 14; i++) {
-            int dx = level.random.nextInt(FIRE_RADIUS * 2 + 1) - FIRE_RADIUS;
-            int dz = level.random.nextInt(FIRE_RADIUS * 2 + 1) - FIRE_RADIUS;
-            if (dx * dx + dz * dz > FIRE_RADIUS * FIRE_RADIUS + 1) {
+        for (int i = 0; i < (freed ? 60 : 14); i++) {
+            int dx = level.random.nextInt(fire * 2 + 1) - fire;
+            int dz = level.random.nextInt(fire * 2 + 1) - fire;
+            if (dx * dx + dz * dz > fire * fire + 1) {
                 continue;
             }
             for (int dy = 2; dy >= -1; dy--) {
@@ -454,6 +474,10 @@ public final class SentryAbilities {
         if (since % BEAM_EVERY != 0) {
             return;
         }
+        if (data.fullPotential()) {
+            SentryPotential.giantBeam(player);
+            return;
+        }
         ServerLevel level = player.serverLevel();
         Vec3 eyes = player.getEyePosition();
         EntityHitResult hit = Raycasts.entity(player, BEAM_RANGE, 0.5, e -> victim(player, e), 1.0F);
@@ -509,7 +533,7 @@ public final class SentryAbilities {
         state.spinTicks = 0;
         state.swung = target;
         state.angle = Math.atan2(to.z, to.x);
-        fx(player, SentryFxPayload.SPIN, target.getId(), player.position());
+        fx(player, SentryFxPayload.SPIN, target.getId(), new Vec3(Math.cos(state.angle), 0.0, Math.sin(state.angle)));
         sound(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2F, 0.6F);
     }
 
@@ -570,10 +594,11 @@ public final class SentryAbilities {
         }
         double in = Math.min(1.0, (double) state.spinTicks / LIFT_TICKS);
         double k = (double) state.spinTicks / SPIN_TICKS;
-        state.angle += SPIN_SLOW + (SPIN_FAST - SPIN_SLOW) * k;
-        double out = 1.5 + target.getBbWidth() * 0.5 + 0.5 * k;
-        Vec3 place = player.position().add(Math.cos(state.angle) * out, player.getBbHeight() * in + 0.45 * in, Math.sin(state.angle) * out);
-        Vec3 way = place.subtract(target.position());
+        // (3.44: he holds it by its feet, in his hand: where SpinGrip draws the hand and what hangs on it)
+        double angle = state.angle + SpinGrip.turned(state.spinTicks);
+        Vec3 middle = SpinGrip.hand(player, player.position(), player.yBodyRot, angle).add(SpinGrip.along(angle).scale(target.getBbHeight() * 0.5));
+        Vec3 place = middle.subtract(0.0, target.getBbHeight() * 0.5, 0.0);
+        Vec3 way = place.subtract(target.position()).scale(0.3 + 0.7 * in);
         throwAt(target, way.length() > 3.5 ? way.normalize().scale(3.5) : way);
         if (state.spinTicks % 5 == 0) {
             sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 0.6F + 0.6F * (float) k);
@@ -775,8 +800,9 @@ public final class SentryAbilities {
 
     /** A blow of his fists, unless a shield stops it. */
     static boolean blow(ServerPlayer player, LivingEntity target, float damage) {
-        return !Shelters.stops(player, target, damage)
-                && StonePowers.hurt(player.serverLevel(), player, target, ModDamageTypes.SENTRY_PUNCH, damage, null);
+        float hard = SentryPotential.has(player) ? damage * (float) SentryPotential.STRENGTH : damage; // (3.44)
+        return !Shelters.stops(player, target, hard)
+                && StonePowers.hurt(player.serverLevel(), player, target, ModDamageTypes.SENTRY_PUNCH, hard, null);
     }
 
     // ---- helpers ----

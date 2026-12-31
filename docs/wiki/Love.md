@@ -45,7 +45,7 @@ With PvP off, her abilities don't hurt players. Everything she pushes at the edg
 | Look | Id | What it is |
 |---|---|---|
 | **Love** (default) | `love` | A girl of about ten: dark curly hair with a thin **gold circlet** and a lilac stone, a **golden-amber Asgardian tunic with lilac trim** and a gold belt, brown leggings, boots and bracers, and a short **lilac cape** with a gold hem. Her eyes glow violet while the laser fires. |
-| **Thor: Love and Thunder** | `film` | (3.43) Love as in the film: dark hair parted in the middle and tied back, war paint through her eyes, a torn purple denim vest over a green zipped hoodie, a striped shirt with a green pendant, dark dotted leggings and brown boots with fur. A new Love starts in this look. |
+| **Thor: Love and Thunder** | `film` | (3.43) Love as in the film: dark hair parted in the middle and tied back, warm brown eyes with a little paint under them (a softer face without a mouth since 3.44), a torn purple denim vest over a green zipped hoodie, a striped shirt with a green pendant, dark dotted leggings and brown boots with fur. A new Love starts in this look. |
 | **Your own skin** | `own` | Her powers in your own skin. |
 
 Press **H** to switch. See [Looks](Looks).
