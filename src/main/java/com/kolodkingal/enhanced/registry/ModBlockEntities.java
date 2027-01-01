@@ -109,6 +109,13 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("sentry_hologram",
                     () -> BlockEntityType.Builder.of(com.kolodkingal.enhanced.oxe.SentryHologramBlockEntity::new,
                     ModBlocks.SENTRY_HOLOGRAM.get()).build(null));
+    // ===== the Hologram Maker (3.46) =====
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegEntry<BlockEntityType<?>,
+            BlockEntityType<com.kolodkingal.enhanced.hologram.HologramMakerBlockEntity>> HOLOGRAM_MAKER =
+            BLOCK_ENTITIES.register("hologram_maker",
+                    () -> BlockEntityType.Builder.of(com.kolodkingal.enhanced.hologram.HologramMakerBlockEntity::new,
+                    ModBlocks.HOLOGRAM_MAKER.get()).build(null));
     // ===== eternity (3.8) =====
     @SuppressWarnings("DataFlowIssue")
     public static final RegEntry<BlockEntityType<?>,

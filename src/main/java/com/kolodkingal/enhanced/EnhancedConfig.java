@@ -545,6 +545,8 @@ public final class EnhancedConfig {
         com.kolodkingal.enhanced.config.SpeedConfig.define(BUILDER);
         // 3.3.1: the Mutant Cure (section [mutant_cure]).
         com.kolodkingal.enhanced.config.CureConfig.define(BUILDER);
+        // 3.46: the Hologram Maker (section [hologram]).
+        com.kolodkingal.enhanced.config.HologramConfig.define(BUILDER);
         // 3.5 (Asgard): the skeleton defines every option of the realm and its gods; the lanes read them.
         com.kolodkingal.enhanced.config.BifrostConfig.define(BUILDER);
         com.kolodkingal.enhanced.config.AsgardConfig.define(BUILDER);

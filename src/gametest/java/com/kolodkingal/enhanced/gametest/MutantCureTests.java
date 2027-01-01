@@ -36,8 +36,8 @@ import static com.kolodkingal.enhanced.gametest.TestKit.check;
 
 /**
  * The Mutant Cure (3.3.1): it takes every hero's power away and leaves nothing of it behind (as an operator's {@code
- * power set none}), it is used up only when it cures, it turns away someone with no power, it works on another player
- * only for an operator or with PvP on and within reach, it can be switched off, and its recipe. The switched-off test has
+ * power set none}), it is used up only when it cures, it turns away someone with no power, it never works on
+ * another player (3.46), it can be switched off, and its recipe. The switched-off test has
  * a batch of its own (it changes a setting).
  */
 public final class MutantCureTests {
@@ -148,55 +148,30 @@ public final class MutantCureTests {
         helper.succeed();
     }
 
+    /** (3.46) Never on somebody else, not with PvP on and not by an operator: nothing happens to either of them. */
     @EnhancedTest(template = ARENA, batch = BATCH)
-    public static void anotherPlayerOnlyByAnOperatorOrWithPvpAndWithinReach(GameTestHelper helper) {
+    public static void theCureWorksOnlyOnYourself(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);
-        ServerPlayer doctor = f.player(5.5, FLOOR, 5.5);
+        ServerPlayer doctor = f.player(5.5, FLOOR, 5.5, Power.WOLVERINE);
         ServerPlayer hero = f.player(7.5, FLOOR, 5.5, Power.MAGNETO);
         ItemStack cure = hold(doctor, 3);
-
-        // PvP off, no operator: refused, nothing used up.
-        f.pvp(false);
-        TestKit.sentPackets(doctor);
-        InteractionResult refused = cure.interactLivingEntity(doctor, hero, InteractionHand.MAIN_HAND);
-        check(refused == InteractionResult.CONSUME && !doctor.isUsingItem(), "refused: no hold");
-        check("message.enhanced.mutant_cure.not_allowed".equals(lastActionBarKey(doctor)), "he is told only an operator or PvP");
-        check(Powers.power(hero) == Power.MAGNETO && cure.getCount() == 3, "still Magneto, nothing used up");
-
-        // PvP on: the hold begins on him, and its end cures him, not the one who holds it.
-        f.pvp(true);
-        cure.interactLivingEntity(doctor, hero, InteractionHand.MAIN_HAND);
-        check(doctor.isUsingItem(), "the hold begins on the other player");
-        cure.finishUsingItem(helper.getLevel(), doctor);
-        doctor.stopUsingItem();
-        check(Powers.power(hero) == Power.NONE, "the other player is cured");
-        check(cure.getCount() == 2, "one cure is used up");
-        check("message.enhanced.mutant_cure.cured_other".equals(lastActionBarKey(doctor)), "the one who held it is told");
-
-        // A player with no power: nothing to cure (right after the cure, right-click still held, it says nothing more).
-        TestKit.sentPackets(doctor);
-        cure.interactLivingEntity(doctor, hero, InteractionHand.MAIN_HAND);
-        check(!doctor.isUsingItem() && lastActionBarKey(doctor) == null, "no power: no hold, and the cure's message stays");
-
-        // Out of reach at the end: nothing happens.
-        ServerPlayer runner = f.player(7.5, FLOOR, 7.5, Power.QUICKSILVER);
-        cure.interactLivingEntity(doctor, runner, InteractionHand.MAIN_HAND);
-        runner.teleportTo(runner.getX() + 8.0, runner.getY(), runner.getZ());
-        cure.finishUsingItem(helper.getLevel(), doctor);
-        doctor.stopUsingItem();
-        check(Powers.power(runner) == Power.QUICKSILVER && cure.getCount() == 2, "too far: still Quicksilver, nothing used up");
-        check("message.enhanced.mutant_cure.too_far".equals(lastActionBarKey(doctor)), "he is told it did not go in");
-
-        // An operator may, PvP off.
-        f.pvp(false);
         var ops = helper.getLevel().getServer().getPlayerList().getOps();
-        ops.add(new ServerOpListEntry(doctor.getGameProfile(), 2, false));
         f.onClose(() -> ops.remove(doctor.getGameProfile()));
-        ServerPlayer witch = f.player(5.5, FLOOR, 7.5, Power.SCARLET_WITCH);
-        cure.interactLivingEntity(doctor, witch, InteractionHand.MAIN_HAND);
-        cure.finishUsingItem(helper.getLevel(), doctor);
-        doctor.stopUsingItem();
-        check(Powers.power(witch) == Power.NONE && cure.getCount() == 1, "an operator cures another player with PvP off");
+        for (int i = 0; i < 3; i++) {
+            f.pvp(i > 0);
+            if (i == 2) {
+                ops.add(new ServerOpListEntry(doctor.getGameProfile(), 2, false));
+            }
+            TestKit.sentPackets(doctor);
+            InteractionResult refused = cure.interactLivingEntity(doctor, hero, InteractionHand.MAIN_HAND);
+            check(refused == InteractionResult.CONSUME && !doctor.isUsingItem(), "no hold begins on another player: " + refused);
+            check("message.enhanced.mutant_cure.only_yourself".equals(lastActionBarKey(doctor)), "he is told it works only on himself");
+            check(Powers.power(hero) == Power.MAGNETO && Powers.power(doctor) == Power.WOLVERINE && cure.getCount() == 3,
+                    "both keep their powers, nothing is used up");
+        }
+        injectSelf(helper, doctor, cure);
+        check(Powers.power(doctor) == Power.NONE && Powers.power(hero) == Power.MAGNETO && cure.getCount() == 2,
+                "held on himself, it cures him and nobody else");
         helper.succeed();
     }
 
@@ -225,13 +200,6 @@ public final class MutantCureTests {
         injectSelf(helper, hero, cure);
         check(Powers.power(hero) == Power.SPIDER_MAN && cure.getCount() == 1, "switched off: nothing happens, nothing used up");
         check("message.enhanced.mutant_cure.disabled".equals(lastActionBarKey(hero)), "he is told it does not work here");
-        f.config(CureConfig.ON_OTHERS, false);
-        f.config(CureConfig.ENABLED, true);
-        f.pvp(true);
-        ServerPlayer other = f.player(7.5, FLOOR, 5.5);
-        ItemStack its = hold(other, 1);
-        its.interactLivingEntity(other, hero, InteractionHand.MAIN_HAND);
-        check(!other.isUsingItem() && Powers.power(hero) == Power.SPIDER_MAN, "onOthers off: not on another player, even with PvP");
         helper.succeed();
     }
 

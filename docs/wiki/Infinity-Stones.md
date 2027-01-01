@@ -79,6 +79,8 @@ The vessels let other heroes, and players with no power, use three of the stones
 
 Someone has to hold the Time Stone to craft the Eye, so a god, the Scarlet Witch, the Phoenix or a sorcerer makes it, and can give it to a friend with no power. The Eye shares the Time Stone's cooldown: its sweep on the hotbar shows when it is ready again.
 
+**To show a stone** (3.46), put it in a [Tech Case](Items-and-Crafting#tech-case-346): right-click the empty case with it. Anyone can take it out again.
+
 ## What each stone does
 
 ![The Space Stone in the inventory](images/113-ultron-inventory-space-stone.png)

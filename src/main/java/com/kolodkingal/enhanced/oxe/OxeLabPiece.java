@@ -58,6 +58,8 @@ public class OxeLabPiece extends StructurePiece {
     private static final int SET_BACK = 7;
     /** Where the serum's case stands, seen from the origin. */
     static final BlockPos CASE = new BlockPos(0, floorY(TOP) + 1, -2);
+    /** Where the case of the Hologram Maker stands (3.46), on the floor by the back wall. */
+    static final BlockPos MAKER = new BlockPos(0, floorY(TOP), -5);
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     private static final BlockState WHITE = Blocks.WHITE_CONCRETE.defaultBlockState();
@@ -648,6 +650,13 @@ public class OxeLabPiece extends StructurePiece {
         BlockPos at = o.offset(CASE);
         if (box.isInside(at) && level.getBlockEntity(at) instanceof TechCaseBlockEntity shown) {
             shown.setShown(new ItemStack(ModItems.SENTRY_SERUM.get()), TechCaseBlockEntity.Rule.ONCE);
+        }
+        // (3.46) behind it, the projector itself: a Hologram Maker for everyone who comes
+        set(MAKER.getX(), MAKER.getY(), MAKER.getZ(), ModBlocks.TECH_CASE.get().defaultBlockState()
+                .setValue(TechCaseBlock.FACING, Direction.SOUTH).setValue(TechCaseBlock.GENERATED, true));
+        BlockPos maker = o.offset(MAKER);
+        if (box.isInside(maker) && level.getBlockEntity(maker) instanceof TechCaseBlockEntity shown) {
+            shown.setShown(new ItemStack(ModItems.HOLOGRAM_MAKER.get()), TechCaseBlockEntity.Rule.ANYONE);
         }
         int n = 0;
         for (int x : new int[] {-10, -5, 5, 10}) {

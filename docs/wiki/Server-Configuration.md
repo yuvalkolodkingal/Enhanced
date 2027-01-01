@@ -1066,7 +1066,14 @@ Section `[mutant_cure]` (3.3.1). The injector that takes a hero's power away for
 |---|---|---|---|
 | `mutant_cure.enabled` | `true` | `true` or `false` | Whether the Mutant Cure works (false: using it does nothing and nothing is used up). |
 | `mutant_cure.holdTicks` | `40` | 1 to 600 | How long (ticks) right-click is held to inject the Mutant Cure (40 = 2 seconds). |
-| `mutant_cure.onOthers` | `true` | `true` or `false` | Whether a player may inject another player (right-click on them and hold): an operator always,  anyone else only while PvP is on. False: only on yourself. |
+
+## Holograms
+
+Section `[hologram]` (3.46). What players may show with the [Hologram Maker](Holograms).
+
+| Option | Default | Allowed values | Meaning |
+|---|---|---|---|
+| `hologram.ownPictures` | `true` | `true` or `false` | Whether players may show pictures of their own (an SVG, a painting, a banner). False: only heroes and the ready-made symbols. |
 
 ## Asgard
 

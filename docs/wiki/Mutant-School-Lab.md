@@ -65,7 +65,7 @@ The lift takes only you: not a pet, and not while you ride a horse; mobs never r
 
 Hank's white bench in the medical bay. **Right-click it with a glass bottle**: it fills it with **one Mutant Cure** (the bottle is used). Each player gets one every **60 seconds** ("The station is still mixing. Come back in 42 seconds."). With anything else in your hand it tells you what the Cure does: "The Mutant Cure takes a power away for good. Bring a glass bottle to fill one."
 
-**The Mutant Cure** (since 3.3.1) is an injector: **hold right-click for 2 seconds** and your power is gone for good, as an operator's `/enhanced power set <player> none` does. On another player: right-click him and hold, as an operator, or anyone while PvP is on. It can also be crafted (a glass bottle, a milk bucket, an echo shard and an iron nugget, any order). See [Items and Crafting](Items-and-Crafting#mutant-cure-331). A hero who wants to be [Wolverine](Wolverine) needs it first: the adamantium is refused to anyone who already has a power.
+**The Mutant Cure** (since 3.3.1) is an injector: **hold right-click for 2 seconds** and your power is gone for good, as an operator's `/enhanced power set <player> none` does. It works only on yourself (since 3.46). It can also be crafted (a glass bottle, a milk bucket, an echo shard and an iron nugget, any order). See [Items and Crafting](Items-and-Crafting#mutant-cure-331). A hero who wants to be [Wolverine](Wolverine) needs it first: the adamantium is refused to anyone who already has a power.
 
 ## The Weapon X rack and pod
 
