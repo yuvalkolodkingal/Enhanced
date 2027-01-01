@@ -2986,6 +2986,10 @@ public final class MindTour {
         int[][] looks = {{0, 0xE53935, 0x43A047, 0xD81B60}, {1, 0x8E24AA, 0x00ACC1, 0xFDD835}, {2, 0xFB8C00, 0xFFFFFF, 0x3FA9F5},
                 {3, 0x00ACC1, 0xE53935, 0xA5E887}};
         String[] names = {"normal", "nether", "end", "asgard"};
+        if (Boolean.getBoolean("enhanced.mindtour.edit")) {
+            editWorlds();
+            return;
+        }
         for (int[] look : looks) {
             int style = look[0];
             server(p -> {
@@ -3033,6 +3037,55 @@ public final class MindTour {
                 client(() -> Minecraft.getInstance().setScreen(null), 2);
             }
         }
+        client(() -> Minecraft.getInstance().stop(), 40);
+    }
+
+    /** (3.47) -Denhanced.mindtour.edit=true: a universe is edited while she stands in it, by clicks, and seen before and after. */
+    private static void editWorlds() {
+        server(p -> {
+            String[] names = {"Old garden", "Wundagore", "Red rocks", "Islands", "Golden city", "Plains", "Night", "Westview"};
+            int[] skies = {0x78A7FF, 0x8E24AA, 0xE53935, 0xFB8C00, 0x3FA9F5, 0xA5E887, 0x212121, 0x78A7FF};
+            com.kolodkingal.enhanced.multiverse.made.MadeUniverses.Made made = null;
+            for (int i = 0; i < names.length; i++) {
+                made = com.kolodkingal.enhanced.multiverse.made.MadeUniverses.add(p, com.kolodkingal.enhanced.multiverse.made.UniverseRules.DEFAULT
+                        .withName(names[i]).withStyle(i == names.length - 1 ? 0 : i % 4).withColours(skies[i], 0xFFF4C8, 0xDDE6F5));
+            }
+            var arrival = com.kolodkingal.enhanced.multiverse.UniverseTravel.arrival(p, made.universe());
+            p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack().withSuppressedOutput(), "time set 1500");
+            p.teleportTo(arrival.level(), arrival.spot().x, arrival.spot().y, arrival.spot().z, -90.0F, 0.0F);
+        }, 200);
+        shot("e1_before", 4);
+        chaosScreen("e2_screen");
+        press("screen.enhanced.my_universes.open");
+        shot("e3_list", 4);
+        client(() -> {
+            var screen = Minecraft.getInstance().screen;
+            double x = Math.max(8, screen.width / 2 - 270) + 20.0;
+            screen.mouseClicked(x, 60.0, 0);
+        }, 5);
+        shot("e4_edit", 4);
+        press("screen.enhanced.universe_maker.gravity.on");
+        press("screen.enhanced.universe_maker.page.sky");
+        client(() -> {
+            var screen = Minecraft.getInstance().screen;
+            double x = Math.max(8, screen.width / 2 - 270) + 8 * 18 + 5.0;
+            screen.mouseClicked(x, 72.0, 0);
+        }, 5);
+        shot("e5_sky", 4);
+        press("screen.enhanced.universe_maker.save");
+        client(() -> { }, 40);
+        shot("e6_after", 4);
+        client(() -> com.kolodkingal.enhanced.client.screen.MyUniversesScreen.open(), 5);
+        client(() -> {
+            var screen = Minecraft.getInstance().screen;
+            double x = Math.max(8, screen.width / 2 - 270) + 20.0;
+            screen.mouseClicked(x, 60.0, 0);
+        }, 5);
+        press("screen.enhanced.universe_maker.style.nether");
+        shot("e7_other_land", 4);
+        press("screen.enhanced.universe_maker.save");
+        client(() -> { }, 200);
+        shot("e8_portal", 4);
         client(() -> Minecraft.getInstance().stop(), 40);
     }
 

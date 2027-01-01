@@ -15,10 +15,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
@@ -33,7 +35,8 @@ import java.util.List;
  * name in the box under the windows and pressing Enter (3.19.1) sends {@link UniverseNamePayload}, the universe those
  * words make. The server checks again. The title says how one travels (the Darkhold's Dream Walking, the Sling Ring,
  * Reed Richards' bridge). (3.38) For Wanda and Billy the universes they made are here too, and a last window that makes a
- * new one ({@link UniverseMakerScreen}).
+ * new one ({@link UniverseMakerScreen}). (3.47) A pencil on a window of their own opens its rules to change them, and a button
+ * beside the name's box shows all they made ({@link MyUniversesScreen}).
  */
 public class UniverseScreen extends Screen {
     /** The multiverse's blue, for the frames. */
@@ -127,9 +130,18 @@ public class UniverseScreen extends Screen {
         // (3.38) in a universe of one's own, beside the box: whom to call into it
         Component summon = Component.translatable("screen.enhanced.summon.open");
         int button = maker && mc.player != null && MadeUniverses.inOwn(mc.player) ? font.width(summon) + 14 : 0;
-        int boxWidth = Math.min(220, width - 40 - button);
+        // (3.47) and the universes one made, to edit them
+        Component edit = Component.translatable("screen.enhanced.my_universes.open");
+        int list = maker && mc.player != null && !MadeUniverses.of(mc.player.getUUID(), true).isEmpty() ? font.width(edit) + 20 : 0;
+        // (a small window has no room for both at their size: their words shrink, and the box stays wide enough to type in)
+        int room = Math.max(80, width - 40 - 110);
+        if (button + list > room) {
+            button = button * room / (button + list);
+            list = Math.min(list, room - button);
+        }
+        int boxWidth = Math.min(220, width - 40 - button - list);
         int boxTop = top(columns() * (rows() - 1)) + windowHeight() + LABEL_SPACE + 2;
-        nameBox = new EditBox(font, (width - boxWidth - button) / 2, Math.min(height - 34, boxTop), boxWidth, 18,
+        nameBox = new EditBox(font, (width - boxWidth - button - list) / 2, Math.min(height - 34, boxTop), boxWidth, 18,
                 Component.translatable("screen.enhanced.multiverse.name"));
         nameBox.setMaxLength(UniverseNamePayload.MAX);
         nameBox.setHint(Component.translatable("screen.enhanced.multiverse.name_hint").withStyle(ChatFormatting.DARK_GRAY));
@@ -139,6 +151,38 @@ public class UniverseScreen extends Screen {
         if (button > 0) {
             addRenderableWidget(new CreatorUi.BigButton(nameBox.getX() + boxWidth + 4, nameBox.getY(), button - 4, 18, summon, null, 0xD8A6FF,
                     SummonScreen::open));
+        }
+        if (list > 0) {
+            addRenderableWidget(new CreatorUi.BigButton(nameBox.getX() + boxWidth + button + 4, nameBox.getY(), list - 4, 18, edit, null, 0xFFE08A,
+                    MyUniversesScreen::open));
+        }
+    }
+
+    /** (3.47) The side of the pencil in the corner of a window of one's own. */
+    private static final int PENCIL = 13;
+
+    /** (3.47) The universe of that window, if the player made it (and can edit it), or null. */
+    @Nullable
+    private MadeUniverses.Made own(int index) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (!maker || makes(index) || player == null) {
+            return null;
+        }
+        MadeUniverses.Made made = MadeUniverses.of(realms.get(index).universe(), true);
+        return made != null && made.owner().equals(player.getUUID()) ? made : null;
+    }
+
+    private boolean onPencil(int index, double mouseX, double mouseY) {
+        int x = left(index) + windowWidth() - PENCIL;
+        int y = top(index);
+        return mouseX >= x && mouseX < x + PENCIL && mouseY >= y && mouseY < y + PENCIL;
+    }
+
+    private static void pencil(GuiGraphics g, int x, int y, boolean lit) {
+        g.fill(x, y, x + PENCIL, y + PENCIL, lit ? 0xFFFFE08A : 0xD0101824);
+        int wood = lit ? 0xFF101824 : 0xFFFFE08A;
+        for (int i = 0; i < 6; i++) {
+            g.fill(x + 3 + i, y + 8 - i, x + 5 + i, y + 10 - i, i == 0 ? lit ? 0xFF7A4A10 : 0xFFFFFFFF : wood);
         }
     }
 
@@ -176,6 +220,7 @@ public class UniverseScreen extends Screen {
         hovered = at(mouseX, mouseY);
         g.drawCenteredString(font, title.copy().withStyle(ChatFormatting.BOLD), width / 2, Math.max(4, top(0) - 18),
                 PALE);
+        Component tip = null;
         for (int i = 0; i < count(); i++) {
             UniverseScreenPayload.UniverseOption realm = makes(i) ? NEW : realms.get(i);
             int x = left(i);
@@ -198,6 +243,13 @@ public class UniverseScreen extends Screen {
                 g.fill(x, y, x + w, y + h, 0xA0101018);
             } else if (hover) {
                 g.fill(x, y, x + w, y + h, 0x2050B0FF);
+            }
+            if (own(i) != null) {
+                boolean lit = onPencil(i, mouseX, mouseY);
+                pencil(g, x + w - PENCIL, y, lit);
+                if (lit) {
+                    tip = Component.translatable("screen.enhanced.my_universes.edit", MadeUniverses.name(realm.universe()));
+                }
             }
             Component label = switch (realm.universe()) {
                 case Multiverse.GAMMA -> Component.translatable("screen.enhanced.multiverse.gamma");
@@ -230,6 +282,9 @@ public class UniverseScreen extends Screen {
         }
         g.drawCenteredString(font, Component.translatable("screen.enhanced.multiverse.hint"), width / 2,
                 Math.min(height - 12, nameBox.getY() + 24), 0x8AA0C0);
+        if (tip != null) {
+            g.renderTooltip(font, tip, mouseX, mouseY);
+        }
     }
 
     /** (3.38) The window of a universe that is not made yet. */
@@ -515,6 +570,11 @@ public class UniverseScreen extends Screen {
             return super.mouseClicked(mouseX, mouseY, button);
         }
         int index = at(mouseX, mouseY);
+        MadeUniverses.Made own = button == 0 && index >= 0 && onPencil(index, mouseX, mouseY) ? own(index) : null;
+        if (own != null) {
+            UniverseMakerScreen.edit(own);
+            return true;
+        }
         if (button == 0 && index >= 0 && allowed(index)) {
             choose(index);
             return true;

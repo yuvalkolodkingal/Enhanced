@@ -70,6 +70,12 @@ Its title on the screen says what it is best known for: "What If... the World We
 
 **Create World** makes it and opens a pair of portals: one before you, one there. Anyone can cross. Your six newest universes stand on your Multiverse screen; an older one, or a friend's, opens when you type its name. One player can make 50.
 
+(3.47) **Changing it later:** press **Edit universes** beside the name box on the Multiverse screen and click one of your universes, or click the pencil on its window. The same pages open. Change anything, its name too, and press **Save changes**. Only its maker can.
+
+* Gravity, monsters, animals, colors and the name change at once, for everyone there. Animals and monsters you leave out disappear, except pets, ones with a name and characters you summoned.
+* **Resources:** plants and herds follow the new number at once. Ores, flowers and forests follow it only in places nobody has visited yet.
+* **Style:** each style is its own land. If you are inside, a portal opens to the new one. What you built stays in the old land, and is there again when you choose that style again.
+
 **In a universe you made** you hit twice as hard and take half the damage, and there is no limit on your power over matter: Build Magic has no block limit, no waiting and no forbidden blocks (Billy has them elsewhere), and their telekinesis tears out any block that can be broken at all, obsidian too, from 64 blocks away.
 
 **Summoning:** in your own universe, look straight **up** with an empty grip and press **Sneak + V** (or press *Summon characters* on the Multiverse screen). Choose whom to call, one or four at a time, and they come where you look: Professor X, Heimdall, Odin, Frigga, Sif, Valkyrie, the Warriors Three, Einherjar, the people of Asgard, of Hydra's world, of the zombies', the Gamma Bomb's and Ultron's, the Fantastic Four, Agatha, Latverians, villagers and more. Up to 60 can be near you. *Send everyone away* makes all of them leave.

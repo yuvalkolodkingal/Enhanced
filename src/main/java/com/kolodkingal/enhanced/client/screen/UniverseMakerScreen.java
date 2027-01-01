@@ -2,7 +2,9 @@ package com.kolodkingal.enhanced.client.screen;
 
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.client.custom.CreatorUi;
+import com.kolodkingal.enhanced.multiverse.made.MadeUniverses;
 import com.kolodkingal.enhanced.multiverse.made.UniverseRules;
+import com.kolodkingal.enhanced.network.EditUniversePayload;
 import com.kolodkingal.enhanced.network.MakeUniversePayload;
 import com.kolodkingal.enhanced.platform.net.Net;
 import com.kolodkingal.enhanced.registry.ModBlocks;
@@ -22,6 +24,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +33,8 @@ import java.util.Locale;
 /**
  * The rules of a new universe (3.38), opened from the Multiverse screen by Wanda or Billy: three pages (the rules, the
  * colours of the sky, the creatures) beside a picture of the universe as it will be, and "Create World", which sends the
- * rules to the server ({@link MakeUniversePayload}): it makes the universe and opens a portal to it.
+ * rules to the server ({@link MakeUniversePayload}): it makes the universe and opens a portal to it. (3.47) The same pages
+ * edit a universe the player made before ({@link #edit}): then the button saves its new rules ({@link EditUniversePayload}).
  */
 public class UniverseMakerScreen extends Screen {
     private enum Page {
@@ -46,8 +50,13 @@ public class UniverseMakerScreen extends Screen {
     private static final int[] PALETTE = {0x78A7FF, 0x3FA9F5, 0x1E3A8A, 0x00ACC1, 0x43A047, 0xA5E887, 0xFDD835, 0xFB8C00, 0xE53935,
             0x7A0C0C, 0xD81B60, 0xFF9ED2, 0x8E24AA, 0x3A1A6E, 0xFFFFFF, 0x9E9E9E, 0x212121, 0xFFF4C8};
 
-    /** What the player chose last, kept while the game runs: a closed screen forgets nothing. */
-    private static UniverseRules rules = UniverseRules.DEFAULT;
+    /** What the player chose last for a new universe, kept while the game runs: a closed screen forgets nothing. */
+    private static UniverseRules draft = UniverseRules.DEFAULT;
+
+    private UniverseRules rules;
+    /** (3.47) The universe being edited, or null for a new one. */
+    @Nullable
+    private final MadeUniverses.Made edited;
 
     private Page page = Page.RULES;
     /** Which colour the sky page paints: the sky (0), the sun (1), the moon (2). */
@@ -57,12 +66,20 @@ public class UniverseMakerScreen extends Screen {
     private final List<EntityType<?>> kinds = new ArrayList<>();
     private CreatureGrid grid;
 
-    public UniverseMakerScreen() {
-        super(Component.translatable("screen.enhanced.universe_maker.title"));
+    private UniverseMakerScreen(@Nullable MadeUniverses.Made edited) {
+        super(edited == null ? Component.translatable("screen.enhanced.universe_maker.title")
+                : Component.translatable("screen.enhanced.universe_maker.edit_title", edited.rules().name()));
+        this.edited = edited;
+        this.rules = edited == null ? draft : edited.rules();
     }
 
     public static void open() {
-        Minecraft.getInstance().setScreen(new UniverseMakerScreen());
+        Minecraft.getInstance().setScreen(new UniverseMakerScreen(null));
+    }
+
+    /** (3.47) The rules of a universe the player made, to change them. */
+    public static void edit(MadeUniverses.Made universe) {
+        Minecraft.getInstance().setScreen(new UniverseMakerScreen(universe));
     }
 
     @Override
@@ -70,8 +87,11 @@ public class UniverseMakerScreen extends Screen {
         return false;
     }
 
-    private static void set(UniverseRules now) {
+    private void set(UniverseRules now) {
         rules = now;
+        if (edited == null) {
+            draft = now;
+        }
     }
 
     // ---- layout ----
@@ -112,7 +132,8 @@ public class UniverseMakerScreen extends Screen {
         int foot = height - FOOT + 4;
         int make = Math.min(180, (right() - x) * 55 / 100);
         addRenderableWidget(new CreatorUi.BigButton(right() - make, foot, make, 20,
-                Component.translatable("screen.enhanced.universe_maker.create"), null, GOOD, this::create)
+                Component.translatable(edited == null ? "screen.enhanced.universe_maker.create" : "screen.enhanced.universe_maker.save"),
+                null, GOOD, this::done)
                 .icon(new ItemStack(Items.END_CRYSTAL)));
         addRenderableWidget(new CreatorUi.BigButton(x, foot, Math.min(90, (right() - x) / 4), 20,
                 Component.translatable("screen.enhanced.universe_maker.back"), null, 0xB0B0B0, this::onClose));
@@ -306,8 +327,16 @@ public class UniverseMakerScreen extends Screen {
 
     // ---- done ----
 
-    private void create() {
+    private void done() {
         Minecraft mc = Minecraft.getInstance();
+        if (edited != null) {
+            if (!rules.equals(edited.rules())) {
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.SPACE_STONE.get(), 0.7F, 0.8F));
+                Net.sendToServer(new EditUniversePayload(edited.universe(), rules.sane()));
+            }
+            onClose();
+            return;
+        }
         mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.SPACE_STONE.get(), 0.7F, 0.8F));
         Net.sendToServer(new MakeUniversePayload(rules.sane()));
         // (the next one starts from the same choices, but it is another universe: another name)
@@ -347,13 +376,17 @@ public class UniverseMakerScreen extends Screen {
         UniversePicture.draw(g, rules, x, TOP, w, h, time);
         g.disableScissor();
         int y = TOP + h + 6;
+        // (3.47) what an edit does to the land there is already, as soon as one of these is changed
+        boolean land = edited != null && page == Page.RULES && rules.style() != edited.rules().style();
+        boolean riches = edited != null && page == Page.RULES && !land && rules.resources() != edited.rules().resources();
         Component about = Component.translatable(page == Page.SKY ? "screen.enhanced.universe_maker.sky_hint"
-                : "screen.enhanced.universe_maker.power_hint");
+                : land ? "screen.enhanced.universe_maker.land_hint" : riches ? "screen.enhanced.universe_maker.riches_hint"
+                : edited != null ? "screen.enhanced.universe_maker.edit_hint" : "screen.enhanced.universe_maker.power_hint");
         for (FormattedCharSequence line : font.split(about, w)) {
             if (y > height - FOOT - 9) {
                 break;
             }
-            g.drawString(font, line, x, y, 0xC0D0E8, true);
+            g.drawString(font, line, x, y, land || riches ? 0xFFE08A : 0xC0D0E8, true);
             y += 10;
         }
     }

@@ -1,6 +1,7 @@
 package com.kolodkingal.enhanced.multiverse.made;
 
 import com.kolodkingal.enhanced.Enhanced;
+import com.kolodkingal.enhanced.multiverse.Multiverse;
 import com.kolodkingal.enhanced.multiverse.MultiverseEvents;
 import com.kolodkingal.enhanced.platform.event.ItemTossEvent;
 import com.kolodkingal.enhanced.platform.event.PlayerEvent;
@@ -10,7 +11,9 @@ import com.kolodkingal.enhanced.platform.event.Subscriber;
 import com.kolodkingal.enhanced.platform.net.Net;
 import com.kolodkingal.enhanced.stones.SpaceRealms;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -140,6 +143,32 @@ public final class MadeLife {
             falls(entity);
         }
         return false;
+    }
+
+    /**
+     * (3.47) The maker changed the rules of a universe: who and what is there now lives by them at once. (What is asleep in
+     * chunks nobody is near does as it wakes: it joins its level anew.)
+     */
+    public static void changed(MinecraftServer server, int universe) {
+        for (ResourceKey<Level> key : MadeUniverses.KEYS) {
+            ServerLevel level = server.getLevel(key);
+            if (level == null) {
+                continue;
+            }
+            List<Entity> there = new ArrayList<>();
+            for (Entity entity : level.getAllEntities()) {
+                if (Multiverse.universeAt(level, entity.blockPosition()) == universe) {
+                    there.add(entity);
+                }
+            }
+            for (Entity entity : there) {
+                if (entity instanceof ServerPlayer player) {
+                    physics(player, MadeUniverses.rulesAt(player));
+                } else if (joins(entity, level)) {
+                    entity.discard();
+                }
+            }
+        }
     }
 
     /**
