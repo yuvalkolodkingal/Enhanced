@@ -1124,8 +1124,10 @@ public final class MindTour {
             mc.options.hideGui = true;
             mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
             mc.options.guiScale().set(3);
+            //#if <26.3
             mc.getWindow().setWindowed(1600, 900);
             mc.resizeDisplay();
+            //#endif
         }, 20);
         server(p -> {
             ServerLevel level = p.serverLevel();
@@ -1157,7 +1159,10 @@ public final class MindTour {
         String[] times = {"night", "day"};
         for (int i = 0; i < 2; i++) {
             int time = i == 0 ? 14500 : 5000;
-            server(p -> p.serverLevel().setDayTime(time), 20);
+            server(p -> {
+                ServerLevel level = p.serverLevel();
+                level.setDayTime(time);
+            }, 20);
             hologramView(o, "h0" + i + "_all_" + times[i], 0, 4.0, -7, 0, 2, 8);
             hologramView(o, "h1" + i + "_front_" + times[i], -3, 0.3, -1.5, -3, 1.2, 4);
             hologramView(o, "h2" + i + "_big_" + times[i], 0, 3, 10.5, 0, 4, 17);
