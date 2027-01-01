@@ -75,6 +75,16 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.47.0
+
+Nothing changed in the network: 3.47.0 and 3.46.0 can play together (network protocol 72).
+
+* **[Shader packs](docs/wiki/FAQ.md#does-it-work-with-shader-packs).** With Iris and a shader pack, the heroes' beams, shields, domes and lightning are drawn on 1.21.1, 1.21.4, 1.21.11 and 26.3. On 1.21.11 and 26.3 a pack left most of them out before.
+* **No shadows of light.** Shields and beams no longer throw shadows on the ground under a pack.
+* **Thermal vision under a pack** shows warm bodies in the right colors and keeps the cold world dark.
+* **Skies.** Asgard, the Nexus and Eternity keep their own skies under a pack, and the Nexus and Eternity stay in space.
+* **Build Magic's preview on 1.21.11** is back. It could not be seen there, with or without a pack.
+
 ## What's new in 3.46.0
 
 The server and every player need 3.46.0 (network protocol 72).

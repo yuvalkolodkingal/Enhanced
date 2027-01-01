@@ -1,6 +1,7 @@
 package com.kolodkingal.enhanced.client.nexus;
 
 import com.kolodkingal.enhanced.Enhanced;
+import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -89,6 +90,7 @@ public class NexusSkyEffects extends DimensionSpecialEffects {
         PoseStack pose = new PoseStack();
         pose.mulPose(modelViewMatrix);
         FogRenderer.setupNoFog();
+        ShaderPacks.ownSky(true);
         RenderSystem.depthMask(false);
         drawDome(pose.last().pose());
 
@@ -117,6 +119,7 @@ public class NexusSkyEffects extends DimensionSpecialEffects {
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
         RenderSystem.depthMask(true);
+        ShaderPacks.ownSky(false);
         setupFog.run();
         return true;
     }
@@ -143,14 +146,8 @@ public class NexusSkyEffects extends DimensionSpecialEffects {
         vertex(b, m, -r, -r, r, BELOW);
         float[][] sides = {{-r, -r, r, -r}, {r, -r, r, r}, {r, r, -r, r}, {-r, r, -r, -r}};
         for (float[] s : sides) {
-            vertex(b, m, s[0], 0, s[1], HORIZON);
-            vertex(b, m, s[2], 0, s[3], HORIZON);
-            vertex(b, m, s[2], r, s[3], TOP);
-            vertex(b, m, s[0], r, s[1], TOP);
-            vertex(b, m, s[0], -r, s[1], BELOW);
-            vertex(b, m, s[2], -r, s[3], BELOW);
-            vertex(b, m, s[2], 0, s[3], HORIZON);
-            vertex(b, m, s[0], 0, s[1], HORIZON);
+            ShaderPacks.skyWall(b, m, s, 0, HORIZON, r, TOP);
+            ShaderPacks.skyWall(b, m, s, -r, BELOW, 0, HORIZON);
         }
         RenderSystem.disableCull();
         BufferUploader.drawWithShader(b.buildOrThrow());

@@ -84,16 +84,16 @@ public final class EnhancedRenderTypes {
     }
 
     private static final RenderPipeline GHOST_TRANSLUCENT = ShaderPacks.assign(ghostPipeline("build_ghost")
-            .withBlend(BlendFunction.TRANSLUCENT).withDepthWrite(false).build(), ShaderPacks.TEXTURED);
+            .withBlend(BlendFunction.TRANSLUCENT).withDepthWrite(false).build(), ShaderPacks.GHOST);
     private static final RenderPipeline GHOST_ADDITIVE = ShaderPacks.assign(ghostPipeline("build_ghost_glow")
-            .withBlend(BlendFunction.LIGHTNING).withDepthWrite(false).build(), ShaderPacks.TEXTURED);
+            .withBlend(BlendFunction.LIGHTNING).withDepthWrite(false).build(), ShaderPacks.GHOST);
 
     public static final RenderType BUILD_GHOST = ghost("enhanced_build_ghost", GHOST_TRANSLUCENT,
             TextureAtlas.LOCATION_BLOCKS, true);
 
     public static final RenderType BUILD_GHOST_DEPTH = ghost("enhanced_build_ghost_depth",
             ShaderPacks.assign(ghostPipeline("build_ghost_depth").withoutBlend().withColorWrite(false).withDepthWrite(true)
-                    .build(), ShaderPacks.TEXTURED),
+                    .build(), ShaderPacks.GHOST),
             TextureAtlas.LOCATION_BLOCKS, false);
 
     private static final Identifier WHITE = Enhanced.id("textures/misc/white.png");

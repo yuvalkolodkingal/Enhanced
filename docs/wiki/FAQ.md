@@ -780,6 +780,12 @@ It is meant to: his song keeps going for 2 seconds so it doesn't stutter when he
 
 Every Infinity Stone has a voice of its own. The Space Stone in the Tesseract and the Mind Stone in Loki's Scepter hum softly, to you and to everyone near you, for as long as the item is in a hand, and stop when you put it away. It is quiet on purpose. To turn it down, use the **Players** slider under *Options > Music & Sounds*. See [Items and Crafting](Items-and-Crafting).
 
+## Shader packs
+
+### Does it work with shader packs?
+
+Yes, since 3.47.0, on every Minecraft version of the mod. Install [Iris](https://modrinth.com/mod/iris) and [Sodium](https://modrinth.com/mod/sodium) for NeoForge, then pick a pack. We tested MakeUp - Ultra Fast 9.6c, Complementary Reimagined r5.10.1 and BSL 10.1.10. A pack decides how bright glowing things are, so a beam can look stronger or paler than without one, and it may draw its own clouds in front of a far dome. If something is missing with your pack, tell us the pack's name, its version and your Minecraft version.
+
 ## Servers
 
 ### Do players need the mod too?

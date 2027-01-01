@@ -2,6 +2,7 @@ package com.kolodkingal.enhanced.client.asgard;
 
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.asgard.AsgardSky;
+import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -86,6 +87,7 @@ public class AsgardSkyEffects extends DimensionSpecialEffects {
         PoseStack pose = new PoseStack();
         pose.mulPose(modelViewMatrix);
         FogRenderer.setupNoFog();
+        ShaderPacks.ownSky(true);
         RenderSystem.depthMask(false);
         drawDome(pose.last().pose(), time);
 
@@ -133,6 +135,7 @@ public class AsgardSkyEffects extends DimensionSpecialEffects {
 
         RenderSystem.disableBlend();
         RenderSystem.depthMask(true);
+        ShaderPacks.ownSky(false);
         setupFog.run();
         return true;
     }
@@ -155,14 +158,8 @@ public class AsgardSkyEffects extends DimensionSpecialEffects {
         vertex(b, m, -r, -r, r, below);
         float[][] sides = {{-r, -r, r, -r}, {r, -r, r, r}, {r, r, -r, r}, {-r, r, -r, -r}};
         for (float[] s : sides) {
-            vertex(b, m, s[0], 0, s[1], horizon);
-            vertex(b, m, s[2], 0, s[3], horizon);
-            vertex(b, m, s[2], r, s[3], top);
-            vertex(b, m, s[0], r, s[1], top);
-            vertex(b, m, s[0], -r, s[1], below);
-            vertex(b, m, s[2], -r, s[3], below);
-            vertex(b, m, s[2], 0, s[3], horizon);
-            vertex(b, m, s[0], 0, s[1], horizon);
+            ShaderPacks.skyWall(b, m, s, 0, horizon, r, top);
+            ShaderPacks.skyWall(b, m, s, -r, below, 0, horizon);
         }
         RenderSystem.disableCull();
         BufferUploader.drawWithShader(b.buildOrThrow());

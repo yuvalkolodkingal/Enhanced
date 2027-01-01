@@ -1,9 +1,13 @@
 package com.kolodkingal.enhanced.client.render;
 
 import com.kolodkingal.enhanced.Enhanced;
-
+import com.kolodkingal.enhanced.eternity.EternityRealm;
+import com.kolodkingal.enhanced.nexus.Nexus;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderType;
+import org.joml.Matrix4f;
 
 import java.lang.reflect.Method;
 import java.util.function.BooleanSupplier;
@@ -22,12 +26,14 @@ import java.util.function.BooleanSupplier;
  */
 public final class ShaderPacks {
     /**
-     * Programs of a pack, the first one this Iris knows is used. Not its TRANSLUCENT or TERRAIN (Iris for 26.3 has them only
+     * Programs of a pack, the first one this Iris knows is used: each must take the vertices of its pipeline (TEXTURED drops
+     * a block vertex's colour, so the build ghost is a BLOCK). Not its TRANSLUCENT or TERRAIN (Iris for 26.3 has them only
      * while the terrain is drawn, and crashes), nor its SKY ones (a pack paints its own sky with them, not the mod's).
      */
     public static final String[] GLOW = {"LIGHTNING", "BASIC"};
     public static final String[] FLAT = {"BASIC"};
     public static final String[] TEXTURED = {"TEXTURED", "BASIC"};
+    public static final String[] GHOST = {"BLOCK", "TEXTURED"};
 
     private static final String API = "net.irisshaders.iris.api.v0.IrisApi";
     private static final Object IRIS = iris();
@@ -81,13 +87,12 @@ public final class ShaderPacks {
     }
 
     /**
-     * What a pack that has nothing of its own for {@code dimension} (Iris's id of it) should take it for: the worlds that
-     * hang in space are like the End to it, else it paints the Overworld's blue day and orange evening over their dark
-     * skies. Null: as Iris does.
+     * Which dimension a pack should take this world for (Iris's id), or null: as Iris does. The worlds that hang in space are
+     * like the End to it, else it paints the Overworld's clouds, day and evening over their dark skies.
      */
-    public static Object likeDimension(Object dimension) {
-        String id = String.valueOf(dimension);
-        if (!id.endsWith("enhanced:nexus") && !id.endsWith("enhanced:eternity")) {
+    public static Object likeDimension() {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || level.dimension() != Nexus.KEY && level.dimension() != EternityRealm.LEVEL) {
             return null;
         }
         try {
@@ -95,6 +100,59 @@ public final class ShaderPacks {
         } catch (ReflectiveOperationException | LinkageError e) {
             return null;
         }
+    }
+
+    /**
+     * A sky of the mod's begins ({@code on}) or ends: before 1.21.5 Iris tells by the moment what is drawn, and what is drawn
+     * while the sky is, a pack paints its own sky with. So for that while it is told that it is nothing special.
+     */
+    public static void ownSky(boolean on) {
+        //#if <1.21.5
+        if (!inUse()) {
+            return;
+        }
+        try {
+            Class<?> phase = Class.forName("net.irisshaders.iris.pipeline.WorldRenderingPhase");
+            Class.forName("net.irisshaders.iris.layer.GbufferPrograms").getMethod("setOverridePhase", phase)
+                    .invoke(null, on ? phase.getField("NONE").get(null) : null);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return; // (this Iris has it elsewhere: the pack's own sky is seen instead)
+        }
+        //#endif
+    }
+
+    /**
+     * One wall ({@code s}: x, z, x, z) of a sky's box, shaded from {@code low} at {@code from} to {@code high} at {@code to}.
+     * Packs give each triangle one colour of its own, so under a pack the wall is drawn in thin bands.
+     */
+    public static void skyWall(VertexConsumer b, Matrix4f m, float[] s, float from, int low, float to, int high) {
+        int bands = low != high && inUse() ? 32 : 1;
+        for (int i = 0; i < bands; i++) {
+            float a = (float) i / bands;
+            float c = (float) (i + 1) / bands;
+            float y0 = from + (to - from) * a;
+            float y1 = from + (to - from) * c;
+            int rgb0 = mix(low, high, bands == 1 ? 0.0F : (a + c) / 2.0F);
+            int rgb1 = bands == 1 ? high : rgb0;
+            skyVertex(b, m, s[0], y0, s[1], rgb0);
+            skyVertex(b, m, s[2], y0, s[3], rgb0);
+            skyVertex(b, m, s[2], y1, s[3], rgb1);
+            skyVertex(b, m, s[0], y1, s[1], rgb1);
+        }
+    }
+
+    private static int mix(int from, int to, float at) {
+        int rgb = 0;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            int a = from >> shift & 255;
+            int b = to >> shift & 255;
+            rgb |= Math.round(a + (b - a) * at) << shift;
+        }
+        return rgb;
+    }
+
+    private static void skyVertex(VertexConsumer b, Matrix4f m, float x, float y, float z, int rgb) {
+        b.addVertex(m, x, y, z).setColor(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, 255);
     }
 
     /** A buffer that draws nothing: what a glow is drawn into while the shadows are. */

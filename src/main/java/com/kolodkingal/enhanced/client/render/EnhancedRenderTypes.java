@@ -15,11 +15,26 @@ import java.util.function.Function;
 /** Render types for energy (beams, shields, the Hex wall, Build Magic's box) and for Build Magic's ghost. */
 public final class EnhancedRenderTypes {
 
+    /**
+     * What light is drawn with: the lightning's shader, or under a shader pack the plain one, because some packs (BSL) paint
+     * whatever is drawn as lightning white.
+     */
+    static final RenderStateShard.ShaderStateShard GLOW_SHADER = new RenderStateShard.ShaderStateShard(GameRenderer::getPositionColorShader) {
+        @Override
+        public void setupRenderState() {
+            if (ShaderPacks.inUse()) {
+                RenderStateShard.POSITION_COLOR_SHADER.setupRenderState();
+            } else {
+                RenderStateShard.RENDERTYPE_LIGHTNING_SHADER.setupRenderState();
+            }
+        }
+    };
+
     /** Untextured, additive (light adds up), double-sided, doesn't hide what's behind it. */
     public static final RenderType ENERGY_BEAM = RenderType.create("enhanced_energy_beam",
             DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 4096, false, true,
             RenderType.CompositeState.builder()
-                    .setShaderState(RenderStateShard.RENDERTYPE_LIGHTNING_SHADER)
+                    .setShaderState(GLOW_SHADER)
                     .setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
                     .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                     .setCullState(RenderStateShard.NO_CULL)
@@ -49,7 +64,7 @@ public final class EnhancedRenderTypes {
     public static final RenderType ENERGY_BEAM_OVER = RenderType.create("enhanced_energy_beam_over",
             DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 4096, false, true,
             RenderType.CompositeState.builder()
-                    .setShaderState(RenderStateShard.RENDERTYPE_LIGHTNING_SHADER)
+                    .setShaderState(GLOW_SHADER)
                     .setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
                     .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                     .setDepthTestState(RenderStateShard.NO_DEPTH_TEST)
@@ -74,7 +89,7 @@ public final class EnhancedRenderTypes {
     public static final RenderType BUILD_XRAY = RenderType.create("enhanced_build_xray",
             DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 4096, false, true,
             RenderType.CompositeState.builder()
-                    .setShaderState(RenderStateShard.RENDERTYPE_LIGHTNING_SHADER)
+                    .setShaderState(GLOW_SHADER)
                     .setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
                     .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                     .setDepthTestState(RenderStateShard.NO_DEPTH_TEST)
@@ -88,7 +103,7 @@ public final class EnhancedRenderTypes {
     public static final RenderType BUILD_GLOW = RenderType.create("enhanced_build_glow",
             DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 4096, false, true,
             RenderType.CompositeState.builder()
-                    .setShaderState(RenderStateShard.RENDERTYPE_LIGHTNING_SHADER)
+                    .setShaderState(GLOW_SHADER)
                     .setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
                     .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                     .setCullState(RenderStateShard.NO_CULL)

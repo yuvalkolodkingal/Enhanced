@@ -3614,7 +3614,13 @@ public final class MindTour {
         doomKey(4, true, true, 25);
         shot("s09_doom_dome_night", 2);
         doomKey(4, true, false, 20);
-        // Build Magic's ghost
+        shaderGhost();
+        shaderHeat();
+        shaderSkies();
+    }
+
+    /** Build Magic's ghost. */
+    private static void shaderGhost() {
         stage(Power.SCARLET_WITCH, "", 0);
         ownCamera();
         camera(CameraType.FIRST_PERSON);
@@ -3630,7 +3636,10 @@ public final class MindTour {
         }, 40);
         shot("s10_build_ghost", 2);
         client(() -> com.kolodkingal.enhanced.client.build.BuildClient.setMode(false), 5);
-        // thermal vision, a wall hiding half of them
+    }
+
+    /** Thermal vision, a wall hiding half of them. */
+    private static void shaderHeat() {
         stage(Power.ICEMAN, "", 3);
         ownCamera();
         camera(CameraType.FIRST_PERSON);
@@ -3652,7 +3661,9 @@ public final class MindTour {
         server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 25);
         shot("s12_thermal", 2);
         server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 10);
-        // the skies
+    }
+
+    private static void shaderSkies() {
         shaderSky(com.kolodkingal.enhanced.asgard.AsgardDimension.KEY, "s13_asgard_sky");
         shaderSky(com.kolodkingal.enhanced.nexus.Nexus.KEY, "s14_nexus_sky");
         server(p -> com.kolodkingal.enhanced.eternity.EternityRealm.enter(p, p.blockPosition()), 120);
@@ -3681,6 +3692,13 @@ public final class MindTour {
 
     private static void script() {
         if ("shaders".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            // (-Denhanced.mindtour.part=ghost: only Build Magic's ghost and the skies)
+            if ("ghost".equals(System.getProperty("enhanced.mindtour.part"))) {
+                client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+                shaderGhost();
+                shaderSkies();
+                return;
+            }
             shaders();
             return;
         }

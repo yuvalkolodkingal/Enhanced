@@ -4,6 +4,7 @@ import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.multiverse.Multiverse;
 import com.kolodkingal.enhanced.multiverse.made.MadeUniverses;
 import com.kolodkingal.enhanced.multiverse.made.UniverseRules;
+import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -63,6 +64,7 @@ public class MadeSkyEffects extends DimensionSpecialEffects {
         PoseStack pose = new PoseStack();
         pose.mulPose(modelViewMatrix);
         FogRenderer.setupNoFog();
+        ShaderPacks.ownSky(true);
         RenderSystem.depthMask(false);
         drawDome(pose.last().pose(), MadeSky.zenith(rules.sky(), day), MadeSky.horizon(rules.sky(), day));
 
@@ -91,6 +93,7 @@ public class MadeSkyEffects extends DimensionSpecialEffects {
 
         RenderSystem.disableBlend();
         RenderSystem.depthMask(true);
+        ShaderPacks.ownSky(false);
         setupFog.run();
         return true;
     }
@@ -111,18 +114,9 @@ public class MadeSkyEffects extends DimensionSpecialEffects {
         float[][] sides = {{-r, -r, r, -r}, {r, -r, r, r}, {r, r, -r, r}, {-r, r, -r, -r}};
         float band = r * 0.6F;
         for (float[] s : sides) {
-            vertex(b, m, s[0], 0, s[1], horizon);
-            vertex(b, m, s[2], 0, s[3], horizon);
-            vertex(b, m, s[2], band, s[3], top);
-            vertex(b, m, s[0], band, s[1], top);
-            vertex(b, m, s[0], band, s[1], top);
-            vertex(b, m, s[2], band, s[3], top);
-            vertex(b, m, s[2], r, s[3], top);
-            vertex(b, m, s[0], r, s[1], top);
-            vertex(b, m, s[0], -r, s[1], horizon);
-            vertex(b, m, s[2], -r, s[3], horizon);
-            vertex(b, m, s[2], 0, s[3], horizon);
-            vertex(b, m, s[0], 0, s[1], horizon);
+            ShaderPacks.skyWall(b, m, s, 0, horizon, band, top);
+            ShaderPacks.skyWall(b, m, s, band, top, r, top);
+            ShaderPacks.skyWall(b, m, s, -r, horizon, 0, horizon);
         }
         RenderSystem.disableCull();
         BufferUploader.drawWithShader(b.buildOrThrow());

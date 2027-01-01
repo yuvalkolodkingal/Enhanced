@@ -18,7 +18,7 @@ public abstract class IrisDimensionMixin {
     @Dynamic
     @Inject(method = "getCurrentDimension", at = @At("RETURN"), cancellable = true, require = 0, remap = false)
     private static void enhanced$spaceIsLikeTheEnd(CallbackInfoReturnable<Object> cir) {
-        Object like = ShaderPacks.likeDimension(cir.getReturnValue());
+        Object like = ShaderPacks.likeDimension();
         if (like != null) {
             cir.setReturnValue(like);
         }

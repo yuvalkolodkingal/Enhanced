@@ -1,6 +1,7 @@
 package com.kolodkingal.enhanced.client.eternity;
 
 import com.kolodkingal.enhanced.Enhanced;
+import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -74,6 +75,7 @@ public class EternitySkyEffects extends DimensionSpecialEffects {
         PoseStack pose = new PoseStack();
         pose.mulPose(modelViewMatrix);
         FogRenderer.setupNoFog();
+        ShaderPacks.ownSky(true);
         RenderSystem.depthMask(false);
         dome(pose.last().pose());
         RenderSystem.enableBlend();
@@ -96,6 +98,7 @@ public class EternitySkyEffects extends DimensionSpecialEffects {
         pose.popPose();
         RenderSystem.disableBlend();
         RenderSystem.depthMask(true);
+        ShaderPacks.ownSky(false);
         setupFog.run();
         return true;
     }
@@ -108,18 +111,9 @@ public class EternitySkyEffects extends DimensionSpecialEffects {
         quad(b, m, -R, TOP);
         float[][] sides = {{-R, -R, R, -R}, {R, -R, R, R}, {R, R, -R, R}, {-R, R, -R, -R}};
         for (float[] s : sides) {
-            vertex(b, m, s[0], 0, s[1], HORIZON);
-            vertex(b, m, s[2], 0, s[3], HORIZON);
-            vertex(b, m, s[2], R * 0.5F, s[3], TOP);
-            vertex(b, m, s[0], R * 0.5F, s[1], TOP);
-            vertex(b, m, s[0], R * 0.5F, s[1], TOP);
-            vertex(b, m, s[2], R * 0.5F, s[3], TOP);
-            vertex(b, m, s[2], R, s[3], TOP);
-            vertex(b, m, s[0], R, s[1], TOP);
-            vertex(b, m, s[0], -R, s[1], TOP);
-            vertex(b, m, s[2], -R, s[3], TOP);
-            vertex(b, m, s[2], 0, s[3], HORIZON);
-            vertex(b, m, s[0], 0, s[1], HORIZON);
+            ShaderPacks.skyWall(b, m, s, 0, HORIZON, R * 0.5F, TOP);
+            ShaderPacks.skyWall(b, m, s, R * 0.5F, TOP, R, TOP);
+            ShaderPacks.skyWall(b, m, s, -R, TOP, 0, HORIZON);
         }
         RenderSystem.disableCull();
         BufferUploader.drawWithShader(b.buildOrThrow());

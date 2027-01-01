@@ -39,7 +39,8 @@ public final class ThermalBodies {
 
     /** The level is drawn, and the pack is done with it: draws the shapes kept while it was. */
     private static void draw(RenderLevelStageEvent event) {
-        Matrix4f view = event.getModelViewMatrix();
+        // (1.21.4's event gives its projection here as the model-view: the camera's turn says it on every version)
+        Matrix4f view = new Matrix4f().rotation(event.getCamera().rotation().conjugate(new org.joml.Quaternionf()));
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         RenderType type = EnhancedRenderTypes.ENERGY_VEIL;
         KEPT.replay(buffers.getBuffer(type), view);

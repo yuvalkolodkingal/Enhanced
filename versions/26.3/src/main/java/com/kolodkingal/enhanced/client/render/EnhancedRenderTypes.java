@@ -71,7 +71,7 @@ public final class EnhancedRenderTypes {
     private static Pipe ghostPipeline(String name) {
         return Pipe.builder(RenderPipelines.BLOCK_SNIPPET)
                 .withLocation(Enhanced.id("pipeline/" + name))
-                .inPacks(ShaderPacks.TEXTURED)
+                .inPacks(ShaderPacks.GHOST)
                 .withCull(false)
                 .withDepthBias(-1.0F, -10.0F);
     }

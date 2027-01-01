@@ -124,7 +124,7 @@ public final class Gl {
         }
     }
 
-    /** (1.21.1's type.setupRenderState / clearRenderState around a retained buffer's draw: the state set here is used) */
+    /** (1.21.1's type.setupRenderState / clearRenderState around a retained buffer's draw) */
     public static void use(Object type) {
         using = type;
     }
@@ -148,9 +148,31 @@ public final class Gl {
         stack.pushMatrix();
         stack.set(modelView);
         try {
-            draw(mesh);
+            if (using instanceof net.minecraft.client.renderer.rendertype.RenderType type) {
+                // (a render type draws untinted and unmoved: its vertices are tinted and its model-view is moved here)
+                stack.translate(modelOffset.x, modelOffset.y, modelOffset.z);
+                tint(mesh, GuiTint.color());
+                type.draw(mesh);
+            } else {
+                draw(mesh);
+            }
         } finally {
             stack.popMatrix();
+        }
+    }
+
+    private static void tint(MeshData mesh, int argb) {
+        VertexFormat format = mesh.drawState().format();
+        if (argb == -1 || !format.contains(com.mojang.blaze3d.vertex.VertexFormatElement.COLOR)) {
+            return;
+        }
+        java.nio.ByteBuffer b = mesh.vertexBuffer();
+        int[] by = {argb >> 16 & 255, argb >> 8 & 255, argb & 255, argb >>> 24};
+        int step = format.getVertexSize();
+        for (int v = b.position() + format.getOffset(com.mojang.blaze3d.vertex.VertexFormatElement.COLOR); v + 4 <= b.limit(); v += step) {
+            for (int i = 0; i < 4; i++) {
+                b.put(v + i, (byte) ((b.get(v + i) & 255) * by[i] / 255));
+            }
         }
     }
 
