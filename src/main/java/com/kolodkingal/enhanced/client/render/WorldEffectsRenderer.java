@@ -63,6 +63,7 @@ public final class WorldEffectsRenderer {
 
     @Subscribe
     public static void onRenderLevel(RenderLevelStageEvent event) {
+        com.kolodkingal.enhanced.client.ThermalBodies.stage(event);
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             return;
         }

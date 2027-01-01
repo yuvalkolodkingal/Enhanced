@@ -3,6 +3,7 @@ package com.kolodkingal.enhanced.mixin.client;
 
 import com.kolodkingal.enhanced.client.render.AfterWater;
 import com.kolodkingal.enhanced.client.render.AfterWaterBuffers;
+import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -35,8 +36,12 @@ public abstract class BufferSourceMixin {
     @Final
     protected Map<RenderType, BufferBuilder> startedBuilders;
 
-    @Inject(method = "getBuffer", at = @At("HEAD"))
+    @Inject(method = "getBuffer", at = @At("HEAD"), cancellable = true)
     private void enhanced$ownBuffer(RenderType type, CallbackInfoReturnable<VertexConsumer> cir) {
+        if (ShaderPacks.leavesOut(type)) {
+            cir.setReturnValue(ShaderPacks.Nowhere.INSTANCE); // (a glow has no shadow)
+            return;
+        }
         if (!fixedBuffers.containsKey(type) && !startedBuilders.containsKey(type) && AfterWaterBuffers.isLevel(this)
                 && AfterWater.applies(type)) {
             fixedBuffers.put(type, new ByteBufferBuilder(type.bufferSize()));

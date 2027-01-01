@@ -174,6 +174,10 @@ public final class ThermalVision {
         if (entity.distanceToSqr(mc.player) > range * range) {
             return;
         }
+        boolean packs = com.kolodkingal.enhanced.client.render.ShaderPacks.inUse();
+        if (packs && com.kolodkingal.enhanced.client.render.ShaderPacks.shadowPass()) {
+            return; // (drawn for its shadow now: the shape is kept once, when the creature itself is drawn)
+        }
         float heat = temperature(entity);
         // (the key: full red and blue, the green 0.8 of the red at the hottest; the post effect reads green over red)
         int g = Mth.clamp(Math.round(heat * 0.8F * 255), 0, 255);
@@ -187,7 +191,8 @@ public final class ThermalVision {
         float grow = heat >= 0.99F ? 1.14F : 1.06F;
         poseStack.scale(grow, 1.04F + (grow - 1.06F) * 0.5F, grow);
         poseStack.translate(0.0F, -0.75F, 0.0F);
-        model.renderToBuffer(poseStack, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucentEmissive(WHITE)),
+        model.renderToBuffer(poseStack, packs ? ThermalBodies.buffer()
+                        : buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucentEmissive(WHITE)),
                 net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, color);
         poseStack.popPose();
     }

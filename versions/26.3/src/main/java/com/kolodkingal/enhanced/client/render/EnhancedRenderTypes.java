@@ -33,6 +33,7 @@ public final class EnhancedRenderTypes {
     private static Pipe lightning(String name) {
         return Pipe.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
                 .withLocation(Enhanced.id("pipeline/" + name))
+                .inPacks(ShaderPacks.GLOW)
                 .withVertexShader("core/rendertype_lightning")
                 .withFragmentShader("core/rendertype_lightning")
                 .withBlend(BlendFunction.LIGHTNING)
@@ -70,6 +71,7 @@ public final class EnhancedRenderTypes {
     private static Pipe ghostPipeline(String name) {
         return Pipe.builder(RenderPipelines.BLOCK_SNIPPET)
                 .withLocation(Enhanced.id("pipeline/" + name))
+                .inPacks(ShaderPacks.TEXTURED)
                 .withCull(false)
                 .withDepthBias(-1.0F, -10.0F);
     }
@@ -104,6 +106,7 @@ public final class EnhancedRenderTypes {
     private static RenderPipeline textured(String name, BlendFunction blend, boolean cull, boolean offset) {
         Pipe b = Pipe.builder(Pipe.MATRICES_PROJECTION)
                 .withLocation(Enhanced.id("pipeline/" + name))
+                .inPacks(ShaderPacks.TEXTURED)
                 .withVertexShader("core/position_tex_color")
                 .withFragmentShader("core/position_tex_color")
                 .withSampler("Sampler0")

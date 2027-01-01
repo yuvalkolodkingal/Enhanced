@@ -41,14 +41,14 @@ public final class EnhancedRenderTypes {
                 .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS);
     }
 
-    private static RenderType type(String name, RenderPipeline pipeline, int size) {
-        return RenderType.create(name, RenderSetup.builder(pipeline).sortOnUpload().bufferSize(size).createRenderSetup());
+    private static RenderType type(String name, RenderPipeline pipeline, int size, String... programs) {
+        return RenderType.create(name, RenderSetup.builder(ShaderPacks.assign(pipeline, programs)).sortOnUpload().bufferSize(size).createRenderSetup());
     }
 
-    public static final RenderType ENERGY_BEAM = type("enhanced_energy_beam", lightning("energy_beam").build(), 4096);
+    public static final RenderType ENERGY_BEAM = type("enhanced_energy_beam", lightning("energy_beam").build(), 4096, ShaderPacks.GLOW);
 
     public static final RenderType ENERGY_BEAM_OVER = type("enhanced_energy_beam_over",
-            lightning("energy_beam_over").withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST).build(), 4096);
+            lightning("energy_beam_over").withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST).build(), 4096, ShaderPacks.GLOW);
 
     public static final RenderType ENERGY_VEIL = type("enhanced_energy_veil",
             RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
@@ -59,13 +59,13 @@ public final class EnhancedRenderTypes {
                     .withDepthWrite(false)
                     .withCull(false)
                     .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
-                    .build(), 16384);
+                    .build(), 16384, ShaderPacks.FLAT);
 
     public static final RenderType BUILD_XRAY = type("enhanced_build_xray",
-            lightning("build_xray").withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST).build(), 4096);
+            lightning("build_xray").withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST).build(), 4096, ShaderPacks.GLOW);
 
     public static final RenderType BUILD_GLOW = type("enhanced_build_glow",
-            lightning("build_glow").withDepthBias(-1.0F, -10.0F).build(), 4096);
+            lightning("build_glow").withDepthBias(-1.0F, -10.0F).build(), 4096, ShaderPacks.GLOW);
 
     private static RenderPipeline.Builder ghostPipeline(String name) {
         return RenderPipeline.builder(RenderPipelines.BLOCK_SNIPPET)
@@ -83,16 +83,17 @@ public final class EnhancedRenderTypes {
         return RenderType.create(name, b.createRenderSetup());
     }
 
-    private static final RenderPipeline GHOST_TRANSLUCENT = ghostPipeline("build_ghost")
-            .withBlend(BlendFunction.TRANSLUCENT).withDepthWrite(false).build();
-    private static final RenderPipeline GHOST_ADDITIVE = ghostPipeline("build_ghost_glow")
-            .withBlend(BlendFunction.LIGHTNING).withDepthWrite(false).build();
+    private static final RenderPipeline GHOST_TRANSLUCENT = ShaderPacks.assign(ghostPipeline("build_ghost")
+            .withBlend(BlendFunction.TRANSLUCENT).withDepthWrite(false).build(), ShaderPacks.TEXTURED);
+    private static final RenderPipeline GHOST_ADDITIVE = ShaderPacks.assign(ghostPipeline("build_ghost_glow")
+            .withBlend(BlendFunction.LIGHTNING).withDepthWrite(false).build(), ShaderPacks.TEXTURED);
 
     public static final RenderType BUILD_GHOST = ghost("enhanced_build_ghost", GHOST_TRANSLUCENT,
             TextureAtlas.LOCATION_BLOCKS, true);
 
     public static final RenderType BUILD_GHOST_DEPTH = ghost("enhanced_build_ghost_depth",
-            ghostPipeline("build_ghost_depth").withoutBlend().withColorWrite(false).withDepthWrite(true).build(),
+            ShaderPacks.assign(ghostPipeline("build_ghost_depth").withoutBlend().withColorWrite(false).withDepthWrite(true)
+                    .build(), ShaderPacks.TEXTURED),
             TextureAtlas.LOCATION_BLOCKS, false);
 
     private static final Identifier WHITE = Enhanced.id("textures/misc/white.png");
@@ -114,7 +115,7 @@ public final class EnhancedRenderTypes {
         if (offset) {
             b.withDepthBias(-1.0F, -10.0F);
         }
-        return b.build();
+        return ShaderPacks.assign(b.build(), ShaderPacks.TEXTURED);
     }
 
     private static final RenderPipeline FIELD = textured("energy_field", BlendFunction.LIGHTNING, false, false);

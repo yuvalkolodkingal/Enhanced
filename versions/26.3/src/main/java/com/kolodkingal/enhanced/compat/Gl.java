@@ -2,6 +2,7 @@ package com.kolodkingal.enhanced.compat;
 //#norenames
 
 import com.kolodkingal.enhanced.Enhanced;
+import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
@@ -166,6 +167,19 @@ public final class Gl {
         }
     }
 
+    /** Draws {@code mesh} (places and colours, as they are) at once over the finished level, hidden by what stands before it. */
+    public static void drawOver(MeshData mesh, Matrix4f modelView) {
+        shader = Shader.POSITION_COLOR;
+        blend = additive = cull = false;
+        depthTest = depthWrite = true;
+        try {
+            drawNow(mesh.vertexBuffer(), mesh.drawState().format(), modelView);
+        } finally {
+            cull = true;
+            mesh.close();
+        }
+    }
+
     /**
      * The vertices of a mesh into the level stage's buffers: in the render type {@link #use} named or one for the
      * state, moved from {@code modelView} (null: the stage's own space) by ({@code x}, {@code y}, {@code z}) first.
@@ -192,6 +206,7 @@ public final class Gl {
         return PIPELINES.computeIfAbsent(key(), k -> {
             Pipe b = Pipe.builder(Pipe.MATRICES_PROJECTION)
                     .withLocation(Enhanced.id("pipeline/immediate_" + PIPELINES.size()))
+                    .inPacks(shader.textured ? ShaderPacks.TEXTURED : ShaderPacks.FLAT)
                     .withVertexShader(shader.program)
                     .withFragmentShader(shader.program)
                     .withCull(cull)

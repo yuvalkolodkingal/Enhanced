@@ -2,6 +2,7 @@ package com.kolodkingal.enhanced.compat;
 //#norenames
 
 import com.kolodkingal.enhanced.Enhanced;
+import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.BlendFunction;
@@ -211,7 +212,7 @@ public final class Gl {
             } else {
                 b.withoutBlend();
             }
-            return b.build();
+            return ShaderPacks.assign(b.build(), shader.textured ? ShaderPacks.TEXTURED : ShaderPacks.FLAT);
         });
     }
 

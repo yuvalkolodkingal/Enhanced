@@ -3458,7 +3458,108 @@ public final class MindTour {
         shot("w06_field_broken", 5);
     }
 
+    /**
+     * (3.47) -Denhanced.mindtour.mode=shaders: the mod's kinds of drawing, to look at with a shader pack on and off (run with
+     * Iris): shields, orbs and beams, lightning, a portal, a body of fire, Build Magic's ghost, thermal vision and the skies.
+     */
+    private static void shaders() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        shaderShots(Power.SCARLET_WITCH, 4, false, "s01_wanda_shield", 20);
+        shaderShots(Power.PHOENIX, 2, true, "s02_jean_shield", 20);
+        shaderShots(Power.DOCTOR_DOOM, 1, false, "s03_doom_orbs", 12);
+        shaderShots(Power.DOCTOR_DOOM, 4, true, "s04_doom_dome", 25);
+        stage(Power.CYCLOPS, "", 1);
+        sideCamera(1.0, 1.0, 7.0, 180.0F, 6.0F);
+        server(p -> p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(
+                com.kolodkingal.enhanced.registry.ModItems.RUBY_QUARTZ_GLASSES.get())), 10);
+        doomKey(1, false, true, 12);
+        shot("s05_cyclops_beam", 2);
+        doomKey(1, false, false, 10);
+        server(p -> p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                net.minecraft.world.item.ItemStack.EMPTY), 5);
+        shaderShots(Power.STORM, 1, false, "s06_storm_lightning", 12);
+        shaderShots(Power.DOCTOR_STRANGE, 4, false, "s07_strange", 20);
+        shaderShots(Power.JIM_HAMMOND, 1, false, "s08_torch", 30);
+        // the same dome by night
+        stage(Power.DOCTOR_DOOM, "", 1);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(15000);
+        }, 20);
+        sideCamera(1.0, 1.0, 7.0, 180.0F, 6.0F);
+        doomKey(4, true, true, 25);
+        shot("s09_doom_dome_night", 2);
+        doomKey(4, true, false, 20);
+        // Build Magic's ghost
+        stage(Power.SCARLET_WITCH, "", 0);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+        server(p -> {
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_PLANKS, 64));
+            p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        }, 5);
+        client(() -> {
+            Minecraft.getInstance().player.setXRot(20.0F);
+            com.kolodkingal.enhanced.client.build.BuildClient.setMode(true);
+            com.kolodkingal.enhanced.client.build.BuildClient.grammar().spell(com.kolodkingal.enhanced.build.Spell.SHAPE);
+        }, 40);
+        shot("s10_build_ghost", 2);
+        client(() -> com.kolodkingal.enhanced.client.build.BuildClient.setMode(false), 5);
+        // thermal vision, a wall hiding half of them
+        stage(Power.ICEMAN, "", 3);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+        server(p -> {
+            net.minecraft.world.entity.EntityType<?>[] types = {net.minecraft.world.entity.EntityType.COW,
+                    net.minecraft.world.entity.EntityType.VILLAGER, net.minecraft.world.entity.EntityType.SNOW_GOLEM};
+            for (int i = 0; i < types.length; i++) {
+                net.minecraft.world.entity.Entity e = types[i].create(p.level());
+                e.moveTo(6.5, 150, 1.5 - i * 2, 90.0F, 0.0F);
+                if (e instanceof net.minecraft.world.entity.Mob m) {
+                    m.setNoAi(true);
+                }
+                p.level().addFreshEntity(e);
+            }
+            BlockPos.betweenClosed(3, 150, 6, 3, 151, 9).forEach(b -> p.level().setBlock(b,
+                    net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState(), 2));
+        }, 20);
+        shot("s11_normal", 2);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 25);
+        shot("s12_thermal", 2);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 10);
+        // the skies
+        shaderSky(com.kolodkingal.enhanced.asgard.AsgardDimension.KEY, "s13_asgard_sky");
+        shaderSky(com.kolodkingal.enhanced.nexus.Nexus.KEY, "s14_nexus_sky");
+        server(p -> com.kolodkingal.enhanced.eternity.EternityRealm.enter(p, p.blockPosition()), 120);
+        client(() -> Minecraft.getInstance().setScreen(null), 5);
+        shot("s15_eternity", 5);
+    }
+
+    private static void shaderSky(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> world, String name) {
+        server(p -> {
+            ServerLevel to = p.getServer().getLevel(world);
+            p.setGameMode(GameType.SPECTATOR);
+            p.teleportTo(to, 40.5, 150.0, 40.5, 135.0F, -15.0F);
+        }, 120);
+        client(() -> Minecraft.getInstance().setScreen(null), 5);
+        shot(name, 5);
+    }
+
+    /** One hero from the side, holding one key (with Sneak if {@code alt}). */
+    private static void shaderShots(Power hero, int key, boolean alt, String name, int after) {
+        stage(hero, "", 1);
+        sideCamera(1.0, 1.0, 7.0, 180.0F, 6.0F);
+        doomKey(key, alt, true, after);
+        shot(name, 2);
+        doomKey(key, alt, false, 20);
+    }
+
     private static void script() {
+        if ("shaders".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            shaders();
+            return;
+        }
         if ("fix3351".equals(System.getProperty("enhanced.mindtour.mode"))) {
             fix3351();
             return;

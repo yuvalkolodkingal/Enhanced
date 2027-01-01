@@ -30,6 +30,7 @@ public final class SandRenderTypes {
 
     private static final RenderPipeline TEXTURED_PIPELINE = Pipe.builder(Pipe.MATRICES_PROJECTION)
             .withLocation(Enhanced.id("pipeline/sand_textured"))
+            .inPacks(ShaderPacks.TEXTURED)
             .withVertexShader("core/position_tex_color")
             .withFragmentShader("core/position_tex_color")
             .withSampler("Sampler0")

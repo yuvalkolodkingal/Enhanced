@@ -9,6 +9,7 @@ import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -34,6 +35,7 @@ public final class Pipe {
     private float biasConstant;
     private BlendFunction blend;
     private boolean colorWrite = true;
+    private String[] programs = ShaderPacks.FLAT;
 
     private Pipe(RenderPipeline.Builder b) {
         this.b = b;
@@ -122,11 +124,17 @@ public final class Pipe {
         return this;
     }
 
+    /** The shader packs' programs that may draw it (client.render.ShaderPacks). */
+    public Pipe inPacks(String... programs) {
+        this.programs = programs;
+        return this;
+    }
+
     public RenderPipeline build() {
         b.withDepthStencilState(new DepthStencilState(depthTest ? CompareOp.GREATER_THAN_OR_EQUAL : CompareOp.ALWAYS_PASS,
                 depthWrite, biasScale, biasConstant));
         b.withColorTargetState(new ColorTargetState(Optional.ofNullable(blend), GpuFormat.RGBA8_UNORM,
                 colorWrite ? ColorTargetState.WRITE_ALL : ColorTargetState.WRITE_NONE));
-        return b.build();
+        return ShaderPacks.assign(b.build(), programs);
     }
 }
