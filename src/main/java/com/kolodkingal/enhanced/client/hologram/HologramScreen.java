@@ -464,7 +464,7 @@ public final class HologramScreen extends Screen {
         if (drawn == null) {
             return null;
         }
-        PixelPicture.Raw small = drawn.scaled(side);
+        PixelPicture.Raw small = drawn.pixelated(side);
         return PixelPicture.of(small.width(), small.height(), small.argb());
     }
 

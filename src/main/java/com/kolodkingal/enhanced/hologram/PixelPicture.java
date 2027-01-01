@@ -82,6 +82,15 @@ public final class PixelPicture {
 
         /** Smaller, its longer side {@code side}: every pixel the mean of what it covers. Never bigger. */
         public Raw scaled(int side) {
+            return smaller(side, false);
+        }
+
+        /** As {@link #scaled}, but where one colour covers a good part of a pixel, the pixel is of that colour: clean edges. */
+        public Raw pixelated(int side) {
+            return smaller(side, true);
+        }
+
+        private Raw smaller(int side, boolean clean) {
             if (side >= longer()) {
                 return this;
             }
@@ -93,10 +102,33 @@ public final class PixelPicture {
                 int y1 = Math.max(y0 + 1, (int) ((long) (y + 1) * height / h));
                 for (int x = 0; x < w; x++) {
                     int x0 = (int) ((long) x * width / w);
-                    out[y * w + x] = mean(argb, width, x0, y0, Math.max(x0 + 1, (int) ((long) (x + 1) * width / w)), y1);
+                    int x1 = Math.max(x0 + 1, (int) ((long) (x + 1) * width / w));
+                    int mean = mean(argb, width, x0, y0, x1, y1);
+                    int most = clean && mean >>> 24 >= 96 ? most(x0, y0, x1, y1) : 0;
+                    out[y * w + x] = most != 0 ? most : mean;
                 }
             }
             return new Raw(w, h, out);
+        }
+
+        /** The colour that covers the most of a part, if that is a quarter of it or more; else 0. */
+        private int most(int x0, int y0, int x1, int y1) {
+            Map<Integer, Integer> counts = new HashMap<>();
+            int best = 0;
+            int most = ((x1 - x0) * (y1 - y0) + 3) / 4 - 1;
+            for (int y = y0; y < y1; y++) {
+                for (int x = x0; x < x1; x++) {
+                    int c = argb[y * width + x];
+                    if (c >>> 24 >= 128) {
+                        int n = counts.merge(c, 1, Integer::sum);
+                        if (n > most) {
+                            most = n;
+                            best = c;
+                        }
+                    }
+                }
+            }
+            return best;
         }
     }
 

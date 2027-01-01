@@ -162,6 +162,10 @@ public final class HologramTests {
         check(sharp.in(0xFFFFFF).sharp() && !sharp.in(0x00FF00).equals(sharp), "in another colour");
         PixelPicture.Raw small = raw.scaled(32);
         check(small.width() == 32 && small.height() == 16 && PixelPicture.of(32, 16, small.argb()).argb(4, 4) == 0xFFFF0000, "and made into pixels");
+        PixelPicture.Raw clean = sharp.raw().pixelated(30);
+        for (int c : PixelPicture.of(clean.width(), clean.height(), clean.argb()).argb()) {
+            check(c == 0 || c == 0xFFFF0000 || c == 0xFF0000FF, "of its own colours only: " + Integer.toHexString(c));
+        }
 
         int[] noise = new int[512 * 512];
         java.util.Random random = new java.util.Random(1);
