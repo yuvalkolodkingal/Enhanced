@@ -129,6 +129,28 @@ public final class MadeUniverseTests {
         helper.succeed();
     }
 
+    /** (3.47) No universe is given a cell where the End is nothing but void, however many there are; and there is land in the others. */
+    @EnhancedTest(template = ARENA, batch = "made_land", timeoutTicks = 2400)
+    public static void everyUniverseHasItsIslandsInTheEnd(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        check(MadeUniverses.noIslands(MadeUniverses.BASE + 25) && !MadeUniverses.noIslands(MadeUniverses.BASE + 1), "the 25th cell has none");
+        ServerPlayer wanda = witch(f, Power.SCARLET_WITCH);
+        worlds(wanda.server);
+        ServerLevel end = wanda.server.getLevel(MadeUniverses.END_KEY);
+        for (int i = 0; i < 40; i++) {
+            MadeUniverses.Made made = MadeUniverses.add(wanda, UniverseRules.DEFAULT.withStyle(UniverseRules.END));
+            check(made != null && !MadeUniverses.noIslands(made.universe()), "its cell has islands: " + made);
+            BlockPos centre = MadeUniverses.centre(made.universe());
+            boolean land = false;
+            for (int at = 0; at < 33 * 33 && !land; at++) {
+                land = end.getUncachedNoiseBiome((centre.getX() >> 2) + (at % 33 - 16) * 32, 16, (centre.getZ() >> 2) + (at / 33 - 16) * 32)
+                        .is(net.minecraft.world.level.biome.Biomes.END_HIGHLANDS);
+            }
+            check(land, "there are great islands round " + centre + ", universe " + made.id());
+        }
+        helper.succeed();
+    }
+
     @EnhancedTest(template = ARENA, batch = "made_land", timeoutTicks = 2400)
     public static void eachStyleHasItsLand(GameTestHelper helper) {
         TestKit.Fixture f = TestKit.fixture(helper);

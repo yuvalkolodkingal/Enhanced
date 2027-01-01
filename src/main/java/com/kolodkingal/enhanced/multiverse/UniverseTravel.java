@@ -458,6 +458,11 @@ public final class UniverseTravel {
             player.displayClientMessage(Component.translatable("message.enhanced.multiverse.no_world"), true);
             return null;
         }
+        if (sane.style() == UniverseRules.END && old.rules().style() != UniverseRules.END && MadeUniverses.noIslands(universe)) {
+            // (one made before 3.47, where the End would be nothing but void)
+            player.displayClientMessage(Component.translatable("message.enhanced.made_universe.no_islands"), false);
+            return null;
+        }
         boolean inside = MadeUniverses.inOwn(player) && Multiverse.universeAt(player.level(), player.blockPosition()) == universe;
         MadeUniverses.Made made = MadeUniverses.edit(player, universe, sane);
         if (made == null) {

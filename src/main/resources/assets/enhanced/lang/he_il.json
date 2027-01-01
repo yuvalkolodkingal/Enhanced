@@ -7075,6 +7075,7 @@
   "anim.enhanced.flight.sentry": "סנטרי",
   "book.enhanced.vishanti.potential.sentry": "סנטרי זורח כמו מיליון שמשות, ומאחוריו מחכה משהו חשוך. הוא בא כשסנטרי כמעט מת. אל תורידו אותו עד לשם.",
   "message.enhanced.made_universe.edited_land_far": "ליקום \"%s\" יש אדמה חדשה. פתחו אליה פורטל ממסך המולטיברס.",
+  "message.enhanced.made_universe.no_islands": "היקום הזה נמצא במקום שאין בו איים של האנד. בחרו אדמה אחרת, או צרו יקום אנד חדש.",
   "screen.enhanced.multiverse.create": "ליצור יקום",
   "universe.enhanced.unmade": "יקום שעוד לא נוצר",
   "message.enhanced.made_universe.made": "היקום \"%s\" נוצר. היכנסו לפורטל!",

@@ -135,6 +135,9 @@ public final class MadeUniverses extends SavedData {
         if (his.size() >= EACH || data.next > MAX_ID) {
             return null;
         }
+        while (noIslands(BASE + data.next)) {
+            data.next++;
+        }
         Made made = new Made(data.next++, owner.getUUID(), owner.getGameProfile().getName(),
                 rules.withName(free(his, rules.name(), owner.getGameProfile().getName())));
         data.put(owner.server, made);
@@ -303,6 +306,25 @@ public final class MadeUniverses extends SavedData {
             case 2 -> new int[]{-ring, ring - step};
             default -> new int[]{step - ring, -ring};
         };
+    }
+
+    /**
+     * (3.47) Whether the End has no islands round the middle of that universe's cell. The game squares distances in whole
+     * numbers there (of 8 blocks each, {@code DensityFunctions.EndIslandDensityFunction}): from 370,728 blocks out
+     * they overflow, and in every other ring nothing but void is made. Such cells are not given out.
+     */
+    public static boolean noIslands(int universe) {
+        BlockPos centre = centre(universe);
+        int x = centre.getX() / 8;
+        int z = centre.getZ() / 8;
+        for (int dx = -64; dx <= 64; dx += 64) {
+            for (int dz = -64; dz <= 64; dz += 64) {
+                if ((x + dx) * (x + dx) + (z + dz) * (z + dz) < 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** The number of the universe whose cell it is. */
