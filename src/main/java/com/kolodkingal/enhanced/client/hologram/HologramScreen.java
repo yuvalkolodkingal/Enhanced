@@ -694,7 +694,8 @@ public final class HologramScreen extends Screen {
             under = look.name();
             if (puppet != null) {
                 float big = (float) (1.0 + look.bigger());
-                float size = Math.min((h - words - 12) / 2.3F, w / 1.5F) / big;
+                // (a big look is broader for its height: the Hulkbuster's arms stay in the box while it turns)
+                float size = Math.min((h - words - 12) / 2.3F, w / (big > 1.0F ? 2.1F : 1.5F)) / big;
                 puppet.draw(g, x + w / 2, bottom() - words - 6, size, -20.0F + 24.0F * Mth.sin((clock + partialTick) * 0.04F), partialTick, big);
             }
         } else {
