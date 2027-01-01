@@ -136,7 +136,9 @@ public final class UniverseTravel {
     @Nullable
     static String reasonAgainst(ServerPlayer player, int universe) {
         int here = Multiverse.universeAt(player.level(), player.blockPosition());
-        if (universe == here) {
+        // (3.47: a made universe whose maker gave it other land: from the old land one may go to the new)
+        boolean oldLand = MadeUniverses.isNumber(universe) && Multiverse.levelOf(player.server, universe) != player.level();
+        if (universe == here && !oldLand) {
             return "message.enhanced.multiverse.here";
         }
         return Multiverse.levelOf(player.server, universe) == null ? "message.enhanced.multiverse.no_world" : null;
@@ -441,6 +443,42 @@ public final class UniverseTravel {
     }
 
     /**
+     * (3.47) "Save changes": a universe of the player's own by the rules he chose now. All of them hold at once, but for the
+     * land there is already: the riches are of the land that is made from now on, and another style is other land, so for
+     * one who stands in the old land a pair of portals to the new one opens. Returns the universe, or null when he may not.
+     */
+    @Nullable
+    public static MadeUniverses.Made edit(ServerPlayer player, int universe, UniverseRules rules) {
+        MadeUniverses.Made old = MadeUniverses.of(universe, false);
+        if (old == null || !makesUniverses(player) || player.isSpectator()) {
+            return null;
+        }
+        UniverseRules sane = rules.sane();
+        if (player.server.getLevel(MadeUniverses.KEYS.get(sane.style())) == null) {
+            player.displayClientMessage(Component.translatable("message.enhanced.multiverse.no_world"), true);
+            return null;
+        }
+        if (sane.style() == UniverseRules.END && old.rules().style() != UniverseRules.END && MadeUniverses.noIslands(universe)) {
+            // (one made before 3.47, where the End would be nothing but void)
+            player.displayClientMessage(Component.translatable("message.enhanced.made_universe.no_islands"), false);
+            return null;
+        }
+        boolean inside = MadeUniverses.inOwn(player) && Multiverse.universeAt(player.level(), player.blockPosition()) == universe;
+        MadeUniverses.Made made = MadeUniverses.edit(player, universe, sane);
+        if (made == null) {
+            return null;
+        }
+        PENDING.remove(player.getUUID());
+        com.kolodkingal.enhanced.multiverse.made.MadeLife.changed(player.server, universe);
+        boolean moved = inside && Multiverse.levelOf(player.server, universe) != player.level();
+        // (no portal: there is no room for one where he stands)
+        String told = !moved ? "edited" : portals(player, universe, chaosColor(player)) ? "edited_land" : "edited_land_far";
+        player.displayClientMessage(Component.translatable("message.enhanced.made_universe." + told, Component.literal(made.rules().name()))
+                .withStyle(ChatFormatting.AQUA), false);
+        return made;
+    }
+
+    /**
      * Whether the player is Wanda or Billy (any form of them), whose own magic opens portals to other universes (3.29: or
      * Doctor Doom, whose Sneak + V opens them in his green; 3.34.4: or anyone else with his portal, {@link #doomsPortal}).
      */
@@ -517,18 +555,18 @@ public final class UniverseTravel {
         portals(player, universe, color);
     }
 
-    /** A pair of portals, the near one before the player and the far one in the other universe, in {@code color}. */
-    static void portals(ServerPlayer player, int universe, int color) {
+    /** A pair of portals, the near one before the player and the far one in the other universe, in {@code color}. Whether they opened. */
+    static boolean portals(ServerPlayer player, int universe, int color) {
         ServerLevel here = player.serverLevel();
         Vec3 near = SlingPortals.nearFeet(player);
         if (!SlingPortals.roomFor(here, near)) {
             player.displayClientMessage(Component.translatable("message.enhanced.multiverse.no_room"), true);
-            return;
+            return false;
         }
         SpaceRealms.Arrival arrival = arrival(player, universe);
         if (arrival == null) {
             player.displayClientMessage(Component.translatable("message.enhanced.stones.space.no_ground"), true);
-            return;
+            return false;
         }
         remember(player);
         Vec3 far = arrival.spot().add(Vec3.directionFromRotation(0.0F, arrival.yaw()).scale(SlingPortals.NEAR));
@@ -538,6 +576,7 @@ public final class UniverseTravel {
         SlingPortals.open(player, here, near, player.getYRot(), arrival.level(), far, arrival.yaw() + 180.0F, color);
         player.displayClientMessage(Component.translatable("message.enhanced.multiverse.ring_open", Multiverse.name(universe))
                 .withStyle(ChatFormatting.AQUA), true);
+        return true;
     }
 
     // ---- bookkeeping ----

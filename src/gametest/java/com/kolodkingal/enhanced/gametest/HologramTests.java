@@ -144,6 +144,49 @@ public final class HologramTests {
         helper.succeed();
     }
 
+    /** 3.47: a drawing as sharp as it is, which travels and is saved small. */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void anSvgStaysAsSharpAsItIs(GameTestHelper helper) {
+        PixelPicture.Raw raw = SvgPixels.sharp("<svg viewBox='0 0 10 5'><rect width='5' height='5' fill='#f00'/><circle cx='7.5' cy='2.5' r='2.5' fill='#0000ff'/></svg>");
+        check(raw != null && raw.width() == PixelPicture.SHARP_SIDE && raw.height() == PixelPicture.SHARP_SIDE / 2, "as fine as can be: " + raw);
+        PixelPicture sharp = PixelPicture.sharp(raw);
+        check(sharp != null && sharp.sharp() && sharp.width() == PixelPicture.SHARP_SIDE, "nothing is lost: " + sharp);
+        check(sharp.argb(100, 100) == 0xFFFF0000 && sharp.argb(384, 128) == 0xFF0000FF && sharp.argb(511, 0) == 0, "its colours");
+        boolean soft = false;
+        for (int c : sharp.argb()) {
+            soft |= c >>> 24 > 40 && c >>> 24 < 215;
+        }
+        check(soft, "smooth edges");
+        HologramShow show = new HologramShow(HologramShow.PICTURE, 100, 0x12AB34, sharp);
+        check(there(show).equals(show) && show.equals(show.checked()), "it travels whole");
+        check(sharp.in(0xFFFFFF).sharp() && !sharp.in(0x00FF00).equals(sharp), "in another colour");
+        PixelPicture.Raw small = raw.scaled(32);
+        check(small.width() == 32 && small.height() == 16 && PixelPicture.of(32, 16, small.argb()).argb(4, 4) == 0xFFFF0000, "and made into pixels");
+        PixelPicture.Raw clean = sharp.raw().pixelated(30);
+        for (int c : PixelPicture.of(clean.width(), clean.height(), clean.argb()).argb()) {
+            check(c == 0 || c == 0xFFFF0000 || c == 0xFF0000FF, "of its own colours only: " + Integer.toHexString(c));
+        }
+
+        int[] noise = new int[512 * 512];
+        java.util.Random random = new java.util.Random(1);
+        for (int i = 0; i < noise.length; i++) {
+            noise[i] = 0xFF000000 | random.nextInt(0x1000000);
+        }
+        PixelPicture photo = PixelPicture.sharp(new PixelPicture.Raw(512, 512, noise));
+        check(photo != null && photo.packed().length <= PixelPicture.MAX_PACKED && photo.width() >= 64, "the worst is made smaller until it fits: " + photo);
+        check(PixelPicture.unpacked(512, 512, new int[1], new byte[20]) == null && PixelPicture.unpacked(513, 1, new int[1], sharp.packed()) == null
+                && PixelPicture.unpacked(512, 256, new int[0], sharp.packed()) == null, "what is broken is not read");
+
+        BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
+        helper.getLevel().setBlockAndUpdate(at, ModBlocks.HOLOGRAM_MAKER.get().defaultBlockState());
+        HologramMakerBlockEntity hologram = (HologramMakerBlockEntity) helper.getLevel().getBlockEntity(at);
+        hologram.setShow(show);
+        HologramMakerBlockEntity again = new HologramMakerBlockEntity(at, hologram.getBlockState());
+        again.loadWithComponents(hologram.saveWithoutMetadata(helper.getLevel().registryAccess()), helper.getLevel().registryAccess());
+        check(again.show().equals(show), "it is saved: " + again.show());
+        helper.succeed();
+    }
+
     @EnhancedTest(template = ARENA, batch = BATCH)
     public static void whatAPlayerSendsIsKeptWithinBounds(GameTestHelper helper) {
         HologramShow own = new HologramShow(HologramShow.PICTURE, 250, 0x12AB34, cross());

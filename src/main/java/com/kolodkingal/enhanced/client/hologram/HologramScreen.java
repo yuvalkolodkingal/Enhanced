@@ -78,6 +78,10 @@ public final class HologramScreen extends Screen {
     /** The drawing the canvas holds, as long as nothing was painted on it: turned into pixels again for another detail. */
     @Nullable
     private byte[] source;
+    /** The same drawing as it is (3.47), and whether the hologram shows it so, or in pixels. */
+    @Nullable
+    private PixelPicture.Raw drawn;
+    private boolean sharp;
     private int canvasX;
     private int canvasY;
     private int canvasSide;
@@ -109,6 +113,11 @@ public final class HologramScreen extends Screen {
         }
         if (show.isPicture()) {
             PixelPicture picture = show.picture();
+            if (picture.sharp()) {
+                sharp = true;
+                drawn = picture.raw();
+                picture = inPixels(detail);
+            }
             int longer = Math.max(picture.width(), picture.height());
             detail = Arrays.stream(DETAILS).filter(d -> d >= longer).findFirst().orElse(PixelPicture.MAX_SIDE);
             canvas = picture.centered(detail).argb();
@@ -308,7 +317,7 @@ public final class HologramScreen extends Screen {
         }
         int tools = Math.min(96, w - 100);
         int most = Math.min(w - tools - 6, bottom() - TOP - 14 - 20 - 14);
-        canvasSide = Math.max(detail, most / detail * detail);
+        canvasSide = sharp ? Math.max(64, most / 8 * 8) : Math.max(detail, most / detail * detail);
         canvasX = x + 1;
         canvasY = TOP + 1;
         int tx = x + canvasSide + 8;
@@ -323,20 +332,41 @@ public final class HologramScreen extends Screen {
             mine = Mine.BANNERS;
             rebuildWidgets();
         });
-        addRenderableWidget(new CreatorUi.BigButton(tx, y, tw, 18, Component.translatable("screen.enhanced.hologram.detail", detail), null, COLOR, () -> {
-            int i = 0;
-            while (i < DETAILS.length - 1 && DETAILS[i] != detail) {
-                i++;
-            }
-            detail(DETAILS[(i + 1) % DETAILS.length]);
-            rebuildWidgets();
-        }));
-        y += 18 + GAP;
+        if (drawn != null) {
+            Component is = Component.translatable(sharp ? "options.off" : "options.on");
+            CreatorUi.BigButton pixelated = new CreatorUi.BigButton(tx, y, tw, 18, Component.translatable("screen.enhanced.hologram.pixelated", is), null,
+                    COLOR, () -> {
+                        sharp = !sharp;
+                        show = show.withTint(-1);
+                        painted();
+                        note = Component.empty();
+                        rebuildWidgets();
+                    });
+            pixelated.setTooltip(Tooltip.create(Component.translatable("screen.enhanced.hologram.pixelated.tooltip")));
+            addRenderableWidget(pixelated);
+            y += 18 + GAP;
+        }
+        if (!sharp) {
+            addRenderableWidget(new CreatorUi.BigButton(tx, y, tw, 18, Component.translatable("screen.enhanced.hologram.detail", detail), null, COLOR, () -> {
+                int i = 0;
+                while (i < DETAILS.length - 1 && DETAILS[i] != detail) {
+                    i++;
+                }
+                detail(DETAILS[(i + 1) % DETAILS.length]);
+                rebuildWidgets();
+            }));
+            y += 18 + GAP;
+        }
         tool(tx, y, tw, "clear", () -> {
             Arrays.fill(canvas, 0);
-            source = null;
+            noDrawing();
+            rebuildWidgets();
         });
         int row = canvasY + canvasSide + 4;
+        if (sharp) {
+            swatches(x, row, w, null);
+            return;
+        }
         int size = swatches(x, row, w, Component.translatable("screen.enhanced.hologram.eraser"));
         int[] now = CreatorUi.hueBright(brush == ERASER ? 0xFF0000 : brush);
         int half = (w - GAP) / 2;
@@ -389,7 +419,7 @@ public final class HologramScreen extends Screen {
                 return new CreatorUi.BigButton(cx, cy, cw, 20, banner.getHoverName(), null, 0xFFFFFF, () -> {
                     PixelPicture picture = HologramFiles.banner(banner);
                     if (picture != null) {
-                        source = null;
+                        noDrawing();
                         detail = 48;
                         put(picture);
                         paint();
@@ -418,7 +448,32 @@ public final class HologramScreen extends Screen {
         painted();
     }
 
+    /** What the canvas holds is no drawing (any more). */
+    private void noDrawing() {
+        source = null;
+        drawn = null;
+        sharp = false;
+    }
+
+    /** The drawing in so many pixels a side, or null if there is none. */
+    @Nullable
+    private PixelPicture inPixels(int side) {
+        if (source != null) {
+            return HologramFiles.pixels(source, side);
+        }
+        if (drawn == null) {
+            return null;
+        }
+        PixelPicture.Raw small = drawn.pixelated(side);
+        return PixelPicture.of(small.width(), small.height(), small.argb());
+    }
+
     private void painted() {
+        PixelPicture whole = sharp && drawn != null ? PixelPicture.sharp(drawn) : null;
+        if (whole != null) {
+            set(show.withPicture(whole));
+            return;
+        }
         PixelPicture picture = PixelPicture.of(detail, detail, canvas).cropped();
         if (!picture.isEmpty()) {
             set(show.withPicture(picture));
@@ -431,14 +486,18 @@ public final class HologramScreen extends Screen {
 
     private void load(@Nullable byte[] file, String name) {
         PixelPicture picture = file == null ? null : HologramFiles.pixels(file, detail);
+        PixelPicture.Raw raw = picture == null ? null : HologramFiles.sharp(file);
         tab = Tab.MINE;
         mine = Mine.PAINT;
         if (picture == null) {
             note = Component.translatable("screen.enhanced.hologram.bad_file", name).withStyle(s -> s.withColor(0xFF6060));
         } else {
             source = file;
+            drawn = raw;
+            // (a small PNG is pixels already)
+            sharp = raw != null && (!HologramFiles.isPng(file) || raw.longer() > PixelPicture.MAX_SIDE);
             put(picture);
-            note = Component.translatable("screen.enhanced.hologram.loaded", name).withStyle(s -> s.withColor(0x80FF80));
+            note = Component.translatable(sharp ? "screen.enhanced.hologram.loaded_sharp" : "screen.enhanced.hologram.loaded", name).withStyle(s -> s.withColor(0x80FF80));
         }
         rebuildWidgets();
     }
@@ -454,7 +513,7 @@ public final class HologramScreen extends Screen {
 
     /** More or fewer pixels: of the drawing itself while it is untouched, else of what is on the canvas. */
     private void detail(int side) {
-        PixelPicture again = source == null ? null : HologramFiles.pixels(source, side);
+        PixelPicture again = inPixels(side);
         int[] old = canvas;
         int from = detail;
         detail = side;
@@ -472,7 +531,7 @@ public final class HologramScreen extends Screen {
     }
 
     private boolean stroke(double mouseX, double mouseY, int button, boolean first) {
-        if (tab != Tab.MINE || mine != Mine.PAINT || button > 1 || canvasSide == 0) {
+        if (tab != Tab.MINE || mine != Mine.PAINT || sharp || button > 1 || canvasSide == 0) {
             return false;
         }
         int px = canvasSide / detail;
@@ -496,8 +555,12 @@ public final class HologramScreen extends Screen {
         }
         lastX = x;
         lastY = y;
-        source = null;
+        boolean was = drawn != null;
+        noDrawing();
         painted();
+        if (was) {
+            rebuildWidgets(); // (nothing to show as it was any more)
+        }
         return true;
     }
 
@@ -651,7 +714,6 @@ public final class HologramScreen extends Screen {
     }
 
     private void canvas(GuiGraphics g, int mouseX, int mouseY) {
-        int px = canvasSide / detail;
         g.renderOutline(canvasX - 1, canvasY - 1, canvasSide + 2, canvasSide + 2, 0xFF000000 | COLOR);
         // (an empty one is a chessboard of eighths)
         int square = canvasSide / 8;
@@ -660,6 +722,14 @@ public final class HologramScreen extends Screen {
             int sy = canvasY + i / 8 * square;
             g.fill(sx, sy, sx + square, sy + square, (i % 8 + i / 8) % 2 == 0 ? 0xFF1A2330 : 0xFF222D3D);
         }
+        if (sharp) {
+            PixelPicture picture = show.isPicture() ? HologramPictures.of(show) : null;
+            if (picture != null) {
+                HologramPictures.draw(g, picture, canvasX, canvasY, canvasSide);
+            }
+            return;
+        }
+        int px = canvasSide / detail;
         for (int y = 0; y < detail; y++) {
             int from = 0;
             while (from < detail) {

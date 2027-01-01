@@ -135,20 +135,53 @@ public final class MadeUniverses extends SavedData {
         if (his.size() >= EACH || data.next > MAX_ID) {
             return null;
         }
-        String wanted = rules.name().isEmpty() ? owner.getGameProfile().getName() : rules.name();
-        String name = wanted;
-        for (int n = rules.name().isEmpty() ? 1 : 2; rules.name().isEmpty() && n == 1 || taken(his, name); n++) {
-            String end = " " + n;
-            name = wanted.substring(0, Math.min(wanted.length(), UniverseRules.MAX_NAME - end.length())) + end;
+        while (noIslands(BASE + data.next)) {
+            data.next++;
         }
-        Made made = new Made(data.next++, owner.getUUID(), owner.getGameProfile().getName(), rules.withName(name));
-        data.all.put(made.id(), made);
-        data.setDirty();
+        Made made = new Made(data.next++, owner.getUUID(), owner.getGameProfile().getName(),
+                rules.withName(free(his, rules.name(), owner.getGameProfile().getName())));
+        data.put(owner.server, made);
+        return made;
+    }
+
+    /**
+     * (3.47) A player's own universe by other rules (already {@link UniverseRules#sane}), told to every client: the same
+     * number, cell and maker. Another style is land in another dimension: what was built in the old one stays there, and is
+     * there again when that style is chosen again. Null if the universe is not his. An empty name leaves the one it had.
+     */
+    @Nullable
+    public static Made edit(ServerPlayer owner, int universe, UniverseRules rules) {
+        Made old = of(universe, false);
+        if (old == null || !old.owner().equals(owner.getUUID())) {
+            return null;
+        }
+        List<Made> others = of(owner.getUUID(), false);
+        others.remove(old);
+        String name = rules.name().isEmpty() ? old.rules().name() : free(others, rules.name(), "");
+        Made made = new Made(old.id(), old.owner(), owner.getGameProfile().getName(), rules.withName(name));
+        get(owner.server).put(owner.server, made);
+        return made;
+    }
+
+    /** Saved, live, and told to every client. */
+    private void put(MinecraftServer server, Made made) {
+        all.put(made.id(), made);
+        setDirty();
         SERVER.put(made.universe(), made);
-        for (ServerPlayer player : owner.server.getPlayerList().getPlayers()) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             Net.sendToPlayer(player, new MadeUniversesPayload(false, List.of(made)));
         }
-        return made;
+    }
+
+    /** The name, with a number after it if one of these universes has it already; without a name the maker's and a number. */
+    private static String free(List<Made> others, String name, String maker) {
+        String wanted = name.isEmpty() ? maker : name;
+        String free = wanted;
+        for (int n = name.isEmpty() ? 1 : 2; name.isEmpty() && n == 1 || taken(others, free); n++) {
+            String end = " " + n;
+            free = wanted.substring(0, Math.min(wanted.length(), UniverseRules.MAX_NAME - end.length())) + end;
+        }
+        return free;
     }
 
     private static boolean taken(List<Made> his, String name) {
@@ -273,6 +306,25 @@ public final class MadeUniverses extends SavedData {
             case 2 -> new int[]{-ring, ring - step};
             default -> new int[]{step - ring, -ring};
         };
+    }
+
+    /**
+     * (3.47) Whether the End has no islands round the middle of that universe's cell. The game squares distances in whole
+     * numbers there (of 8 blocks each, {@code DensityFunctions.EndIslandDensityFunction}): from 370,728 blocks out
+     * they overflow, and in every other ring nothing but void is made. Such cells are not given out.
+     */
+    public static boolean noIslands(int universe) {
+        BlockPos centre = centre(universe);
+        int x = centre.getX() / 8;
+        int z = centre.getZ() / 8;
+        for (int dx = -64; dx <= 64; dx += 64) {
+            for (int dz = -64; dz <= 64; dz += 64) {
+                if ((x + dx) * (x + dx) + (z + dz) * (z + dz) < 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** The number of the universe whose cell it is. */

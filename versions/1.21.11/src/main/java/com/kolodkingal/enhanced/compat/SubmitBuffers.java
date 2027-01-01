@@ -1,6 +1,7 @@
 package com.kolodkingal.enhanced.compat;
 //#norenames
 
+import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
@@ -75,8 +76,11 @@ public final class SubmitBuffers implements MultiBufferSource {
             if (r.count == 0) {
                 continue;
             }
-            Recorder copy = r.copy();
             RenderType type = e.getKey();
+            if (ShaderPacks.leavesOut(type)) {
+                continue;
+            }
+            Recorder copy = r.copy();
             boolean lines = type.format().contains(VertexFormatElement.LINE_WIDTH);
             if (afterWater && com.kolodkingal.enhanced.client.render.AfterWater.applies(type)) {
                 AFTER_WATER.add(new Deferred(type, copy, lines));

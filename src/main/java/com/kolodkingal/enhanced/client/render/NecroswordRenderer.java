@@ -58,7 +58,7 @@ public class NecroswordRenderer extends EntityRenderer<NecroswordEntity> {
         poseStack.translate(0.0F, NecroswordModel.LENGTH * 0.5F / 16.0F, 0.0F);
         model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(NecroswordModel.TEXTURE)), packedLight,
                 OverlayTexture.NO_OVERLAY, -1);
-        model.renderEdges(poseStack, buffer.getBuffer(RenderType.entityTranslucentEmissive(NecroswordModel.TEXTURE)), OverlayTexture.NO_OVERLAY,
+        model.renderEdges(poseStack, buffer.getBuffer(ShaderPacks.shining(NecroswordModel.TEXTURE)), OverlayTexture.NO_OVERLAY,
                 EnergyGeometry.argb(shade(blade, HelaRules.PALE), 0.9F));
         poseStack.popPose();
         if (!hanging) {

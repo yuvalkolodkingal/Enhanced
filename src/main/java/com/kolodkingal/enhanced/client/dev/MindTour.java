@@ -1157,7 +1157,7 @@ public final class MindTour {
             hologram(level, o[0].offset(0, 0, 17), "symbol/hydra", 300, 0xFF3030);
         }, 80);
         String[] times = {"night", "day"};
-        for (int i = 0; i < 2; i++) {
+        for (int i = Boolean.getBoolean("enhanced.mindtour.svg") ? 1 : 0; i < 2; i++) {
             int time = i == 0 ? 14500 : 5000;
             server(p -> {
                 ServerLevel level = p.serverLevel();
@@ -1195,8 +1195,22 @@ public final class MindTour {
             }
         }, 20);
         shot("h32_menu_mine", 5);
+        press("screen.enhanced.hologram.own_colors");
         client(() -> Minecraft.getInstance().setScreen(null), 20);
         hologramView(o, "h33_svg_in_the_world", 0, 0.3, -0.5, 0, 1.2, 3);
+        hologramView(o, "h34_svg_near", 0, 0.3, 1.3, 0, 1.2, 3);
+        hologramView(o, "h35_svg_far", 0, 5, -14, 0, 1.2, 3);
+        hologramView(o, "h36_back", 0, 0.3, -0.5, 0, 1.2, 3);
+        client(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level.getBlockEntity(at[0]) instanceof com.kolodkingal.enhanced.hologram.HologramMakerBlockEntity maker) {
+                mc.setScreen(new com.kolodkingal.enhanced.client.hologram.HologramScreen(at[0], maker.show()));
+            }
+        }, 10);
+        press("screen.enhanced.hologram.pixelated", net.minecraft.network.chat.Component.translatable("options.off"));
+        shot("h37_menu_pixelated", 5);
+        client(() -> Minecraft.getInstance().setScreen(null), 20);
+        hologramView(o, "h38_pixelated_in_the_world", 0, 0.3, -0.5, 0, 1.2, 3);
         server(p -> {
             ServerLevel level = p.serverLevel();
             net.minecraft.world.item.Item[] things = {ModItems.MIND_STONE.get(), ModItems.POWER_STONE.get(), ModItems.SPACE_STONE.get(),
@@ -2986,6 +3000,10 @@ public final class MindTour {
         int[][] looks = {{0, 0xE53935, 0x43A047, 0xD81B60}, {1, 0x8E24AA, 0x00ACC1, 0xFDD835}, {2, 0xFB8C00, 0xFFFFFF, 0x3FA9F5},
                 {3, 0x00ACC1, 0xE53935, 0xA5E887}};
         String[] names = {"normal", "nether", "end", "asgard"};
+        if (Boolean.getBoolean("enhanced.mindtour.edit")) {
+            editWorlds();
+            return;
+        }
         for (int[] look : looks) {
             int style = look[0];
             server(p -> {
@@ -3036,10 +3054,63 @@ public final class MindTour {
         client(() -> Minecraft.getInstance().stop(), 40);
     }
 
-    /** Presses the button with these words on the open screen. */
-    private static void press(String key) {
+    /** (3.47) -Denhanced.mindtour.edit=true: a universe is edited while she stands in it, by clicks, and seen before and after. */
+    private static void editWorlds() {
+        server(p -> {
+            String[] names = {"Old garden", "Wundagore", "Red rocks", "Islands", "Golden city", "Plains", "Night", "Westview"};
+            int[] skies = {0x78A7FF, 0x8E24AA, 0xE53935, 0xFB8C00, 0x3FA9F5, 0xA5E887, 0x212121, 0x78A7FF};
+            com.kolodkingal.enhanced.multiverse.made.MadeUniverses.Made made = null;
+            for (int i = 0; i < names.length; i++) {
+                made = com.kolodkingal.enhanced.multiverse.made.MadeUniverses.add(p, com.kolodkingal.enhanced.multiverse.made.UniverseRules.DEFAULT
+                        .withName(names[i]).withStyle(i == names.length - 1 ? 0 : i % 4).withColours(skies[i], 0xFFF4C8, 0xDDE6F5));
+            }
+            var arrival = com.kolodkingal.enhanced.multiverse.UniverseTravel.arrival(p, made.universe());
+            p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack().withSuppressedOutput(), "time set 1500");
+            BlockPos feet = BlockPos.containing(arrival.spot());
+            for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-3, 0, -5), feet.offset(12, 8, 5))) {
+                arrival.level().setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+            p.teleportTo(arrival.level(), arrival.spot().x, arrival.spot().y, arrival.spot().z, -90.0F, 0.0F);
+        }, 200);
+        shot("e1_before", 4);
+        chaosScreen("e2_screen");
+        press("screen.enhanced.my_universes.open");
+        shot("e3_list", 4);
         client(() -> {
-            String words = net.minecraft.network.chat.Component.translatable(key).getString();
+            var screen = Minecraft.getInstance().screen;
+            double x = Math.max(8, screen.width / 2 - 270) + 20.0;
+            screen.mouseClicked(x, 60.0, 0);
+        }, 5);
+        shot("e4_edit", 4);
+        press("screen.enhanced.universe_maker.gravity.on");
+        press("screen.enhanced.universe_maker.page.sky");
+        client(() -> {
+            var screen = Minecraft.getInstance().screen;
+            double x = Math.max(8, screen.width / 2 - 270) + 8 * 18 + 5.0;
+            screen.mouseClicked(x, 72.0, 0);
+        }, 5);
+        shot("e5_sky", 4);
+        press("screen.enhanced.universe_maker.save");
+        client(() -> { }, 15);
+        shot("e6_after", 4);
+        client(() -> com.kolodkingal.enhanced.client.screen.MyUniversesScreen.open(), 5);
+        client(() -> {
+            var screen = Minecraft.getInstance().screen;
+            double x = Math.max(8, screen.width / 2 - 270) + 20.0;
+            screen.mouseClicked(x, 60.0, 0);
+        }, 5);
+        press("screen.enhanced.universe_maker.style.nether");
+        shot("e7_other_land", 4);
+        press("screen.enhanced.universe_maker.save");
+        client(() -> { }, 60);
+        shot("e8_portal", 4);
+        client(() -> Minecraft.getInstance().stop(), 40);
+    }
+
+    /** Presses the button with these words on the open screen. */
+    private static void press(String key, Object... with) {
+        client(() -> {
+            String words = net.minecraft.network.chat.Component.translatable(key, with).getString();
             for (var child : java.util.List.copyOf(Minecraft.getInstance().screen.children())) {
                 if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget && widget.getMessage().getString().equals(words)) {
                     double x = widget.getX() + 3.0;
@@ -3582,7 +3653,126 @@ public final class MindTour {
         shot("w06_field_broken", 5);
     }
 
+    /**
+     * (3.47) -Denhanced.mindtour.mode=shaders: the mod's kinds of drawing, to look at with a shader pack on and off (run with
+     * Iris): shields, orbs and beams, lightning, a portal, a body of fire, Build Magic's ghost, thermal vision and the skies.
+     */
+    private static void shaders() {
+        client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+        shaderShots(Power.SCARLET_WITCH, 4, false, "s01_wanda_shield", 20);
+        shaderShots(Power.PHOENIX, 2, true, "s02_jean_shield", 20);
+        shaderShots(Power.DOCTOR_DOOM, 1, false, "s03_doom_orbs", 12);
+        shaderShots(Power.DOCTOR_DOOM, 4, true, "s04_doom_dome", 25);
+        stage(Power.CYCLOPS, "", 1);
+        sideCamera(1.0, 1.0, 7.0, 180.0F, 6.0F);
+        server(p -> p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(
+                com.kolodkingal.enhanced.registry.ModItems.RUBY_QUARTZ_GLASSES.get())), 10);
+        doomKey(1, false, true, 12);
+        shot("s05_cyclops_beam", 2);
+        doomKey(1, false, false, 10);
+        server(p -> p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                net.minecraft.world.item.ItemStack.EMPTY), 5);
+        shaderShots(Power.STORM, 1, false, "s06_storm_lightning", 12);
+        shaderShots(Power.DOCTOR_STRANGE, 4, false, "s07_strange", 20);
+        shaderShots(Power.JIM_HAMMOND, 1, false, "s08_torch", 30);
+        // the same dome by night
+        stage(Power.DOCTOR_DOOM, "", 1);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(15000);
+        }, 20);
+        sideCamera(1.0, 1.0, 7.0, 180.0F, 6.0F);
+        doomKey(4, true, true, 25);
+        shot("s09_doom_dome_night", 2);
+        doomKey(4, true, false, 20);
+        shaderGhost();
+        shaderHeat();
+        shaderSkies();
+    }
+
+    /** Build Magic's ghost. */
+    private static void shaderGhost() {
+        stage(Power.SCARLET_WITCH, "", 0);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+        server(p -> {
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_PLANKS, 64));
+            p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        }, 5);
+        client(() -> {
+            Minecraft.getInstance().player.setXRot(20.0F);
+            com.kolodkingal.enhanced.client.build.BuildClient.setMode(true);
+            com.kolodkingal.enhanced.client.build.BuildClient.grammar().spell(com.kolodkingal.enhanced.build.Spell.SHAPE);
+        }, 40);
+        shot("s10_build_ghost", 2);
+        client(() -> com.kolodkingal.enhanced.client.build.BuildClient.setMode(false), 5);
+    }
+
+    /** Thermal vision, a wall hiding half of them. */
+    private static void shaderHeat() {
+        stage(Power.ICEMAN, "", 3);
+        ownCamera();
+        camera(CameraType.FIRST_PERSON);
+        server(p -> {
+            net.minecraft.world.entity.EntityType<?>[] types = {net.minecraft.world.entity.EntityType.COW,
+                    net.minecraft.world.entity.EntityType.VILLAGER, net.minecraft.world.entity.EntityType.SNOW_GOLEM};
+            for (int i = 0; i < types.length; i++) {
+                net.minecraft.world.entity.Entity e = types[i].create(p.level());
+                e.moveTo(6.5, 150, 1.5 - i * 2, 90.0F, 0.0F);
+                if (e instanceof net.minecraft.world.entity.Mob m) {
+                    m.setNoAi(true);
+                }
+                p.level().addFreshEntity(e);
+            }
+            BlockPos.betweenClosed(3, 150, 6, 3, 151, 9).forEach(b -> p.level().setBlock(b,
+                    net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState(), 2));
+        }, 20);
+        shot("s11_normal", 2);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 25);
+        shot("s12_thermal", 2);
+        server(p -> com.kolodkingal.enhanced.ability.AbilityHandler.onKey(p, 2, true, true), 10);
+    }
+
+    private static void shaderSkies() {
+        shaderSky(com.kolodkingal.enhanced.asgard.AsgardDimension.KEY, "s13_asgard_sky");
+        shaderSky(com.kolodkingal.enhanced.nexus.Nexus.KEY, "s14_nexus_sky");
+        server(p -> com.kolodkingal.enhanced.eternity.EternityRealm.enter(p, p.blockPosition()), 120);
+        client(() -> Minecraft.getInstance().setScreen(null), 5);
+        shot("s15_eternity", 5);
+    }
+
+    private static void shaderSky(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> world, String name) {
+        server(p -> {
+            ServerLevel to = p.getServer().getLevel(world);
+            p.setGameMode(GameType.SPECTATOR);
+            p.teleportTo(to, 40.5, 150.0, 40.5, 135.0F, -15.0F);
+        }, 120);
+        client(() -> Minecraft.getInstance().setScreen(null), 5);
+        shot(name, 5);
+    }
+
+    /** One hero from the side, holding one key (with Sneak if {@code alt}). */
+    private static void shaderShots(Power hero, int key, boolean alt, String name, int after) {
+        stage(hero, "", 1);
+        sideCamera(1.0, 1.0, 7.0, 180.0F, 6.0F);
+        doomKey(key, alt, true, after);
+        shot(name, 2);
+        doomKey(key, alt, false, 20);
+    }
+
     private static void script() {
+        if ("shaders".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            // (-Denhanced.mindtour.part=ghost: only Build Magic's ghost and the skies)
+            if ("ghost".equals(System.getProperty("enhanced.mindtour.part"))) {
+                client(() -> Minecraft.getInstance().options.fov().set(70), 1);
+                shaderGhost();
+                shaderSkies();
+                return;
+            }
+            shaders();
+            return;
+        }
         if ("fix3351".equals(System.getProperty("enhanced.mindtour.mode"))) {
             fix3351();
             return;

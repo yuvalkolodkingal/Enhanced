@@ -52,7 +52,7 @@ public class BladeSpikeRenderer extends EntityRenderer<BladeSpikeEntity> {
             poseStack.translate(0.0F, -0.3F / scale, 0.0F);
             model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(NecroswordModel.TEXTURE)), packedLight,
                     OverlayTexture.NO_OVERLAY, -1);
-            model.renderEdges(poseStack, buffer.getBuffer(RenderType.entityTranslucentEmissive(NecroswordModel.TEXTURE)), OverlayTexture.NO_OVERLAY,
+            model.renderEdges(poseStack, buffer.getBuffer(ShaderPacks.shining(NecroswordModel.TEXTURE)), OverlayTexture.NO_OVERLAY,
                     EnergyGeometry.argb(spike.shade(HelaRules.PALE), 0.85F * height)); // (3.16) a custom hero's colour
             poseStack.popPose();
         }

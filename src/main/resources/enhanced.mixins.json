@@ -30,6 +30,7 @@
     "client.HumanoidArmorLayerMixin",
     "client.ItemInHandLayerMixin",
     "client.ItemInHandRendererAccessor",
+    "client.IrisDimensionMixin",
     "client.LevelRendererAfterWaterMixin",
     "client.LevelRendererMixin",
     "client.LivingEntityRendererMixin",

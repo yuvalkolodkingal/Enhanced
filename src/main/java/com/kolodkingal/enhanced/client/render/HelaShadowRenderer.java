@@ -118,7 +118,7 @@ public class HelaShadowRenderer extends EntityRenderer<HelaShadowEntity> {
         poseStack.translate(0.0F, 0.95F, 0.0F);
         poseStack.mulPose(entityRenderDispatcher.cameraOrientation());
         float glow = 0.35F + 0.25F * Mth.sin(t * 0.2F + seed);
-        puff(poseStack.last().pose(), buffer.getBuffer(RenderType.entityTranslucentEmissive(SMOKE)), 0.12F, 0xF000F0,
+        puff(poseStack.last().pose(), buffer.getBuffer(ShaderPacks.shining(SMOKE)), 0.12F, 0xF000F0,
                 EnergyGeometry.argb(HelaRules.PALE, glow), 0);
         poseStack.popPose();
     }

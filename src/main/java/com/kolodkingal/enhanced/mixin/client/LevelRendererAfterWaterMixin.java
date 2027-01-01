@@ -2,6 +2,7 @@ package com.kolodkingal.enhanced.mixin.client;
 //#if <1.21.11
 
 import com.kolodkingal.enhanced.client.render.AfterWaterBuffers;
+import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import org.joml.Matrix4f;
@@ -20,6 +21,9 @@ public abstract class LevelRendererAfterWaterMixin {
     @Inject(method = "renderSectionLayer", at = @At("TAIL"))
     private void enhanced$afterLayer(RenderType layer, double x, double y, double z, Matrix4f modelView, Matrix4f projection,
                                      CallbackInfo ci) {
+        if (ShaderPacks.shadowPass()) {
+            return; // (a shader pack draws the terrain once more, for its shadows, before the level itself)
+        }
         if (layer == RenderType.solid()) {
             AfterWaterBuffers.keep();
         } else if (layer == RenderType.translucent()) {

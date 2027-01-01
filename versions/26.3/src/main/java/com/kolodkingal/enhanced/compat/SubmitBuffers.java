@@ -1,6 +1,7 @@
 package com.kolodkingal.enhanced.compat;
 //#norenames
 
+import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -105,8 +106,11 @@ public final class SubmitBuffers implements MultiBufferSource.BufferSource {
             if (r.count == 0) {
                 continue;
             }
-            Recorder copy = r.copy();
             RenderType type = e.getKey();
+            if (ShaderPacks.leavesOut(type)) {
+                continue;
+            }
+            Recorder copy = r.copy();
             boolean lines = type.format().contains("LineWidth");
             submit(type, (pose, vc) -> copy.replay(vc, lines, 0));
             if (outlineColor != 0 && type.outline().isPresent()) {

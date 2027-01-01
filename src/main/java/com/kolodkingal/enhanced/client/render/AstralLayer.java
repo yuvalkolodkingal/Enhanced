@@ -9,7 +9,6 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -36,7 +35,7 @@ public class AstralLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<A
         int alpha = (int) (110 * breath);
         // (3.16) a custom hero's colour
         int color = (alpha << 24) | AbilityColors.color(player, HeroAbility.STRANGE_ASTRAL, 0xA8DCFF);
-        getParentModel().renderToBuffer(poseStack, buffers.getBuffer(RenderType.entityTranslucentEmissive(
+        getParentModel().renderToBuffer(poseStack, buffers.getBuffer(ShaderPacks.shining(
                 getTextureLocation(player))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color);
     }
 }

@@ -18,7 +18,7 @@ import org.joml.Matrix4f;
  * event, {@link #install}).
  */
 public abstract class DimensionSpecialEffects {
-    public enum SkyType { NONE, NORMAL, END }
+    public enum SkyType { NONE, OVERWORLD, END }
 
     protected DimensionSpecialEffects(float cloudLevel, boolean hasGround, SkyType skyType, boolean forceBrightLightmap,
                                       boolean constantAmbientLight) {

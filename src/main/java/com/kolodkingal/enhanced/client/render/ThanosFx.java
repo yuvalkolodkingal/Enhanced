@@ -60,7 +60,7 @@ public final class ThanosFx {
     private static final RenderType THROUGH_WALLS = RenderType.create("enhanced_thanos_through_walls",
             com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR, com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, 1024, false, true,
             RenderType.CompositeState.builder()
-                    .setShaderState(net.minecraft.client.renderer.RenderStateShard.RENDERTYPE_LIGHTNING_SHADER)
+                    .setShaderState(EnhancedRenderTypes.GLOW_SHADER)
                     .setTransparencyState(net.minecraft.client.renderer.RenderStateShard.LIGHTNING_TRANSPARENCY)
                     .setWriteMaskState(net.minecraft.client.renderer.RenderStateShard.COLOR_WRITE)
                     .setCullState(net.minecraft.client.renderer.RenderStateShard.NO_CULL)

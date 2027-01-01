@@ -158,7 +158,7 @@ public class HelaRenderer extends MobRenderer<HelaEntity, HelaModel> {
             poseStack.translate(0.0F, NecroswordModel.LENGTH * 0.5F / 16.0F, 0.0F);
             blade.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityTranslucent(NecroswordModel.TEXTURE)), 0xF000F0,
                     OverlayTexture.NO_OVERLAY, EnergyGeometry.argb(0xFFFFFF, appear));
-            blade.renderEdges(poseStack, buffer.getBuffer(RenderType.entityTranslucentEmissive(NecroswordModel.TEXTURE)), OverlayTexture.NO_OVERLAY,
+            blade.renderEdges(poseStack, buffer.getBuffer(ShaderPacks.shining(NecroswordModel.TEXTURE)), OverlayTexture.NO_OVERLAY,
                     EnergyGeometry.argb(HelaRules.PALE, appear));
             poseStack.popPose();
         }
@@ -253,7 +253,7 @@ public class HelaRenderer extends MobRenderer<HelaEntity, HelaModel> {
             int tint = EnergyGeometry.argb(0xFFFFFF, alpha);
             blade.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityTranslucent(NecroswordModel.TEXTURE)), light,
                     OverlayTexture.NO_OVERLAY, tint);
-            blade.renderEdges(poseStack, buffer.getBuffer(RenderType.entityTranslucentEmissive(NecroswordModel.TEXTURE)), OverlayTexture.NO_OVERLAY,
+            blade.renderEdges(poseStack, buffer.getBuffer(ShaderPacks.shining(NecroswordModel.TEXTURE)), OverlayTexture.NO_OVERLAY,
                     EnergyGeometry.argb(HelaRules.PALE, 0.85F * alpha));
             poseStack.popPose();
         }

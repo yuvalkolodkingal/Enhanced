@@ -28,13 +28,14 @@ Choose a hero, then one of the looks. For **Iron Man** these are his six suits, 
 
 ### My symbol
 
-* **Load SVG:** choose an SVG (or PNG) file, or just **drop it on the window**. The mod turns it into pixels. The game on 26.3 has no file window: drop the file, or put it in the folder that **Open folder** shows.
+* **Load SVG:** choose an SVG (or PNG) file, or just **drop it on the window**. The hologram shows it **as sharp as the drawing is** (since 3.47). The game on 26.3 has no file window: drop the file, or put it in the folder that **Open folder** shows.
 * **Paste SVG** (Ctrl+V): uses the SVG code you copied.
 * **From a banner:** shows a banner you carry, with its patterns.
+* **Pixelated:** a loaded drawing has this button. Off shows it sharp, in its own colors or in one of 16. On makes it of big pixels, and then you can paint over it.
 * **Paint:** left-click paints, right-click erases. Pick a color under the board.
-* **Pixels:** 16, 32, 48 or 64 a side. More pixels show more detail.
+* **Pixels:** how big the pixels are: 16, 32, 48 or 64 a side. More pixels show more detail.
 
-Only the finished pixels are sent to the server, never your file. A server can switch players' own pictures off: [`hologram.ownPictures`](Server-Configuration#holograms).
+Only the finished picture is sent to the server, never your file. A server can switch players' own pictures off: [`hologram.ownPictures`](Server-Configuration#holograms).
 
 ## Related
 

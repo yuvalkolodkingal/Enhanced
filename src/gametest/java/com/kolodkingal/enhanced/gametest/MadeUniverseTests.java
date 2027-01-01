@@ -93,6 +93,11 @@ public final class MadeUniverseTests {
         MakeUniversePayload.STREAM_CODEC.encode(buf, new MakeUniversePayload(full));
         check(buf.readableBytes() < 32767, "the biggest rules fit a packet to the server: " + buf.readableBytes());
         check(MakeUniversePayload.STREAM_CODEC.decode(buf).rules().equals(full), "and are read as they were");
+        com.kolodkingal.enhanced.network.EditUniversePayload edit = new com.kolodkingal.enhanced.network.EditUniversePayload(
+                MadeUniverses.BASE + MadeUniverses.MAX_ID, full);
+        com.kolodkingal.enhanced.network.EditUniversePayload.STREAM_CODEC.encode(buf, edit);
+        check(buf.readableBytes() < 32767, "and so they do as an edit: " + buf.readableBytes());
+        check(com.kolodkingal.enhanced.network.EditUniversePayload.STREAM_CODEC.decode(buf).equals(edit), "which is read as it was");
         check(UniverseRules.load(full.save()).equals(full), "and saved as they were");
         MadeUniverses.Made made = new MadeUniverses.Made(7, java.util.UUID.randomUUID(), "maker", full);
         MadeUniversesPayload told = new MadeUniversesPayload(true, List.of(made));
@@ -121,6 +126,28 @@ public final class MadeUniverseTests {
             check(Multiverse.universeAt(key, far.getX() + 0.5, far.getZ() + 0.5) == last, "and standing in it is being in it");
         }
         check(UniverseScreenPayload.MAX >= Multiverse.DESTINATIONS.size() + 1 + UniverseScreenPayload.MAX_MADE, "the Multiverse screen holds them");
+        helper.succeed();
+    }
+
+    /** (3.47) No universe is given a cell where the End is nothing but void, however many there are; and there is land in the others. */
+    @EnhancedTest(template = ARENA, batch = "made_land", timeoutTicks = 2400)
+    public static void everyUniverseHasItsIslandsInTheEnd(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        check(MadeUniverses.noIslands(MadeUniverses.BASE + 25) && !MadeUniverses.noIslands(MadeUniverses.BASE + 1), "the 25th cell has none");
+        ServerPlayer wanda = witch(f, Power.SCARLET_WITCH);
+        worlds(wanda.server);
+        ServerLevel end = wanda.server.getLevel(MadeUniverses.END_KEY);
+        for (int i = 0; i < 40; i++) {
+            MadeUniverses.Made made = MadeUniverses.add(wanda, UniverseRules.DEFAULT.withStyle(UniverseRules.END));
+            check(made != null && !MadeUniverses.noIslands(made.universe()), "its cell has islands: " + made);
+            BlockPos centre = MadeUniverses.centre(made.universe());
+            boolean land = false;
+            for (int at = 0; at < 33 * 33 && !land; at++) {
+                land = end.getUncachedNoiseBiome((centre.getX() >> 2) + (at % 33 - 16) * 32, 16, (centre.getZ() >> 2) + (at / 33 - 16) * 32)
+                        .is(net.minecraft.world.level.biome.Biomes.END_HIGHLANDS);
+            }
+            check(land, "there are great islands round " + centre + ", universe " + made.id());
+        }
         helper.succeed();
     }
 
@@ -232,6 +259,92 @@ public final class MadeUniverseTests {
         check(joins(wanda, EntityType.SHEEP) && joins(wanda, EntityType.VILLAGER), "everyone else may come");
         enter(wanda, rules(UniverseRules.NORMAL, true, true, 5, Set.of()));
         check(joins(wanda, EntityType.ZOMBIE) && joins(wanda, EntityType.COW), "all may come into a universe that lets all in");
+        helper.succeed();
+    }
+
+    /** (3.47) The maker changes his universe while he stands in it: who is there, his weight, its name and its sky, at once. */
+    @EnhancedTest(template = ARENA, batch = "made_land", timeoutTicks = 2400)
+    public static void aMakerEditsHisOwnUniverse(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer wanda = witch(f, Power.SCARLET_WITCH);
+        ServerPlayer billy = f.player(7.5, TestKit.FLOOR, 5.5, Power.BILLY);
+        MadeUniverses.Made other = MadeUniverses.add(wanda, UniverseRules.DEFAULT.withName("Taken"));
+        MadeUniverses.Made made = enter(wanda, UniverseRules.DEFAULT.withName("Westview"));
+        ServerLevel level = wanda.serverLevel();
+        net.minecraft.world.level.ChunkPos at = wanda.chunkPosition();
+        force(level, at, true);
+        f.onClose(() -> force(level, at, false));
+        double gravity = wanda.getAttributeValue(Attributes.GRAVITY);
+        Mob[] mobs = new Mob[4];
+        ItemEntity item = new ItemEntity(level, wanda.getX(), wanda.getY() + 2.0, wanda.getZ(), new ItemStack(Items.DIAMOND));
+        helper.startSequence().thenWaitUntil(() -> check(level.isPositionEntityTicking(wanda.blockPosition()), "the chunks round her are awake")).thenExecute(() -> {
+            mobs[0] = stands(wanda, EntityType.ZOMBIE);
+            mobs[1] = stands(wanda, EntityType.COW);
+            mobs[2] = stands(wanda, EntityType.SHEEP);
+            mobs[3] = EntityType.COW.create(level);
+            mobs[3].setCustomName(net.minecraft.network.chat.Component.literal("Daisy"));
+            mobs[3].moveTo(wanda.getX(), wanda.getY(), wanda.getZ(), 0.0F, 0.0F);
+            check(level.addFreshEntity(mobs[3]) && level.addFreshEntity(item), "they are there");
+            UniverseRules now = new UniverseRules("Taken", UniverseRules.NORMAL, false, false, 9, false, 0x102030, 0x405060, 0x708090, Set.of("minecraft:cow"));
+            check(UniverseTravel.edit(billy, made.universe(), now) == null && MadeUniverses.of(made.universe(), false).equals(made),
+                    "nobody edits another's universe");
+            MadeUniverses.Made after = UniverseTravel.edit(wanda, made.universe(), now);
+            check(after != null && after.id() == made.id() && after.owner().equals(made.owner()), "it is the same universe");
+            check(after.rules().equals(now.withName("Taken 2")), "with its new rules, and a name of its own: " + after.rules());
+            check(MadeUniverses.of(other.universe(), false).equals(other), "her other one is as it was");
+            check(MadeUniverses.named("westview", wanda.getUUID()) == null || MadeUniverses.named("westview", wanda.getUUID()).id() != made.id(), "the old name is free");
+            check(MadeUniverses.rulesAt(wanda).equals(after.rules()), "they hold where she stands");
+            check(mobs[0].isRemoved() && mobs[1].isRemoved(), "the monster and the cow are gone");
+            check(!mobs[2].isRemoved() && !mobs[3].isRemoved(), "the sheep stays, and the cow with a name");
+            check(wanda.getAttributeValue(Attributes.GRAVITY) < gravity * 0.1 && item.isNoGravity(), "nothing falls any more");
+            check(SlingPortals.of(wanda.getUUID()) == null, "no portal opens: the land is the same");
+            check(UniverseRules.load(after.rules().save()).equals(after.rules()), "and they are saved");
+            // all back, and without a name it keeps the one it has
+            after = UniverseTravel.edit(wanda, made.universe(), UniverseRules.DEFAULT);
+            check(after != null && after.rules().equals(UniverseRules.DEFAULT.withName("Taken 2")), "the rules are changed back: " + after);
+            TestKit.assertNear(wanda.getAttributeValue(Attributes.GRAVITY), gravity, 1.0E-6, "her weight again");
+            check(!item.isNoGravity(), "and the item falls");
+            mobs[2].discard();
+            mobs[3].discard();
+            item.discard();
+        }).thenSucceed();
+    }
+
+    private static Mob stands(ServerPlayer at, EntityType<? extends Mob> type) {
+        Mob mob = type.create(at.serverLevel());
+        mob.moveTo(at.getX(), at.getY(), at.getZ(), 0.0F, 0.0F);
+        check(at.serverLevel().addFreshEntity(mob), type + " is there");
+        return mob;
+    }
+
+    /** (3.47) Another style is other land: a portal opens to it, and the old land is as it was left when it is chosen again. */
+    @EnhancedTest(template = ARENA, batch = "made_land", timeoutTicks = 2400)
+    public static void anotherStyleIsOtherLandAndTheOldOneStays(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerPlayer wanda = witch(f, Power.SCARLET_WITCH);
+        MadeUniverses.Made made = enter(wanda, UniverseRules.DEFAULT.withName("Two lands"));
+        ServerLevel old = wanda.serverLevel();
+        // (room for the near portal, whatever the land is like)
+        BlockPos feet = wanda.blockPosition();
+        for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-5, 0, -5), feet.offset(5, 4, 5))) {
+            old.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-5, -1, -5), feet.offset(5, -1, 5))) {
+            old.setBlock(pos, Blocks.STONE.defaultBlockState(), 2);
+        }
+        BlockPos built = feet.offset(-4, 0, -4);
+        old.setBlock(built, Blocks.DIAMOND_BLOCK.defaultBlockState(), 2);
+        check(UniverseTravel.edit(wanda, made.universe(), made.rules().withStyle(UniverseRules.NETHER)) != null, "it is edited");
+        SlingPortals.Pair pair = SlingPortals.of(wanda.getUUID());
+        check(pair != null && pair.farDimension() == MadeUniverses.NETHER_KEY, "a portal is open to the new land: " + pair);
+        SpaceRealms.Arrival there = UniverseTravel.arrival(wanda, made.universe());
+        check(there != null && there.level().dimension() == MadeUniverses.NETHER_KEY
+                && Multiverse.universeAt(there.level(), BlockPos.containing(there.spot())) == made.universe(), "it is the same universe");
+        wanda.teleportTo(there.level(), there.spot().x, there.spot().y, there.spot().z, 0.0F, 0.0F);
+        check(MadeUniverses.inOwn(wanda), "and her own");
+        UniverseTravel.edit(wanda, made.universe(), made.rules());
+        there = UniverseTravel.arrival(wanda, made.universe());
+        check(there != null && there.level() == old && old.getBlockState(built).is(Blocks.DIAMOND_BLOCK), "the old land, with what she built");
         helper.succeed();
     }
 

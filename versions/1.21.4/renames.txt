@@ -308,3 +308,5 @@ protected AABB makeBoundingBox\(\) \{ => protected AABB makeBoundingBox(net.mine
 (?<![\w.])(?:net\.minecraft\.client\.renderer\.)?RenderType\.eyes\( => com.kolodkingal.enhanced.client.render.GlowTypes.eyes(
 # (3.33: the targeting test is told the level)
 @in(/TargetingConditionsMixin\.java) enhanced\$animalsAreLeftAlone\(@Nullable => enhanced\$animalsAreLeftAlone(net.minecraft.server.level.ServerLevel level, @Nullable
+# 1.21.4 doesn't draw the sky at all where the kind is NONE, the mod's own (renderSky) neither
+\bSkyType\.NONE\b => SkyType.OVERWORLD
