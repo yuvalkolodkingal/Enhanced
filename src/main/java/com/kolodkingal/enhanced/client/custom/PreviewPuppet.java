@@ -224,6 +224,11 @@ public final class PreviewPuppet extends RemotePlayer {
      * degrees from facing the viewer. Returns false (and draws nothing) once it has failed.
      */
     public boolean draw(GuiGraphics g, int x, int y, float size, float yaw, float partialTick) {
+        return draw(g, x, y, size, yaw, partialTick, 1.0F);
+    }
+
+    /** As above, for a look that is {@code big} times a player's size. */
+    public boolean draw(GuiGraphics g, int x, int y, float size, float yaw, float partialTick, float big) {
         if (broken) {
             return false;
         }
@@ -241,7 +246,7 @@ public final class PreviewPuppet extends RemotePlayer {
             float pt = own >= 0.0F ? own : partialTick;
             //#if >=1.21.11
             //$$ // (1.21.6: an entity in a screen is a picture in the picture, compat.GuiEntity)
-            //$$ com.kolodkingal.enhanced.compat.GuiEntity.draw(g, this, x, y, size, Axis.ZP.rotationDegrees(180.0F), null, pt);
+            //$$ com.kolodkingal.enhanced.compat.GuiEntity.draw(g, this, x, y, size, Axis.ZP.rotationDegrees(180.0F), null, pt, big);
             //#else
             g.pose().pushPose();
             pushed = true;

@@ -288,7 +288,35 @@ Shapeless: the four in any order.
 Glass Bottle + Milk Bucket + Echo Shard + Iron Nugget
 ```
 
-"An injector of the cure. There is no going back." **Hold right-click for 2 seconds** and your power is gone for good, exactly as an operator's `/enhanced power set <player> none` (your items, Mjolnir too, stay items). On **another player**: right-click him and hold, while he stays near: an operator always, anyone else only while PvP is on (`mutant_cure.onOthers`). Someone with no power is turned away and nothing is used. Also found: the **Cure Station** of the [X-Men lower lab](Mutant-School-Lab#the-cure-station) fills one for each glass bottle (one a minute per player), the lab's medical chest (30%), and rarely a Hydra outpost's lab chest. It is how a hero clears the way for the [Adamantium Injection](#adamantium-injection-37). Section `[mutant_cure]`.
+"An injector of the cure. There is no going back." **Hold right-click for 2 seconds** and your power is gone for good, exactly as an operator's `/enhanced power set <player> none` (your items, Mjolnir too, stay items). Since 3.46 it works **only on yourself**: used on another player it does nothing, for an operator too. Someone with no power is turned away and nothing is used. Also found: the **Cure Station** of the [X-Men lower lab](Mutant-School-Lab#the-cure-station) fills one for each glass bottle (one a minute per player), the lab's medical chest (30%), and rarely a Hydra outpost's lab chest. It is how a hero clears the way for the [Adamantium Injection](#adamantium-injection-37). Section `[mutant_cure]`.
+
+### Tech Case (3.46)
+
+```
+G G G
+G   G
+I R I
+
+G = Glass
+I = Iron Ingot
+R = Redstone Dust
+```
+
+A glass case that shows **one thing of yours**, turning slowly: an Infinity Stone, a hero's weapon, anything. **Right-click the empty case with the item** to put it in; **right-click the case** to take it out. Anyone may do both. What you put in is the very same item (it leaves your hand in Creative too), and a broken case drops it. The cases of the Avengers Tower still give one of their item to each player.
+
+### Hologram Maker (3.46)
+
+```
+G L G
+I R I
+
+G = Glass
+L = Block of Lapis Lazuli
+I = Iron Ingot
+R = Block of Redstone
+```
+
+One Sentry Hologram from [O.X.E.'s research laboratory](Structures#oxes-research-laboratory-345) also makes one. A finished one waits in a glass case on the laboratory's top floor, one for each player. It puts down [holograms](Holograms) and is never used up.
 
 ### Chimichanga (3.7)
 

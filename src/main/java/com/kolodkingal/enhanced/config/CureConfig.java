@@ -18,7 +18,6 @@ public final class CureConfig {
      */
     public static ConfigSpec.BooleanValue ENABLED;
     public static ConfigSpec.IntValue HOLD_TICKS;
-    public static ConfigSpec.BooleanValue ON_OTHERS;
 
     public static void define(ConfigSpec.Builder builder) {
         builder.push(SECTION);
@@ -26,9 +25,6 @@ public final class CureConfig {
                 .define("enabled", true);
         HOLD_TICKS = builder.comment("How long (ticks) right-click is held to inject the Mutant Cure.")
                 .defineInRange("holdTicks", 40, 1, 600);
-        ON_OTHERS = builder.comment("Whether a player may inject another player (right-click on them and hold): an operator always, "
-                        + "anyone else only while PvP is on. False: only on yourself.")
-                .define("onOthers", true);
         builder.pop();
     }
 

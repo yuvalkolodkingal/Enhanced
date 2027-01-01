@@ -41,9 +41,15 @@ public final class GuiEntity {
      * Draws {@code entity} with its feet at ({@code x}, {@code y}), {@code scale} pixels a block, turned {@code rotation}
      * (with 1.21.1's flip about the screen's normal), the camera turned {@code cameraAngle} for its lighting (or not).
      */
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static void draw(GuiGraphics g, Entity entity, float x, float y, float scale, Quaternionf rotation,
                             @Nullable Quaternionf cameraAngle, float partialTick) {
+        draw(g, entity, x, y, scale, rotation, cameraAngle, partialTick, 1.0F);
+    }
+
+    /** As above, for an entity {@code big} times a player's size (the Hulkbuster): the box is that much larger. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void draw(GuiGraphics g, Entity entity, float x, float y, float scale, Quaternionf rotation,
+                            @Nullable Quaternionf cameraAngle, float partialTick, float big) {
         identify(entity);
         EntityRenderer renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
         EntityRenderState state = renderer.createRenderState(entity, partialTick);
@@ -53,10 +59,10 @@ public final class GuiEntity {
         if (state instanceof LivingEntityRenderState living) {
             living.deathTime = 0.0F;
         }
-        int x0 = Math.round(x - 1.5F * scale);
-        int x1 = Math.round(x + 1.5F * scale);
-        int y0 = Math.round(y - 2.6F * scale);
-        int y1 = Math.round(y + 0.6F * scale);
+        int x0 = Math.round(x - 1.5F * scale * big);
+        int x1 = Math.round(x + 1.5F * scale * big);
+        int y0 = Math.round(y - 2.6F * scale * big);
+        int y1 = Math.round(y + 0.6F * scale * big);
         float centreY = (y0 + y1) / 2.0F;
         // (the box's middle is the picture's origin: the feet are (y - centre) pixels below it, in blocks)
         Vector3f feet = new Vector3f((x - (x0 + x1) / 2.0F) / scale, (y - centreY) / scale, 0.0F);

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "enhanced:sentry_hologram"
+    }
+  ],
+  "result": {
+    "id": "enhanced:hologram_maker",
+    "count": 1
+  }
+}

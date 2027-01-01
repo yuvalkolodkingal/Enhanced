@@ -20,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -81,6 +82,11 @@ public final class Armoury {
         if (!(level.getBlockEntity(pos) instanceof TechCaseBlockEntity box) || box.shown().isEmpty()) {
             return false;
         }
+        if (box.rule() == TechCaseBlockEntity.Rule.DISPLAY) { // (3.46: what somebody put in comes out, and the case is empty)
+            give(player, box.takeOut());
+            lid(level, pos, player, ModSounds.TECH_CASE_TAKE.get());
+            return true;
+        }
         ItemStack item = box.shown().copyWithCount(1);
         if (box.rule() == TechCaseBlockEntity.Rule.CAPTAIN_ONLY && !isCaptain(player)) {
             refuse(level, pos, player, Component.translatable("message.enhanced.tower.cap_only"));
@@ -97,11 +103,27 @@ public final class Armoury {
             box.setShown(ItemStack.EMPTY, TechCaseBlockEntity.Rule.ONCE); // (3.45: the one bottle of O.X.E.'s laboratory)
         }
         give(player, item);
+        lid(level, pos, player, ModSounds.TECH_CASE_TAKE.get());
+        return true;
+    }
+
+    /**
+     * (3.46) {@code player} puts one of {@code stack} into the case: it leaves the hand, in Creative too, so that an
+     * Infinity Stone on show is the stone itself and never a second one.
+     */
+    public static void putInCase(ServerLevel level, BlockPos pos, TechCaseBlockEntity box, Player player, ItemStack stack) {
+        box.setShown(stack.split(1), TechCaseBlockEntity.Rule.DISPLAY);
+        player.getInventory().setChanged();
+        player.containerMenu.broadcastChanges();
+        lid(level, pos, player, SoundEvents.ITEM_FRAME_ADD_ITEM);
+    }
+
+    /** The lid slides up, and closes a little later. */
+    private static void lid(ServerLevel level, BlockPos pos, Player player, SoundEvent with) {
         sound(level, pos, ModSounds.TECH_CASE_OPEN.get());
-        sound(level, pos, ModSounds.TECH_CASE_TAKE.get());
+        sound(level, pos, with);
         fx(level, pos, TowerFxPayload.CASE_OPEN, player.getId());
         level.scheduleTick(pos, level.getBlockState(pos).getBlock(), LID_TICKS);
-        return true;
     }
 
     /** The lid of the case at {@code pos} closes (its scheduled tick). */

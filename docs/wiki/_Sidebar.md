@@ -86,6 +86,7 @@
 
 * [Items and Crafting](Items-and-Crafting)
 * [Structures](Structures)
+* [Holograms](Holograms)
 * [Hydra Soldiers](Hydra-Soldiers)
 * [Music](Music)
 * [Commands](Commands)
@@ -184,6 +185,7 @@
 
 * [חפצים ויצירה](Items-and-Crafting-HE)
 * [מבנים בעולם](Structures-HE)
+* [הולוגרמות](Holograms-HE)
 * [חיילי הידרה](Hydra-Soldiers-HE)
 * [מוזיקה](Music-HE)
 * [פקודות](Commands-HE)

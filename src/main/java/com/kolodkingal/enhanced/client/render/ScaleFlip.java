@@ -77,6 +77,7 @@ public final class ScaleFlip {
         SEEN.clear();
         FLIPS.clear();
         ShapeCapture.forget();
+        HologramPuppets.clear();
     }
 
     private static float age(Player player, Flip flip, float partialTick) {

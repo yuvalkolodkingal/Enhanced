@@ -3,6 +3,7 @@ package com.kolodkingal.enhanced.build;
 import com.kolodkingal.enhanced.ability.AreaTargets;
 import com.kolodkingal.enhanced.ability.BlockRights;
 import com.kolodkingal.enhanced.ability.MjolnirPin;
+import com.kolodkingal.enhanced.block.TechCaseBlockEntity;
 import com.kolodkingal.enhanced.boss.BossFights;
 import com.kolodkingal.enhanced.config.BuildConfig;
 import com.kolodkingal.enhanced.network.BuildVerdictPayload;
@@ -299,6 +300,9 @@ public final class BuildRules {
         if (entity instanceof CampfireBlockEntity campfire) {
             return campfire.getItems().stream().anyMatch(stack -> !stack.isEmpty());
         }
+        if (entity instanceof TechCaseBlockEntity box) {
+            return box.holdsReal();
+        }
         ItemAccess.Slots handler = Platform.get().itemAccess()
                 .blockSlots(level, pos, entity.getBlockState(), entity, null);
         if (handler != null) {
@@ -336,6 +340,10 @@ public final class BuildRules {
         if (entity instanceof CampfireBlockEntity campfire) {
             Containers.dropContents(level, pos, campfire.getItems());
             campfire.clearContent();
+            return;
+        }
+        if (entity instanceof TechCaseBlockEntity box) {
+            Block.popResource(level, pos, box.takeOut());
             return;
         }
         ItemAccess.Slots handler = Platform.get().itemAccess()
