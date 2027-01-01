@@ -466,11 +466,10 @@ public final class UniverseTravel {
         PENDING.remove(player.getUUID());
         com.kolodkingal.enhanced.multiverse.made.MadeLife.changed(player.server, universe);
         boolean moved = inside && Multiverse.levelOf(player.server, universe) != player.level();
-        player.displayClientMessage(Component.translatable(moved ? "message.enhanced.made_universe.edited_land"
-                : "message.enhanced.made_universe.edited", Component.literal(made.rules().name())).withStyle(ChatFormatting.AQUA), false);
-        if (moved) {
-            portals(player, universe, chaosColor(player));
-        }
+        // (no portal: there is no room for one where he stands)
+        String told = !moved ? "edited" : portals(player, universe, chaosColor(player)) ? "edited_land" : "edited_land_far";
+        player.displayClientMessage(Component.translatable("message.enhanced.made_universe." + told, Component.literal(made.rules().name()))
+                .withStyle(ChatFormatting.AQUA), false);
         return made;
     }
 
@@ -551,18 +550,18 @@ public final class UniverseTravel {
         portals(player, universe, color);
     }
 
-    /** A pair of portals, the near one before the player and the far one in the other universe, in {@code color}. */
-    static void portals(ServerPlayer player, int universe, int color) {
+    /** A pair of portals, the near one before the player and the far one in the other universe, in {@code color}. Whether they opened. */
+    static boolean portals(ServerPlayer player, int universe, int color) {
         ServerLevel here = player.serverLevel();
         Vec3 near = SlingPortals.nearFeet(player);
         if (!SlingPortals.roomFor(here, near)) {
             player.displayClientMessage(Component.translatable("message.enhanced.multiverse.no_room"), true);
-            return;
+            return false;
         }
         SpaceRealms.Arrival arrival = arrival(player, universe);
         if (arrival == null) {
             player.displayClientMessage(Component.translatable("message.enhanced.stones.space.no_ground"), true);
-            return;
+            return false;
         }
         remember(player);
         Vec3 far = arrival.spot().add(Vec3.directionFromRotation(0.0F, arrival.yaw()).scale(SlingPortals.NEAR));
@@ -572,6 +571,7 @@ public final class UniverseTravel {
         SlingPortals.open(player, here, near, player.getYRot(), arrival.level(), far, arrival.yaw() + 180.0F, color);
         player.displayClientMessage(Component.translatable("message.enhanced.multiverse.ring_open", Multiverse.name(universe))
                 .withStyle(ChatFormatting.AQUA), true);
+        return true;
     }
 
     // ---- bookkeeping ----

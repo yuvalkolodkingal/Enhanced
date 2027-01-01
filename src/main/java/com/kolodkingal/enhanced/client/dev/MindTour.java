@@ -3052,6 +3052,10 @@ public final class MindTour {
             }
             var arrival = com.kolodkingal.enhanced.multiverse.UniverseTravel.arrival(p, made.universe());
             p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack().withSuppressedOutput(), "time set 1500");
+            BlockPos feet = BlockPos.containing(arrival.spot());
+            for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-3, 0, -5), feet.offset(12, 8, 5))) {
+                arrival.level().setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
             p.teleportTo(arrival.level(), arrival.spot().x, arrival.spot().y, arrival.spot().z, -90.0F, 0.0F);
         }, 200);
         shot("e1_before", 4);
@@ -3073,7 +3077,7 @@ public final class MindTour {
         }, 5);
         shot("e5_sky", 4);
         press("screen.enhanced.universe_maker.save");
-        client(() -> { }, 40);
+        client(() -> { }, 15);
         shot("e6_after", 4);
         client(() -> com.kolodkingal.enhanced.client.screen.MyUniversesScreen.open(), 5);
         client(() -> {
@@ -3084,7 +3088,7 @@ public final class MindTour {
         press("screen.enhanced.universe_maker.style.nether");
         shot("e7_other_land", 4);
         press("screen.enhanced.universe_maker.save");
-        client(() -> { }, 200);
+        client(() -> { }, 60);
         shot("e8_portal", 4);
         client(() -> Minecraft.getInstance().stop(), 40);
     }

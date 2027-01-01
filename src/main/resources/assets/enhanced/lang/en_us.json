@@ -7074,6 +7074,7 @@
   "death.attack.enhanced.sentry_punch.item": "%1$s was smashed out of the sky by %2$s",
   "anim.enhanced.flight.sentry": "Sentry",
   "book.enhanced.vishanti.potential.sentry": "The Sentry shines like a million suns, and behind him waits a dark thing. It comes when he is almost dead. Do not strike him down that far.",
+  "message.enhanced.made_universe.edited_land_far": "Your universe \"%s\" has new land. Open a portal to it from the Multiverse screen.",
   "screen.enhanced.multiverse.create": "Create a universe",
   "universe.enhanced.unmade": "An unmade universe",
   "message.enhanced.made_universe.made": "Your universe \"%s\" is made. Step through the portal!",

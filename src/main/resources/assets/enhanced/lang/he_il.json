@@ -7074,6 +7074,7 @@
   "death.attack.enhanced.sentry_punch.item": "%1$s רוסק מהשמיים לקרקע על ידי %2$s",
   "anim.enhanced.flight.sentry": "סנטרי",
   "book.enhanced.vishanti.potential.sentry": "סנטרי זורח כמו מיליון שמשות, ומאחוריו מחכה משהו חשוך. הוא בא כשסנטרי כמעט מת. אל תורידו אותו עד לשם.",
+  "message.enhanced.made_universe.edited_land_far": "ליקום \"%s\" יש אדמה חדשה. פתחו אליה פורטל ממסך המולטיברס.",
   "screen.enhanced.multiverse.create": "ליצור יקום",
   "universe.enhanced.unmade": "יקום שעוד לא נוצר",
   "message.enhanced.made_universe.made": "היקום \"%s\" נוצר. היכנסו לפורטל!",

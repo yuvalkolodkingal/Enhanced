@@ -144,7 +144,12 @@ public class UniverseScreen extends Screen {
         nameBox = new EditBox(font, (width - boxWidth - button - list) / 2, Math.min(height - 34, boxTop), boxWidth, 18,
                 Component.translatable("screen.enhanced.multiverse.name"));
         nameBox.setMaxLength(UniverseNamePayload.MAX);
-        nameBox.setHint(Component.translatable("screen.enhanced.multiverse.name_hint").withStyle(ChatFormatting.DARK_GRAY));
+        // (3.47: the game does not cut a hint to its box, and it ran under the buttons beside it)
+        String hint = Component.translatable("screen.enhanced.multiverse.name_hint").getString();
+        if (font.width(hint) > boxWidth - 8) {
+            hint = font.plainSubstrByWidth(hint, boxWidth - 8 - font.width("...")).stripTrailing() + "...";
+        }
+        nameBox.setHint(Component.literal(hint).withStyle(ChatFormatting.DARK_GRAY));
         nameBox.setValue(typed);
         nameBox.setResponder(value -> typed = value);
         addRenderableWidget(nameBox);

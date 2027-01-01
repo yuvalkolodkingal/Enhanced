@@ -58,15 +58,16 @@ public class MyUniversesScreen extends Screen {
     }
 
     private int columns() {
-        return Mth.clamp((width - 2 * left() + GAP) / (110 + GAP), 2, 4);
+        return Mth.clamp((width - 2 * left() + GAP) / (92 + GAP), 2, 4);
     }
 
     private int pictureWidth() {
         return (width - 2 * left() - (columns() - 1) * GAP) / columns();
     }
 
+    /** Low enough for two rows, or they would be a few to a page. */
     private int pictureHeight() {
-        return Math.min(pictureWidth() * 3 / 5, height - TOP - FOOT - LABEL - 4);
+        return Math.min(pictureWidth() * 3 / 5, (height - TOP - FOOT) / 2 - LABEL - 4);
     }
 
     private int rows() {
