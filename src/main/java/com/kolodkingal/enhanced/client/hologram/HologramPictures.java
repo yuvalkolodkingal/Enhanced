@@ -110,34 +110,28 @@ public final class HologramPictures {
 
     /**
      * Draws the picture standing on the middle of its lower edge, its longer side {@code side} blocks long, a pixel thick;
-     * returns how high it is. Only the face towards the viewer is drawn ({@code front}: the one before the middle): the
-     * other would shine through it, the wrong way round.
+     * returns how high it is. {@code front}: the viewer is before it (+Z); from behind it is turned round, so that it reads
+     * the right way from everywhere.
      */
     public static float draw(PixelPicture picture, float side, PoseStack pose, MultiBufferSource buffers, int color, boolean front) {
         float px = side / Math.max(picture.width(), picture.height());
         VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(texture(picture)));
         pose.pushPose();
+        pose.mulPose(Axis.YP.rotationDegrees(front ? 0.0F : 180.0F));
         pose.scale(px, px, px);
         pose.translate(-picture.width() / 2.0F, 0.0F, 0.0F);
-        slab(picture, pose.last(), out, color, front);
-        pose.popPose();
-        pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(180.0F));
-        pose.scale(px, px, px);
-        pose.translate(-picture.width() / 2.0F, 0.0F, 0.0F);
-        slab(picture, pose.last(), out, color, !front);
+        slab(picture, pose.last(), out, color);
         pose.popPose();
         return picture.height() * px;
     }
 
-    /** One half of it: its face, half a pixel before the middle, and the edges of its pixels back to the middle. */
-    private static void slab(PixelPicture p, PoseStack.Pose pose, VertexConsumer out, int color, boolean face) {
+    /** Its face, half a pixel before the middle, and the edges of its pixels as far behind it. */
+    private static void slab(PixelPicture p, PoseStack.Pose pose, VertexConsumer out, int color) {
         int w = p.width();
         int h = p.height();
         float z = 0.5F;
-        if (face) {
-            quad(pose, out, color, 0, 0, 1, 0, h, z, 0, 0, z, w, 0, z, w, h, z, 0, 0, 0, 1, 1, 1, 1, 0);
-        }
+        float b = -z;
+        quad(pose, out, color, 0, 0, 1, 0, h, z, 0, 0, z, w, 0, z, w, h, z, 0, 0, 0, 1, 1, 1, 1, 0);
         int edge = (color >>> 24) * 3 / 4 << 24 | color & 0xFFFFFF;
         for (int y = 0; y < h; y++) {
             for (int side = -1; side <= 1; side += 2) { // (the edges up and down: as long as the pixels go on in one colour)
@@ -154,7 +148,7 @@ public final class HologramPictures {
                     float at = side < 0 ? h - y : h - y - 1;
                     float u = (from + 0.5F) / w;
                     float v = (y + 0.5F) / h;
-                    quad(pose, out, edge, 0, -side, 0, from, at, 0, from, at, z, to, at, z, to, at, 0, u, v, u, v, u, v, u, v);
+                    quad(pose, out, edge, 0, -side, 0, from, at, b, from, at, z, to, at, z, to, at, b, u, v, u, v, u, v, u, v);
                     from = to;
                 }
             }
@@ -174,7 +168,7 @@ public final class HologramPictures {
                     float at = side < 0 ? x : x + 1;
                     float u = (x + 0.5F) / w;
                     float v = (from + 0.5F) / h;
-                    quad(pose, out, edge, side, 0, 0, at, h - from, 0, at, h - to, 0, at, h - to, z, at, h - from, z, u, v, u, v, u, v, u, v);
+                    quad(pose, out, edge, side, 0, 0, at, h - from, b, at, h - to, b, at, h - to, z, at, h - from, z, u, v, u, v, u, v, u, v);
                     from = to;
                 }
             }
