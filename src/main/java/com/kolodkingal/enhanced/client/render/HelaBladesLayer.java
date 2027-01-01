@@ -59,7 +59,7 @@ public class HelaBladesLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         poseStack.mulPose(Axis.ZP.rotationDegrees(right ? 8.0F : -8.0F));
         poseStack.scale(0.85F, 0.85F, 0.85F);
         blade.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(NecroswordModel.TEXTURE)), light, OverlayTexture.NO_OVERLAY, -1);
-        blade.renderEdges(poseStack, buffer.getBuffer(RenderType.entityTranslucentEmissive(NecroswordModel.TEXTURE)), OverlayTexture.NO_OVERLAY,
+        blade.renderEdges(poseStack, buffer.getBuffer(ShaderPacks.shining(NecroswordModel.TEXTURE)), OverlayTexture.NO_OVERLAY,
                 // (3.16) a custom hero's colour
                 EnergyGeometry.argb(AbilityColors.shade(player, HeroAbility.HELA_GODDESS, HelaRules.PALE), 0.85F));
         poseStack.popPose();

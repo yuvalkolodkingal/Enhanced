@@ -17,7 +17,6 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
@@ -31,7 +30,7 @@ import org.joml.Vector3f;
  * its maker chose ({@link MadeSky}: dark at night), the sun and the moon in theirs, and stars at night. The clouds and the
  * rain are the game's.
  */
-public class MadeSkyEffects extends DimensionSpecialEffects {
+public class MadeSkyEffects extends OwnSkyEffects {
     private static final ResourceLocation SUN = Enhanced.id("textures/environment/made_sun.png");
     private static final ResourceLocation MOON = Enhanced.id("textures/environment/made_moon.png");
 

@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.client.oxe;
 
+import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.client.render.EnergyGeometry;
 import com.kolodkingal.enhanced.client.render.EnhancedRenderTypes;
@@ -19,7 +20,6 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -109,10 +109,10 @@ public class SentryHologramRenderer implements BlockEntityRenderer<SentryHologra
         pose.translate(0.0F, 0.0F, 0.125F);
         pose.mulPose(Axis.XP.rotationDegrees(7.0F + 2.0F * Mth.sin(time * 0.07F)));
         pose.mulPose(Axis.YP.rotationDegrees(180.0F));
-        cape.render(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(suit(comic, "_cape"))), LightTexture.FULL_BRIGHT,
+        cape.render(pose, buffers.getBuffer(ShaderPacks.shining(suit(comic, "_cape"))), LightTexture.FULL_BRIGHT,
                 OverlayTexture.NO_OVERLAY, tint);
         pose.popPose();
-        (comic ? comics : film).render(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(suit(comic, ""))),
+        (comic ? comics : film).render(pose, buffers.getBuffer(ShaderPacks.shining(suit(comic, ""))),
                 LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint);
         pose.popPose();
 

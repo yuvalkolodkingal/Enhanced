@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.client.nano;
 
+import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.nano.NanoInfectedEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -62,7 +63,7 @@ public class NanoInfectedRenderer extends MobRenderer<NanoInfectedEntity, Player
         poseStack.translate(0.0F, -1.501F, 0.0F);
         int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0.0F);
         root.render(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(texture)), packedLight, overlay);
-        root.render(poseStack, buffer.getBuffer(RenderType.entityTranslucentEmissive(threads)), LightTexture.FULL_BRIGHT, overlay);
+        root.render(poseStack, buffer.getBuffer(ShaderPacks.shining(threads)), LightTexture.FULL_BRIGHT, overlay);
         poseStack.popPose();
     }
 

@@ -56,7 +56,7 @@ public final class HologramPuppets {
     private static final Pattern TEXTURE = Pattern.compile("[a-z0-9_.\\-]+:(?:textures/|skins/|dynamic/|custom_skin/|hologram/)?[a-z0-9_./\\-]+");
 
     private static final Map<String, Shown> SHOWN = new LinkedHashMap<>(16, 0.75F, true);
-    private static final Map<RenderType, Optional<RenderType>> LIGHT = new HashMap<>();
+    private static final Map<RenderType, Optional<ResourceLocation>> LIGHT = new HashMap<>();
     private static final Set<String> BROKEN = new HashSet<>();
 
     private static final class Shown {
@@ -234,7 +234,7 @@ public final class HologramPuppets {
 
     /** The see-through, shining kind of what a body was drawn with, of the same texture. */
     private static RenderType light(RenderType type) {
-        return LIGHT.computeIfAbsent(type, t -> Optional.ofNullable(texture(t.toString())).map(RenderType::entityTranslucentEmissive)).orElse(type);
+        return LIGHT.computeIfAbsent(type, t -> Optional.ofNullable(texture(t.toString()))).map(ShaderPacks::shining).orElse(type);
     }
 
     @Nullable
