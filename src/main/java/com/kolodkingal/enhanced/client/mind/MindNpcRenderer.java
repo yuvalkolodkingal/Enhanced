@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.client.mind;
 
+import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.mind.MindNpcEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -98,7 +99,7 @@ public class MindNpcRenderer extends LivingEntityRenderer<MindNpcEntity, PlayerM
                 poseStack.mulPose(Axis.YP.rotationDegrees(time * 3.0F));
                 poseStack.mulPose(Axis.XP.rotationDegrees(time * 2.0F));
                 ResourceLocation texture = role == MindNpcEntity.Role.EDITH ? EDITH : FRIDAY;
-                VertexConsumer vc = buffer.getBuffer(RenderType.entityTranslucentEmissive(texture));
+                VertexConsumer vc = buffer.getBuffer(ShaderPacks.shining(texture));
                 orb.render(poseStack, vc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
                 poseStack.scale(1.6F, 0.15F, 1.6F);
                 orb.render(poseStack, vc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0x80FFFFFF);

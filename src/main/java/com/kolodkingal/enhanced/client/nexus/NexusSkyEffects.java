@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.client.nexus;
 
+import com.kolodkingal.enhanced.client.world.OwnSkyEffects;
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -14,7 +15,6 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
@@ -31,7 +31,7 @@ import org.joml.Vector3f;
  * very slowly, and three fields of stars that twinkle each in its own time. No sun, moon, clouds or rain. Cost per frame:
  * three buffer draws and a dozen quads.
  */
-public class NexusSkyEffects extends DimensionSpecialEffects {
+public class NexusSkyEffects extends OwnSkyEffects {
     private static final ResourceLocation[] NEBULA = new ResourceLocation[6];
     /** Where the nebulae hang: yaw and pitch (degrees, some below the horizon), size; and their tints (RGB 0-1). */
     private static final float[][] NEBULA_AT = {{15, 40, 120}, {100, 12, 140}, {170, 60, 100}, {240, -15, 150}, {310, 25, 110},

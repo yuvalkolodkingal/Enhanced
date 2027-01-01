@@ -83,7 +83,9 @@ The server and every player need 3.47.0 (network protocol 73).
 * **[Shader packs](docs/wiki/FAQ.md#does-it-work-with-shader-packs).** With Iris and a shader pack, the heroes' beams, shields, domes and lightning are drawn on 1.21.1, 1.21.4, 1.21.11 and 26.3. On 1.21.11 and 26.3 a pack left most of them out before.
 * **No shadows of light.** Shields and beams no longer throw shadows on the ground under a pack.
 * **Thermal vision under a pack** shows warm bodies in the right colors and keeps the cold world dark.
+* **Holograms, astral forms and Hela's dark blades** keep their colors under a pack, and don't burn to white or vanish.
 * **Skies.** Asgard, the Nexus and Eternity keep their own skies under a pack, and the Nexus and Eternity stay in space.
+* **Skies on 1.21.4.** Asgard, the Nexus, Eternity and the universes the witches make have their skies again on 1.21.4. They were missing there, with or without a pack.
 * **Build Magic's preview on 1.21.11** is back. It could not be seen there, with or without a pack.
 
 ## What's new in 3.46.0

@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 
 import java.lang.reflect.Method;
@@ -100,6 +101,15 @@ public final class ShaderPacks {
         } catch (ReflectiveOperationException | LinkageError e) {
             return null;
         }
+    }
+
+    /**
+     * What a see-through body that shines by itself is drawn with. The game's own kind of it is, for a pack, a glow (as a
+     * spider's eyes): it is added to what is behind it, so a body of many layers burnt to white and a dark one was not seen at
+     * all. Under a pack it is an ordinary see-through body, which its full light makes bright.
+     */
+    public static RenderType shining(ResourceLocation texture) {
+        return inUse() ? RenderType.entityTranslucent(texture) : RenderType.entityTranslucentEmissive(texture);
     }
 
     /**

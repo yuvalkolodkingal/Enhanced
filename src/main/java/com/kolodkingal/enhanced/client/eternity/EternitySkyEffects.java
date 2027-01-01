@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.client.eternity;
 
+import com.kolodkingal.enhanced.client.world.OwnSkyEffects;
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -12,7 +13,6 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
@@ -28,7 +28,7 @@ import org.joml.Matrix4f;
  * translucent mirror). They drift very slowly. No sun, moon, stars or vanilla clouds, no rain. The mist on the horizon
  * is {@code EternityClient}'s fog. Cost per frame: a dozen quads and a 48-sided ring, twice.
  */
-public class EternitySkyEffects extends DimensionSpecialEffects {
+public class EternitySkyEffects extends OwnSkyEffects {
     /** A strip of soft clouds, thickest at its bottom edge (the horizon), tiling across. */
     private static final ResourceLocation BAND = Enhanced.id("textures/environment/eternity_clouds.png");
     /** A square veil of thin cloud for overhead. */

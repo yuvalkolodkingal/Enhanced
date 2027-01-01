@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.client.asgard;
 
+import com.kolodkingal.enhanced.client.world.OwnSkyEffects;
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.asgard.AsgardSky;
 import com.kolodkingal.enhanced.client.render.ShaderPacks;
@@ -15,7 +16,6 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
@@ -33,7 +33,7 @@ import org.joml.Vector3f;
  * the time of day. No clouds, no rain, no sunrise colours. The colours come from {@link AsgardSky} (pure, tested). Cost
  * per frame: one buffer draw and a dozen quads.
  */
-public class AsgardSkyEffects extends DimensionSpecialEffects {
+public class AsgardSkyEffects extends OwnSkyEffects {
     private static final ResourceLocation[] NEBULA = new ResourceLocation[6];
     private static final ResourceLocation PLANET = Enhanced.id("textures/environment/asgard_planet.png");
     private static final ResourceLocation RING = Enhanced.id("textures/environment/asgard_ring.png");

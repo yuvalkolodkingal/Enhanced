@@ -1,5 +1,6 @@
 package com.kolodkingal.enhanced.client.hologram;
 
+import com.kolodkingal.enhanced.client.render.ShaderPacks;
 import com.kolodkingal.enhanced.Enhanced;
 import com.kolodkingal.enhanced.hologram.HologramShow;
 import com.kolodkingal.enhanced.hologram.HologramSymbols;
@@ -13,7 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -115,7 +115,7 @@ public final class HologramPictures {
      */
     public static float draw(PixelPicture picture, float side, PoseStack pose, MultiBufferSource buffers, int color, boolean front) {
         float px = side / Math.max(picture.width(), picture.height());
-        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucentEmissive(texture(picture)));
+        VertexConsumer out = buffers.getBuffer(ShaderPacks.shining(texture(picture)));
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(front ? 0.0F : 180.0F));
         pose.scale(px, px, px);
