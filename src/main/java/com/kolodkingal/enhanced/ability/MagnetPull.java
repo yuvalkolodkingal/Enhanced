@@ -780,6 +780,9 @@ public final class MagnetPull {
         if (entity instanceof Container container) {
             return !container.isEmpty();
         }
+        if (entity instanceof com.kolodkingal.enhanced.block.TechCaseBlockEntity box) {
+            return box.holdsReal();
+        }
         ItemAccess.Slots items = Platform.get().itemAccess().blockSlots(level, pos);
         if (items != null) {
             for (int slot = 0; slot < items.getSlots(); slot++) {

@@ -12,6 +12,8 @@ import com.kolodkingal.enhanced.platform.event.Subscriber;
 import com.kolodkingal.enhanced.platform.event.client.ClientTickEvent;
 import com.kolodkingal.enhanced.power.Power;
 import com.kolodkingal.enhanced.power.Powers;
+import com.kolodkingal.enhanced.registry.ModItems;
+import com.kolodkingal.enhanced.registry.ModBlocks;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -22,6 +24,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -1106,6 +1109,127 @@ public final class MindTour {
             p.teleportTo(o.x + x, o.y + y, o.z + z);
             aim(p, o.add(lx, ly, lz));
         }, settle);
+        shot(name, 3);
+    }
+
+    /**
+     * (3.46) -Denhanced.mindtour.mode=holograms: rows of holograms of heroes, suits, symbols and a picture of one's own, by
+     * night and by day, every page of their menu, and tech cases with the Infinity Stones.
+     */
+    private static void holograms() {
+        BlockPos[] o = {null};
+        client(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.options.fov().set(70);
+            mc.options.hideGui = true;
+            mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
+            mc.options.guiScale().set(3);
+            //#if <26.3
+            mc.getWindow().setWindowed(1600, 900);
+            mc.resizeDisplay();
+            //#endif
+        }, 20);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(14500);
+            level.setWeatherParameters(100000, 0, false, false);
+            o[0] = new BlockPos(p.getBlockX(), 180, p.getBlockZ());
+            for (BlockPos at : BlockPos.betweenClosed(o[0].offset(-16, -1, -6), o[0].offset(16, -1, 22))) {
+                level.setBlock(at, net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 2);
+            }
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(o[0].getX() + 0.5, 181.0, o[0].getZ() - 4.5);
+            String[][] rows = {
+                    {"iron_man/mark_85", "scarlet_witch/", "thor/", "spider_man/", "captain_america/", "sentry/", "doctor_strange/"},
+                    {"hulk/", "thing/", "human_torch/", "storm/", "mystique/", "nightcrawler/", "thanos/"}};
+            for (int row = 0; row < 2; row++) {
+                for (int i = 0; i < 7; i++) {
+                    String name = rows[row][i];
+                    if (name.endsWith("/")) {
+                        name += com.kolodkingal.enhanced.hologram.HologramLooks.of(Power.byName(name.substring(0, name.length() - 1))).get(0).id();
+                    }
+                    hologram(level, o[0].offset(-9 + i * 3, 0, 3 + row * 5), name, 100 + row * 20, -1);
+                }
+            }
+            hologram(level, o[0].offset(-6, 0, 17), "iron_man/hulkbuster", 150, -1);
+            hologram(level, o[0].offset(6, 0, 17), "symbol/avengers", 350, -1);
+            hologram(level, o[0].offset(0, 0, 17), "symbol/hydra", 300, 0xFF3030);
+        }, 80);
+        String[] times = {"night", "day"};
+        for (int i = 0; i < 2; i++) {
+            int time = i == 0 ? 14500 : 5000;
+            server(p -> {
+                ServerLevel level = p.serverLevel();
+                level.setDayTime(time);
+            }, 20);
+            hologramView(o, "h0" + i + "_all_" + times[i], 0, 4.0, -7, 0, 2, 8);
+            hologramView(o, "h1" + i + "_front_" + times[i], -3, 0.3, -1.5, -3, 1.2, 4);
+            hologramView(o, "h2" + i + "_big_" + times[i], 0, 3, 10.5, 0, 4, 17);
+        }
+        server(p -> {
+            p.teleportTo(o[0].getX() + 0.5, 181.0, o[0].getZ() + 0.5);
+            aim(p, Vec3.atCenterOf(o[0].offset(0, 1, 3)));
+        }, 20);
+        BlockPos[] at = {null};
+        client(() -> {
+            at[0] = o[0].offset(0, 0, 3);
+            Minecraft.getInstance().setScreen(new com.kolodkingal.enhanced.client.hologram.HologramScreen(at[0],
+                    new com.kolodkingal.enhanced.hologram.HologramShow("iron_man/hulkbuster", 100, -1, com.kolodkingal.enhanced.hologram.PixelPicture.EMPTY)));
+        }, 20);
+        shot("h30_menu_heroes", 5);
+        client(() -> Minecraft.getInstance().setScreen(new com.kolodkingal.enhanced.client.hologram.HologramScreen(at[0],
+                new com.kolodkingal.enhanced.hologram.HologramShow("symbol/shield", 100, -1, com.kolodkingal.enhanced.hologram.PixelPicture.EMPTY))), 20);
+        shot("h31_menu_symbols", 5);
+        client(() -> {
+            try {
+                java.nio.file.Path file = com.kolodkingal.enhanced.client.hologram.HologramFiles.dir().resolve("rocket.svg");
+                java.nio.file.Files.createDirectories(file.getParent());
+                java.nio.file.Files.writeString(file, "<svg viewBox='0 0 100 100'><defs><linearGradient id='g' x2='0' y2='1'><stop offset='0' stop-color='#ff4d6d'/>"
+                        + "<stop offset='1' stop-color='#7b2ff7'/></linearGradient></defs><path d='M50 4C72 20 74 52 66 74H34C26 52 28 20 50 4z' fill='url(#g)'/>"
+                        + "<circle cx='50' cy='38' r='10' fill='#9be8ff' stroke='#fff' stroke-width='4'/><path d='M33 56 16 78l17-3zM67 56l17 22-17-3z' fill='#ffd23f'/>"
+                        + "<path d='M40 78h20L50 98z' fill='#ff9f1c'/></svg>");
+                Minecraft.getInstance().screen.onFilesDrop(List.of(file));
+            } catch (java.io.IOException e) {
+                com.kolodkingal.enhanced.Enhanced.LOGGER.error("no drawing", e);
+            }
+        }, 20);
+        shot("h32_menu_mine", 5);
+        client(() -> Minecraft.getInstance().setScreen(null), 20);
+        hologramView(o, "h33_svg_in_the_world", 0, 0.3, -0.5, 0, 1.2, 3);
+        server(p -> {
+            ServerLevel level = p.serverLevel();
+            net.minecraft.world.item.Item[] things = {ModItems.MIND_STONE.get(), ModItems.POWER_STONE.get(), ModItems.SPACE_STONE.get(),
+                    ModItems.REALITY_STONE.get(), ModItems.SOUL_STONE.get(), ModItems.TIME_STONE.get()};
+            for (int i = 0; i < 6; i++) {
+                BlockPos box = o[0].offset(-3 + i, 0, 1);
+                level.setBlock(box, net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 2);
+                level.setBlock(box.above(), ModBlocks.TECH_CASE.get().defaultBlockState(), 2);
+                if (level.getBlockEntity(box.above()) instanceof com.kolodkingal.enhanced.block.TechCaseBlockEntity shown) {
+                    com.kolodkingal.enhanced.tower.Armoury.putInCase(level, box.above(), shown, p, new ItemStack(things[i]));
+                }
+            }
+        }, 60);
+        hologramView(o, "h40_stones_on_display", -0.5, 0.4, -2.2, -0.5, 1.5, 1);
+    }
+
+    private static void hologram(ServerLevel level, BlockPos at, String shown, int size, int tint) {
+        level.setBlock(at, ModBlocks.HOLOGRAM_MAKER.get().defaultBlockState(), 2);
+        var show = new com.kolodkingal.enhanced.hologram.HologramShow(shown, size, tint, com.kolodkingal.enhanced.hologram.PixelPicture.EMPTY).checked();
+        if (show != null && level.getBlockEntity(at) instanceof com.kolodkingal.enhanced.hologram.HologramMakerBlockEntity maker) {
+            maker.setShow(show);
+        } else {
+            com.kolodkingal.enhanced.Enhanced.LOGGER.error("no hologram of {}", shown);
+        }
+    }
+
+    private static void hologramView(BlockPos[] o, String name, double x, double y, double z, double lx, double ly, double lz) {
+        server(p -> {
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(o[0].getX() + 0.5 + x, o[0].getY() + y, o[0].getZ() + 0.5 + z);
+            aim(p, new Vec3(o[0].getX() + 0.5 + lx, o[0].getY() + ly, o[0].getZ() + 0.5 + lz));
+        }, 20);
         shot(name, 3);
     }
 
@@ -3720,6 +3844,10 @@ public final class MindTour {
         }
         if ("oxe".equals(System.getProperty("enhanced.mindtour.mode"))) {
             oxe();
+            return;
+        }
+        if ("holograms".equals(System.getProperty("enhanced.mindtour.mode"))) {
+            holograms();
             return;
         }
         if ("fixes3383".equals(System.getProperty("enhanced.mindtour.mode"))) {

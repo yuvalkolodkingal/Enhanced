@@ -280,6 +280,87 @@ public final class TowerDisplayTests {
         helper.succeed();
     }
 
+    /** A player uses what he holds on a block (the item's turn first, then the plain click). */
+    private static void useHeld(ServerPlayer player, BlockPos pos) {
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false);
+        player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+    }
+
+    /**
+     * (3.46) A case is a display for anything, Infinity Stones above all: one player puts a thing in (it leaves the hand,
+     * in Creative too), another takes the very same thing out, and the case is ready for the next.
+     */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void anyonePutsAThingIntoACaseAndTakesItOut(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerLevel level = helper.getLevel();
+        BlockPos at = techCase(helper, 5, 5, ItemStack.EMPTY, TechCaseBlockEntity.Rule.ANYONE, false);
+        TechCaseBlockEntity box = (TechCaseBlockEntity) level.getBlockEntity(at);
+        ServerPlayer a = f.player(5.5, 2, 7.5, Power.THOR);
+        ServerPlayer b = f.player(6.5, 2, 7.5, Power.THOR);
+        for (var stone : List.of(ModItems.MIND_STONE.get(), ModItems.SOUL_STONE.get())) {
+            ItemStack mine = new ItemStack(stone);
+            mine.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("the very one"));
+            a.setItemInHand(InteractionHand.MAIN_HAND, mine.copy());
+            useHeld(a, at);
+            check(a.getMainHandItem().isEmpty() && count(a, stone) == 0, "the stone leaves the hand: " + a.getMainHandItem());
+            check(box.holdsReal() && ItemStack.matches(box.shown(), mine), "and is on show: " + box.shown());
+            check(com.kolodkingal.enhanced.ability.MagnetPull.holdsItems(level, at), "Magneto leaves a case with something in it alone");
+            use(b, at);
+            check(ItemStack.matches(b.getMainHandItem(), mine) && box.shown().isEmpty(), "another player takes the very same one out");
+            use(b, at);
+            check(count(b, stone) == 1, "and there is no second one");
+            b.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }
+        // one of a stack; a full case gives what it holds first, and the hand keeps its own
+        a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND, 5));
+        useHeld(a, at);
+        check(a.getMainHandItem().getCount() == 4 && box.shown().getCount() == 1, "one of the stack goes in");
+        useHeld(a, at);
+        check(count(a, Items.DIAMOND) == 5 && box.shown().isEmpty(), "clicked with something in the hand, it comes out: " + count(a, Items.DIAMOND));
+        // Creative makes no second stone
+        ServerPlayer c = f.player(7.5, 2, 7.5, GameType.CREATIVE);
+        c.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.MIND_STONE.get()));
+        useHeld(c, at);
+        check(c.getMainHandItem().isEmpty() && box.holdsReal(), "in Creative it leaves the hand too");
+        // it is saved
+        TechCaseBlockEntity again = new TechCaseBlockEntity(at, level.getBlockState(at));
+        again.loadWithComponents(box.saveWithoutMetadata(level.registryAccess()), level.registryAccess());
+        check(again.holdsReal() && again.shown().is(ModItems.MIND_STONE.get()), "a saved case still holds it");
+        // broken, it drops it
+        level.destroyBlock(at, false);
+        AABB near = new AABB(at).inflate(2.0);
+        long dropped = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, near,
+                e -> e.getItem().is(ModItems.MIND_STONE.get())).size();
+        check(dropped == 1, "broken, the case drops the stone: " + dropped);
+        level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, near).forEach(e -> e.discard());
+        helper.succeed();
+    }
+
+    /** (3.46) The tower's own cases keep giving one to each and take nothing in; the emptied case of the one bottle does. */
+    @EnhancedTest(template = ARENA, batch = BATCH)
+    public static void theCasesThatGiveKeepGiving(GameTestHelper helper) {
+        TestKit.Fixture f = TestKit.fixture(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer a = f.player(5.5, 2, 7.5);
+        BlockPos gives = techCase(helper, 5, 5, new ItemStack(ModItems.ARC_REACTOR.get()), TechCaseBlockEntity.Rule.ANYONE, true);
+        a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND));
+        useHeld(a, gives);
+        check(count(a, Items.DIAMOND) == 1 && count(a, ModItems.ARC_REACTOR.get()) == 1, "it gives, and takes nothing in");
+        TechCaseBlockEntity box = (TechCaseBlockEntity) level.getBlockEntity(gives);
+        check(box.shown().is(ModItems.ARC_REACTOR.get()) && !box.holdsReal(), "what it gives stays on show");
+        level.destroyBlock(gives, false);
+        check(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(gives).inflate(2.0)).isEmpty(),
+                "broken, it drops nothing of what it shows");
+        BlockPos once = techCase(helper, 9, 5, new ItemStack(ModItems.SENTRY_SERUM.get()), TechCaseBlockEntity.Rule.ONCE, true);
+        check(Armoury.takeFromCase(level, once, a), "the one bottle is taken");
+        a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND));
+        useHeld(a, once);
+        check(a.getMainHandItem().isEmpty() && ((TechCaseBlockEntity) level.getBlockEntity(once)).holdsReal(), "its empty case is a display now");
+        ((TechCaseBlockEntity) level.getBlockEntity(once)).takeOut();
+        helper.succeed();
+    }
+
     // ------------------------------------------------------------------------------------------------ the refit
 
     /** A 3.6.1 tower (its own templates) built at {@code center}, turned {@code rotation}: its three pieces. */

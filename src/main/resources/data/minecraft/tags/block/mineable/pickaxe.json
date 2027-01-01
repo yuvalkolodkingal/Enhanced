@@ -22,6 +22,7 @@
     "enhanced:multiverse_bridge_frame",
     "enhanced:ice_crystal",
     "enhanced:ice_spikes",
-    "enhanced:sentry_hologram"
+    "enhanced:sentry_hologram",
+    "enhanced:hologram_maker"
   ]
 }

@@ -424,6 +424,9 @@ public final class ModItems {
             () -> new com.kolodkingal.enhanced.oxe.SentrySerumItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
     public static final ItemEntry<BlockItem> SENTRY_HOLOGRAM = ITEMS.registerSimpleBlockItem(ModBlocks.SENTRY_HOLOGRAM,
             new Item.Properties().rarity(Rarity.RARE));
+    public static final ItemEntry<com.kolodkingal.enhanced.hologram.HologramMakerItem> HOLOGRAM_MAKER =
+            ITEMS.register("hologram_maker", () -> new com.kolodkingal.enhanced.hologram.HologramMakerItem(
+                    ModBlocks.HOLOGRAM_MAKER.get(), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
     /** The cinema's popcorn. */
     public static final ItemEntry<Item> POPCORN = ITEMS.register("popcorn", () -> new Item(new Item.Properties()
             .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).fast().build())));

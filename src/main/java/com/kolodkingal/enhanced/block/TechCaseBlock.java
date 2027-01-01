@@ -1,6 +1,5 @@
 package com.kolodkingal.enhanced.block;
 
-import com.kolodkingal.enhanced.registry.ModItems;
 import com.kolodkingal.enhanced.tower.Armoury;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -39,8 +38,8 @@ import java.util.Map;
  * block entity keeps the item, the rule and who has taken one. Right-clicked, the lid slides up and the item is given
  * ({@link Armoury#takeFromCase}); the lid closes {@link Armoury#LID_TICKS} later (a scheduled tick). Lane L6's, with
  * its renderer ({@code client/tower/TechCaseRenderer}: the item turning inside, the lid). A generated one (the tower's)
- * does not break in Survival; a Creative player sets the item of a builder's case (not a generated one) by using the
- * item on it (Cap's shield: Captain America only).
+ * does not break in Survival. Since 3.46 anyone puts one thing of their own (an Infinity Stone, anything) into an empty
+ * case by using it on the case, and anyone takes it out again ({@link Armoury#putInCase}); broken, the case drops it.
  */
 public class TechCaseBlock extends BaseEntityBlock {
     public static final MapCodec<TechCaseBlock> CODEC = simpleCodec(TechCaseBlock::new);
@@ -113,19 +112,33 @@ public class TechCaseBlock extends BaseEntityBlock {
         return InteractionResult.CONSUME;
     }
 
-    /** A Creative player using an item on a builder's case puts one of it on show; anything else is a plain use. */
+    /**
+     * An item used on an empty case goes in; on a full one it is a plain use (what is inside comes out). A Creative player
+     * also puts it into a builder's case that gives its item to everyone, in the place of that item.
+     */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!player.isCreative() || stack.isEmpty() || state.getValue(GENERATED)) {
+        if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof TechCaseBlockEntity box)
+                || !box.canPut() && (!player.isCreative() || state.getValue(GENERATED) || box.holdsReal())) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof TechCaseBlockEntity box) {
-            box.setShown(stack, stack.is(ModItems.VIBRANIUM_SHIELD.get()) ? TechCaseBlockEntity.Rule.CAPTAIN_ONLY
-                    : TechCaseBlockEntity.Rule.ANYONE);
+        if (level instanceof ServerLevel server) {
+            Armoury.putInCase(server, pos, box, player, stack);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
+
+    //#if <1.21.5
+    /** Broken, it drops what was put in (1.21.5 on: its block entity does). */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        if (!state.is(next.getBlock()) && !level.isClientSide() && level.getBlockEntity(pos) instanceof TechCaseBlockEntity box) {
+            Block.popResource(level, pos, box.takeOut());
+        }
+        super.onRemove(state, level, pos, next, moved);
+    }
+    //#endif
 
     /** The lid closes after a take. */
     @Override

@@ -129,7 +129,7 @@ Iron Man's workshop and three other rooms now hold the Avengers' gear, each in a
 | **The observation deck** (the highest room) | A case between two end rods with the **[Falcon Exo-Wings](Falcon#the-exo-wings)**, and the sign "FALCON / Exo-Wings". |
 | **The lobby** | The reception sign now also says "Iron Man's suits: in the workshop". |
 
-**A Suit Display** is two blocks high: a steel mannequin on a plinth, with the suit on it, its eyes and reactor slowly glowing. **A Tech Case** is a glass case on a steel plinth: the item turns slowly inside, and the lid slides up when you take it. The creative tab has both, for builders: a Creative player sets what a builder's display or case shows by using a suit or an item on it.
+**A Suit Display** is two blocks high: a steel mannequin on a plinth, with the suit on it, its eyes and reactor slowly glowing. **A Tech Case** is a glass case on a steel plinth: the item turns slowly inside, and the lid slides up when you take it. The creative tab has both, for builders: a Creative player sets what a builder's display shows by using a suit on it. Since 3.46 a Tech Case can be [crafted](Items-and-Crafting#tech-case-346), and anyone puts one thing into an empty one and takes it out again.
 
 #### Towers built before 3.8: the refit
 
@@ -165,6 +165,8 @@ The fifth home is not a structure: **the Reality Stone** floats on a pedestal in
 `/locate structure enhanced:eternity_shrine` (in the End). A round plaza of end-stone bricks and purpur on the End's outer islands, with **Eternity's altar** on a dais in the middle, a seated statue of **Eternity** behind it, and round it on plinths the statues of **Infinity**, **Death**, **the Living Tribunal**, **Galactus**, **Arishem the Celestial**, **Oblivion**, **Master Order** and **Lord Chaos**, each with its sign; a lectern holds the book "The Cosmic Entities". **Right-click the altar with a key of the Bifrost** (Stormbreaker, Mjolnir, Hofund or your own Gungnir) and you are taken to Eternity's realm, for one wish. No chests. The whole story is on [Eternity](Eternity).
 
 ## O.X.E.'s research laboratory (3.45)
+
+**Since 3.46** the top floor also has a [Hologram Maker](Holograms) in a glass case behind the serum: one for each player. (In a laboratory built before 3.46, craft one.)
 
 `/locate structure enhanced:oxe_lab`. The laboratory where the O.X.E. Group made the [Sentry](Sentry): a tower of pale blue glass with round corners, eleven floors, and a low dark annex beside it.
 

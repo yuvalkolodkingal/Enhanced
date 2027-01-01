@@ -353,6 +353,8 @@ public final class ClientSetup {
         // ===== eternity (3.8) =====
         registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.SENTRY_HOLOGRAM,
                 com.kolodkingal.enhanced.client.oxe.SentryHologramRenderer::new);
+        registrar.blockEntityRenderer(com.kolodkingal.enhanced.registry.ModBlockEntities.HOLOGRAM_MAKER,
+                com.kolodkingal.enhanced.client.hologram.HologramMakerRenderer::new);
         // ===== vision's mind (3.12) =====
         registrar.entityRenderer(ModEntities.NANO_ULTRON, com.kolodkingal.enhanced.client.nano.NanoUltronRenderer::new);
         registrar.entityRenderer(ModEntities.NANO_INFECTED, com.kolodkingal.enhanced.client.nano.NanoInfectedRenderer::new);
@@ -387,7 +389,10 @@ public final class ClientSetup {
 
     /** Frost Giant skins are painted from the current textures, so new resource packs mean painting them again. */
     static void registerReloadListeners(ClientRegistrar registrar) {
-        registrar.reloadListener((ResourceManagerReloadListener) resourceManager -> FrostGiantSkins.clear());
+        registrar.reloadListener((ResourceManagerReloadListener) resourceManager -> {
+            FrostGiantSkins.clear();
+            com.kolodkingal.enhanced.client.hologram.HologramPictures.forgetSymbols();
+        });
     }
 
     static void registerLayerDefinitions(ClientRegistrar registrar) {

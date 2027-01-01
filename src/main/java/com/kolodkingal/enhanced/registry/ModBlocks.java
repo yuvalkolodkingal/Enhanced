@@ -492,6 +492,15 @@ public final class ModBlocks {
                     .sound(SoundType.METAL)
                     .noOcclusion()
                     .lightLevel(state -> 10));
+    /** (3.46) What a Hologram Maker puts down: a hologram of any hero, symbol or picture. */
+    public static final BlockEntry<com.kolodkingal.enhanced.hologram.HologramMakerBlock> HOLOGRAM_MAKER =
+            BLOCKS.registerBlock("hologram_maker", com.kolodkingal.enhanced.hologram.HologramMakerBlock::new,
+                    BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN)
+                    .strength(1.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .lightLevel(state -> 10));
     // ===== vision's mind (3.12) =====
     /** The elevator's panel in Vision's house. */
     public static final BlockEntry<com.kolodkingal.enhanced.mind.MindElevatorBlock> MIND_ELEVATOR =

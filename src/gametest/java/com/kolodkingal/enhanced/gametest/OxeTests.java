@@ -88,11 +88,17 @@ public final class OxeTests {
         }
         check(big == 1 && holograms >= 12, "the holograms: " + holograms + ", great ones: " + big);
         check(files.size() == OxeDocuments.COUNT, "every file is there: " + files);
-        check(cases.size() == 1 && level.getBlockEntity(cases.get(0)) instanceof TechCaseBlockEntity shown
-                && shown.shown().is(ModItems.SENTRY_SERUM.get()), "one bottle: " + cases);
-        check(level.getBlockState(cases.get(0)).getValue(TechCaseBlock.GENERATED), "in a case that does not break");
-        int floors = walk(level, o.offset(0, 0, -12), cases.get(0), box);
-        check(floors < 0, "a player can walk from the door to the bottle: he came up to y " + floors);
+        int bottles = 0;
+        int makers = 0;
+        for (BlockPos at : cases) {
+            TechCaseBlockEntity shown = (TechCaseBlockEntity) level.getBlockEntity(at);
+            bottles += shown.shown().is(ModItems.SENTRY_SERUM.get()) && shown.rule() == TechCaseBlockEntity.Rule.ONCE ? 1 : 0;
+            makers += shown.shown().is(ModItems.HOLOGRAM_MAKER.get()) && shown.rule() == TechCaseBlockEntity.Rule.ANYONE ? 1 : 0;
+            check(level.getBlockState(at).getValue(TechCaseBlock.GENERATED), "in a case that does not break");
+            int floors = walk(level, o.offset(0, 0, -12), at, box);
+            check(floors < 0, "a player can walk from the door to the case at " + at + ": he came up to y " + floors);
+        }
+        check(cases.size() == 2 && bottles == 1 && makers == 1, "one bottle and the Hologram Maker: " + cases);
         // clean up: the tests after this one share the world
         for (BlockPos at : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             if (!level.getBlockState(at).isAir()) {

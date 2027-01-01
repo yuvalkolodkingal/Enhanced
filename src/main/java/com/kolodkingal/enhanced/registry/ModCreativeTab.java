@@ -38,6 +38,7 @@ public final class ModCreativeTab {
         output.accept(ModItems.KOBIK_SHARD.get());
         output.accept(ModItems.SENTRY_SERUM.get());
         output.accept(ModItems.SENTRY_HOLOGRAM.get());
+                        output.accept(ModItems.HOLOGRAM_MAKER.get());
                         output.accept(ModItems.BOOK_OF_ETHEREAL_WITCHCRAFT.get());
                         output.accept(ModItems.BOOK_OF_ELDRITCH_WITCHCRAFT.get());
                         output.accept(ModItems.BOOK_OF_GREEN_WITCHCRAFT.get());

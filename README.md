@@ -75,6 +75,16 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.46.0
+
+The server and every player need 3.46.0 (network protocol 72).
+
+* **[Holograms of every hero](docs/wiki/Holograms.md).** The new **Hologram Maker** waits on the top floor of O.X.E.'s laboratory, one for each player, and you can craft one from glass, iron, a lapis block and a redstone block. It makes holograms of every hero in every look, all of Iron Man's suits too, and it is never used up. Right-click a hologram to choose the hero, the look and the size (25% to 500%). Every player can.
+* **Symbols.** 72 ready-made symbols of the groups of the MCU, in their own colors or in yours.
+* **Your own symbol.** Drop an SVG on the menu and the mod turns it into pixels. Or paint one, or show a banner you carry.
+* **The [Tech Case](docs/wiki/Items-and-Crafting.md#tech-case-346) is a display now.** Craft one from glass, iron and redstone, put an Infinity Stone or anything else in it, and anyone can take it out again.
+* **The Mutant Cure works only on yourself.** The server option `mutant_cure.onOthers` is gone.
+
 ## What's new in 3.45.0
 
 The server and every player need 3.45.0 (network protocol 71).
