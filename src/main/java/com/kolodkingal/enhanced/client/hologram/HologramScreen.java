@@ -693,8 +693,9 @@ public final class HologramScreen extends Screen {
             name = look.heroName();
             under = look.name();
             if (puppet != null) {
-                float size = Math.min((h - words - 12) / 2.3F, w / 1.5F) / (float) (1.0 + look.bigger());
-                puppet.draw(g, x + w / 2, bottom() - words - 6, size, -20.0F + 24.0F * Mth.sin((clock + partialTick) * 0.04F), partialTick);
+                float big = (float) (1.0 + look.bigger());
+                float size = Math.min((h - words - 12) / 2.3F, w / 1.5F) / big;
+                puppet.draw(g, x + w / 2, bottom() - words - 6, size, -20.0F + 24.0F * Mth.sin((clock + partialTick) * 0.04F), partialTick, big);
             }
         } else {
             PixelPicture picture = HologramPictures.of(show);
