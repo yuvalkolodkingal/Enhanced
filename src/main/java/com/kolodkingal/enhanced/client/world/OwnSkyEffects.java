@@ -2,7 +2,6 @@ package com.kolodkingal.enhanced.client.world;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.LightTexture;
@@ -33,7 +32,7 @@ public abstract class OwnSkyEffects extends DimensionSpecialEffects {
         return false;
     }
 
-    // 1.21.4's
+    // 1.21.4's (its weather is asked for without the light texture, so there is none to hand on)
 
     public boolean renderSky(ClientLevel level, int ticks, float partialTick, Matrix4f modelViewMatrix, Camera camera, Matrix4f projectionMatrix,
                              Runnable setupFog) {
@@ -46,6 +45,6 @@ public abstract class OwnSkyEffects extends DimensionSpecialEffects {
     }
 
     public boolean renderSnowAndRain(ClientLevel level, int ticks, float partialTick, double camX, double camY, double camZ) {
-        return renderSnowAndRain(level, ticks, partialTick, Minecraft.getInstance().gameRenderer.lightTexture(), camX, camY, camZ);
+        return renderSnowAndRain(level, ticks, partialTick, null, camX, camY, camZ);
     }
 }
