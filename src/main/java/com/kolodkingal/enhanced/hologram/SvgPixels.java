@@ -31,7 +31,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Turns an SVG drawing into a picture of big pixels for a hologram (3.46). It reads what drawing programs write for a logo:
+ * Turns an SVG drawing into a picture for a hologram: of big pixels (3.46, {@link #read}), or as sharp as it is (3.47,
+ * {@link #sharp}). It reads what drawing programs write for a logo:
  * paths, rectangles, circles, ellipses, lines, polygons, groups, {@code <use>}, transforms, fills, strokes, opacity, style
  * attributes and simple style sheets; a gradient becomes its middle colour. Letters ({@code <text>}), pictures, filters,
  * masks and clips are left out. The drawing is cut to what is drawn, and each pixel takes the colour most of it is covered
@@ -47,6 +48,8 @@ public final class SvgPixels {
     private static final int MAX_DEPTH = 64;
     /** Each pixel is looked at in so many places a side. */
     private static final int FINE = 8;
+    /** The same, for a sharp drawing: its edges have so many steps, times itself. */
+    private static final int FINE_SHARP = 4;
     /** How much of a pixel must be covered for it to be there. */
     private static final double COVERED = 0.36;
     private static final Pattern NUMBER = Pattern.compile("[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?");
@@ -73,6 +76,24 @@ public final class SvgPixels {
     /** The drawing as a picture {@code side} pixels on its longer side, or null when nothing in it can be drawn. */
     @Nullable
     public static PixelPicture read(String svg, int side) {
+        SvgPixels reader = reader(svg);
+        if (reader == null) {
+            return null;
+        }
+        PixelPicture.Raw raw = reader.pixels(Math.max(1, Math.min(PixelPicture.MAX_SIDE, side)), false);
+        PixelPicture picture = raw == null ? null : PixelPicture.of(raw.width(), raw.height(), raw.argb());
+        return picture == null || picture.isEmpty() ? null : picture;
+    }
+
+    /** The drawing with smooth edges, {@link PixelPicture#SHARP_SIDE} on its longer side, or null when nothing in it can be drawn. */
+    @Nullable
+    public static PixelPicture.Raw sharp(String svg) {
+        SvgPixels reader = reader(svg);
+        return reader == null ? null : reader.pixels(PixelPicture.SHARP_SIDE, true);
+    }
+
+    @Nullable
+    private static SvgPixels reader(String svg) {
         if (svg == null || svg.length() > MAX_CHARS) {
             return null;
         }
@@ -81,7 +102,7 @@ public final class SvgPixels {
             Element root = parse(svg);
             reader.collect(root, 0);
             reader.element(root, new AffineTransform(), new Style(Map.of()), 1.0, 0, true);
-            return reader.pixels(Math.max(1, Math.min(PixelPicture.MAX_SIDE, side)));
+            return reader;
         } catch (Exception | StackOverflowError e) {
             return null; // (not an SVG, or not a sound one)
         }
@@ -668,7 +689,17 @@ public final class SvgPixels {
     // ---- pixels ----
 
     @Nullable
-    private PixelPicture pixels(int side) {
+    private PixelPicture.Raw pixels(int side, boolean sharp) {
+        try {
+            return drawn(side, sharp);
+        } catch (RuntimeException e) {
+            return null; // (not a sound drawing)
+        }
+    }
+
+    @Nullable
+    private PixelPicture.Raw drawn(int side, boolean sharp) {
+        int k = sharp ? FINE_SHARP : FINE;
         Rectangle2D all = null;
         for (Painted one : painted) {
             Rectangle2D b = one.shape.getBounds2D();
@@ -679,11 +710,11 @@ public final class SvgPixels {
         if (all == null || Math.max(all.getWidth(), all.getHeight()) <= 0) {
             return null;
         }
-        double scale = side * FINE / Math.max(all.getWidth(), all.getHeight());
-        int w = Math.max(1, Math.min(side, (int) Math.ceil(all.getWidth() * scale / FINE - 0.05)));
-        int h = Math.max(1, Math.min(side, (int) Math.ceil(all.getHeight() * scale / FINE - 0.05)));
-        int fw = w * FINE;
-        int fh = h * FINE;
+        double scale = side * k / Math.max(all.getWidth(), all.getHeight());
+        int w = Math.max(1, Math.min(side, (int) Math.ceil(all.getWidth() * scale / k - 0.05)));
+        int h = Math.max(1, Math.min(side, (int) Math.ceil(all.getHeight() * scale / k - 0.05)));
+        int fw = w * k;
+        int fh = h * k;
         // (in the middle of its pixels)
         AffineTransform to = AffineTransform.getTranslateInstance((fw - all.getWidth() * scale) / 2, (fh - all.getHeight() * scale) / 2);
         to.scale(scale, scale);
@@ -695,11 +726,10 @@ public final class SvgPixels {
         int[] out = new int[w * h];
         for (int y = 0; y < h; y++) {
             for (int x = 0; x < w; x++) {
-                out[y * w + x] = most(fine, fw, x * FINE, y * FINE);
+                out[y * w + x] = sharp ? PixelPicture.mean(fine, fw, x * k, y * k, (x + 1) * k, (y + 1) * k) : most(fine, fw, x * k, y * k);
             }
         }
-        PixelPicture picture = PixelPicture.of(w, h, out);
-        return picture.isEmpty() ? null : picture;
+        return new PixelPicture.Raw(w, h, out);
     }
 
     private static void fill(Painted one, AffineTransform to, int[] fine, int w, int h) {

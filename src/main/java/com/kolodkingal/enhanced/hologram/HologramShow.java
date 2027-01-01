@@ -32,30 +32,42 @@ public record HologramShow(String shown, int size, int tint, PixelPicture pictur
         ByteBufCodecs.VAR_INT.encode(buf, s.size);
         buf.writeInt(s.tint);
         PixelPicture p = s.picture;
-        buf.writeByte(p.width());
-        buf.writeByte(p.height());
+        buf.writeBoolean(p.sharp());
+        buf.writeShort(p.width());
+        buf.writeShort(p.height());
         buf.writeByte(p.palette().length);
         for (int c : p.palette()) {
-            buf.writeMedium(c);
+            buf.writeInt(c);
         }
-        buf.writeBytes(p.pixels());
+        if (p.sharp()) {
+            buf.writeShort(p.packed().length);
+            buf.writeBytes(p.packed());
+        } else {
+            buf.writeBytes(p.pixels());
+        }
     }, buf -> {
         String shown = ByteBufCodecs.stringUtf8(MAX_NAME).decode(buf);
         int size = ByteBufCodecs.VAR_INT.decode(buf);
         int tint = buf.readInt();
-        int width = buf.readUnsignedByte();
-        int height = buf.readUnsignedByte();
+        boolean sharp = buf.readBoolean();
+        int width = buf.readUnsignedShort();
+        int height = buf.readUnsignedShort();
         int colors = buf.readUnsignedByte();
-        if (width > PixelPicture.MAX_SIDE || height > PixelPicture.MAX_SIDE || colors > PixelPicture.MAX_COLORS) {
+        int side = sharp ? PixelPicture.SHARP_SIDE : PixelPicture.MAX_SIDE;
+        if (width > side || height > side || !sharp && colors > PixelPicture.MAX_COLORS) {
             throw new io.netty.handler.codec.DecoderException("a hologram's picture is too big");
         }
         int[] palette = new int[colors];
         for (int i = 0; i < colors; i++) {
-            palette[i] = buf.readUnsignedMedium();
+            palette[i] = buf.readInt();
         }
-        byte[] pixels = new byte[width * height];
+        int length = sharp ? buf.readUnsignedShort() : width * height;
+        if (sharp && length > PixelPicture.MAX_PACKED) {
+            throw new io.netty.handler.codec.DecoderException("a hologram's picture is too long");
+        }
+        byte[] pixels = new byte[length];
         buf.readBytes(pixels);
-        PixelPicture picture = PixelPicture.checked(width, height, palette, pixels);
+        PixelPicture picture = sharp ? PixelPicture.unpacked(width, height, palette, pixels) : PixelPicture.checked(width, height, palette, pixels);
         if (picture == null) {
             throw new io.netty.handler.codec.DecoderException("a hologram's picture is broken");
         }
@@ -115,13 +127,18 @@ public record HologramShow(String shown, int size, int tint, PixelPicture pictur
             tag.putInt("width", picture.width());
             tag.putInt("height", picture.height());
             tag.putIntArray("palette", picture.palette());
-            tag.putByteArray("pixels", picture.pixels());
+            if (picture.sharp()) {
+                tag.putByteArray("packed", picture.packed());
+            } else {
+                tag.putByteArray("pixels", picture.pixels());
+            }
         }
     }
 
     static HologramShow read(CompoundTag tag) {
         PixelPicture picture = tag.contains("pixels") ? PixelPicture.checked(tag.getInt("width"), tag.getInt("height"),
-                tag.getIntArray("palette"), tag.getByteArray("pixels")) : null;
+                tag.getIntArray("palette"), tag.getByteArray("pixels")) : tag.contains("packed") ? PixelPicture.unpacked(tag.getInt("width"),
+                tag.getInt("height"), tag.getIntArray("palette"), tag.getByteArray("packed")) : null;
         HologramShow show = new HologramShow(tag.getString("shown"), tag.getInt("size"), tag.contains("tint") ? tag.getInt("tint") : -1,
                 picture == null ? PixelPicture.EMPTY : picture).checked();
         return show == null ? FIRST : show;

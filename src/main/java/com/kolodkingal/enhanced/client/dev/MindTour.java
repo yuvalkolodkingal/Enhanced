@@ -1157,7 +1157,7 @@ public final class MindTour {
             hologram(level, o[0].offset(0, 0, 17), "symbol/hydra", 300, 0xFF3030);
         }, 80);
         String[] times = {"night", "day"};
-        for (int i = 0; i < 2; i++) {
+        for (int i = Boolean.getBoolean("enhanced.mindtour.svg") ? 1 : 0; i < 2; i++) {
             int time = i == 0 ? 14500 : 5000;
             server(p -> {
                 ServerLevel level = p.serverLevel();
@@ -1195,8 +1195,22 @@ public final class MindTour {
             }
         }, 20);
         shot("h32_menu_mine", 5);
+        press("screen.enhanced.hologram.own_colors");
         client(() -> Minecraft.getInstance().setScreen(null), 20);
         hologramView(o, "h33_svg_in_the_world", 0, 0.3, -0.5, 0, 1.2, 3);
+        hologramView(o, "h34_svg_near", 0, 0.3, 1.3, 0, 1.2, 3);
+        hologramView(o, "h35_svg_far", 0, 5, -14, 0, 1.2, 3);
+        hologramView(o, "h36_back", 0, 0.3, -0.5, 0, 1.2, 3);
+        client(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level.getBlockEntity(at[0]) instanceof com.kolodkingal.enhanced.hologram.HologramMakerBlockEntity maker) {
+                mc.setScreen(new com.kolodkingal.enhanced.client.hologram.HologramScreen(at[0], maker.show()));
+            }
+        }, 10);
+        press("screen.enhanced.hologram.pixelated", net.minecraft.network.chat.Component.translatable("options.off"));
+        shot("h37_menu_pixelated", 5);
+        client(() -> Minecraft.getInstance().setScreen(null), 20);
+        hologramView(o, "h38_pixelated_in_the_world", 0, 0.3, -0.5, 0, 1.2, 3);
         server(p -> {
             ServerLevel level = p.serverLevel();
             net.minecraft.world.item.Item[] things = {ModItems.MIND_STONE.get(), ModItems.POWER_STONE.get(), ModItems.SPACE_STONE.get(),
@@ -3094,9 +3108,9 @@ public final class MindTour {
     }
 
     /** Presses the button with these words on the open screen. */
-    private static void press(String key) {
+    private static void press(String key, Object... with) {
         client(() -> {
-            String words = net.minecraft.network.chat.Component.translatable(key).getString();
+            String words = net.minecraft.network.chat.Component.translatable(key, with).getString();
             for (var child : java.util.List.copyOf(Minecraft.getInstance().screen.children())) {
                 if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget && widget.getMessage().getString().equals(words)) {
                     double x = widget.getX() + 3.0;

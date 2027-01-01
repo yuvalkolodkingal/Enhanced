@@ -92,15 +92,31 @@ public final class HologramFiles {
     /** A drawing (SVG or PNG) in pixels, its longer side {@code side}; null if it is neither, or empty. */
     @Nullable
     public static PixelPicture pixels(byte[] file, int side) {
-        if (file.length > 8 && (file[0] & 0xFF) == 0x89 && file[1] == 'P' && file[2] == 'N' && file[3] == 'G') {
-            return png(file, side);
+        if (!isPng(file)) {
+            return SvgPixels.read(text(file), side);
         }
+        PixelPicture.Raw raw = png(file, side);
+        PixelPicture picture = raw == null ? null : PixelPicture.of(raw.width(), raw.height(), raw.argb());
+        return picture == null || picture.isEmpty() ? null : picture;
+    }
+
+    /** A drawing (SVG or PNG) as it is, not in big pixels; null if it is neither. */
+    @Nullable
+    public static PixelPicture.Raw sharp(byte[] file) {
+        return isPng(file) ? png(file, PixelPicture.SHARP_SIDE) : SvgPixels.sharp(text(file));
+    }
+
+    public static boolean isPng(byte[] file) {
+        return file.length > 8 && (file[0] & 0xFF) == 0x89 && file[1] == 'P' && file[2] == 'N' && file[3] == 'G';
+    }
+
+    private static String text(byte[] file) {
         boolean wide = file.length > 2 && (file[0] & 0xFF) == 0xFF && (file[1] & 0xFF) == 0xFE;
-        return SvgPixels.read(new String(file, wide ? StandardCharsets.UTF_16 : StandardCharsets.UTF_8), side);
+        return new String(file, wide ? StandardCharsets.UTF_16 : StandardCharsets.UTF_8);
     }
 
     @Nullable
-    private static PixelPicture png(byte[] file, int side) {
+    private static PixelPicture.Raw png(byte[] file, int side) {
         // (its size is read first: a small file can say it is enormous)
         if (file.length < 24 || size(file, 16) > 4096 || size(file, 20) > 4096 || size(file, 16) < 1 || size(file, 20) < 1) {
             return null;
@@ -116,8 +132,7 @@ public final class HologramFiles {
                             Math.max(y * image.getHeight() / h + 1, (y + 1) * image.getHeight() / h));
                 }
             }
-            PixelPicture picture = PixelPicture.of(w, h, out);
-            return picture.isEmpty() ? null : picture;
+            return new PixelPicture.Raw(w, h, out);
         } catch (IOException | RuntimeException e) {
             return null;
         }

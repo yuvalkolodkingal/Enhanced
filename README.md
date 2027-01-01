@@ -80,6 +80,7 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 The server and every player need 3.47.0 (network protocol 73).
 
 * **[Edit the universes you made](docs/wiki/Multiverse.md#a-universe-by-your-own-rules).** As the Scarlet Witch or Billy, open the Multiverse screen (Sneak + V at your feet) and press **Edit universes**, or click the pencil on a universe of yours. Change its name, land, gravity, monsters, animals, resources, Infinity Stones and sky colors, then press **Save changes**. Most changes start at once, even while you stand in it. If you choose another land, what you built stays in the old one and comes back when you choose it again.
+* **[Sharp SVG holograms](docs/wiki/Holograms.md#my-symbol).** An SVG you put in the Hologram Maker is now shown as sharp as it is, with smooth edges, in its own colors or in one you pick. Prefer pixels? Press **Pixelated** in its menu. Large PNGs work the same way.
 * **New End universes always have islands.** In a world with about 25 made universes or more, a new one in the End's style could be empty void.
 * **[Shader packs](docs/wiki/FAQ.md#does-it-work-with-shader-packs).** With Iris and a shader pack, the heroes' beams, shields, domes and lightning are drawn on 1.21.1, 1.21.4, 1.21.11 and 26.3. On 1.21.11 and 26.3 a pack left most of them out before.
 * **No shadows of light.** Shields and beams no longer throw shadows on the ground under a pack.

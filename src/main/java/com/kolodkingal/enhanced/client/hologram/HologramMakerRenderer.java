@@ -68,7 +68,7 @@ public class HologramMakerRenderer implements BlockEntityRenderer<HologramMakerB
         if (picture != null) {
             Vec3 eye = mc.gameRenderer.getMainCamera().getPosition().subtract(Vec3.atCenterOf(maker.getBlockPos()));
             boolean front = eye.x * Mth.sin(turn * Mth.DEG_TO_RAD) + eye.z * Mth.cos(turn * Mth.DEG_TO_RAD) > 0.0;
-            tall = HologramPictures.draw(picture, PICTURE_SIDE * scale, pose, buffers, EnergyGeometry.argb(0xFFFFFF, 0.8F * flicker), front);
+            tall = HologramPictures.draw(picture, PICTURE_SIDE * scale, pose, buffers, EnergyGeometry.argb(0xFFFFFF, (picture.sharp() ? 0.9F : 0.8F) * flicker), front, eye.length());
             wide = 0.5F * PICTURE_SIDE * scale * picture.width() / Math.max(picture.width(), picture.height());
             name = show.symbol() == null ? null : HologramSymbols.name(show.symbol());
         } else {
