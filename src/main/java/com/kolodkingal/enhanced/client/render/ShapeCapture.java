@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -39,6 +40,14 @@ public final class ShapeCapture implements MultiBufferSource {
         int color;
         int overlay;
         int light;
+
+        /** As a new one. */
+        private Quad cleared() {
+            java.util.Arrays.fill(uv, 0.0F);
+            nx = ny = nz = 0.0F;
+            color = overlay = light = 0;
+            return this;
+        }
     }
 
     private static final Map<RenderType, Kind> KINDS = new HashMap<>();
@@ -49,11 +58,26 @@ public final class ShapeCapture implements MultiBufferSource {
     private final MultiBufferSource target;
     private final PoseStack pose;
     private final boolean items;
+    /** Faces of a capture that is not drawn any more, used again (a hall of holograms is captured every frame). */
+    private final ArrayDeque<Quad> spare = new ArrayDeque<>();
 
     ShapeCapture(MultiBufferSource target, PoseStack pose, boolean items) {
         this.target = target;
         this.pose = pose;
         this.items = items;
+    }
+
+    /** Takes the faces of {@code old}, which is not drawn any more, to use them again. */
+    void reuse(ShapeCapture old) {
+        spare.addAll(old.spare);
+        old.faces.values().forEach(spare::addAll);
+        old.faces.clear();
+        old.spare.clear();
+    }
+
+    private Quad quad() {
+        Quad quad = spare.pollLast();
+        return quad == null ? new Quad() : quad.cleared();
     }
 
     public MultiBufferSource target() {
@@ -101,7 +125,7 @@ public final class ShapeCapture implements MultiBufferSource {
             if (kind(t) != Kind.SKIP) {
                 faces.put(t, list);
             }
-            return new Recorder(list);
+            return new Recorder(list, this);
         });
     }
 
@@ -112,17 +136,20 @@ public final class ShapeCapture implements MultiBufferSource {
 
     private static final class Recorder implements VertexConsumer {
         private final List<Quad> out;
-        private Quad quad = new Quad();
+        private final ShapeCapture capture;
+        private Quad quad;
         private int corner = -1;
 
-        Recorder(List<Quad> out) {
+        Recorder(List<Quad> out, ShapeCapture capture) {
             this.out = out;
+            this.capture = capture;
+            quad = capture.quad();
         }
 
         void end() {
             if (corner == 3) {
                 out.add(quad);
-                quad = new Quad();
+                quad = capture.quad();
                 corner = -1;
             }
         }

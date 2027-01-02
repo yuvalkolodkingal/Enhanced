@@ -75,6 +75,15 @@ on the [Releases](../../releases) page. The newest full release is marked *Lates
 * **Mod loader** NeoForge 21.1.x, 21.4.x, 21.11.x or 26.3.x
 * **Install it on** the client, plus the server for multiplayer
 
+## What's new in 3.47.1
+
+A fix for short freezes near holograms. It works with servers and players on 3.47.0 (network protocol 73).
+
+* **Coming into a hall of holograms** no longer stops the game for a moment. New heroes are prepared two at a time, so the last ones of a big hall can appear about a second later.
+* **More than 48 different heroes in sight** were made again in every frame. Each is made once now.
+* **Sharp pictures** are prepared in the background as you walk up to them, and not while the game waits.
+* **Much less memory is thrown away** in every frame near holograms and the heroes' effects on 1.21.11 and 26.3, so Java has far less to clean up.
+
 ## What's new in 3.47.0
 
 The server and every player need 3.47.0 (network protocol 73).

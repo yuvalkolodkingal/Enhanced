@@ -12,6 +12,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
@@ -20,6 +21,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,6 +31,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * The symbols and pictures of the holograms (3.46) on this computer: the ready-made symbols' drawings turned into pixels
@@ -36,32 +39,66 @@ import java.util.Map;
  * which reads the right way round from both sides.
  */
 public final class HologramPictures {
+    /** How many textures are kept though they are not seen (the one not seen for longest goes first). */
     private static final int KEPT = 160;
-    private static final Map<String, PixelPicture> SYMBOLS = new HashMap<>();
+    /** What was drawn in the last this many ticks is seen now, and never goes. */
+    private static final int SEEN = 100;
+    /** How many pixels of sharp pictures are given to the graphics card in one tick: one picture of the biggest size. */
+    private static final int PIXELS_A_TICK = PixelPicture.SHARP_SIDE * PixelPicture.SHARP_SIDE;
+    /** (read from their files by another thread, as soon as the resources are loaded) */
+    private static final Map<String, CompletableFuture<PixelPicture>> SYMBOLS = new HashMap<>();
     /** Of a sharp picture: one for each size it is drawn in. */
     private record Drawn(PixelPicture picture, int side) {
     }
 
-    private static final Map<Drawn, ResourceLocation> TEXTURES = new LinkedHashMap<>(16, 0.75F, true);
+    /** A texture, and when it was last drawn. */
+    private static final class Texture {
+        private final ResourceLocation id;
+        private int seen = ticks;
+
+        private Texture(ResourceLocation id) {
+            this.id = id;
+        }
+    }
+
+    /** A sharp picture's texture which another thread paints. */
+    private static final class Painting {
+        private final CompletableFuture<NativeImage> image;
+        private int seen = ticks;
+
+        private Painting(CompletableFuture<NativeImage> image) {
+            this.image = image;
+        }
+    }
+
+    private static final Map<Drawn, Texture> TEXTURES = new LinkedHashMap<>(16, 0.75F, true);
+    private static final Map<Drawn, Painting> PAINTING = new HashMap<>();
+    private static int ticks;
+    private static int pixelsLeft = PIXELS_A_TICK;
     private static final Map<PixelPicture, Map<Integer, PixelPicture>> TINTED = new HashMap<>();
     private static int made;
 
     /** A ready-made symbol (empty if its drawing is missing). */
     public static PixelPicture symbol(String id) {
-        return SYMBOLS.computeIfAbsent(id, key -> {
-            Resource file = Minecraft.getInstance().getResourceManager().getResource(Enhanced.id("hologram_symbols/" + key + ".svg")).orElse(null);
+        return SYMBOLS.computeIfAbsent(id, HologramPictures::load).join();
+    }
+
+    private static CompletableFuture<PixelPicture> load(String id) {
+        ResourceManager resources = Minecraft.getInstance().getResourceManager();
+        return CompletableFuture.supplyAsync(() -> {
+            Resource file = resources.getResource(Enhanced.id("hologram_symbols/" + id + ".svg")).orElse(null);
             if (file != null) {
                 try (InputStream in = file.open()) {
                     PixelPicture picture = SvgPixels.read(new String(in.readAllBytes(), StandardCharsets.UTF_8), HologramSymbols.SIDE);
                     if (picture != null) {
                         return picture;
                     }
-                } catch (java.io.IOException e) {
-                    Enhanced.LOGGER.warn("The hologram symbol {} can't be read", key, e);
+                } catch (java.io.IOException | RuntimeException e) {
+                    Enhanced.LOGGER.warn("The hologram symbol {} can't be read", id, e);
                 }
             }
             return PixelPicture.EMPTY;
-        });
+        }, Util.backgroundExecutor());
     }
 
     /** The picture a hologram shows, in its colour, or null when it shows a hero. */
@@ -77,15 +114,69 @@ public final class HologramPictures {
         return TINTED.computeIfAbsent(picture, p -> new HashMap<>()).computeIfAbsent(show.tint(), picture::in);
     }
 
-    /** The picture's texture; of a sharp one, its longer side at most {@code side} pixels. */
+    /**
+     * The picture's texture; of a sharp one, its longer side at most {@code side} pixels. A sharp one is painted by another
+     * thread and given to the graphics card a few a tick (3.47.1: walking up to a wall of them stopped the game for a
+     * moment at each size); until it is ready, its nearest size that is, or null when there is none yet.
+     */
+    @Nullable
     private static ResourceLocation texture(PixelPicture picture, int side) {
         int longer = Math.max(picture.width(), picture.height());
         Drawn key = new Drawn(picture, picture.sharp() ? Mth.clamp(side, 1, longer) : longer);
-        ResourceLocation known = TEXTURES.get(key);
+        Texture known = TEXTURES.get(key);
         if (known != null) {
-            return known;
+            known.seen = ticks;
+            return known.id;
         }
-        PixelPicture.Raw raw = picture.raw().scaled(key.side());
+        if (!picture.sharp()) {
+            return upload(key, paint(picture, longer));
+        }
+        Painting painting = PAINTING.get(key);
+        if (painting == null) {
+            painting = new Painting(CompletableFuture.supplyAsync(() -> paint(picture, key.side()), Util.backgroundExecutor()));
+            PAINTING.put(key, painting);
+        }
+        painting.seen = ticks;
+        if (painting.image.isDone() && pixelsLeft > 0) {
+            PAINTING.remove(key);
+            NativeImage image = painting.image.join();
+            pixelsLeft -= image.getWidth() * image.getHeight();
+            return upload(key, image);
+        }
+        return nearest(key);
+    }
+
+    private static ResourceLocation upload(Drawn key, NativeImage image) {
+        ResourceLocation id = Enhanced.id("hologram/picture_" + made++);
+        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
+        TEXTURES.put(key, new Texture(id));
+        return id;
+    }
+
+    /** The picture's texture of the size nearest to this one, or null. */
+    @Nullable
+    private static ResourceLocation nearest(Drawn key) {
+        Texture best = null;
+        double least = Double.MAX_VALUE;
+        for (Map.Entry<Drawn, Texture> e : TEXTURES.entrySet()) {
+            if (e.getKey().picture().equals(key.picture())) {
+                double far = Math.abs(Math.log((double) e.getKey().side() / key.side()));
+                if (far < least) {
+                    least = far;
+                    best = e.getValue();
+                }
+            }
+        }
+        if (best == null) {
+            return null;
+        }
+        best.seen = ticks;
+        return best.id;
+    }
+
+    /** The picture's pixels, its longer side {@code side}. Needs nothing of the game: any thread may. */
+    private static NativeImage paint(PixelPicture picture, int side) {
+        PixelPicture.Raw raw = picture.raw().scaled(side);
         NativeImage image = new NativeImage(raw.width(), raw.height(), true);
         for (int y = 0; y < raw.height(); y++) {
             for (int x = 0; x < raw.width(); x++) {
@@ -97,16 +188,31 @@ public final class HologramPictures {
                 image.setPixelRGBA(x, y, abgr);
             }
         }
-        ResourceLocation id = Enhanced.id("hologram/picture_" + made++);
-        DynamicTexture texture = new DynamicTexture(image);
-        Minecraft.getInstance().getTextureManager().register(id, texture);
-        TEXTURES.put(key, id);
-        if (TEXTURES.size() > KEPT) {
-            Iterator<ResourceLocation> oldest = TEXTURES.values().iterator();
-            Minecraft.getInstance().getTextureManager().release(oldest.next());
+        return image;
+    }
+
+    /** Every tick: new textures may be given to the graphics card again, and those not seen for long go. */
+    public static void tick() {
+        ticks++;
+        pixelsLeft = PIXELS_A_TICK;
+        Iterator<Texture> oldest = TEXTURES.values().iterator();
+        while (TEXTURES.size() > KEPT && oldest.hasNext()) {
+            Texture texture = oldest.next();
+            if (ticks - texture.seen <= SEEN) {
+                break;
+            }
+            Minecraft.getInstance().getTextureManager().release(texture.id);
             oldest.remove();
         }
-        return id;
+        PAINTING.values().removeIf(painting -> {
+            if (ticks - painting.seen <= SEEN || !painting.image.isDone()) {
+                return false;
+            }
+            if (!painting.image.isCompletedExceptionally()) {
+                painting.image.join().close();
+            }
+            return true;
+        });
     }
 
     /** The colour next to an empty place, not to be seen: smoothed, the edge would else turn dark. */
@@ -128,6 +234,9 @@ public final class HologramPictures {
         int w = Math.max(1, picture.width() * side / longer);
         int h = Math.max(1, picture.height() * side / longer);
         ResourceLocation texture = texture(picture, (int) Math.round(side * Minecraft.getInstance().getWindow().getGuiScale()));
+        if (texture == null) {
+            return;
+        }
         int left = x + (side - w) / 2;
         int top = y + (side - h) / 2;
         int pw = picture.width();
@@ -167,7 +276,11 @@ public final class HologramPictures {
         while (texture > 2.0 * seen && texture > 16) {
             texture /= 2;
         }
-        VertexConsumer out = buffers.getBuffer(EnhancedRenderTypes.oneSidedShade(texture(p, texture)));
+        ResourceLocation ready = texture(p, texture);
+        if (ready == null) {
+            return;
+        }
+        VertexConsumer out = buffers.getBuffer(EnhancedRenderTypes.oneSidedShade(ready));
         int w = p.width();
         int h = p.height();
         out.addVertex(pose, 0, 0, 0).setUv(0, 1).setColor(color);
@@ -233,9 +346,12 @@ public final class HologramPictures {
         }
     }
 
-    /** The resources are loaded again: so are the symbols. */
+    /** The resources are loaded again: so are the symbols, before a hologram shows one. */
     public static void forgetSymbols() {
         SYMBOLS.clear();
+        for (String id : HologramSymbols.ALL) {
+            SYMBOLS.put(id, load(id));
+        }
         TINTED.clear();
     }
 
