@@ -49,8 +49,12 @@ import java.util.regex.Pattern;
  * added to the mod has a hologram without a line of its own.
  */
 public final class HologramPuppets {
-    /** The most looks kept at once (the one not seen for longest goes first). */
+    /** How many looks are kept though they are not seen (the one not seen for longest goes first). */
     private static final int KEPT = 48;
+    /** A look drawn in the last this many ticks is seen now, and never goes: with more than {@link #KEPT} in sight, each would be made again every frame. */
+    private static final int SEEN = 100;
+    /** How many new looks are dressed in one tick: a whole hall of them coming into sight at once stopped the game for a moment. */
+    private static final int NEW_A_TICK = 2;
     /** What a layer draws farther than this from the feet is no part of the body (a beam, a trail). */
     private static final float NEAR = 9.0F;
     private static final Pattern TEXTURE = Pattern.compile("[a-z0-9_.\\-]+:(?:textures/|skins/|dynamic/|custom_skin/|hologram/)?[a-z0-9_./\\-]+");
@@ -58,6 +62,9 @@ public final class HologramPuppets {
     private static final Map<String, Shown> SHOWN = new LinkedHashMap<>(16, 0.75F, true);
     private static final Map<RenderType, Optional<ResourceLocation>> LIGHT = new HashMap<>();
     private static final Set<String> BROKEN = new HashSet<>();
+
+    private static long newTick = Long.MIN_VALUE;
+    private static int newLooks;
 
     private static final class Shown {
         private final PreviewPuppet puppet;
@@ -122,20 +129,23 @@ public final class HologramPuppets {
             clear();
             shown = null;
         }
+        long now = mc.level.getGameTime();
         if (shown == null) {
+            if (newTick != now) {
+                newTick = now;
+                newLooks = 0;
+            }
+            if (newLooks++ >= NEW_A_TICK) {
+                return null;
+            }
             PreviewPuppet puppet = wearing(look);
             if (puppet == null) {
                 return null;
             }
             shown = new Shown(puppet);
             SHOWN.put(ref, shown);
-            if (SHOWN.size() > KEPT) {
-                Iterator<Shown> oldest = SHOWN.values().iterator();
-                oldest.next().puppet.release();
-                oldest.remove();
-            }
+            forgetUnseen(now);
         }
-        long now = mc.level.getGameTime();
         if (shown.tick != now) {
             shown.puppet.tickPreview();
         }
@@ -145,6 +155,18 @@ public final class HologramPuppets {
             capture(shown, partialTick);
         }
         return shown;
+    }
+
+    private static void forgetUnseen(long now) {
+        Iterator<Shown> oldest = SHOWN.values().iterator();
+        while (SHOWN.size() > KEPT && oldest.hasNext()) {
+            Shown shown = oldest.next();
+            if (shown.tick == Long.MIN_VALUE || Math.abs(now - shown.tick) <= SEEN) {
+                return;
+            }
+            shown.puppet.release();
+            oldest.remove();
+        }
     }
 
     private static void capture(Shown shown, float partialTick) {
@@ -160,6 +182,10 @@ public final class HologramPuppets {
         ShapeCapture body = new ShapeCapture(type -> {
             throw new IllegalStateException("a hologram holds no items");
         }, new PoseStack(), false);
+        if (shown.body != null) {
+            body.reuse(shown.body);
+            shown.body = null;
+        }
         draw(puppet, own >= 0.0F ? own : partialTick, body);
         body.end();
         float top = 0.0F;

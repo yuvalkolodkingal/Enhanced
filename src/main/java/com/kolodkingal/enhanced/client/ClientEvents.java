@@ -127,6 +127,7 @@ public final class ClientEvents {
         com.kolodkingal.enhanced.client.render.FantasticFx.tick(mc);
         com.kolodkingal.enhanced.client.render.DemiurgeFx.tick(mc.level); // (3.18.1: Billy the Demiurge's two looks)
         com.kolodkingal.enhanced.client.render.SorcererFx.tick(mc.level); // (the Sorceress Supreme's cloak, at rest and spread)
+        com.kolodkingal.enhanced.client.hologram.HologramPictures.tick();
     }
 
     /** The game's own music waits while a speedster's Walkman song plays, and for its usual pause after the song ends. */

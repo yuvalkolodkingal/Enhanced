@@ -9,7 +9,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -72,24 +71,25 @@ public final class SubmitBuffers implements MultiBufferSource {
         }
         for (Map.Entry<RenderType, Recorder> e : recorders.entrySet()) {
             Recorder r = e.getValue();
-            r.end();
-            if (r.count == 0) {
+            if (r.close() == 0) {
+                r.release();
                 continue;
             }
             RenderType type = e.getKey();
             if (ShaderPacks.leavesOut(type)) {
+                r.release();
                 continue;
             }
-            Recorder copy = r.copy();
+            VertexPool.submitted(r);
             boolean lines = type.format().contains(VertexFormatElement.LINE_WIDTH);
             if (afterWater && com.kolodkingal.enhanced.client.render.AfterWater.applies(type)) {
-                AFTER_WATER.add(new Deferred(type, copy, lines));
+                AFTER_WATER.add(new Deferred(type, r, lines));
             } else {
-                collector.submitCustomGeometry(IDENTITY, type, (pose, vc) -> copy.replay(vc, lines, 0));
+                collector.submitCustomGeometry(IDENTITY, type, (pose, vc) -> r.replay(vc, lines, 0));
             }
             if (outlineColor != 0 && type.outline().isPresent()) {
                 int outline = outlineColor;
-                collector.submitCustomGeometry(IDENTITY, type.outline().get(), (pose, vc) -> copy.replay(vc, false, outline));
+                collector.submitCustomGeometry(IDENTITY, type.outline().get(), (pose, vc) -> r.replay(vc, false, outline));
             }
         }
         recorders.clear();
@@ -131,21 +131,36 @@ public final class SubmitBuffers implements MultiBufferSource {
 
     /** The vertices drawn into one render type: x y z, then colour, uv, overlay, light, normal, line width. */
     static final class Recorder implements VertexConsumer {
-        private static final int STRIDE = 12;
-        private float[] f = new float[STRIDE * 64];
-        private int[] i = new int[4 * 64];
+        static final int FLOATS = 9;
+        static final int INTS = 3;
+        private VertexPool.Block block = VertexPool.take(VertexPool.LEAST);
+        private float[] f = block.f();
+        private int[] i = block.i();
         int count;
         private boolean open;
+        /** Submitted: what is still drawn into it is not seen. */
+        private boolean closed;
         // the vertex being built
         private float x, y, z, u, v, nx, ny, nz, width = 2.5F;
         private int color = -1, overlay, light;
 
-        Recorder copy() {
-            Recorder r = new Recorder();
-            r.f = Arrays.copyOf(f, count * STRIDE);
-            r.i = Arrays.copyOf(i, count * 4);
-            r.count = count;
-            return r;
+        /** Ends the recording; returns how many vertices it has. From now on it is only replayed. */
+        int close() {
+            end();
+            closed = true;
+            return count;
+        }
+
+        /** Its vertices are not needed any more. */
+        void release() {
+            closed = true;
+            count = 0;
+            if (block != null) {
+                VertexPool.give(block);
+                block = null;
+                f = null;
+                i = null;
+            }
         }
 
         void end() {
@@ -153,11 +168,19 @@ public final class SubmitBuffers implements MultiBufferSource {
                 return;
             }
             open = false;
-            if ((count + 1) * STRIDE > f.length) {
-                f = Arrays.copyOf(f, f.length * 2);
-                i = Arrays.copyOf(i, i.length * 2);
+            if (closed) {
+                return;
             }
-            int b = count * STRIDE;
+            if (count == block.vertices()) {
+                VertexPool.Block bigger = VertexPool.take(count * 2);
+                System.arraycopy(f, 0, bigger.f(), 0, count * FLOATS);
+                System.arraycopy(i, 0, bigger.i(), 0, count * INTS);
+                VertexPool.give(block);
+                block = bigger;
+                f = bigger.f();
+                i = bigger.i();
+            }
+            int b = count * FLOATS;
             f[b] = x;
             f[b + 1] = y;
             f[b + 2] = z;
@@ -167,7 +190,7 @@ public final class SubmitBuffers implements MultiBufferSource {
             f[b + 6] = ny;
             f[b + 7] = nz;
             f[b + 8] = width;
-            int c = count * 4;
+            int c = count * INTS;
             i[c] = color;
             i[c + 1] = overlay;
             i[c + 2] = light;
@@ -176,8 +199,8 @@ public final class SubmitBuffers implements MultiBufferSource {
 
         void replay(VertexConsumer out, boolean lines, int colorOverride) {
             for (int k = 0; k < count; k++) {
-                int b = k * STRIDE;
-                int c = k * 4;
+                int b = k * FLOATS;
+                int c = k * INTS;
                 out.addVertex(f[b], f[b + 1], f[b + 2]);
                 out.setColor(colorOverride != 0 ? colorOverride : i[c]);
                 out.setUv(f[b + 3], f[b + 4]);
